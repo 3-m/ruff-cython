@@ -67,6 +67,7 @@ use std::path::PathBuf;
 use anyhow::{Result, bail};
 
 mod baseline;
+pub(crate) mod builtin_collisions;
 mod codegen;
 mod parser;
 mod validation;

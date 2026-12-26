@@ -30,7 +30,7 @@ use crate::{Edit, Fix};
 
 use crate::rules::flake8_return::branch::Branch;
 use crate::rules::flake8_return::helpers::result_exists;
-use crate::rules::flake8_return::visitor::{ReturnVisitor, Stack};
+use crate::rules::flake8_return::visitor::{ReturnAnalysis, ReturnVisitor, Stack};
 
 /// ## What it does
 /// Checks for the presence of a `return None` statement when `None` is the only
@@ -719,113 +719,51 @@ pub(crate) fn unnecessary_assign(checker: &Checker, function_stmt: &Stmt, scope_
             return;
         }
     };
-    let Some(stack) = create_stack(checker, body) else {
+    let Some(stack) = create_stack(checker, body, ReturnAnalysis::UnnecessaryAssign) else {
         return;
     };
 
-    if !result_exists(&stack.returns) {
-        return;
-    }
-    for (assign, return_, stmt, enclosing_finally) in &stack.assignment_return {
-        // Identify, e.g., `return x`.
-        let Some(value) = return_.value.as_ref() else {
-            continue;
+    for candidate in &stack.assignment_returns {
+        let name = candidate.returned.id.as_str();
+        let value = match candidate.assignment {
+            Stmt::Assign(assign) => {
+                let [Expr::Name(target)] = assign.targets.as_slice() else {
+                    continue;
+                };
+                // Assigning to an annotated variable or C-typed parameter can convert the value.
+                if target.id != name
+                    || stack.annotations.contains(name)
+                    || c_typed_parameters.contains(&name)
+                {
+                    continue;
+                }
+                assign.value.as_ref()
+            }
+            Stmt::CDecl(declaration)
+                if let Some((target, value)) = c_declaration_assignment(declaration)
+                    && target.as_str() == name =>
+            {
+                value
+            }
+            _ => continue,
         };
-
-        let Expr::Name(ast::ExprName {
-            id: returned_id, ..
-        }) = value.as_ref()
-        else {
-            continue;
-        };
-
-        // Identify, e.g., `x = 1`.
-        if assign.targets.len() > 1 {
-            continue;
-        }
-
-        let Some(target) = assign.targets.first() else {
-            continue;
-        };
-
-        let Expr::Name(ast::ExprName {
-            id: assigned_id, ..
-        }) = target
-        else {
-            continue;
-        };
-
-        if returned_id != assigned_id {
-            continue;
-        }
-
-        // Ignore variables that have an annotation defined elsewhere.
-        if stack.annotations.contains(assigned_id.as_str()) {
-            continue;
-        }
-
-        // Ignore parameters with a C type, which converts the value assigned to them.
-        if c_typed_parameters.contains(&assigned_id.as_str()) {
-            continue;
-        }
-
-        // Ignore `nonlocal` and `global` variables.
-        if stack.non_locals.contains(assigned_id.as_str()) {
-            continue;
-        }
-
-        if !is_inlinable_binding(checker, function_scope, assigned_id, enclosing_finally) {
-            continue;
-        }
-
-        let mut diagnostic = checker.report_diagnostic(
-            UnnecessaryAssign {
-                name: assigned_id.to_string(),
-            },
-            value.range(),
-        );
-        if let Some(fix) = inline_into_return(checker, assign.start(), assign.value.start(), stmt) {
-            diagnostic.set_fix(fix);
-        }
-    }
-
-    for (declaration, return_, stmt, enclosing_finally) in &stack.c_declaration_return {
-        let Some(value) = return_.value.as_ref() else {
-            continue;
-        };
-
-        let Expr::Name(ast::ExprName {
-            id: returned_id, ..
-        }) = value.as_ref()
-        else {
-            continue;
-        };
-
-        let Some((assigned_id, assigned_value)) = c_declaration_assignment(declaration) else {
-            continue;
-        };
-
-        if returned_id.as_str() != assigned_id.as_str() {
-            continue;
-        }
-
-        if stack.non_locals.contains(assigned_id.as_str()) {
-            continue;
-        }
-
-        if !is_inlinable_binding(checker, function_scope, assigned_id, enclosing_finally) {
-            continue;
-        }
-
-        let mut diagnostic = checker.report_diagnostic(
-            UnnecessaryAssign {
-                name: assigned_id.to_string(),
-            },
-            value.range(),
-        );
-        if let Some(fix) =
-            inline_into_return(checker, declaration.start(), assigned_value.start(), stmt)
+        if stack.non_locals.contains(name)
+            || !is_inlinable_binding(checker, function_scope, name, &candidate.enclosing_finally)
         {
+            continue;
+        }
+        let mut diagnostic = checker.report_diagnostic(
+            UnnecessaryAssign {
+                name: name.to_string(),
+            },
+            candidate.returned.range(),
+        );
+        if let Some(fix) = inline_into_return(
+            checker,
+            candidate.assignment.start(),
+            value.start(),
+            candidate.return_stmt,
+        ) {
             diagnostic.set_fix(fix);
         }
     }
@@ -949,13 +887,12 @@ fn superfluous_elif_else(checker: &Checker, stack: &Stack) {
     }
 }
 
-fn create_stack<'a>(checker: &'a Checker, body: &'a [Stmt]) -> Option<Stack<'a>> {
-    // Find the last statement in the function.
-    let Some(last_stmt) = body.last() else {
-        // Skip empty functions.
-        return None;
-    };
-
+fn create_stack<'a>(
+    checker: &'a Checker,
+    body: &'a [Stmt],
+    analysis: ReturnAnalysis,
+) -> Option<Stack<'a>> {
+    let last_stmt = body.last()?;
     // Skip functions that consist of a single return statement.
     if body.len() == 1 && matches!(last_stmt, Stmt::Return(_)) {
         return None;
@@ -963,7 +900,11 @@ fn create_stack<'a>(checker: &'a Checker, body: &'a [Stmt]) -> Option<Stack<'a>>
 
     // Traverse the function body, to collect the stack.
     let stack = {
-        let mut visitor = ReturnVisitor::new(checker.semantic(), checker.source_type.is_cython());
+        let mut visitor = ReturnVisitor::new(
+            checker.semantic(),
+            checker.source_type.is_cython(),
+            analysis,
+        );
         for stmt in body {
             visitor.visit_stmt(stmt);
         }
@@ -971,29 +912,14 @@ fn create_stack<'a>(checker: &'a Checker, body: &'a [Stmt]) -> Option<Stack<'a>>
     };
 
     // Avoid false positives for generators.
-    if stack.is_generator {
-        return None;
-    }
-
-    Some(stack)
+    (!stack.is_generator).then_some(stack)
 }
 
-/// Run all checks from the `flake8-return` plugin, but `RET504` which is ran
-/// after the semantic model is fully built.
-pub(crate) fn function(checker: &Checker, function_def: &ast::StmtFunctionDef) {
-    let ast::StmtFunctionDef {
-        decorator_list,
-        returns,
-        body,
-        ..
-    } = function_def;
-
-    let Some(stack) = create_stack(checker, body) else {
-        return;
-    };
-    let Some(last_stmt) = body.last() else {
-        return;
-    };
+fn check_function_body<'a>(
+    checker: &'a Checker,
+    body: &'a [Stmt],
+) -> Option<(Stack<'a>, &'a Stmt)> {
+    let stack = create_stack(checker, body, ReturnAnalysis::FunctionBody)?;
 
     if checker.any_rule_enabled(&[
         Rule::UnnecessaryElseAfterReturn,
@@ -1004,10 +930,30 @@ pub(crate) fn function(checker: &Checker, function_def: &ast::StmtFunctionDef) {
         superfluous_elif_else(checker, &stack);
     }
 
-    // Skip any functions without return statements.
-    if stack.returns.is_empty() {
-        return;
+    // An unnecessary `else` can occur even without any return statements.
+    (!stack.returns.is_empty()).then_some((stack, body.last()?))
+}
+
+fn check_implicit_returns(checker: &Checker, stack: &Stack, range: TextRange, last_stmt: &Stmt) {
+    if checker.is_rule_enabled(Rule::ImplicitReturnValue) {
+        implicit_return_value(checker, stack);
     }
+    if checker.is_rule_enabled(Rule::ImplicitReturn) {
+        implicit_return(checker, range, last_stmt);
+    }
+}
+
+/// Run the `flake8-return` checks except `RET504`, which runs after the semantic model is built.
+pub(crate) fn function(checker: &Checker, function_def: &ast::StmtFunctionDef) {
+    let ast::StmtFunctionDef {
+        decorator_list,
+        returns,
+        body,
+        ..
+    } = function_def;
+    let Some((stack, last_stmt)) = check_function_body(checker, body) else {
+        return;
+    };
 
     // C returns use a C zero value on fallthrough; inserting `return None` can be invalid.
     if checker.source_type.is_cython()
@@ -1027,19 +973,11 @@ pub(crate) fn function(checker: &Checker, function_def: &ast::StmtFunctionDef) {
 
     // If we have at least one non-`None` return...
     if result_exists(&stack.returns) {
-        if checker.is_rule_enabled(Rule::ImplicitReturnValue) {
-            implicit_return_value(checker, &stack);
-        }
-        if checker.is_rule_enabled(Rule::ImplicitReturn) {
-            implicit_return(checker, function_def.range(), last_stmt);
-        }
-    } else {
-        if checker.is_rule_enabled(Rule::UnnecessaryReturnNone) {
-            // Skip functions that have a return annotation that is not `None`.
-            if returns.as_deref().is_none_or(Expr::is_none_literal_expr) {
-                unnecessary_return_none(checker, decorator_list, &stack);
-            }
-        }
+        check_implicit_returns(checker, &stack, function_def.range(), last_stmt);
+    } else if checker.is_rule_enabled(Rule::UnnecessaryReturnNone)
+        && returns.as_deref().is_none_or(Expr::is_none_literal_expr)
+    {
+        unnecessary_return_none(checker, decorator_list, &stack);
     }
 }
 
@@ -1048,35 +986,12 @@ pub(crate) fn function(checker: &Checker, function_def: &ast::StmtFunctionDef) {
 pub(crate) fn c_function(checker: &Checker, function_def: &ast::StmtCFunctionDef) {
     let ast::StmtCFunctionDef { payload, body, .. } = function_def;
 
-    let Some(stack) = create_stack(checker, body) else {
+    let Some((stack, last_stmt)) = check_function_body(checker, body) else {
         return;
     };
-    let Some(last_stmt) = body.last() else {
-        return;
-    };
-
-    if checker.any_rule_enabled(&[
-        Rule::UnnecessaryElseAfterReturn,
-        Rule::UnnecessaryElseAfterRaise,
-        Rule::UnnecessaryElseAfterContinue,
-        Rule::UnnecessaryElseAfterBreak,
-    ]) {
-        superfluous_elif_else(checker, &stack);
-    }
-
-    if stack.returns.is_empty() {
-        return;
-    }
-
-    let returns_python_object = returns_python_object(checker, payload.return_type.as_deref());
     if result_exists(&stack.returns) {
-        if returns_python_object {
-            if checker.is_rule_enabled(Rule::ImplicitReturnValue) {
-                implicit_return_value(checker, &stack);
-            }
-            if checker.is_rule_enabled(Rule::ImplicitReturn) {
-                implicit_return(checker, function_def.range(), last_stmt);
-            }
+        if returns_python_object(checker, payload.return_type.as_deref()) {
+            check_implicit_returns(checker, &stack, function_def.range(), last_stmt);
         }
     } else if checker.is_rule_enabled(Rule::UnnecessaryReturnNone) && payload.return_type.is_none()
     {

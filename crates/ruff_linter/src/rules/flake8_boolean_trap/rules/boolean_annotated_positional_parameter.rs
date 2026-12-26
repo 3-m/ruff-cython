@@ -150,20 +150,17 @@ pub(crate) fn boolean_annotated_positional_parameter_c(
         return;
     }
 
-    let candidates = parameters
-        .iter()
-        .filter(|parameter| !parameter.kw_only)
-        .map(|parameter| BooleanCandidate {
-            range: parameter.name().map_or(parameter.range, Ranged::range),
-            is_annotated_bool: parameter.annotation.as_deref().is_some_and(|annotation| {
-                match_annotation_to_complex_bool(annotation, checker.semantic())
-            }),
-            is_c_bool: parameter.implicit_name().is_none()
-                && is_bint(
-                    parameter.base_type.as_deref(),
-                    Some(parameter.declarator.as_ref()),
-                ),
-        });
+    let candidates = parameters.iter().map(|parameter| BooleanCandidate {
+        range: parameter.name().map_or(parameter.range, Ranged::range),
+        is_annotated_bool: parameter.annotation.as_deref().is_some_and(|annotation| {
+            match_annotation_to_complex_bool(annotation, checker.semantic())
+        }),
+        is_c_bool: parameter.implicit_name().is_none()
+            && is_bint(
+                parameter.base_type.as_deref(),
+                Some(parameter.declarator.as_ref()),
+            ),
+    });
     check_boolean_candidates(checker, name, decorator_list, candidates);
 }
 

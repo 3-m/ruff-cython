@@ -109,7 +109,7 @@ impl Parser<'_> {
     }
 
     /// Consumes the given Cython soft keyword if the parser is at it, returning `true` if consumed.
-    pub(in crate::parser) fn eat_cython_keyword(&mut self, keyword: &str) -> bool {
+    fn eat_cython_keyword(&mut self, keyword: &str) -> bool {
         if self.at_cython_keyword(keyword) {
             self.bump(TokenKind::Identifier);
             true
@@ -122,7 +122,7 @@ impl Parser<'_> {
     /// `cdef int x "actual_c_name"` or `cdef struct Value "value_t":`.
     ///
     /// Returns `None` if the parser is not at a string literal.
-    pub(in crate::parser) fn parse_c_opt_cname(&mut self) -> Option<Box<StringLiteral>> {
+    fn parse_c_opt_cname(&mut self) -> Option<Box<StringLiteral>> {
         if !self.at(TokenKind::String) {
             return None;
         }

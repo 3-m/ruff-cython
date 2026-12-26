@@ -1574,7 +1574,7 @@ mod tests {
     }
 
     #[test]
-    fn cython_files_excluded_from_indexing() -> ruff_db::system::Result<()> {
+    fn cython_files_excluded_from_indexing() -> anyhow::Result<()> {
         let root = SystemPathBuf::from("/project");
         let project = ProjectMetadata::new("test", root.clone());
         let mut db = TestDb::new(project);
@@ -1590,13 +1590,9 @@ mod tests {
 
         project.set_included_paths(&mut db, vec![root]);
 
-        let indexed_files: Vec<_> = project
-            .files(&db)
-            .iter()
-            .map(|file| file.path(&db).to_string())
-            .collect();
-
-        assert_eq!(indexed_files, ["/project/a.py"]);
+        let indexed_files = project.files(&db);
+        assert_eq!(indexed_files.len(), 1);
+        assert!(indexed_files.contains(system_path_to_file(&db, &py_path)?));
 
         Ok(())
     }

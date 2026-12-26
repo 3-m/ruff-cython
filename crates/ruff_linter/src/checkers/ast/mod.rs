@@ -345,11 +345,11 @@ impl<'a> Checker<'a> {
 
     /// Returns `true` if this Cython module may declare names the model cannot see, so an
     /// unresolved reference is not necessarily undefined.
-    pub(crate) fn cython_declarations_may_be_incomplete(&self) -> bool {
+    fn cython_declarations_may_be_incomplete(&self) -> bool {
         self.source_type.is_cython() && self.semantic.cython_declarations_may_be_incomplete()
     }
 
-    pub(crate) fn cython_wildcard_imports_may_define_names(&self) -> bool {
+    fn cython_wildcard_imports_may_define_names(&self) -> bool {
         self.source_type.is_cython() && self.semantic.cython_wildcard_imports_may_define_names()
     }
 
@@ -1266,53 +1266,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                 }
 
                 for alias in names {
-                    // Given `import foo.bar`, `module` would be "foo", and `call_path` would be
-                    // `["foo", "bar"]`.
-                    let module = alias.name.split('.').next().unwrap();
-
-                    // Mark the top-level module as "seen" by the semantic model.
-                    self.semantic.add_module(module);
-
-                    let mut flags = BindingFlags::EXTERNAL;
-                    if self.lazy_import_context().is_none()
-                        && self.semantic.import_laziness(stmt, alias).is_lazy()
-                    {
-                        flags |= BindingFlags::LAZY;
-                    }
-
-                    if alias.asname.is_none() && alias.name.contains('.') {
-                        let qualified_name = QualifiedName::user_defined(&alias.name);
-                        self.add_binding(
-                            module,
-                            alias.identifier(),
-                            BindingKind::SubmoduleImport(SubmoduleImport {
-                                qualified_name: Box::new(qualified_name),
-                            }),
-                            flags,
-                        );
-                    } else {
-                        if alias.asname.is_some() {
-                            flags |= BindingFlags::ALIAS;
-                        }
-                        if alias
-                            .asname
-                            .as_ref()
-                            .is_some_and(|asname| asname.as_str() == alias.name.as_str())
-                        {
-                            flags |= BindingFlags::EXPLICIT_EXPORT;
-                        }
-
-                        let name = alias.asname.as_ref().unwrap_or(&alias.name);
-                        let qualified_name = QualifiedName::user_defined(&alias.name);
-                        self.add_binding(
-                            name,
-                            alias.identifier(),
-                            BindingKind::Import(Import {
-                                qualified_name: Box::new(qualified_name),
-                            }),
-                            flags,
-                        );
-                    }
+                    self.bind_import(alias, self.python_import_flags(stmt, alias));
                 }
             }
             Stmt::ImportFrom(ast::StmtImportFrom {
@@ -1360,39 +1314,11 @@ impl<'a> Visitor<'a> for Checker<'a> {
                                 is_cython: false,
                             });
                     } else {
-                        let mut flags = BindingFlags::EXTERNAL;
-                        if self.lazy_import_context().is_none()
-                            && self.semantic.import_laziness(stmt, alias).is_lazy()
-                        {
-                            flags |= BindingFlags::LAZY;
-                        }
-                        if alias.asname.is_some() {
-                            flags |= BindingFlags::ALIAS;
-                        }
-                        if alias
-                            .asname
-                            .as_ref()
-                            .is_some_and(|asname| asname.as_str() == alias.name.as_str())
-                        {
-                            flags |= BindingFlags::EXPLICIT_EXPORT;
-                        }
-
-                        // Given `from foo import bar`, `name` would be "bar" and `qualified_name` would
-                        // be "foo.bar". Given `from foo import bar as baz`, `name` would be "baz"
-                        // and `qualified_name` would be "foo.bar".
-                        let name = alias.asname.as_ref().unwrap_or(&alias.name);
-
-                        // Attempt to resolve any relative imports; but if we don't know the current
-                        // module path, or the relative import extends beyond the package root,
-                        // fallback to a literal representation (e.g., `[".", "foo"]`).
-                        let qualified_name = collect_import_from_member(level, module, &alias.name);
-                        self.add_binding(
-                            name,
-                            alias.identifier(),
-                            BindingKind::FromImport(FromImport {
-                                qualified_name: Box::new(qualified_name),
-                            }),
-                            flags,
+                        self.bind_from_import(
+                            alias,
+                            level,
+                            module,
+                            self.python_import_flags(stmt, alias),
                         );
                     }
                 }
@@ -2974,6 +2900,76 @@ impl<'a> Checker<'a> {
             }
         }
         self.visit_body(&clause.body);
+    }
+
+    fn python_import_flags(&self, stmt: &Stmt, alias: &ast::Alias) -> BindingFlags {
+        if self.lazy_import_context().is_none()
+            && self.semantic.import_laziness(stmt, alias).is_lazy()
+        {
+            BindingFlags::LAZY
+        } else {
+            BindingFlags::empty()
+        }
+    }
+
+    fn bind_import(&mut self, alias: &'a ast::Alias, flags: BindingFlags) {
+        // `import foo.bar` binds `foo`, but `import foo.bar as baz` binds `baz`.
+        let (module, submodule) = alias
+            .name
+            .split_once('.')
+            .map_or((alias.name.as_str(), false), |(root, _)| (root, true));
+        self.semantic.add_module(module);
+        let qualified_name = Box::new(QualifiedName::user_defined(&alias.name));
+        if submodule && alias.asname.is_none() {
+            self.add_binding(
+                module,
+                alias.identifier(),
+                BindingKind::SubmoduleImport(SubmoduleImport { qualified_name }),
+                flags | BindingFlags::EXTERNAL,
+            );
+        } else {
+            self.bind_import_alias(alias, BindingKind::Import(Import { qualified_name }), flags);
+        }
+    }
+
+    fn bind_from_import(
+        &mut self,
+        alias: &'a ast::Alias,
+        level: u32,
+        module: Option<&'a str>,
+        flags: BindingFlags,
+    ) {
+        let qualified_name = collect_import_from_member(level, module, &alias.name);
+        self.bind_import_alias(
+            alias,
+            BindingKind::FromImport(FromImport {
+                qualified_name: Box::new(qualified_name),
+            }),
+            flags,
+        );
+    }
+
+    fn bind_import_alias(
+        &mut self,
+        alias: &'a ast::Alias,
+        kind: BindingKind<'a>,
+        mut flags: BindingFlags,
+    ) {
+        let name = if let Some(asname) = &alias.asname {
+            flags |= BindingFlags::ALIAS;
+            if asname.as_str() == alias.name.as_str() {
+                flags |= BindingFlags::EXPLICIT_EXPORT;
+            }
+            asname
+        } else {
+            &alias.name
+        };
+        self.add_binding(
+            name,
+            alias.identifier(),
+            kind,
+            flags | BindingFlags::EXTERNAL,
+        );
     }
 
     /// Add a [`Binding`] to the current scope, bound to the given name.

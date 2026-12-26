@@ -65,6 +65,8 @@ enum Command {
     GenerateTyEnvVarsReference(generate_ty_env_vars_reference::Args),
     /// Generate CLI help.
     GenerateCliHelp(generate_cli_help::Args),
+    /// Generate the builtin names exposed by Cython's bundled wildcard imports.
+    GenerateCythonBuiltinCollisions(cython_corpus::builtin_collisions::Args),
     /// Generate Markdown docs.
     GenerateDocs(generate_docs::Args),
     /// Print the AST for a given Python file.
@@ -121,6 +123,9 @@ fn main() -> Result<ExitCode> {
         Command::GenerateTyOptions(args) => generate_ty_options::main(&args)?,
         Command::GenerateTyEnvVarsReference(args) => generate_ty_env_vars_reference::main(&args)?,
         Command::GenerateCliHelp(args) => generate_cli_help::main(&args)?,
+        Command::GenerateCythonBuiltinCollisions(args) => {
+            cython_corpus::builtin_collisions::main(&args)?;
+        }
         Command::GenerateDocs(args) => generate_docs::main(&args)?,
         Command::PrintAST(args) => print_ast::main(&args)?,
         Command::PrintCST(args) => print_cst::main(&args)?,

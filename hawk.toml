@@ -86,6 +86,22 @@ package = "ty_python_semantic"
 
 [[override]]
 lint = "hawk::unnecessary_public"
+crate = "ruff_python_parser"
+item = "LiteralCodePoints"
+kind = "reexport"
+level = "expect"
+reason = "downstream Cython type analysis distinguishes exact strings from surrogate code points"
+
+[[override]]
+lint = "hawk::unnecessary_public"
+crate = "ruff_python_parser"
+item = "string_literal_code_points"
+kind = "reexport"
+level = "expect"
+reason = "downstream Cython type analysis recovers surrogate escapes from parsed literals"
+
+[[override]]
+lint = "hawk::unnecessary_public"
 crate = "ruff_python_codegen"
 item = "generator::Generator::<'a>::unparse_suite"
 kind = "inherent_method"

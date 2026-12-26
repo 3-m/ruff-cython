@@ -1608,6 +1608,21 @@ pub fn in_nested_block<'a>(mut parents: impl Iterator<Item = &'a Stmt>) -> bool 
     })
 }
 
+/// Visits names bound by an assignment target in source order, including repeated names.
+/// Attribute and subscript targets don't bind the names used to evaluate them.
+pub fn visit_target_names<'a>(target: &'a Expr, visit: &mut impl FnMut(&'a ast::ExprName)) {
+    match target {
+        Expr::Name(name) => visit(name),
+        Expr::Starred(starred) => visit_target_names(&starred.value, visit),
+        Expr::Tuple(ast::ExprTuple { elts, .. }) | Expr::List(ast::ExprList { elts, .. }) => {
+            for element in elts {
+                visit_target_names(element, visit);
+            }
+        }
+        _ => {}
+    }
+}
+
 /// Check if a node represents an unpacking assignment.
 pub fn is_unpacking_assignment(parent: &Stmt, child: &Expr) -> bool {
     match parent {

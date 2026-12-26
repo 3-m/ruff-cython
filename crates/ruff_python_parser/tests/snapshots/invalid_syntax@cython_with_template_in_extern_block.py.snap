@@ -146,8 +146,6 @@ Module(
                                                                     default: None,
                                                                     pxd_default: Unspecified,
                                                                     none_check: Unspecified,
-                                                                    kw_only: false,
-                                                                    pos_only: false,
                                                                 },
                                                                 CParameter {
                                                                     range: 106..110,
@@ -200,8 +198,6 @@ Module(
                                                                     default: None,
                                                                     pxd_default: Unspecified,
                                                                     none_check: Unspecified,
-                                                                    kw_only: false,
-                                                                    pos_only: false,
                                                                 },
                                                             ],
                                                             has_varargs: false,

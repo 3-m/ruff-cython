@@ -24,16 +24,12 @@
 //! | `cdef:` block | none | **no** |
 //! | `with gil`/`nogil`, `with template[T]:` | none | **no** |
 
-use ruff_python_ast::helpers::collect_import_from_member;
-use ruff_python_ast::identifier::Identifier as _;
-use ruff_python_ast::name::QualifiedName;
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     self as ast, CDeclarator, CEnumScope, CExceptionKind, CPlusHandler, CType, Expr, Stmt,
 };
 use ruff_python_semantic::{
-    BindingFlags, BindingKind, FromImport, Globals, Import, ScopeKind, SemanticModel,
-    SemanticModelFlags, SubmoduleImport,
+    BindingFlags, BindingKind, Globals, ScopeKind, SemanticModel, SemanticModelFlags,
 };
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
@@ -270,46 +266,7 @@ impl<'a> Checker<'a> {
     /// or rewrite Python `import` statements, and a `cimport` is not interchangeable with one.
     fn visit_c_import(&mut self, c_import: &'a ast::StmtCImport) {
         for alias in &c_import.names {
-            let Some(module) = alias.name.split('.').next() else {
-                continue;
-            };
-            self.semantic.add_module(module);
-
-            let mut flags = BindingFlags::EXTERNAL | BindingFlags::CIMPORT;
-
-            if alias.asname.is_none() && alias.name.contains('.') {
-                let qualified_name = QualifiedName::user_defined(&alias.name);
-                self.add_binding(
-                    module,
-                    alias.identifier(),
-                    BindingKind::SubmoduleImport(SubmoduleImport {
-                        qualified_name: Box::new(qualified_name),
-                    }),
-                    flags,
-                );
-            } else {
-                if alias.asname.is_some() {
-                    flags |= BindingFlags::ALIAS;
-                }
-                if alias
-                    .asname
-                    .as_ref()
-                    .is_some_and(|asname| asname.as_str() == alias.name.as_str())
-                {
-                    flags |= BindingFlags::EXPLICIT_EXPORT;
-                }
-
-                let name = alias.asname.as_ref().unwrap_or(&alias.name);
-                let qualified_name = QualifiedName::user_defined(&alias.name);
-                self.add_binding(
-                    name,
-                    alias.identifier(),
-                    BindingKind::Import(Import {
-                        qualified_name: Box::new(qualified_name),
-                    }),
-                    flags,
-                );
-            }
+            self.bind_import(alias, BindingFlags::CIMPORT);
         }
     }
 
@@ -339,28 +296,7 @@ impl<'a> Checker<'a> {
                 continue;
             }
 
-            let mut flags = BindingFlags::EXTERNAL | BindingFlags::CIMPORT;
-            if alias.asname.is_some() {
-                flags |= BindingFlags::ALIAS;
-            }
-            if alias
-                .asname
-                .as_ref()
-                .is_some_and(|asname| asname.as_str() == alias.name.as_str())
-            {
-                flags |= BindingFlags::EXPLICIT_EXPORT;
-            }
-
-            let name = alias.asname.as_ref().unwrap_or(&alias.name);
-            let qualified_name = collect_import_from_member(*level, module, &alias.name);
-            self.add_binding(
-                name,
-                alias.identifier(),
-                BindingKind::FromImport(FromImport {
-                    qualified_name: Box::new(qualified_name),
-                }),
-                flags,
-            );
+            self.bind_from_import(alias, *level, module, BindingFlags::CIMPORT);
         }
     }
 
@@ -385,15 +321,15 @@ impl<'a> Checker<'a> {
             self.visit_decorator(decorator);
         }
 
-        let templates: Vec<&ast::ExprName> = payload
+        let mut templates = payload
             .declarators
             .iter()
             .flat_map(CDeclarator::template_parameters)
-            .collect();
-        let has_templates = !templates.is_empty();
+            .peekable();
+        let has_templates = templates.peek().is_some();
 
         if has_templates {
-            self.push_c_template_scope(&templates);
+            self.push_c_template_scope(templates);
         }
 
         if let Some(base_type) = &payload.base_type {
@@ -429,7 +365,7 @@ impl<'a> Checker<'a> {
     /// visible to the declaration and to nothing else. [`ScopeKind::Type`] is Ruff's existing
     /// scope for exactly that shape (a scope that holds type parameters, wraps a signature and
     /// is otherwise transparent to name resolution), so it is reused rather than duplicated.
-    fn push_c_template_scope(&mut self, templates: &[&'a ast::ExprName]) {
+    fn push_c_template_scope(&mut self, templates: impl Iterator<Item = &'a ast::ExprName>) {
         self.semantic.push_scope(ScopeKind::Type);
         for template in templates {
             self.add_binding(

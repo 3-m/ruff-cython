@@ -7,6 +7,14 @@ use ruff_python_semantic::SemanticModel;
 use ruff_python_semantic::analyze::cython::is_object_c_type;
 use ruff_text_size::{Ranged, TextRange};
 
+/// An assignment or C declaration immediately followed by a return of a name.
+pub(super) struct AssignmentReturn<'a> {
+    pub(super) assignment: &'a Stmt,
+    pub(super) returned: &'a ast::ExprName,
+    pub(super) return_stmt: &'a Stmt,
+    pub(super) enclosing_finally: Vec<TextRange>,
+}
+
 #[derive(Default)]
 pub(super) struct Stack<'data> {
     /// The `return` statements in the current function.
@@ -32,27 +40,17 @@ pub(super) struct Stack<'data> {
     pub(super) annotations: FxHashSet<&'data str>,
     /// Whether the current function is a generator.
     pub(super) is_generator: bool,
-    /// The `assignment`-to-`return` statement pairs in the current function, each paired with the
-    /// ranges of any enclosing `finally` suites that run after the `return`.
-    /// TODO(charlie): Remove the extra [`Stmt`] here, which is necessary to support statement
-    /// removal for the `return` statement.
-    pub(super) assignment_return: Vec<(
-        &'data ast::StmtAssign,
-        &'data ast::StmtReturn,
-        &'data Stmt,
-        Vec<TextRange>,
-    )>,
-    /// The `cdef` declaration-to-`return` statement pairs in the current function, each paired
-    /// with the ranges of any enclosing `finally` suites that run after the `return`.
-    pub(super) c_declaration_return: Vec<(
-        &'data ast::StmtCDecl,
-        &'data ast::StmtReturn,
-        &'data Stmt,
-        Vec<TextRange>,
-    )>,
+    pub(super) assignment_returns: Vec<AssignmentReturn<'data>>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ReturnAnalysis {
+    FunctionBody,
+    UnnecessaryAssign,
 }
 
 pub(super) struct ReturnVisitor<'semantic, 'data> {
+    analysis: ReturnAnalysis,
     /// The semantic model of the current file.
     semantic: &'semantic SemanticModel<'data>,
     /// Whether the file is a Cython source file, where an annotation also sets a C type.
@@ -61,33 +59,38 @@ pub(super) struct ReturnVisitor<'semantic, 'data> {
     pub(super) stack: Stack<'data>,
     /// The preceding sibling of the current node.
     sibling: Option<&'data Stmt>,
-    /// The parent nodes of the current node.
-    parents: Vec<&'data Stmt>,
+    /// Enclosing `finally` suites that can observe a returned binding.
+    finally_suites: Vec<TextRange>,
 }
 
 impl<'semantic, 'data> ReturnVisitor<'semantic, 'data> {
-    pub(super) fn new(semantic: &'semantic SemanticModel<'data>, is_cython: bool) -> Self {
+    pub(super) fn new(
+        semantic: &'semantic SemanticModel<'data>,
+        is_cython: bool,
+        analysis: ReturnAnalysis,
+    ) -> Self {
         Self {
+            analysis,
             semantic,
             is_cython,
             stack: Stack::default(),
             sibling: None,
-            parents: Vec::new(),
+            finally_suites: Vec::new(),
         }
     }
 
-    /// Return the enclosing `finally` suites that run after this `return`.
-    fn enclosing_finally(&self, stmt_return: &ast::StmtReturn) -> Vec<TextRange> {
-        self.parents
-            .iter()
-            .filter_map(|parent| parent.as_try_stmt())
-            .filter_map(|stmt_try| {
-                let first = stmt_try.finalbody.first()?;
-                let last = stmt_try.finalbody.last()?;
-                Some(TextRange::new(first.start(), last.end()))
-            })
-            .filter(|finally_range| !finally_range.contains_range(stmt_return.range()))
-            .collect()
+    fn preceding_assignment(&self) -> Option<&'data Stmt> {
+        match self.sibling? {
+            stmt @ (Stmt::Assign(_) | Stmt::CDecl(_)) => Some(stmt),
+            // `with open(...) as f: x = f.read()` can be followed by `return x`.
+            Stmt::With(with)
+                if let Some(last @ Stmt::Assign(_)) = with.body.last()
+                    && !has_conditional_body(with, self.semantic) =>
+            {
+                Some(last)
+            }
+            _ => None,
+        }
     }
 }
 
@@ -97,11 +100,9 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
             Stmt::ClassDef(ast::StmtClassDef { decorator_list, .. }) => {
                 // Visit the decorators, etc.
                 self.sibling = Some(stmt);
-                self.parents.push(stmt);
                 for decorator in decorator_list {
                     visitor::walk_decorator(self, decorator);
                 }
-                self.parents.pop();
 
                 // But don't recurse into the body.
                 return;
@@ -114,7 +115,6 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
             }) => {
                 // Visit the decorators, etc.
                 self.sibling = Some(stmt);
-                self.parents.push(stmt);
                 for decorator in decorator_list {
                     visitor::walk_decorator(self, decorator);
                 }
@@ -122,7 +122,6 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
                     visitor::walk_expr(self, returns);
                 }
                 visitor::walk_parameters(self, parameters);
-                self.parents.pop();
 
                 // But don't recurse into the body.
                 return;
@@ -130,7 +129,6 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
             Stmt::CFunctionDef(ast::StmtCFunctionDef { payload, .. }) => {
                 // Visit the decorators, return type and declarator.
                 self.sibling = Some(stmt);
-                self.parents.push(stmt);
                 for decorator in &payload.decorator_list {
                     visitor::walk_decorator(self, decorator);
                 }
@@ -138,7 +136,6 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
                     visitor::walk_c_type(self, return_type);
                 }
                 visitor::walk_c_declarator(self, &payload.declarator);
-                self.parents.pop();
 
                 // But don't recurse into the body.
                 return;
@@ -152,7 +149,7 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
                 names,
                 range: _,
                 node_index: _,
-            }) => {
+            }) if self.analysis == ReturnAnalysis::UnnecessaryAssign => {
                 self.stack
                     .non_locals
                     .extend(names.iter().map(Identifier::as_str));
@@ -162,7 +159,8 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
             // In a Cython source file, an annotation with an initializer, as in `x: float = 0`,
             // also sets the C type, so a later `x = v` converts the value just like `cdef double x`.
             Stmt::AnnAssign(ast::StmtAnnAssign { target, value, .. })
-                if value.is_none() || self.is_cython =>
+                if self.analysis == ReturnAnalysis::UnnecessaryAssign
+                    && (value.is_none() || self.is_cython) =>
             {
                 if let Expr::Name(name) = target.as_ref() {
                     self.stack.annotations.insert(name.id.as_str());
@@ -173,7 +171,8 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
             // Like an annotation, a C type converts (or checks) the value assigned to the
             // variable, so `x = v; return x` can't become `return v`.
             Stmt::CDecl(ast::StmtCDecl { payload, .. })
-                if !payload.base_type.as_deref().is_none_or(is_object_c_type) =>
+                if self.analysis == ReturnAnalysis::UnnecessaryAssign
+                    && !payload.base_type.as_deref().is_none_or(is_object_c_type) =>
             {
                 self.stack.annotations.extend(
                     payload
@@ -183,67 +182,30 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
                 );
             }
             Stmt::Return(stmt_return) => {
-                // If the `return` statement is preceded by an `assignment` statement, then the
-                // `assignment` statement may be redundant.
-                if let Some(sibling) = self.sibling {
-                    match sibling {
-                        // Example:
-                        // ```python
-                        // def foo():
-                        //     x = 1
-                        //     return x
-                        // ```
-                        Stmt::Assign(stmt_assign) => {
-                            let enclosing_finally = self.enclosing_finally(stmt_return);
-                            self.stack.assignment_return.push((
-                                stmt_assign,
-                                stmt_return,
-                                stmt,
-                                enclosing_finally,
-                            ));
-                        }
-                        Stmt::CDecl(stmt_c_decl) => {
-                            let enclosing_finally = self.enclosing_finally(stmt_return);
-                            self.stack.c_declaration_return.push((
-                                stmt_c_decl,
-                                stmt_return,
-                                stmt,
-                                enclosing_finally,
-                            ));
-                        }
-                        // Example:
-                        // ```python
-                        // def foo():
-                        //     with open("foo.txt", "r") as f:
-                        //         x = f.read()
-                        //     return x
-                        // ```
-                        Stmt::With(with) => {
-                            if let Some(stmt_assign) =
-                                with.body.last().and_then(Stmt::as_assign_stmt)
-                            {
-                                if !has_conditional_body(with, self.semantic) {
-                                    let enclosing_finally = self.enclosing_finally(stmt_return);
-                                    self.stack.assignment_return.push((
-                                        stmt_assign,
-                                        stmt_return,
-                                        stmt,
-                                        enclosing_finally,
-                                    ));
-                                }
-                            }
-                        }
-                        _ => {}
-                    }
+                if self.analysis == ReturnAnalysis::FunctionBody {
+                    self.stack.returns.push(stmt_return);
+                } else if let Some(returned) =
+                    stmt_return.value.as_deref().and_then(Expr::as_name_expr)
+                    && let Some(assignment) = self.preceding_assignment()
+                {
+                    self.stack.assignment_returns.push(AssignmentReturn {
+                        assignment,
+                        returned,
+                        return_stmt: stmt,
+                        enclosing_finally: self
+                            .finally_suites
+                            .iter()
+                            .copied()
+                            .filter(|suite| !suite.contains_range(stmt_return.range()))
+                            .collect(),
+                    });
                 }
-
-                self.stack.returns.push(stmt_return);
             }
             Stmt::If(ast::StmtIf {
                 body,
                 elif_else_clauses,
                 ..
-            }) => {
+            }) if self.analysis == ReturnAnalysis::FunctionBody => {
                 if let Some(first) = elif_else_clauses.first() {
                     self.stack.elifs_elses.push((body, first));
                 }
@@ -252,9 +214,18 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
         }
 
         self.sibling = Some(stmt);
-        self.parents.push(stmt);
-        visitor::walk_stmt(self, stmt);
-        self.parents.pop();
+        if self.analysis == ReturnAnalysis::UnnecessaryAssign
+            && let Stmt::Try(try_stmt) = stmt
+            && let Some(first) = try_stmt.finalbody.first()
+            && let Some(last) = try_stmt.finalbody.last()
+        {
+            self.finally_suites
+                .push(TextRange::new(first.start(), last.end()));
+            visitor::walk_stmt(self, stmt);
+            self.finally_suites.pop();
+        } else {
+            visitor::walk_stmt(self, stmt);
+        }
     }
 
     fn visit_expr(&mut self, expr: &'a Expr) {

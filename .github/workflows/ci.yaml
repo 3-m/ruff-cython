@@ -470,7 +470,7 @@ jobs:
     runs-on: ${{ github.repository == 'astral-sh/ruff' && 'depot-ubuntu-22.04-16' || 'ubuntu-latest' }}
     needs: determine_changes
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-test') && (needs.determine_changes.outputs.code == 'true' || github.ref == 'refs/heads/main') }}
-    timeout-minutes: 20
+    timeout-minutes: ${{ github.repository == 'astral-sh/ruff' && 20 || 40 }}
     env:
       # Line-tables-only debug info: faster builds, backtraces still work.
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
@@ -572,7 +572,7 @@ jobs:
     runs-on: ${{ matrix.platform }}
     needs: determine_changes
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-test') && (needs.determine_changes.outputs.code == 'true' || github.ref == 'refs/heads/main') }}
-    timeout-minutes: 20
+    timeout-minutes: ${{ github.repository == 'astral-sh/ruff' && 20 || 40 }}
     env:
       # Line-tables-only debug info: faster builds, backtraces still work.
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
@@ -716,16 +716,17 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Check corpus and compiler preservation
         run: |
+          cargo dev generate-cython-builtin-collisions .corpus/cython --mode check
           CYTHON_SOURCE_ROOT="$PWD/.corpus/cython" cargo test -p ruff_dev pinned_compiler -- --ignored
           cargo dev cython-corpus .corpus/cython \
             --baseline crates/ruff_dev/src/cython_corpus/baseline.json \
-            --validation-output target/cython-corpus
+            --validation-output "$RUNNER_TEMP/cython-corpus"
       - name: Upload compiler evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cython-corpus
-          path: target/cython-corpus
+          path: ${{ runner.temp }}/cython-corpus
           if-no-files-found: error
 
   fuzz-parser:

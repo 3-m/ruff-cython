@@ -6,7 +6,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
 use lsp_types::{ClientCapabilities, FileEvent, NotebookDocumentCellChanges, Uri};
-use ruff_linter::cython_companion::{CompanionSource, CythonIncluderMap, DISK_COMPANION_SOURCE};
+use ruff_linter::cython_companion::{
+    CompanionSource, CythonIncluderMap, DISK_COMPANION_SOURCE, companion_path_key,
+};
 use ruff_python_ast::SourceType;
 use settings::ClientSettings;
 
@@ -146,7 +148,7 @@ impl Session {
         self.take_snapshot_with_context(uri, None)
     }
 
-    pub(crate) fn cython_companion_context(&self) -> Arc<CythonCompanionContext> {
+    fn cython_companion_context(&self) -> Arc<CythonCompanionContext> {
         let open_text_documents = self
             .index
             .text_documents()
@@ -363,21 +365,6 @@ impl CompanionSource for DocumentSnapshot {
     }
 }
 
-fn companion_path_key(path: &Path) -> PathBuf {
-    path.canonicalize()
-        .unwrap_or_else(|_| companion_candidate_key(path))
-}
-
-fn companion_candidate_key(path: &Path) -> PathBuf {
-    if let Some(file_name) = path.file_name()
-        && let Some(parent) = path.parent().and_then(|parent| parent.canonicalize().ok())
-    {
-        parent.join(file_name)
-    } else {
-        path.to_path_buf()
-    }
-}
-
 impl DocumentSnapshot {
     pub(crate) fn format_backend(&self) -> FormatBackend {
         let backend = self.client_settings.editor_settings().format_backend();
@@ -428,13 +415,13 @@ impl DocumentSnapshot {
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
     use std::sync::Arc;
 
     use anyhow::{Context, Result};
     use lsp_types::Uri;
     use ruff_linter::cython_companion::CompanionSource;
     use serde_json::json;
+    use tempfile::TempDir;
     use test_case::test_case;
 
     use super::index::Index;
@@ -474,6 +461,15 @@ mod tests {
         Ok(())
     }
 
+    fn cython_document_uris(directory: &TempDir, parent_name: &str) -> Result<(Uri, Uri)> {
+        let uri = |name: &str| {
+            Uri::from_file_path(directory.path().join(name))
+                .ok()
+                .context("invalid file URI")
+        };
+        Ok((uri(parent_name)?, uri("child.pxi")?))
+    }
+
     #[test_case("parent.pyx")]
     #[test_case("parent.custom")]
     fn diagnostic_batch_snapshots_share_cython_companion_context(parent_name: &str) -> Result<()> {
@@ -494,8 +490,9 @@ mod tests {
             shutdown_requested: false,
             cython_dependencies: super::cython::CythonDependencies::default(),
         };
-        let parent_uri: Uri = format!("file:///workspace/{parent_name}").parse()?;
-        let child_uri: Uri = "file:///workspace/child.pxi".parse()?;
+        let directory = TempDir::new()?;
+        let (parent_uri, child_uri) = cython_document_uris(&directory, parent_name)?;
+        let child_path = directory.path().canonicalize()?.join("child.pxi");
         session.open_text_document(
             parent_uri.clone(),
             TextDocument::new("include \"child.pxi\"\n".to_string(), 1),
@@ -536,15 +533,11 @@ mod tests {
         assert!(Arc::ptr_eq(parent_context, child_context));
         assert!(parent_context.includers.get().is_none());
         // Reading a dirty buffer does not need to discover include relationships.
-        assert!(
-            child
-                .read(Path::new("/workspace/child.pxi"))?
-                .contains("captured")
-        );
+        assert!(child.read(&child_path)?.contains("captured"));
         assert!(parent_context.includers.get().is_none());
         assert!(
             child
-                .includer_names(Path::new("/workspace/child.pxi"))
+                .includer_names(&child_path)
                 .iter()
                 .any(|name| name == "captured")
         );
@@ -552,7 +545,7 @@ mod tests {
             .includers
             .get()
             .context("lint builds the map")?;
-        parent.includer_dependencies(Path::new("/workspace/child.pxi"));
+        parent.includer_dependencies(&child_path);
         assert!(std::ptr::eq(
             initialized,
             child_context.includers.get().context("shared map")?
@@ -560,7 +553,7 @@ mod tests {
         assert!(
             parent_context
                 .includers()
-                .includer_names(Path::new("/workspace/child.pxi"))
+                .includer_names(&child_path)
                 .iter()
                 .any(|name| name == "captured")
         );
@@ -573,9 +566,7 @@ mod tests {
         session.close_document(&session.key_from_uri(child_uri.clone()))?;
         let (closed_context, _) =
             session.update_cython_dependencies(&client, std::slice::from_ref(&child_uri), None)?;
-        let closed_names = closed_context
-            .includers()
-            .includer_names(Path::new("/workspace/child.pxi"));
+        let closed_names = closed_context.includers().includer_names(&child_path);
         assert!(!closed_names.iter().any(|name| name == "captured"));
 
         session.open_text_document(
@@ -584,16 +575,14 @@ mod tests {
         );
         let (refreshed_context, _) =
             session.update_cython_dependencies(&client, std::slice::from_ref(&child_uri), None)?;
-        let refreshed_names = refreshed_context
-            .includers()
-            .includer_names(Path::new("/workspace/child.pxi"));
+        let refreshed_names = refreshed_context.includers().includer_names(&child_path);
         assert!(!Arc::ptr_eq(parent_context, &refreshed_context));
         assert!(refreshed_names.iter().any(|name| name == "refreshed"));
         assert!(!refreshed_names.iter().any(|name| name == "captured"));
         assert!(
             parent_context
                 .includers()
-                .includer_names(Path::new("/workspace/child.pxi"))
+                .includer_names(&child_path)
                 .iter()
                 .any(|name| name == "captured")
         );
@@ -619,8 +608,8 @@ mod tests {
             shutdown_requested: false,
             cython_dependencies: super::cython::CythonDependencies::default(),
         };
-        let parent_uri: Uri = "file:///workspace/parent.pyx".parse()?;
-        let child_uri: Uri = "file:///workspace/child.pxi".parse()?;
+        let directory = TempDir::new()?;
+        let (parent_uri, child_uri) = cython_document_uris(&directory, "parent.pyx")?;
         session.open_text_document(
             parent_uri.clone(),
             TextDocument::new("include \"child.pxi\"\n".to_string(), 1),

@@ -51,9 +51,8 @@ const CALLING_CONVENTION_WORDS: &[&str] = &["__stdcall", "__cdecl", "__fastcall"
 
 /// The tokens that end a C parameter list.
 ///
-/// `*`, `**` and `/` are Python's parameter markers, which a C signature cannot use but the
-/// Python-visible half of a `cpdef` signature can, so they are left for the caller. `:` and
-/// `Newline` guard against running off the end of a malformed signature.
+/// `...` introduces C varargs. Python's parameter markers `*`, `**` and `/` cannot start
+/// a C parameter. `:` and `Newline` guard against running off the end of a malformed signature.
 const PARAMETER_LIST_END: TokenSet = TokenSet::new([
     TokenKind::Star,
     TokenKind::DoubleStar,
@@ -1493,11 +1492,7 @@ impl Parser<'_> {
         })
     }
 
-    /// Parses a comma-separated list of C parameters, stopping before the closing `)` or before
-    /// any of Python's parameter markers.
-    ///
-    /// The markers `*`, `**` and `/` are left for the caller, because a C signature cannot use
-    /// them but the Python-visible half of a `cpdef` signature can.
+    /// Parses the C parameters, leaving the optional `...` and closing `)` to the caller.
     fn parse_c_parameters(&mut self) -> Vec<CParameter> {
         let mut parameters = Vec::new();
 
@@ -1585,8 +1580,6 @@ impl Parser<'_> {
             default,
             pxd_default,
             none_check,
-            kw_only: false,
-            pos_only: false,
         }
     }
 

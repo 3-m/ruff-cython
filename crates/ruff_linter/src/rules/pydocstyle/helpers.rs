@@ -66,7 +66,7 @@ pub(crate) fn should_ignore_definition(
     should_ignore_decorators(decorator_list, settings, semantic)
 }
 
-pub(crate) fn should_ignore_decorators(
+fn should_ignore_decorators(
     decorator_list: &[Decorator],
     settings: &Settings,
     semantic: &SemanticModel,

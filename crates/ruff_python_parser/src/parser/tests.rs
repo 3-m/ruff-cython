@@ -1070,6 +1070,25 @@ fn cython_as_is_an_identifier() {
 }
 
 #[test]
+fn cython_declarator_wrappers_preserve_the_name_and_function() {
+    let declaration = parse_cython_decl("cdef int *value = NULL, (*callback)(int) noexcept nogil");
+    let value = &declaration.payload.declarators[0];
+    let callback = &declaration.payload.declarators[1];
+    assert!(
+        value
+            .name_declarator()
+            .is_some_and(|name| name.default.is_some())
+    );
+    assert!(value.function().is_none());
+    assert_eq!(
+        callback.name().map(ast::Identifier::as_str),
+        Some("callback")
+    );
+    assert!(callback.function().is_some_and(|function| function.nogil));
+    assert!(callback.exception_spec().is_some());
+}
+
+#[test]
 fn cython_declarators_distinguish_functions_from_function_pointers() {
     let is_function_declaration = |source| {
         let declaration = parse_cython_decl(source);

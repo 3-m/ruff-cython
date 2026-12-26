@@ -587,10 +587,6 @@ const LEGACY_BUILTIN_NAMES: &[&str] = &[
     "xrange",
 ];
 
-/// Packages of declarations bundled with Cython, which a `cimport` resolves against
-/// `Cython/Includes/` rather than the Python import path.
-const CIMPORT_ROOTS: &[&str] = &["cpython", "cython", "libc", "libcpp", "numpy", "posix"];
-
 /// Returns `true` if `name` resolves in a Cython source without a declaration.
 ///
 /// `NULL` and `sizeof` are absent because Cython's parser handles them, and `address`, `typeof`
@@ -613,14 +609,9 @@ pub fn is_cython_c_type(name: &str) -> bool {
         || BUILTIN_STRUCT_NAMES.contains(&name)
 }
 
-/// Returns `true` if `name` is the root of a package of declarations bundled with Cython.
-pub fn is_cython_cimport_root(name: &str) -> bool {
-    CIMPORT_ROOTS.contains(&name)
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{is_cython_builtin, is_cython_cimport_root};
+    use super::is_cython_builtin;
 
     #[test]
     fn c_type_names_are_builtins() {
@@ -657,16 +648,5 @@ mod tests {
         assert!(is_cython_builtin("Py_buffer"));
         assert!(is_cython_builtin("Py_complex"));
         assert!(is_cython_builtin("frozendict"));
-    }
-
-    #[test]
-    fn cimport_roots_are_recognized() {
-        assert!(is_cython_cimport_root("libc"));
-        assert!(is_cython_cimport_root("libcpp"));
-        assert!(is_cython_cimport_root("cpython"));
-        assert!(is_cython_cimport_root("posix"));
-        assert!(is_cython_cimport_root("numpy"));
-        assert!(is_cython_cimport_root("cython"));
-        assert!(!is_cython_cimport_root("collections"));
     }
 }

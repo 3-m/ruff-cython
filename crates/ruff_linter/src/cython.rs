@@ -1,10 +1,12 @@
 //! Analysis that is specific to Cython sources and shared between rule families.
 
+use std::path::Path;
+
 use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::source_order::{self, SourceOrderVisitor, TraversalSignal};
 use ruff_python_ast::{
-    Alias, AnyNodeRef, CDeclarator, CDefKind, CExceptionSpec, CParameter, ExprCAddressOf,
-    ExprCCast, Identifier, ModModule, Parameter, Stmt, StmtCFunctionDef,
+    Alias, AnyNodeRef, CDefKind, CExceptionSpec, CParameter, ExprCAddressOf, ExprCCast, Identifier,
+    ModModule, Parameter, PySourceType, Stmt, StmtCFunctionDef,
 };
 use ruff_text_size::{Ranged, TextRange};
 
@@ -46,6 +48,21 @@ impl CythonSupport {
     }
 }
 
+/// Returns the directory of a `.pyx` or `.pxd` file if it has a Cython package marker.
+pub(crate) fn cython_package_path(path: &Path) -> Option<&Path> {
+    if !matches!(
+        PySourceType::try_from_path(path),
+        Some(PySourceType::Cython | PySourceType::CythonDefinition)
+    ) {
+        return None;
+    }
+    let directory = path.parent()?;
+    ["__init__.pyx", "__init__.pxd"]
+        .iter()
+        .any(|initializer| directory.join(initializer).is_file())
+        .then_some(directory)
+}
+
 /// Returns whether a top-level Cython statement only declares names or types.
 ///
 /// These declarations are processed before module execution, so an import can follow them
@@ -56,7 +73,13 @@ pub(crate) fn is_non_executable_declaration(stmt: &Stmt) -> bool {
             .payload
             .declarators
             .iter()
-            .all(|declarator| !declarator_has_default(declarator)),
+            // Parameter defaults are part of the signature, not module execution.
+            .all(|declarator| {
+                declarator
+                    .name_declarator()
+                    .is_none_or(|leaf| leaf.default.is_none())
+                    || declarator.function().is_some()
+            }),
         Stmt::CDefBlock(block) => block.body.iter().all(is_non_executable_declaration),
         Stmt::CExtern(_)
         | Stmt::CTypedef(_)
@@ -66,20 +89,6 @@ pub(crate) fn is_non_executable_declaration(stmt: &Stmt) -> bool {
         Stmt::CEnum(enum_stmt) => !enum_stmt.payload.create_wrapper,
         Stmt::CClassDef(class_def) => class_def.body.is_empty(),
         _ => false,
-    }
-}
-
-fn declarator_has_default(declarator: &CDeclarator) -> bool {
-    match declarator {
-        CDeclarator::Name(name) => name.default.is_some(),
-        CDeclarator::Operator(_) => false,
-        CDeclarator::Pointer(pointer) => declarator_has_default(&pointer.base),
-        CDeclarator::Qualified(qualified) => declarator_has_default(&qualified.base),
-        CDeclarator::Reference(reference) => declarator_has_default(&reference.base),
-        CDeclarator::Array(array) => declarator_has_default(&array.base),
-        // Defaults on C function parameters are part of the declaration, not module execution.
-        CDeclarator::Function(_) => false,
-        CDeclarator::Grouped(grouped) => declarator_has_default(&grouped.inner),
     }
 }
 

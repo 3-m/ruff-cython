@@ -74,12 +74,12 @@ impl<'a> Scope<'a> {
     }
 
     /// Mark this scope as a Cython method container whose methods may override a vtable slot.
-    pub fn set_cython_vtable_override_candidate(&mut self) {
+    pub(crate) fn set_cython_vtable_override_candidate(&mut self) {
         self.cython_vtable_override_candidate = true;
     }
 
     /// Returns whether this scope may contain Cython vtable overrides.
-    pub fn is_cython_vtable_override_candidate(&self) -> bool {
+    pub(crate) fn is_cython_vtable_override_candidate(&self) -> bool {
         self.cython_vtable_override_candidate
     }
 
@@ -156,11 +156,11 @@ impl<'a> Scope<'a> {
     }
 
     /// Returns `true` if this scope contains a Cython wildcard import.
-    pub fn uses_cython_star_imports(&self) -> bool {
+    pub(crate) fn uses_cython_star_imports(&self) -> bool {
         self.star_imports.iter().any(|import| import.is_cython)
     }
 
-    pub fn cython_star_imports(&self) -> impl Iterator<Item = &StarImport<'a>> {
+    pub(crate) fn cython_star_imports(&self) -> impl Iterator<Item = &StarImport<'a>> {
         self.star_imports.iter().filter(|import| import.is_cython)
     }
 

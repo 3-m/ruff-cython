@@ -1,12 +1,7 @@
 use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{self as ast, identifier::Identifier};
-use ruff_python_semantic::analyze::function_type::is_subject_to_liskov_substitution_principle;
-use ruff_python_semantic::analyze::{function_type, visibility};
-use ruff_text_size::TextRange;
 
 use crate::Violation;
-use crate::checkers::ast::Checker;
 use crate::codes::Category;
 
 /// ## What it does
@@ -64,8 +59,8 @@ use crate::codes::Category;
     cython = CythonSupport::Supported
 )]
 pub(crate) struct TooManyPositionalParameters {
-    c_pos: usize,
-    max_pos: usize,
+    pub(super) c_pos: usize,
+    pub(super) max_pos: usize,
 }
 
 impl Violation for TooManyPositionalParameters {
@@ -73,135 +68,5 @@ impl Violation for TooManyPositionalParameters {
     fn message(&self) -> String {
         let TooManyPositionalParameters { c_pos, max_pos } = self;
         format!("Too many positional parameters ({c_pos} > {max_pos})")
-    }
-}
-
-/// PLR0917
-pub(crate) fn too_many_positional_parameters(
-    checker: &Checker,
-    function_def: &ast::StmtFunctionDef,
-) {
-    // Count the number of positional arguments.
-    let num_positional_args = function_def
-        .parameters
-        .iter_positionals()
-        .filter(|param| !checker.settings().dummy_variable_rgx.is_match(param.name()))
-        .count();
-
-    check_positional_arguments(
-        checker,
-        &function_def.name,
-        &function_def.decorator_list,
-        num_positional_args,
-        function_def.identifier(),
-    );
-}
-
-/// PLR0917, for a Cython `cdef` or `cpdef` function.
-pub(crate) fn c_too_many_positional_arguments(
-    checker: &Checker,
-    function_def: &ast::StmtCFunctionDef,
-) {
-    if function_type::is_cython_vtable_override_candidate(checker.semantic().current_scope()) {
-        return;
-    }
-
-    let Some(name) = function_def.payload.declarator.name() else {
-        return;
-    };
-
-    // Count the number of positional arguments.
-    let num_positional_args = function_def
-        .payload
-        .declarator
-        .parameters()
-        .unwrap_or_default()
-        .iter()
-        .filter(|param| !param.kw_only)
-        .filter(|param| {
-            param.name().is_none_or(|param_name| {
-                !checker.settings().dummy_variable_rgx.is_match(param_name)
-            })
-        })
-        .count();
-
-    check_positional_arguments(
-        checker,
-        name,
-        &function_def.payload.decorator_list,
-        num_positional_args,
-        function_def.identifier(),
-    );
-}
-
-fn check_positional_arguments(
-    checker: &Checker,
-    name: &str,
-    decorator_list: &[ast::Decorator],
-    num_positional_args: usize,
-    range: TextRange,
-) {
-    // https://github.com/astral-sh/ruff/issues/14535
-    if checker.source_type.is_stub() {
-        return;
-    }
-    let semantic = checker.semantic();
-
-    if num_positional_args <= checker.settings().pylint.max_positional_args {
-        return;
-    }
-
-    // Allow excessive arguments in `@override` or `@overload` methods, since they're required
-    // to adhere to the parent signature.
-    if visibility::is_override(decorator_list, semantic)
-        || visibility::is_overload(decorator_list, semantic)
-    {
-        return;
-    }
-
-    // Check if the function is a method or class method.
-    let num_positional_args = if matches!(
-        function_type::classify(
-            name,
-            decorator_list,
-            semantic.current_scope(),
-            semantic,
-            &checker.settings().pep8_naming.classmethod_decorators,
-            &checker.settings().pep8_naming.staticmethod_decorators,
-        ),
-        function_type::FunctionType::Method
-            | function_type::FunctionType::ClassMethod
-            | function_type::FunctionType::NewMethod
-    ) {
-        // If so, we need to subtract one from the number of positional arguments, since the first
-        // argument is always `self` or `cls`.
-        num_positional_args.saturating_sub(1)
-    } else {
-        num_positional_args
-    };
-
-    if num_positional_args <= checker.settings().pylint.max_positional_args {
-        return;
-    }
-
-    let mut diagnostic = checker.report_diagnostic(
-        TooManyPositionalParameters {
-            c_pos: num_positional_args,
-            max_pos: checker.settings().pylint.max_positional_args,
-        },
-        range,
-    );
-    if is_subject_to_liskov_substitution_principle(
-        name,
-        decorator_list,
-        semantic.current_scope(),
-        semantic,
-        &checker.settings().pep8_naming.classmethod_decorators,
-        &checker.settings().pep8_naming.staticmethod_decorators,
-    ) {
-        diagnostic.help(
-            "Consider adding `@typing.override` if changing the function signature \
-            would violate the Liskov Substitution Principle",
-        );
     }
 }

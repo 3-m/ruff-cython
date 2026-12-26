@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -7,9 +8,10 @@ use lsp_types::{
     RegistrationParams, RegistrationRequest, Unregistration, UnregistrationParams,
     UnregistrationRequest, Uri,
 };
+use ruff_linter::cython_companion::{companion_candidate_key, companion_path_key};
 use ruff_python_ast::SourceType;
 
-use super::{Client, CythonCompanionContext, Session, companion_candidate_key, companion_path_key};
+use super::{Client, CythonCompanionContext, Session};
 
 #[derive(Default)]
 pub(super) struct CythonDependencies {
@@ -163,13 +165,24 @@ fn dependency_keys(path: &Path) -> [PathBuf; 2] {
     [companion_candidate_key(path), companion_path_key(path)]
 }
 
+fn watcher_path(path: &Path) -> Cow<'_, str> {
+    let path = dunce::simplified(path).to_string_lossy();
+    // `dunce` can strip a drive prefix by borrowing a suffix, but UNC needs two leading slashes.
+    if cfg!(windows)
+        && let Some(share) = path.strip_prefix(r"\\?\UNC\")
+    {
+        return Cow::Owned(format!(r"\\{share}"));
+    }
+    path
+}
+
 fn watcher_id(path: &Path) -> String {
-    format!("ruff-cython-{}", dunce::simplified(path).display())
+    format!("ruff-cython-{}", watcher_path(path))
 }
 
 fn dependency_glob(path: &Path) -> String {
     let mut pattern = String::new();
-    for character in dunce::simplified(path).to_string_lossy().chars() {
+    for character in watcher_path(path).chars() {
         match character {
             '*' | '?' | '[' | ']' | '{' | '}' => {
                 pattern.push('[');

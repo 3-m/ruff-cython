@@ -241,11 +241,10 @@ pub(crate) fn statement(stmt: &Stmt, checker: &mut Checker) {
             if checker.is_rule_enabled(Rule::PropertyWithParameters) {
                 pylint::rules::property_with_parameters(checker, stmt, decorator_list, parameters);
             }
-            if checker.is_rule_enabled(Rule::TooManyParameters) {
+            if checker
+                .any_rule_enabled(&[Rule::TooManyParameters, Rule::TooManyPositionalParameters])
+            {
                 pylint::rules::too_many_parameters(checker, function_def);
-            }
-            if checker.is_rule_enabled(Rule::TooManyPositionalParameters) {
-                pylint::rules::too_many_positional_parameters(checker, function_def);
             }
             if checker.is_rule_enabled(Rule::TooManyReturnStatements) {
                 pylint::rules::too_many_return_statements(
@@ -1841,11 +1840,10 @@ pub(crate) fn statement(stmt: &Stmt, checker: &mut Checker) {
                     checker.settings().mccabe.max_complexity,
                 );
             }
-            if checker.is_rule_enabled(Rule::TooManyParameters) {
+            if checker
+                .any_rule_enabled(&[Rule::TooManyParameters, Rule::TooManyPositionalParameters])
+            {
                 pylint::rules::c_too_many_parameters(checker, c_function_def);
-            }
-            if checker.is_rule_enabled(Rule::TooManyPositionalParameters) {
-                pylint::rules::c_too_many_positional_arguments(checker, c_function_def);
             }
             if checker.is_rule_enabled(Rule::TooManyReturnStatements) {
                 pylint::rules::too_many_return_statements(

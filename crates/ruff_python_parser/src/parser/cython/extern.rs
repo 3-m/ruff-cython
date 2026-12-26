@@ -4,7 +4,7 @@
 use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::{
     self as ast, AtomicNodeIndex, CDefKind, CEnumItem, CEnumScope, CStructKind, CTemplateParam,
-    CTypeId, CVisibility, Decorator, Expr, Stmt, StringLiteral,
+    CTypeId, CVisibility, Decorator, Expr, Stmt,
 };
 use ruff_text_size::{TextRange, TextSize};
 use thin_vec::ThinVec;
@@ -234,12 +234,16 @@ impl Parser<'_> {
         let include_file = if self.eat(TokenKind::Star) {
             None
         } else {
-            Some(Box::new(self.parse_c_header_name()?))
+            Some(Box::new(self.parse_c_extern_literal()?))
         };
 
         let namespace = if self.at_cython_keyword("namespace") {
             self.bump(TokenKind::Identifier);
-            Some(Box::new(self.parse_c_string_literal()?))
+            // Unlike header paths, C++ namespaces must be text.
+            let ast::CPathLiteral::String(namespace) = self.parse_c_extern_literal()? else {
+                return None;
+            };
+            Some(Box::new(namespace))
         } else {
             None
         };
@@ -988,7 +992,7 @@ impl Parser<'_> {
 
     /// Parses a member that declares something: a variable, a field, or a function, which in a
     /// block of code may carry a body.
-    pub(in crate::parser) fn parse_c_block_member_declaration(
+    fn parse_c_block_member_declaration(
         &mut self,
         start: TextSize,
         kind: CBlockKind,
@@ -1159,9 +1163,8 @@ impl Parser<'_> {
         None
     }
 
-    /// Parses a string literal that Cython requires in a fixed position, such as the header name
-    /// of `cdef extern from "stdio.h":`.
-    fn parse_c_string_literal(&mut self) -> Option<StringLiteral> {
+    /// Parses a single header or namespace literal in a `cdef extern from` block.
+    fn parse_c_extern_literal(&mut self) -> Option<ast::CPathLiteral> {
         // test_ok cython_bytes_paths
         // # parse_options: {"mode": "cython"}
         // cdef extern from b"math.h":
@@ -1183,23 +1186,6 @@ impl Parser<'_> {
         }
 
         match self.parse_string_or_byte_literal() {
-            StringType::Str(literal) => Some(literal),
-            _ => None,
-        }
-    }
-
-    /// Parses the header name of `cdef extern from "stdio.h":`. Cython reads it as text even when it
-    /// is written as a byte string, as in `cdef extern from b"stdio.h":`.
-    fn parse_c_header_name(&mut self) -> Option<ast::CPathLiteral> {
-        if !self.at(TokenKind::String) {
-            self.add_error(
-                ParseErrorType::OtherError("Expected a string literal".to_string()),
-                self.current_token_range(),
-            );
-            return None;
-        }
-
-        match self.parse_string_or_byte_literal() {
             StringType::Str(literal) => Some(ast::CPathLiteral::String(literal)),
             StringType::Bytes(literal) => Some(ast::CPathLiteral::Bytes(literal)),
             _ => None,
@@ -1209,7 +1195,7 @@ impl Parser<'_> {
     /// Consumes the end of a C declaration line: an optional `;` followed by the newline.
     ///
     /// Returns `None` if anything else is in the way, which abandons the enclosing definition.
-    pub(super) fn expect_end_of_c_line(&mut self) -> Option<()> {
+    fn expect_end_of_c_line(&mut self) -> Option<()> {
         self.eat(TokenKind::Semi);
 
         if self.eat(TokenKind::Newline) || self.at(TokenKind::EndOfFile) {

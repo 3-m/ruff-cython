@@ -10,6 +10,7 @@ use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::comments::shebang::ShebangDirective;
+use crate::cython::cython_package_path;
 use crate::fs;
 use crate::package::PackageRoot;
 use crate::{CythonSupport, Violation};
@@ -92,7 +93,7 @@ pub(crate) fn implicit_namespace_package(
         && path.extension().is_some_and(|ext| ext == "py" || ext == "pyx")
         // Ignore files in a directory that Cython treats as a package, which `package` doesn't
         // detect because it only looks for `__init__.py`.
-        && !is_in_cython_package(path)
+        && cython_package_path(path).is_none()
         // Ignore any files that are direct children of the project root.
         && path
             .parent()
@@ -134,13 +135,4 @@ pub(crate) fn implicit_namespace_package(
             }
         }
     }
-}
-
-/// Returns `true` if `path` is a Cython implementation file in a directory that has an
-/// `__init__.pxd` or `__init__.pyx`, which marks the directory as a package for Cython.
-fn is_in_cython_package(path: &Path) -> bool {
-    path.extension().is_some_and(|ext| ext == "pyx")
-        && path.parent().is_some_and(|parent| {
-            parent.join("__init__.pxd").is_file() || parent.join("__init__.pyx").is_file()
-        })
 }

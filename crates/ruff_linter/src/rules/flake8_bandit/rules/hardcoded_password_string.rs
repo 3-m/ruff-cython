@@ -1,5 +1,5 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{self as ast, CDeclarator, CDeclaratorName, Expr};
+use ruff_python_ast::{self as ast, CDeclaratorName, Expr};
 use ruff_text_size::Ranged;
 
 use crate::Violation;
@@ -119,7 +119,7 @@ pub(crate) fn assign_hardcoded_password_string_c(checker: &Checker, c_decl: &ast
             name: Some(name),
             default: Some(value),
             ..
-        }) = initialized_name(declarator)
+        }) = declarator.name_declarator()
             && string_literal(value).is_some_and(|string| !string.is_empty())
             && matches_password_name(name.as_str())
         {
@@ -130,20 +130,5 @@ pub(crate) fn assign_hardcoded_password_string_c(checker: &Checker, c_decl: &ast
                 value.range(),
             );
         }
-    }
-}
-
-/// Returns the name declarator at the leaf of `declarator`, which holds the initializer even when
-/// the name is wrapped, as in `cdef char *password = "s3cr3t"`.
-fn initialized_name(declarator: &CDeclarator) -> Option<&CDeclaratorName> {
-    match declarator {
-        CDeclarator::Name(name) => Some(name),
-        CDeclarator::Pointer(ast::CDeclaratorPointer { base, .. })
-        | CDeclarator::Qualified(ast::CDeclaratorQualified { base, .. })
-        | CDeclarator::Reference(ast::CDeclaratorReference { base, .. })
-        | CDeclarator::Array(ast::CDeclaratorArray { base, .. })
-        | CDeclarator::Function(ast::CDeclaratorFunction { base, .. }) => initialized_name(base),
-        CDeclarator::Grouped(ast::CDeclaratorGrouped { inner, .. }) => initialized_name(inner),
-        CDeclarator::Operator(_) => None,
     }
 }

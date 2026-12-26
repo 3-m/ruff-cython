@@ -9,10 +9,8 @@ use thin_vec::ThinVec;
 
 use crate::visitor::source_order::SourceOrderVisitor;
 use crate::{
-    AtomicNodeIndex, BytesLiteral, CDeclarator, CDeclaratorArray, CDeclaratorFunction,
-    CDeclaratorGrouped, CDeclaratorName, CDeclaratorPointer, CDeclaratorQualified,
-    CDeclaratorReference, CType, CmpOp, Decorator, Expr, ExprName, ExprStringLiteral, Identifier,
-    StringLiteral,
+    AtomicNodeIndex, BytesLiteral, CDeclarator, CDeclaratorFunction, CDeclaratorName, CType, CmpOp,
+    Decorator, Expr, ExprName, ExprStringLiteral, Identifier, StringLiteral,
 };
 
 /// How a C declaration is exposed outside the generated module.
@@ -427,14 +425,15 @@ impl CTypeKeyword {
     }
 }
 
-/// One parameter of a C signature: a `cdef` function, a function pointer, a `ctypedef` or a
+/// One parameter of a C signature: a `cdef` or `cpdef` function, a function pointer, a `ctypedef` or a
 /// `cppclass` method.
 ///
 /// This is separate from the Python [`Parameter`](crate::Parameter) because a C parameter may be
 /// *nameless* (`cdef void g(int*)` declares a parameter with no name at all), and because its type
 /// is a base type plus a declarator rather than an annotation expression. A `def` function written
 /// in a `.pyx` file keeps using `Parameter`, which carries its C type in
-/// [`Parameter::cython`](crate::Parameter::cython).
+/// [`Parameter::cython`](crate::Parameter::cython) and its positional-only or keyword-only
+/// status in [`Parameter::kind`](crate::Parameter::kind).
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
 pub struct CParameter {
@@ -448,8 +447,6 @@ pub struct CParameter {
     pub default: Option<Box<Expr>>,
     pub pxd_default: CPxdDefault,
     pub none_check: CNoneCheck,
-    pub kw_only: bool,
-    pub pos_only: bool,
 }
 
 impl CParameter {
@@ -494,8 +491,6 @@ impl CParameter {
             default,
             pxd_default: _,
             none_check: _,
-            kw_only: _,
-            pos_only: _,
         } = self;
         if let Some(base_type) = base_type {
             visitor.visit_c_type(base_type);
@@ -885,32 +880,34 @@ impl crate::StmtCOpaque {
 }
 
 impl CDeclarator {
+    /// Walks from the outermost declarator to its leaf, without entering parameter lists.
+    fn layers(&self) -> impl Iterator<Item = &Self> {
+        std::iter::successors(Some(self), |layer| match layer {
+            Self::Pointer(node) => Some(&node.base),
+            Self::Qualified(node) => Some(&node.base),
+            Self::Reference(node) => Some(&node.base),
+            Self::Array(node) => Some(&node.base),
+            Self::Function(node) => Some(&node.base),
+            Self::Grouped(node) => Some(&node.inner),
+            Self::Name(_) | Self::Operator(_) => None,
+        })
+    }
+
+    /// Returns the name declarator that holds the optional identifier and initializer.
+    /// Operator declarators have no name declarator.
+    pub fn name_declarator(&self) -> Option<&CDeclaratorName> {
+        self.layers().find_map(Self::as_name_c_declarator)
+    }
+
     /// Returns the name at the leaf of this declarator, or `None` for an abstract declarator.
     pub fn name(&self) -> Option<&Identifier> {
-        match self {
-            CDeclarator::Name(node) => node.name.as_ref(),
-            CDeclarator::Pointer(node) => node.base.name(),
-            CDeclarator::Qualified(node) => node.base.name(),
-            CDeclarator::Reference(node) => node.base.name(),
-            CDeclarator::Array(node) => node.base.name(),
-            CDeclarator::Function(node) => node.base.name(),
-            CDeclarator::Grouped(node) => node.inner.name(),
-            CDeclarator::Operator(_) => None,
-        }
+        self.name_declarator()?.name.as_ref()
     }
 
     /// Returns the outermost function declarator, which holds the parameters, exception
     /// specification and GIL modifiers of a function or function pointer.
     pub fn function(&self) -> Option<&CDeclaratorFunction> {
-        match self {
-            CDeclarator::Function(function) => Some(function),
-            CDeclarator::Name(_) | CDeclarator::Operator(_) => None,
-            CDeclarator::Pointer(CDeclaratorPointer { base, .. })
-            | CDeclarator::Qualified(CDeclaratorQualified { base, .. })
-            | CDeclarator::Reference(CDeclaratorReference { base, .. })
-            | CDeclarator::Array(CDeclaratorArray { base, .. }) => base.function(),
-            CDeclarator::Grouped(CDeclaratorGrouped { inner, .. }) => inner.function(),
-        }
+        self.layers().find_map(Self::as_function_c_declarator)
     }
 
     /// Returns `true` if this declarator declares a function rather than a function pointer.
@@ -921,33 +918,24 @@ impl CDeclarator {
     /// function wrapper determines the entity's kind. A function's template-parameter array is
     /// syntax rather than an array type, so it does not determine the entity's kind.
     pub fn is_function_declaration(&self) -> bool {
-        self.function_declaration_wrapper().unwrap_or(false)
-    }
-
-    fn function_declaration_wrapper(&self) -> Option<bool> {
-        match self {
-            CDeclarator::Name(_) | CDeclarator::Operator(_) => None,
-            CDeclarator::Pointer(CDeclaratorPointer { base, .. })
-            | CDeclarator::Qualified(CDeclaratorQualified { base, .. })
-            | CDeclarator::Reference(CDeclaratorReference { base, .. })
-            | CDeclarator::Array(CDeclaratorArray { base, .. }) => {
-                base.function_declaration_wrapper().or(Some(false))
-            }
-            CDeclarator::Function(function) => {
-                let base = if self.function_template_parameters().is_some() {
-                    match function.base.as_ref() {
-                        CDeclarator::Array(array) => array.base.as_ref(),
-                        base => base,
+        let mut layers = self.layers();
+        let mut is_function = false;
+        while let Some(layer) = layers.next() {
+            match layer {
+                Self::Name(_) | Self::Operator(_) | Self::Grouped(_) => {}
+                Self::Pointer(_) | Self::Qualified(_) | Self::Reference(_) | Self::Array(_) => {
+                    is_function = false;
+                }
+                Self::Function(_) => {
+                    is_function = true;
+                    if layer.function_template_parameters().is_some() {
+                        // Skip the array that represents the template parameter list.
+                        layers.next();
                     }
-                } else {
-                    function.base.as_ref()
-                };
-                base.function_declaration_wrapper().or(Some(true))
-            }
-            CDeclarator::Grouped(CDeclaratorGrouped { inner, .. }) => {
-                inner.function_declaration_wrapper()
+                }
             }
         }
+        is_function
     }
 
     /// Returns the parameter list of the outermost function declarator.
@@ -955,15 +943,7 @@ impl CDeclarator {
     /// A function declarator may be wrapped, as in `cdef int (*f)(int a)`, so this descends
     /// through the wrappers rather than only matching at the top.
     pub fn parameters(&self) -> Option<&[CParameter]> {
-        match self {
-            CDeclarator::Function(CDeclaratorFunction { parameters, .. }) => Some(parameters),
-            CDeclarator::Name(_) | CDeclarator::Operator(_) => None,
-            CDeclarator::Pointer(CDeclaratorPointer { base, .. })
-            | CDeclarator::Qualified(CDeclaratorQualified { base, .. })
-            | CDeclarator::Reference(CDeclaratorReference { base, .. })
-            | CDeclarator::Array(CDeclaratorArray { base, .. }) => base.parameters(),
-            CDeclarator::Grouped(CDeclaratorGrouped { inner, .. }) => inner.parameters(),
-        }
+        Some(&self.function()?.parameters)
     }
 
     /// Returns the exception specification of the outermost function declarator.
@@ -971,15 +951,7 @@ impl CDeclarator {
     /// A function declarator may be wrapped, as in `cdef int (*f)(int) except? -1`, so this
     /// descends through the wrappers rather than only matching at the top.
     pub fn exception_spec(&self) -> Option<&CExceptionSpec> {
-        match self {
-            CDeclarator::Function(CDeclaratorFunction { exception, .. }) => exception.as_deref(),
-            CDeclarator::Name(_) | CDeclarator::Operator(_) => None,
-            CDeclarator::Pointer(CDeclaratorPointer { base, .. })
-            | CDeclarator::Qualified(CDeclaratorQualified { base, .. })
-            | CDeclarator::Reference(CDeclaratorReference { base, .. })
-            | CDeclarator::Array(CDeclaratorArray { base, .. }) => base.exception_spec(),
-            CDeclarator::Grouped(CDeclaratorGrouped { inner, .. }) => inner.exception_spec(),
-        }
+        self.function()?.exception.as_deref()
     }
 
     /// Returns every template parameter declared anywhere in this declarator.
@@ -989,27 +961,16 @@ impl CDeclarator {
     /// array declarator wrapped in a function declarator; C has no array of functions, so that
     /// shape is always a template. The templated declarator is often not the outermost one, as in
     /// `const T& clamp[T](const T&, const T&)`.
-    pub fn template_parameters(&self) -> Vec<&ExprName> {
-        let mut parameters = self.function_template_parameters().unwrap_or_default();
-        match self {
-            CDeclarator::Pointer(CDeclaratorPointer { base, .. })
-            | CDeclarator::Qualified(CDeclaratorQualified { base, .. })
-            | CDeclarator::Reference(CDeclaratorReference { base, .. })
-            | CDeclarator::Array(CDeclaratorArray { base, .. })
-            | CDeclarator::Function(CDeclaratorFunction { base, .. }) => {
-                parameters.extend(base.template_parameters());
-            }
-            CDeclarator::Grouped(CDeclaratorGrouped { inner, .. }) => {
-                parameters.extend(inner.template_parameters());
-            }
-            CDeclarator::Name(_) | CDeclarator::Operator(_) => {}
-        }
-        parameters
+    pub fn template_parameters(&self) -> impl Iterator<Item = &ExprName> {
+        self.layers()
+            .filter_map(Self::function_template_parameters)
+            .flatten()
+            .filter_map(Expr::as_name_expr)
     }
 
     /// Returns the template parameters of this declarator if it is a function template, or `None`
     /// if it is not one. Brackets holding anything other than plain names are an array dimension.
-    pub fn function_template_parameters(&self) -> Option<Vec<&ExprName>> {
+    pub fn function_template_parameters(&self) -> Option<&[Expr]> {
         let CDeclarator::Function(function) = self else {
             return None;
         };
@@ -1017,12 +978,8 @@ impl CDeclarator {
             return None;
         };
         match array.dimension.as_deref()? {
-            Expr::Name(name) => Some(vec![name]),
-            Expr::Tuple(tuple) => tuple
-                .elts
-                .iter()
-                .map(|element| element.as_name_expr())
-                .collect(),
+            name @ Expr::Name(_) => Some(std::slice::from_ref(name)),
+            Expr::Tuple(tuple) if tuple.elts.iter().all(Expr::is_name_expr) => Some(&tuple.elts),
             _ => None,
         }
     }

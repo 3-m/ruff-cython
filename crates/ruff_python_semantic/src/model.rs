@@ -334,7 +334,7 @@ impl<'a> SemanticModel<'a> {
     }
 
     /// Return the module-level Cython `annotation_typing` compiler directive, if one was set.
-    pub const fn cython_annotation_typing(&self) -> Option<bool> {
+    pub(crate) const fn cython_annotation_typing(&self) -> Option<bool> {
         self.cython_annotation_typing
     }
 

@@ -145,7 +145,6 @@ pub(crate) fn boolean_positional_parameter_default_c(
 
     let candidates = parameters
         .iter()
-        .filter(|param| !param.kw_only)
         .filter(|param| {
             param
                 .default

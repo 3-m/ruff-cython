@@ -130,7 +130,7 @@ impl PySourceType {
     /// Infers the source type from the file extension.
     ///
     /// Falls back to `Python` if the extension is not recognized.
-    pub fn from_extension(extension: &str) -> Self {
+    fn from_extension(extension: &str) -> Self {
         Self::try_from_extension(extension).unwrap_or_default()
     }
 

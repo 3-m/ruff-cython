@@ -169,7 +169,7 @@ fn may_name_c_function(semantic: &SemanticModel, name: &ast::ExprName) -> bool {
                 declarator
                     .name()
                     .is_some_and(|declared| declared.range() == binding.range())
-                    && declarator.parameters().is_some()
+                    && declarator.function().is_some()
             })
         }
         _ => false,

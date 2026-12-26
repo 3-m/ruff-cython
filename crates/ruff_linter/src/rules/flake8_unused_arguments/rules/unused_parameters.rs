@@ -397,7 +397,7 @@ fn check_argument(callable_kind: CallableKind, name: &str, scope: &Scope, checke
 ///
 /// [`is_stub`]: function_type::is_stub
 /// [`EM101`]: https://docs.astral.sh/ruff/rules/string-literal-in-exception/
-pub(crate) fn is_not_implemented_stub_with_variable(
+fn is_not_implemented_stub_with_variable(
     function_def: &StmtFunctionDef,
     semantic: &SemanticModel,
 ) -> bool {

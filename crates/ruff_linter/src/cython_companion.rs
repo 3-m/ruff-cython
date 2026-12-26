@@ -127,7 +127,9 @@ impl CythonIncluderMap {
     ) -> Self {
         let sources = entries
             .into_iter()
-            .map(|(path, source, source_type)| (visit_key(&path), (path, source, source_type)))
+            .map(|(path, source, source_type)| {
+                (companion_path_key(&path), (path, source, source_type))
+            })
             .collect::<BTreeMap<_, _>>();
         let source_reader = MapCompanionSource { sources: &sources };
         let mut names = BTreeMap::<PathBuf, Vec<Name>>::new();
@@ -153,7 +155,7 @@ impl CythonIncluderMap {
                 } else {
                     file.to_path_buf()
                 };
-                visit_key(&rebased)
+                companion_path_key(&rebased)
             };
             let has_companion_pxd =
                 matches!(source_type, PySourceType::Cython | PySourceType::CythonPure);
@@ -251,14 +253,14 @@ impl CythonIncluderMap {
 
     pub fn includer_names(&self, path: &Path) -> Vec<Name> {
         self.names
-            .get(&visit_key(path))
+            .get(&companion_path_key(path))
             .cloned()
             .unwrap_or_default()
     }
 
     pub fn includer_dependencies(&self, path: &Path) -> Vec<PathBuf> {
         self.dependencies
-            .get(&visit_key(path))
+            .get(&companion_path_key(path))
             .cloned()
             .unwrap_or_default()
     }
@@ -269,7 +271,7 @@ impl CythonIncluderMap {
     /// [`Self::includer_dependencies`], this does not merge contexts from other includers.
     pub fn forward_dependencies(&self, path: &Path) -> &[PathBuf] {
         self.forward_dependencies
-            .get(&visit_key(path))
+            .get(&companion_path_key(path))
             .map_or(&[], Vec::as_slice)
     }
 
@@ -281,16 +283,16 @@ impl CythonIncluderMap {
     /// reports syntax that the version doesn't support without changing the tree.
     ///
     /// Returns `None` for a path that was not a readable Cython root when this map was built.
-    pub fn resolved_dependencies(&self, path: &Path) -> Option<&[PathBuf]> {
+    fn resolved_dependencies(&self, path: &Path) -> Option<&[PathBuf]> {
         self.resolved_dependencies.get(path).map(Vec::as_slice)
     }
 
     pub fn includer_unresolved(&self, path: &Path) -> bool {
-        self.unresolved.contains(&visit_key(path))
+        self.unresolved.contains(&companion_path_key(path))
     }
 
     pub fn includer_wildcard_imports(&self, path: &Path) -> bool {
-        self.wildcard_imports.contains(&visit_key(path))
+        self.wildcard_imports.contains(&companion_path_key(path))
     }
 }
 
@@ -301,7 +303,7 @@ struct MapCompanionSource<'a> {
 impl CompanionSource for MapCompanionSource<'_> {
     fn read(&self, path: &Path) -> io::Result<Cow<'_, str>> {
         self.sources
-            .get(&visit_key(path))
+            .get(&companion_path_key(path))
             .map(|(_, source, _)| Cow::Borrowed(source.as_str()))
             .map(Ok)
             .unwrap_or_else(|| DISK_COMPANION_SOURCE.read(path))
@@ -412,7 +414,7 @@ pub(crate) fn resolve(
 
     let mut queue = Vec::new();
     let mut visited = Vec::new();
-    visited.push(visit_key(path));
+    visited.push(companion_path_key(path));
 
     // Cython's `Context.find_module` is called for the module's own name with `need_pxd=0`, so a
     // missing companion is not an error and is in fact the common case; see `parse_stage_factory`
@@ -429,7 +431,7 @@ pub(crate) fn resolve(
     let mut declaration_references = Vec::new();
     let mut declaration_cimports = Vec::new();
     while let Some((companion, kind)) = queue.pop() {
-        let key = visit_key(&companion);
+        let key = companion_path_key(&companion);
         if visited.contains(&key) {
             continue;
         }
@@ -556,22 +558,26 @@ pub fn dependencies(
     files
 }
 
-/// The identity of a file, for deciding whether it has already been read.
+/// Returns the identity of a companion file, resolving symlinks when possible.
 ///
 /// Canonicalizing collapses `./x.pxi` and `x.pxi`, and resolves the symlink loop that would
 /// otherwise let two files include each other under endlessly different spellings. An open,
-/// unsaved companion may not exist on disk yet, so its path is used directly if canonicalization
-/// fails.
-fn visit_key(path: &Path) -> PathBuf {
-    path.canonicalize().unwrap_or_else(|_| {
-        if let Some(file_name) = path.file_name()
-            && let Some(parent) = path.parent().and_then(|parent| parent.canonicalize().ok())
-        {
-            parent.join(file_name)
-        } else {
-            path.to_path_buf()
-        }
-    })
+/// unsaved companion may not exist on disk yet, so fall back to its candidate path.
+pub fn companion_path_key(path: &Path) -> PathBuf {
+    path.canonicalize()
+        .unwrap_or_else(|_| companion_candidate_key(path))
+}
+
+/// Canonicalizes the parent directory if possible, preserving the final path component
+/// even if it is a symlink or the file does not exist.
+pub fn companion_candidate_key(path: &Path) -> PathBuf {
+    if let Some(file_name) = path.file_name()
+        && let Some(parent) = path.parent().and_then(|parent| parent.canonicalize().ok())
+    {
+        parent.join(file_name)
+    } else {
+        path.to_path_buf()
+    }
 }
 
 /// Queue every file `include`d by `suite`, resolving each against the directory of `source`.
@@ -1026,8 +1032,8 @@ fn collect_scope_bindings(suite: &[Stmt], names: &mut Vec<Name>) -> bool {
 fn collect_declared_names_in_scope(suite: &[Stmt], names: &mut Vec<Name>) {
     for stmt in suite {
         match stmt {
-            // Cython declarations.
-            Stmt::CImport(ast::StmtCImport { names: aliases, .. }) => {
+            Stmt::Import(ast::StmtImport { names: aliases, .. })
+            | Stmt::CImport(ast::StmtCImport { names: aliases, .. }) => {
                 for alias in aliases {
                     match &alias.asname {
                         Some(asname) => names.push(Name::new(asname.as_str())),
@@ -1039,16 +1045,18 @@ fn collect_declared_names_in_scope(suite: &[Stmt], names: &mut Vec<Name>) {
                     }
                 }
             }
-            Stmt::CImportFrom(ast::StmtCImportFrom { names: aliases, .. }) => {
+            Stmt::ImportFrom(ast::StmtImportFrom { names: aliases, .. })
+            | Stmt::CImportFrom(ast::StmtCImportFrom { names: aliases, .. }) => {
                 for alias in aliases {
                     if alias.name.as_str() == "*" {
-                        // A star cimport brings in names this file cannot enumerate.
+                        // A wildcard import brings in names this file cannot enumerate.
                         continue;
                     }
                     let name = alias.asname.as_ref().unwrap_or(&alias.name);
                     names.push(Name::new(name.as_str()));
                 }
             }
+            // Cython declarations.
             Stmt::CDecl(ast::StmtCDecl { payload, .. }) => {
                 for declarator in &payload.declarators {
                     push_declarator_name(declarator, names);
@@ -1128,27 +1136,6 @@ fn collect_declared_names_in_scope(suite: &[Stmt], names: &mut Vec<Name>) {
             }
 
             // Python statements that bind a name.
-            Stmt::Import(ast::StmtImport { names: aliases, .. }) => {
-                for alias in aliases {
-                    match &alias.asname {
-                        Some(asname) => names.push(Name::new(asname.as_str())),
-                        None => {
-                            if let Some(module) = alias.name.split('.').next() {
-                                names.push(Name::new(module));
-                            }
-                        }
-                    }
-                }
-            }
-            Stmt::ImportFrom(ast::StmtImportFrom { names: aliases, .. }) => {
-                for alias in aliases {
-                    if alias.name.as_str() == "*" {
-                        continue;
-                    }
-                    let name = alias.asname.as_ref().unwrap_or(&alias.name);
-                    names.push(Name::new(name.as_str()));
-                }
-            }
             Stmt::FunctionDef(ast::StmtFunctionDef { name, .. })
             | Stmt::ClassDef(ast::StmtClassDef { name, .. }) => {
                 names.push(Name::new(name.as_str()));
@@ -1243,21 +1230,8 @@ fn push_declarator_name(declarator: &CDeclarator, names: &mut Vec<Name>) {
     }
 }
 
-/// Add the names an assignment target binds.
-///
-/// Attribute and subscript targets bind nothing; a starred or nested target binds whatever it
-/// contains.
 fn push_target_names(target: &Expr, names: &mut Vec<Name>) {
-    match target {
-        Expr::Name(name) => names.push(name.id.clone()),
-        Expr::Tuple(ast::ExprTuple { elts, .. }) | Expr::List(ast::ExprList { elts, .. }) => {
-            for elt in elts {
-                push_target_names(elt, names);
-            }
-        }
-        Expr::Starred(ast::ExprStarred { value, .. }) => push_target_names(value, names),
-        _ => {}
-    }
+    ast::helpers::visit_target_names(target, &mut |name| names.push(name.id.clone()));
 }
 
 #[cfg(test)]
@@ -1277,7 +1251,7 @@ mod tests {
 
     use super::{
         CompanionSource, ContextualCompanionSource, CythonCompanionNames, CythonIncluderMap,
-        DISK_COMPANION_SOURCE, dependencies, resolve, visit_key,
+        DISK_COMPANION_SOURCE, companion_path_key, dependencies, resolve,
     };
 
     struct OpenDocumentSource;
@@ -2089,12 +2063,12 @@ mod tests {
         let map = CythonIncluderMap::from_paths(&[parent.clone(), child.clone()]);
         assert!(
             map.names
-                .get(&visit_key(&child))
+                .get(&companion_path_key(&child))
                 .is_some_and(|names| names.iter().any(|name| name == "tau"))
         );
         let dependencies = map.includer_dependencies(&child);
-        assert!(dependencies.contains(&visit_key(&parent)));
-        assert!(dependencies.contains(&visit_key(&parent.with_extension("pxd"))));
+        assert!(dependencies.contains(&companion_path_key(&parent)));
+        assert!(dependencies.contains(&companion_path_key(&parent.with_extension("pxd"))));
     }
 
     #[test]
@@ -2125,8 +2099,8 @@ mod tests {
         assert!(names.iter().any(|name| name == "from_b"));
 
         let dependencies = map.includer_dependencies(&child);
-        assert!(dependencies.contains(&visit_key(&parent)));
-        assert!(dependencies.contains(&visit_key(&parent.with_extension("pxd"))));
+        assert!(dependencies.contains(&companion_path_key(&parent)));
+        assert!(dependencies.contains(&companion_path_key(&parent.with_extension("pxd"))));
 
         let map_without_edge = CythonIncluderMap::from_sources([(
             parent,

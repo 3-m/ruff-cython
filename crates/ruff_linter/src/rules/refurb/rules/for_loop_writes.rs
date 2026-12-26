@@ -1,6 +1,7 @@
 use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{Expr, ExprList, ExprName, ExprTuple, Stmt, StmtFor};
+use ruff_python_ast::helpers::visit_target_names;
+use ruff_python_ast::{Expr, ExprName, Stmt, StmtFor};
 use ruff_python_semantic::analyze::typing;
 use ruff_python_semantic::{Binding, ScopeId, SemanticModel, TypingOnlyBindingsStatus};
 use ruff_text_size::{Ranged, TextRange, TextSize};
@@ -117,22 +118,8 @@ pub(crate) fn for_loop_writes_stmt(checker: &Checker, for_stmt: &StmtFor) {
 ///     ...
 /// ```
 fn binding_names(for_target: &Expr) -> Vec<&ExprName> {
-    fn collect_names<'a>(expr: &'a Expr, names: &mut Vec<&'a ExprName>) {
-        match expr {
-            Expr::Name(name) => names.push(name),
-
-            Expr::Starred(starred) => collect_names(&starred.value, names),
-
-            Expr::List(ExprList { elts, .. }) | Expr::Tuple(ExprTuple { elts, .. }) => elts
-                .iter()
-                .for_each(|element| collect_names(element, names)),
-
-            _ => {}
-        }
-    }
-
     let mut names = vec![];
-    collect_names(for_target, &mut names);
+    visit_target_names(for_target, &mut |name| names.push(name));
     names
 }
 

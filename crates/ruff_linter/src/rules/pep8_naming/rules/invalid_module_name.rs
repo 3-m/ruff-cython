@@ -9,6 +9,7 @@ use ruff_text_size::TextRange;
 
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
+use crate::cython::cython_package_path;
 use crate::package::PackageRoot;
 use crate::rules::pep8_naming::settings::IgnoreNames;
 use crate::{CythonSupport, Violation};
@@ -81,7 +82,7 @@ pub(crate) fn invalid_module_name(
         } else {
             path.file_stem().unwrap().to_string_lossy()
         }
-    } else if let Some(directory) = cython_only_package_path(path) {
+    } else if let Some(directory) = cython_package_path(path) {
         // Package discovery only recognizes `__init__.py`, so a package that only Cython
         // initializes has no `package`.
         let name = if is_cython_init_file(path) {
@@ -118,22 +119,6 @@ pub(crate) fn invalid_module_name(
             TextRange::default(),
         );
     }
-}
-
-/// Returns the directory of the package that contains the Cython file `path`, if `path` is a
-/// `.pyx` or `.pxd` file whose directory has an `__init__.pyx` or `__init__.pxd`.
-fn cython_only_package_path(path: &Path) -> Option<&Path> {
-    if !matches!(
-        PySourceType::try_from_path(path),
-        Some(PySourceType::Cython | PySourceType::CythonDefinition)
-    ) {
-        return None;
-    }
-    let directory = path.parent()?;
-    ["__init__.pyx", "__init__.pxd"]
-        .iter()
-        .any(|initializer| directory.join(initializer).is_file())
-        .then_some(directory)
 }
 
 /// Returns `true` if `path` is the `__init__.pyx` or `__init__.pxd` of a package.

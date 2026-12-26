@@ -14,7 +14,7 @@ use crate::ParseErrorType;
 use crate::parser::cython::r#extern::CBlockKind;
 use crate::parser::expression::ExpressionContext;
 use crate::parser::progress::ParserProgress;
-use crate::parser::statement::Clause;
+use crate::parser::statement::{Clause, ElifOrElse};
 use crate::parser::{Parser, RecoveryContextKind, helpers};
 use crate::token_set::TokenSet;
 
@@ -141,12 +141,12 @@ impl Parser<'_> {
         let mut progress = ParserProgress::default();
         while self.at_cython_keyword("ELIF") {
             progress.assert_progressing(self);
-            let clause = self.parse_compile_time_elif_else_clause(CompileTimeBranch::Elif);
+            let clause = self.parse_compile_time_elif_else_clause(ElifOrElse::Elif);
             self.elif_else_scratch.push(clause);
         }
 
         if self.at_cython_keyword("ELSE") {
-            let clause = self.parse_compile_time_elif_else_clause(CompileTimeBranch::Else);
+            let clause = self.parse_compile_time_elif_else_clause(ElifOrElse::Else);
             self.elif_else_scratch.push(clause);
         }
 
@@ -159,27 +159,24 @@ impl Parser<'_> {
         }
     }
 
-    /// Parses a single `ELIF` or `ELSE` clause of a compile-time conditional.
+    /// Parses the header of a compile-time `ELIF` or `ELSE` clause.
     ///
     /// # Panics
     ///
     /// If the parser isn't positioned at the clause's keyword.
-    fn parse_compile_time_elif_else_clause(
-        &mut self,
-        branch: CompileTimeBranch,
-    ) -> ast::ElifElseClause {
-        let start = self.node_start();
+    fn parse_compile_time_branch_header(&mut self, branch: ElifOrElse) -> Option<ast::Expr> {
         self.bump(TokenKind::Identifier);
-
-        let test = match branch {
-            CompileTimeBranch::Elif => Some(
-                self.parse_expression_list(ExpressionContext::default())
-                    .expr,
-            ),
-            CompileTimeBranch::Else => None,
-        };
-
+        let test = branch.is_elif().then(|| {
+            self.parse_expression_list(ExpressionContext::default())
+                .expr
+        });
         self.expect(TokenKind::Colon);
+        test
+    }
+
+    fn parse_compile_time_elif_else_clause(&mut self, branch: ElifOrElse) -> ast::ElifElseClause {
+        let start = self.node_start();
+        let test = self.parse_compile_time_branch_header(branch);
         let body = self.parse_body(branch.as_clause());
 
         ast::ElifElseClause {
@@ -219,14 +216,12 @@ impl Parser<'_> {
         let mut progress = ParserProgress::default();
         while self.at_cython_keyword("ELIF") {
             progress.assert_progressing(self);
-            let clause =
-                self.parse_c_compile_time_elif_else_clause(CompileTimeBranch::Elif, body_kind)?;
+            let clause = self.parse_c_compile_time_elif_else_clause(ElifOrElse::Elif, body_kind)?;
             elif_else_clauses.push(clause);
         }
 
         if self.at_cython_keyword("ELSE") {
-            let clause =
-                self.parse_c_compile_time_elif_else_clause(CompileTimeBranch::Else, body_kind)?;
+            let clause = self.parse_c_compile_time_elif_else_clause(ElifOrElse::Else, body_kind)?;
             elif_else_clauses.push(clause);
         }
 
@@ -241,21 +236,11 @@ impl Parser<'_> {
 
     fn parse_c_compile_time_elif_else_clause(
         &mut self,
-        branch: CompileTimeBranch,
+        branch: ElifOrElse,
         body_kind: CCompileTimeBody,
     ) -> Option<ast::ElifElseClause> {
         let start = self.node_start();
-        self.bump(TokenKind::Identifier);
-
-        let test = match branch {
-            CompileTimeBranch::Elif => Some(
-                self.parse_expression_list(ExpressionContext::default())
-                    .expr,
-            ),
-            CompileTimeBranch::Else => None,
-        };
-
-        self.expect(TokenKind::Colon);
+        let test = self.parse_compile_time_branch_header(branch);
         let body = self.parse_c_compile_time_body(branch.as_clause(), body_kind)?;
 
         Some(ast::ElifElseClause {
@@ -901,25 +886,8 @@ impl Parser<'_> {
     }
 }
 
-/// Which branch of a compile-time conditional is being parsed.
-#[derive(Clone, Copy, Debug)]
-enum CompileTimeBranch {
-    Elif,
-    Else,
-}
-
 #[derive(Clone, Copy, Debug)]
 enum CCompileTimeBody {
     Block(CBlockKind),
     DefBlock,
-}
-
-impl CompileTimeBranch {
-    /// The clause used when reporting a missing indented block.
-    const fn as_clause(self) -> Clause {
-        match self {
-            CompileTimeBranch::Elif => Clause::ElIf,
-            CompileTimeBranch::Else => Clause::Else,
-        }
-    }
 }

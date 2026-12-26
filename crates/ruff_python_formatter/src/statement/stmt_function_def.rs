@@ -1,11 +1,9 @@
-use crate::comments::format::{
-    empty_lines_after_leading_comments, empty_lines_before_trailing_comments,
-};
+use crate::comments::format::empty_lines_before_trailing_comments;
 use crate::expression::maybe_parenthesize_expression;
 use crate::expression::parentheses::{Parentheses, Parenthesize};
 use crate::prelude::*;
 use crate::statement::clause::{ClauseHeader, clause};
-use crate::statement::stmt_class_def::FormatDecorators;
+use crate::statement::stmt_class_def::format_definition_decorators;
 use crate::statement::suite::SuiteKind;
 use ruff_formatter::write;
 use ruff_python_ast::{NodeKind, StmtFunctionDef};
@@ -23,51 +21,18 @@ impl FormatNodeRule<StmtFunctionDef> for FormatStmtFunctionDef {
 
         let comments = f.context().comments().clone();
 
-        let dangling_comments = comments.dangling(item);
-        let trailing_definition_comments_start =
-            dangling_comments.partition_point(|comment| comment.line_position().is_own_line());
-
-        let (leading_definition_comments, trailing_definition_comments) =
-            dangling_comments.split_at(trailing_definition_comments_start);
-
-        // If the class contains leading comments, insert newlines before them.
-        // For example, given:
-        // ```python
-        // # comment
-        //
-        // def func():
-        //     ...
-        // ```
-        //
-        // At the top-level in a non-stub file, reformat as:
-        // ```python
-        // # comment
-        //
-        //
-        // def func():
-        //     ...
-        // ```
-        // Note that this is only really relevant for the specific case in which there's a single
-        // newline between the comment and the node, but we _require_ two newlines. If there are
-        // _no_ newlines between the comment and the node, we don't insert _any_ newlines; if there
-        // are more than two, then `leading_comments` will preserve the correct number of newlines.
-        empty_lines_after_leading_comments(comments.leading(item)).fmt(f)?;
+        let trailing_definition_comments =
+            format_definition_decorators(item.into(), decorator_list, &comments, f)?;
 
         write!(
             f,
-            [
-                FormatDecorators {
-                    decorators: decorator_list,
-                    leading_definition_comments,
-                },
-                clause(
-                    ClauseHeader::Function(item),
-                    &format_with(|f| format_function_header(f, item)),
-                    trailing_definition_comments,
-                    body,
-                    SuiteKind::Function,
-                ),
-            ]
+            [clause(
+                ClauseHeader::Function(item),
+                &format_with(|f| format_function_header(f, item)),
+                trailing_definition_comments,
+                body,
+                SuiteKind::Function,
+            ),]
         )?;
 
         // If the function contains trailing comments, insert newlines before them.

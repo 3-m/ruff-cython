@@ -1,5 +1,5 @@
 use ruff_formatter::{format_args, write};
-use ruff_python_ast::{CDeclaratorFunction, CParameter};
+use ruff_python_ast::CDeclaratorFunction;
 use ruff_text_size::Ranged;
 
 use crate::builders::PyFormatterExtensions;
@@ -71,46 +71,14 @@ fn format_parameters(item: &CDeclaratorFunction, f: &mut PyFormatter) -> FormatR
         // list must never gain one after it, which rules out the shared comma builder.
         return f
             .join_with(format_args![token(","), soft_line_break_or_space()])
-            .entries(
-                (0..parameters.len())
-                    .map(|index| format_with(move |f| format_marked(parameters, index, f))),
-            )
+            .entries(parameters.iter().formatted())
             .entry(&token("..."))
             .finish();
     }
 
     // `item.end()` only bounds the scan for a magic trailing comma; the scan itself stops at the
     // first token after the last parameter, which is either that comma or the closing `)`.
-    let mut joiner = f.join_comma_separated(item.end());
-    for (index, parameter) in parameters.iter().enumerate() {
-        joiner.entry(
-            parameter,
-            &format_with(move |f| format_marked(parameters, index, f)),
-        );
-    }
-    joiner.finish()
-}
-
-/// Writes one parameter along with any `*` or `/` marker that the surrounding list requires.
-///
-/// ```cython
-/// def parse(data, /, *, limit=10)
-/// ```
-///
-/// Cython reuses Python's markers, which are properties of the boundary between parameters and so
-/// cannot be written by the parameter itself.
-fn format_marked(parameters: &[CParameter], index: usize, f: &mut PyFormatter) -> FormatResult<()> {
-    let parameter = &parameters[index];
-
-    if parameter.kw_only && !parameters[..index].iter().any(|earlier| earlier.kw_only) {
-        write!(f, [token("*"), token(","), space()])?;
-    }
-
-    parameter.format().fmt(f)?;
-
-    if parameter.pos_only && !parameters[index + 1..].iter().any(|later| later.pos_only) {
-        write!(f, [token(","), space(), token("/")])?;
-    }
-
-    Ok(())
+    f.join_comma_separated(item.end())
+        .nodes(parameters.iter())
+        .finish()
 }

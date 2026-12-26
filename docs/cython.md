@@ -162,14 +162,14 @@ There are a few current limitations:
     `__init__.py`, so it checks the name of a package that only Cython initializes.
   - `RUF012` also reports shared mutable class attributes in `cdef class` bodies, but not C
     attribute declarations.
-  - [`get-attr-with-constant`](rules/get-attr-with-constant.md) (`B009`) and
-    [`set-attr-with-constant`](rules/set-attr-with-constant.md) (`B010`) report without their
+  - [`getattr-with-constant`](rules/getattr-with-constant.md) (`B009`) and
+    [`setattr-with-constant`](rules/setattr-with-constant.md) (`B010`) report without their
     fixes. On a variable typed as a `cdef class`, `getattr(o, "x")` and `setattr(o, "x", v)` use
     Python attribute lookup, whereas `o.x` reads or writes the C field directly, so the rewrite
     can change behavior. `PYI016` also reports without its fix.
-  - [`raw-string-in-exception`](rules/raw-string-in-exception.md) (`EM101`),
+  - [`string-literal-in-exception`](rules/string-literal-in-exception.md) (`EM101`),
     [`f-string-in-exception`](rules/f-string-in-exception.md) (`EM102`) and
-    [`dot-format-in-exception`](rules/dot-format-in-exception.md) (`EM103`) report without their
+    [`str-format-in-exception`](rules/str-format-in-exception.md) (`EM103`) report without their
     fixes in `nogil` code. Cython holds the GIL while it evaluates a `raise` statement, but not for
     the separate assignment of the message that the fix inserts. They also report without fixes
     in a file whose `include` cannot be read or that uses a wildcard `cimport`, because any name
@@ -307,18 +307,18 @@ To check the overlapping problems, select these rules:
 | ---------------------------------------------------- | ------------------------------------------ |
 | assert statement with tuple condition                | [`F631`](rules/assert-tuple.md)            |
 | comparison between constants                         | [`PLR0133`](rules/comparison-of-constant.md) |
-| dangerous default value                              | [`B006`](rules/mutable-argument-default.md) |
+| dangerous default value                              | [`B006`](rules/mutable-parameter-default.md) |
 | dict key repeated                                    | [`F601`](rules/multi-value-repeated-key-literal.md) |
 | dict key variable repeated                           | [`F602`](rules/multi-value-repeated-key-variable.md) |
 | f-string without placeholders                        | [`F541`](rules/f-string-missing-placeholders.md) |
 | if-statement with tuple condition                    | [`F634`](rules/if-tuple.md)                |
 | late-binding closures                                | [`B023`](rules/function-uses-loop-variable.md) |
 | loop control variable not used within the loop body  | [`B007`](rules/unused-loop-control-variable.md) |
-| outer loop variable overwritten by inner loop        | [`PLW2901`](rules/redefined-loop-name.md)  |
+| outer loop variable overwritten by inner loop        | [`PLW2901`](rules/redefined-for-or-with-target.md) |
 | `pycodestyle` checks                                 | [`E`](rules.md#error-e), [`W`](rules.md#warning-w) |
 | pointless string statement                           | [`PLW0105`](rules/pointless-string-statement.md) |
 | repeated element in set                              | [`B033`](rules/duplicate-value.md)         |
-| `.strip` with repeated characters                    | [`B005`](rules/strip-with-multi-characters.md) |
+| `.strip` with repeated characters                    | [`B005`](rules/strip-with-duplicate-characters.md) |
 | unnecessary list index lookup                        | [`PLR1736`](rules/unnecessary-list-index-lookup.md) |
 | unnecessary import alias                             | [`PLC0414`](rules/useless-import-alias.md) |
 | variable defined but unused                          | [`F841`](rules/unused-variable.md)         |

@@ -18,12 +18,7 @@ impl FormatNodeRule<CParameter> for FormatCParameter {
             default,
             pxd_default,
             none_check,
-            kw_only: _,
-            pos_only: _,
         } = item;
-
-        // The `*` and `/` markers are written by the signature, which is the only place that can
-        // see where one group of parameters ends and the next begins.
 
         format_c_type_and_declarator(base_type.as_deref(), declarator, f)?;
 

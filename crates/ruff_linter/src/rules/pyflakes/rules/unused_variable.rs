@@ -326,23 +326,15 @@ fn is_declaration_without_value(checker: &Checker, binding: &Binding) -> bool {
         }
         _ => return false,
     };
-    let Some(mut declarator) = declaration.payload.declarators.iter().find(|declarator| {
-        declarator
-            .name()
-            .is_some_and(|name| name.range() == binding.range())
-    }) else {
-        return false;
-    };
-    loop {
-        declarator = match declarator {
-            ast::CDeclarator::Name(name) => return name.default.is_none(),
-            ast::CDeclarator::Pointer(node) => &node.base,
-            ast::CDeclarator::Qualified(node) => &node.base,
-            ast::CDeclarator::Reference(node) => &node.base,
-            ast::CDeclarator::Array(node) => &node.base,
-            ast::CDeclarator::Function(node) => &node.base,
-            ast::CDeclarator::Grouped(node) => &node.inner,
-            ast::CDeclarator::Operator(_) => return false,
-        };
-    }
+    declaration
+        .payload
+        .declarators
+        .iter()
+        .filter_map(ast::CDeclarator::name_declarator)
+        .find(|leaf| {
+            leaf.name
+                .as_ref()
+                .is_some_and(|name| name.range() == binding.range())
+        })
+        .is_some_and(|leaf| leaf.default.is_none())
 }

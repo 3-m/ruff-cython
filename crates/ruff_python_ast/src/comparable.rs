@@ -1436,8 +1436,6 @@ struct ComparableCParameter<'a> {
     default: Option<ComparableExpr<'a>>,
     pxd_default: ast::CPxdDefault,
     none_check: ast::CNoneCheck,
-    kw_only: bool,
-    pos_only: bool,
 }
 
 impl<'a> From<&'a ast::CParameter> for ComparableCParameter<'a> {
@@ -1449,8 +1447,6 @@ impl<'a> From<&'a ast::CParameter> for ComparableCParameter<'a> {
             default,
             pxd_default,
             none_check,
-            kw_only,
-            pos_only,
             range: _,
             node_index: _,
         } = parameter;
@@ -1461,8 +1457,6 @@ impl<'a> From<&'a ast::CParameter> for ComparableCParameter<'a> {
             default: default.as_ref().map(Into::into),
             pxd_default: *pxd_default,
             none_check: *none_check,
-            kw_only: *kw_only,
-            pos_only: *pos_only,
         }
     }
 }

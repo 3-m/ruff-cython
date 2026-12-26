@@ -416,7 +416,12 @@ mod tests {
             root.join("tests/run/example.pyx"),
             "# cython: language_level=3\nx = 1\n",
         )?;
-        let special = "tests/run/tab\tand\nnewline.py";
+        // Windows forbids control characters in file names.
+        let special = if cfg!(windows) {
+            "tests/run/with spaces.py"
+        } else {
+            "tests/run/tab\tand\nnewline.py"
+        };
         fs::write(root.join(special), "# cython: language_level=3\nx = 1\n")?;
         git(root, &["add", "."])?;
         git(

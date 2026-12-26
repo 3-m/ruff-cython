@@ -1,5 +1,5 @@
 use ruff_formatter::write;
-use ruff_python_ast::StmtImportFrom;
+use ruff_python_ast::{Alias, AnyNodeRef, Identifier, StmtImportFrom};
 use ruff_text_size::Ranged;
 
 use crate::builders::{PyFormatterExtensions, TrailingComma, parenthesize_if_expands};
@@ -25,54 +25,65 @@ impl FormatNodeRule<StmtImportFrom> for FormatStmtImportFrom {
             write!(f, [token("lazy"), space()])?;
         }
 
-        write!(
-            f,
-            [
-                token("from"),
-                space(),
-                format_with(|f| {
-                    for _ in 0..*level {
-                        token(".").fmt(f)?;
-                    }
-                    Ok(())
-                }),
-                module.as_ref().map(DotDelimitedIdentifier::new),
-                space(),
-                token("import"),
-                space(),
-            ]
-        )?;
+        format_import_from(item.into(), *level, module.as_ref(), names, "import", f)
+    }
+}
 
-        if let [name] = names.as_slice() {
-            // star can't be surrounded by parentheses
-            if name.name.as_str() == "*" {
-                return token("*").fmt(f);
-            }
-        }
+pub(super) fn format_import_from(
+    item: AnyNodeRef,
+    level: u32,
+    module: Option<&Identifier>,
+    names: &[Alias],
+    keyword: &'static str,
+    f: &mut PyFormatter,
+) -> FormatResult<()> {
+    write!(
+        f,
+        [
+            token("from"),
+            space(),
+            format_with(|f| {
+                for _ in 0..level {
+                    token(".").fmt(f)?;
+                }
+                Ok(())
+            }),
+            module.map(DotDelimitedIdentifier::new),
+            space(),
+            token(keyword),
+            space(),
+        ]
+    )?;
 
-        let names = format_with(|f| {
-            f.join_comma_separated(item.end())
-                .with_trailing_comma(TrailingComma::OneOrMore)
-                .entries(names.iter().map(|name| (name, name.format())))
-                .finish()
-        });
+    // A wildcard can't be surrounded by parentheses.
+    if let [name] = names
+        && name.name.as_str() == "*"
+    {
+        return token("*").fmt(f);
+    }
 
-        // A dangling comment on an import is a parenthesized comment, like:
-        // ```python
-        // from example import (  # comment
-        //     A,
-        //     B,
-        // )
-        // ```
-        let comments = f.context().comments().clone();
-        let parenthesized_comments = comments.dangling(item);
+    let names = format_with(|f| {
+        f.join_comma_separated(item.end())
+            .with_trailing_comma(TrailingComma::OneOrMore)
+            .entries(names.iter().map(|name| (name, name.format())))
+            .finish()
+    });
 
-        if parenthesized_comments.is_empty() {
-            parenthesize_if_expands(&names).fmt(f)
-        } else {
-            parenthesized("(", &names, ")")
-                .with_dangling_comments(parenthesized_comments)
-                .fmt(f)
-        }
+    // A dangling comment on an import is a parenthesized comment, like:
+    // ```python
+    // from example import (  # comment
+    //     A,
+    //     B,
+    // )
+    // ```
+    let comments = f.context().comments().clone();
+    let parenthesized_comments = comments.dangling(item);
+
+    if parenthesized_comments.is_empty() {
+        parenthesize_if_expands(&names).fmt(f)
+    } else {
+        parenthesized("(", &names, ")")
+            .with_dangling_comments(parenthesized_comments)
+            .fmt(f)
     }
 }

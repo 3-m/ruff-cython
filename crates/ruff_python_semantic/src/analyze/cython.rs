@@ -3,10 +3,7 @@
 use ruff_python_ast::helpers::{map_callable, map_subscript};
 use ruff_python_ast::name::QualifiedName;
 use ruff_python_ast::visitor::{self, Visitor};
-use ruff_python_ast::{
-    self as ast, CDeclarator, CDeclaratorArray, CDeclaratorFunction, CDeclaratorGrouped,
-    CDeclaratorPointer, CDeclaratorQualified, CDeclaratorReference, CType, Expr, Stmt,
-};
+use ruff_python_ast::{self as ast, CDeclarator, CType, Expr, Stmt};
 use ruff_python_stdlib::builtins::is_cython_c_type;
 use ruff_text_size::Ranged;
 use rustc_hash::FxHashSet;
@@ -33,7 +30,10 @@ pub fn module_annotation_typing(source: &str) -> Option<bool> {
 ///
 /// Cython defaults this directive to `True`, but it can be overridden by a module directive or by
 /// a `cython.annotation_typing(...)` decorator or context manager on an enclosing statement.
-pub fn annotation_typing_enabled(semantic: &SemanticModel, module_value: Option<bool>) -> bool {
+pub(crate) fn annotation_typing_enabled(
+    semantic: &SemanticModel,
+    module_value: Option<bool>,
+) -> bool {
     annotation_typing_enabled_at(semantic, semantic.node_id, module_value)
 }
 
@@ -309,7 +309,7 @@ fn is_c_type_annotation_expr(semantic: &SemanticModel, annotation: &Expr) -> boo
 /// - A name bound by a `cdef class` in this file is a Python object.
 /// - Anything else is conservatively treated as a C type: a name that is bound by a `cimport` or
 ///   by a C declaration such as `ctypedef`, `struct` or `enum`, or that can't be resolved.
-pub fn is_python_object_cython_type_expr(semantic: &SemanticModel, expression: &Expr) -> bool {
+fn is_python_object_cython_type_expr(semantic: &SemanticModel, expression: &Expr) -> bool {
     match expression {
         Expr::BinOp(ast::ExprBinOp {
             op: ast::Operator::BitOr,
@@ -415,22 +415,6 @@ pub fn is_cimported_expr(semantic: &SemanticModel, expr: &Expr) -> bool {
         .lookup_symbol(id)
         .binding_id()
         .is_some_and(|binding_id| semantic.binding(binding_id).is_cimport())
-}
-
-/// Returns `true` if the outermost function declarator is marked `nogil`.
-///
-/// Like [`CDeclarator::parameters`], this descends through wrappers such as the pointer in
-/// `cdef int *f(int a) nogil`.
-fn is_nogil_declarator(declarator: &CDeclarator) -> bool {
-    match declarator {
-        CDeclarator::Function(CDeclaratorFunction { nogil, .. }) => *nogil,
-        CDeclarator::Name(_) | CDeclarator::Operator(_) => false,
-        CDeclarator::Pointer(CDeclaratorPointer { base, .. })
-        | CDeclarator::Qualified(CDeclaratorQualified { base, .. })
-        | CDeclarator::Reference(CDeclaratorReference { base, .. })
-        | CDeclarator::Array(CDeclaratorArray { base, .. }) => is_nogil_declarator(base),
-        CDeclarator::Grouped(CDeclaratorGrouped { inner, .. }) => is_nogil_declarator(inner),
-    }
 }
 
 /// Returns `true` if the expression is a call to `cython.parallel.prange`.
@@ -543,10 +527,13 @@ pub fn in_nogil_context(semantic: &SemanticModel) -> bool {
     if !semantic.source_type.is_cython() {
         return false;
     }
-    if matches!(
-        semantic.current_scope().kind,
-        ScopeKind::CFunction(function) if is_nogil_declarator(&function.payload.declarator)
-    ) {
+    if let ScopeKind::CFunction(function) = semantic.current_scope().kind
+        && function
+            .payload
+            .declarator
+            .function()
+            .is_some_and(|signature| signature.nogil)
+    {
         return true;
     }
 
@@ -566,166 +553,129 @@ pub fn in_nogil_context(semantic: &SemanticModel) -> bool {
 }
 
 pub fn binding_has_declared_c_type(binding: &Binding, semantic: &SemanticModel) -> bool {
-    if !semantic.source_type.is_cython() {
-        return false;
-    }
-    let declaration_node_id = binding.source.or(semantic.node_id);
-    match binding.kind {
-        BindingKind::CDeclaration => {
-            let declaration = match binding.statement(semantic) {
-                Some(Stmt::CDecl(declaration)) => declaration,
-                // `cython.declare(value=object)` declares a Python object, while any other
-                // keyword value, such as `cython.int`, declares a C type.
-                Some(Stmt::Expr(ast::StmtExpr { value, .. })) => {
-                    return !declare_keyword_is_object(value, binding, semantic);
-                }
-                Some(Stmt::AnnAssign(ast::StmtAnnAssign { annotation, .. })) => {
-                    return is_c_type_annotation_at(semantic, annotation, declaration_node_id);
-                }
-
-                _ => return true,
-            };
-            declaration
-                .payload
-                .declarators
-                .iter()
-                .find(|declarator| {
-                    declarator
-                        .name()
-                        .is_some_and(|name| name.range() == binding.range())
-                })
-                .is_none_or(|declarator| {
-                    !is_python_object_declaration(
-                        semantic,
-                        declaration.payload.base_type.as_deref(),
-                        Some(declarator),
-                    )
-                })
-        }
-        BindingKind::Argument => match binding.statement(semantic) {
-            Some(Stmt::FunctionDef(function)) => function
-                .parameters
-                .iter()
-                .find(|parameter| parameter.name.range() == binding.range())
-                .is_some_and(|parameter| {
-                    parameter.annotation().is_some_and(|annotation| {
-                        is_c_type_annotation_at(semantic, annotation, declaration_node_id)
-                    }) || parameter.cython.as_deref().is_some_and(|cython| {
-                        !is_python_object_declaration(
-                            semantic,
-                            cython.base_type.as_deref(),
-                            cython.declarator.as_deref(),
-                        )
-                    })
-                }),
-            Some(Stmt::CFunctionDef(function)) => function
-                .payload
-                .declarator
-                .parameters()
-                .and_then(|parameters| {
-                    parameters.iter().find(|parameter| {
-                        parameter
-                            .name()
-                            .is_some_and(|name| name.range() == binding.range())
-                    })
-                })
-                .is_some_and(|parameter| {
-                    parameter.annotation.as_deref().is_some_and(|annotation| {
-                        is_c_type_annotation_at(semantic, annotation, declaration_node_id)
-                    }) || (parameter.implicit_name().is_none()
-                        && !is_python_object_declaration(
-                            semantic,
-                            parameter.base_type.as_deref(),
-                            Some(&parameter.declarator),
-                        ))
-                }),
-            _ => false,
-        },
-        BindingKind::Annotation | BindingKind::Assignment => match binding.statement(semantic) {
-            Some(Stmt::AnnAssign(ast::StmtAnnAssign { annotation, .. })) => {
-                is_c_type_annotation_at(semantic, annotation, declaration_node_id)
-            }
-            _ => false,
-        },
-        _ => false,
-    }
+    DeclarationQuery::AnyCType.matches_binding(binding, semantic)
 }
 
 pub fn binding_is_bint(binding: &Binding, semantic: &SemanticModel) -> bool {
-    if !semantic.source_type.is_cython() {
-        return false;
-    }
-    let declaration_node_id = binding.source.or(semantic.node_id);
-    match binding.kind {
-        BindingKind::CDeclaration => match binding.statement(semantic) {
-            Some(Stmt::CDecl(declaration)) => declaration
-                .payload
-                .declarators
-                .iter()
-                .find(|declarator| {
-                    declarator
-                        .name()
-                        .is_some_and(|name| name.range() == binding.range())
-                })
-                .is_some_and(|declarator| {
-                    matches!(declarator, CDeclarator::Name(_))
-                        && declaration
-                            .payload
-                            .base_type
-                            .as_ref()
-                            .is_some_and(|c_type| is_bint_c_type(c_type, semantic))
-                }),
-            Some(Stmt::Expr(ast::StmtExpr { value, .. })) => {
-                declare_keyword_is_bint(value, binding, semantic)
-            }
-            Some(Stmt::AnnAssign(ast::StmtAnnAssign { annotation, .. })) => {
-                is_bint_annotation_at(semantic, annotation, declaration_node_id)
-            }
-            _ => false,
-        },
-        BindingKind::Argument => match binding.statement(semantic) {
-            Some(Stmt::FunctionDef(function)) => function
-                .parameters
-                .iter()
-                .find(|parameter| parameter.name.range() == binding.range())
-                .is_some_and(|parameter| {
-                    parameter.annotation().is_some_and(|annotation| {
-                        is_bint_annotation_at(semantic, annotation, declaration_node_id)
-                    }) || parameter.cython.as_deref().is_some_and(|cython| {
-                        cython
-                            .base_type
-                            .as_ref()
-                            .is_some_and(|c_type| is_bint_c_type(c_type, semantic))
-                    })
-                }),
-            Some(Stmt::CFunctionDef(function)) => function
-                .payload
-                .declarator
-                .parameters()
-                .and_then(|parameters| {
-                    parameters.iter().find(|parameter| {
-                        parameter
+    DeclarationQuery::Bint.matches_binding(binding, semantic)
+}
+
+#[derive(Clone, Copy)]
+enum DeclarationQuery {
+    AnyCType,
+    Bint,
+}
+
+impl DeclarationQuery {
+    fn matches_binding(self, binding: &Binding, semantic: &SemanticModel) -> bool {
+        if !semantic.source_type.is_cython() {
+            return false;
+        }
+        let declaration_node_id = binding.source.or(semantic.node_id);
+        let matches_annotation = |annotation: &Expr| match self {
+            Self::AnyCType => is_c_type_annotation_at(semantic, annotation, declaration_node_id),
+            Self::Bint => is_bint_annotation_at(semantic, annotation, declaration_node_id),
+        };
+        // An unknown C declaration may be C-typed, but doesn't establish a specific type.
+        let unknown = matches!(self, Self::AnyCType);
+        match binding.kind {
+            BindingKind::CDeclaration => {
+                let declaration = match binding.statement(semantic) {
+                    Some(Stmt::CDecl(declaration)) => declaration,
+                    // `cython.declare(value=object)` declares a Python object, while any other
+                    // keyword value, such as `cython.int`, declares a C type.
+                    Some(Stmt::Expr(ast::StmtExpr { value, .. })) => {
+                        return declare_keyword_value(value, binding)
+                            .map_or(unknown, |expr| self.matches_type_expr(semantic, expr));
+                    }
+                    Some(Stmt::AnnAssign(ast::StmtAnnAssign { annotation, .. })) => {
+                        return matches_annotation(annotation);
+                    }
+
+                    _ => return unknown,
+                };
+                declaration
+                    .payload
+                    .declarators
+                    .iter()
+                    .find(|declarator| {
+                        declarator
                             .name()
                             .is_some_and(|name| name.range() == binding.range())
                     })
-                })
-                .is_some_and(|parameter| {
-                    parameter.annotation.as_deref().is_some_and(|annotation| {
-                        is_bint_annotation_at(semantic, annotation, declaration_node_id)
-                    }) || parameter
-                        .base_type
-                        .as_ref()
-                        .is_some_and(|c_type| is_bint_c_type(c_type, semantic))
-                }),
-            _ => false,
-        },
-        BindingKind::Annotation | BindingKind::Assignment => match binding.statement(semantic) {
-            Some(Stmt::AnnAssign(ast::StmtAnnAssign { annotation, .. })) => {
-                is_bint_annotation_at(semantic, annotation, declaration_node_id)
+                    .map_or(unknown, |declarator| {
+                        self.matches_declarator(
+                            semantic,
+                            declaration.payload.base_type.as_deref(),
+                            declarator,
+                        )
+                    })
+            }
+            BindingKind::Argument => match binding.statement(semantic) {
+                Some(Stmt::FunctionDef(function)) => function
+                    .parameters
+                    .iter()
+                    .find(|parameter| parameter.name.range() == binding.range())
+                    .is_some_and(|parameter| {
+                        parameter.annotation().is_some_and(matches_annotation)
+                            || parameter
+                                .cython
+                                .as_deref()
+                                .is_some_and(|cython| match self {
+                                    Self::AnyCType => !is_python_object_declaration(
+                                        semantic,
+                                        cython.base_type.as_deref(),
+                                        cython.declarator.as_deref(),
+                                    ),
+                                    Self::Bint => cython
+                                        .base_type
+                                        .as_ref()
+                                        .is_some_and(|ty| is_bint_c_type(ty, semantic)),
+                                })
+                    }),
+                Some(Stmt::CFunctionDef(function)) => function
+                    .payload
+                    .declarator
+                    .parameters()
+                    .and_then(|parameters| {
+                        parameters.iter().find(|parameter| {
+                            parameter
+                                .name()
+                                .is_some_and(|name| name.range() == binding.range())
+                        })
+                    })
+                    .is_some_and(|parameter| {
+                        parameter
+                            .annotation
+                            .as_deref()
+                            .is_some_and(matches_annotation)
+                            || match self {
+                                Self::AnyCType => {
+                                    parameter.implicit_name().is_none()
+                                        && !is_python_object_declaration(
+                                            semantic,
+                                            parameter.base_type.as_deref(),
+                                            Some(&parameter.declarator),
+                                        )
+                                }
+                                Self::Bint => parameter
+                                    .base_type
+                                    .as_ref()
+                                    .is_some_and(|ty| is_bint_c_type(ty, semantic)),
+                            }
+                    }),
+                _ => false,
+            },
+            BindingKind::Annotation | BindingKind::Assignment => {
+                match binding.statement(semantic) {
+                    Some(Stmt::AnnAssign(ast::StmtAnnAssign { annotation, .. })) => {
+                        matches_annotation(annotation)
+                    }
+                    _ => false,
+                }
             }
             _ => false,
-        },
-        _ => false,
+        }
     }
 }
 
@@ -859,7 +809,7 @@ pub fn scope_has_declared_c_type(
     has_c_typed_binding
         || (matches!(symbol, Symbol::External) && semantic.is_cython_companion_name(name))
         || has_global_companion_binding
-        || enclosing_function_declares_c_type(semantic, scope_id, name)
+        || enclosing_function_declares_type(semantic, scope_id, name, DeclarationQuery::AnyCType)
 }
 
 pub fn name_has_declared_bint_type(semantic: &SemanticModel, name: &str) -> bool {
@@ -872,29 +822,36 @@ pub fn name_has_declared_bint_type(semantic: &SemanticModel, name: &str) -> bool
         .get_all(name)
         .chain(symbol.binding_id())
         .any(|binding_id| binding_is_bint(semantic.binding(binding_id), semantic))
-        || enclosing_function_declares_bint_type(semantic, semantic.scope_id, name)
+        || enclosing_function_declares_type(
+            semantic,
+            semantic.scope_id,
+            name,
+            DeclarationQuery::Bint,
+        )
 }
 
-#[derive(Clone, Copy)]
-enum DeclarationQuery {
-    AnyCType,
-    Bint,
-}
+impl DeclarationQuery {
+    fn matches_type_expr(self, semantic: &SemanticModel, expr: &Expr) -> bool {
+        match self {
+            Self::AnyCType => !is_python_object_cython_type_expr(semantic, expr),
+            Self::Bint => is_bint_cython_type_expr(semantic, expr),
+        }
+    }
 
-fn enclosing_function_declares_c_type(
-    semantic: &SemanticModel,
-    scope_id: ScopeId,
-    name: &str,
-) -> bool {
-    enclosing_function_declares_type(semantic, scope_id, name, DeclarationQuery::AnyCType)
-}
-
-fn enclosing_function_declares_bint_type(
-    semantic: &SemanticModel,
-    scope_id: ScopeId,
-    name: &str,
-) -> bool {
-    enclosing_function_declares_type(semantic, scope_id, name, DeclarationQuery::Bint)
+    fn matches_declarator(
+        self,
+        semantic: &SemanticModel,
+        base_type: Option<&CType>,
+        declarator: &CDeclarator,
+    ) -> bool {
+        match self {
+            Self::AnyCType => !is_python_object_declaration(semantic, base_type, Some(declarator)),
+            Self::Bint => {
+                matches!(declarator, CDeclarator::Name(_))
+                    && base_type.is_some_and(|ty| is_bint_c_type(ty, semantic))
+            }
+        }
+    }
 }
 
 fn enclosing_function_declares_type(
@@ -912,13 +869,9 @@ fn enclosing_function_declares_type(
     };
     let func_scope = &semantic.scopes[func_scope_id];
     if func_scope_id != scope_id
-        && func_scope.get_all(name).any(|binding_id| {
-            let binding = semantic.binding(binding_id);
-            match query {
-                DeclarationQuery::AnyCType => binding_has_declared_c_type(binding, semantic),
-                DeclarationQuery::Bint => binding_is_bint(binding, semantic),
-            }
-        })
+        && func_scope
+            .get_all(name)
+            .any(|binding_id| query.matches_binding(semantic.binding(binding_id), semantic))
     {
         return true;
     }
@@ -935,13 +888,10 @@ fn enclosing_function_declares_type(
         ),
         _ => return false,
     };
-    if decorators.iter().any(|decorator| match query {
-        DeclarationQuery::AnyCType => {
-            locals_decorator_declares_c_type(&decorator.expression, name, semantic)
-        }
-        DeclarationQuery::Bint => {
-            locals_decorator_declares_bint_type(&decorator.expression, name, semantic)
-        }
+    if decorators.iter().any(|decorator| {
+        cython_keywords(&decorator.expression, "locals", semantic)
+            .and_then(|arguments| arguments.find_keyword(name))
+            .is_some_and(|keyword| query.matches_type_expr(semantic, &keyword.value))
     }) {
         return true;
     }
@@ -975,47 +925,14 @@ fn enclosing_function_declares_type(
     false
 }
 
-fn locals_decorator_declares_c_type(
-    expression: &Expr,
-    name: &str,
-    semantic: &SemanticModel,
-) -> bool {
-    cython_locals_type_expr(expression, name, semantic)
-        .is_some_and(|type_expr| !is_python_object_cython_type_expr(semantic, type_expr))
-}
-
-fn locals_decorator_declares_bint_type(
-    expression: &Expr,
-    name: &str,
-    semantic: &SemanticModel,
-) -> bool {
-    cython_locals_type_expr(expression, name, semantic)
-        .is_some_and(|type_expr| is_bint_cython_type_expr(semantic, type_expr))
-}
-
-fn cython_locals_type_expr<'a>(
+fn cython_keywords<'a>(
     expression: &'a Expr,
-    name: &str,
+    member: &str,
     semantic: &SemanticModel,
-) -> Option<&'a Expr> {
-    let Expr::Call(ast::ExprCall {
-        func, arguments, ..
-    }) = expression
-    else {
-        return None;
-    };
-    if !semantic
-        .resolve_qualified_name(func)
-        .is_some_and(|qualified_name| matches!(qualified_name.segments(), ["cython", "locals"]))
-    {
-        return None;
-    }
-
-    arguments
-        .keywords
-        .iter()
-        .find(|keyword| keyword.arg.as_deref() == Some(name))
-        .map(|keyword| &keyword.value)
+) -> Option<&'a ast::Arguments> {
+    let call = expression.as_call_expr()?;
+    (semantic.resolve_qualified_name(&call.func)?.segments() == ["cython", member])
+        .then_some(&call.arguments)
 }
 
 struct CythonDeclarationVisitor<'ast, 'model> {
@@ -1039,25 +956,16 @@ impl<'ast> Visitor<'ast> for CythonDeclarationVisitor<'ast, '_> {
                 self.annotation_typing = prev;
             }
             Stmt::CDecl(declaration) => {
-                self.found |=
-                    declaration.payload.declarators.iter().any(|declarator| {
-                        declarator
-                            .name()
-                            .is_some_and(|declarator_name| declarator_name.id == self.name)
-                            && match self.query {
-                                DeclarationQuery::AnyCType => !is_python_object_declaration(
-                                    self.semantic,
-                                    declaration.payload.base_type.as_deref(),
-                                    Some(declarator),
-                                ),
-                                DeclarationQuery::Bint => {
-                                    matches!(declarator, CDeclarator::Name(_))
-                                        && declaration.payload.base_type.as_ref().is_some_and(
-                                            |c_type| is_bint_c_type(c_type, self.semantic),
-                                        )
-                                }
-                            }
-                    });
+                self.found |= declaration.payload.declarators.iter().any(|declarator| {
+                    declarator
+                        .name()
+                        .is_some_and(|declarator_name| declarator_name.id == self.name)
+                        && self.query.matches_declarator(
+                            self.semantic,
+                            declaration.payload.base_type.as_deref(),
+                            declarator,
+                        )
+                });
             }
             Stmt::AnnAssign(annotation) => {
                 if self.annotation_typing {
@@ -1075,62 +983,21 @@ impl<'ast> Visitor<'ast> for CythonDeclarationVisitor<'ast, '_> {
                 }
             }
             Stmt::Expr(ast::StmtExpr { value, .. }) => {
-                self.found |= match self.query {
-                    DeclarationQuery::AnyCType => {
-                        declare_expr_has_c_type(value, self.name, self.semantic)
-                    }
-                    DeclarationQuery::Bint => {
-                        declare_expr_has_bint_type(value, self.name, self.semantic)
-                    }
-                };
+                if let Some(arguments) = cython_keywords(value, "declare", self.semantic) {
+                    self.found |= arguments.keywords.iter().any(|keyword| {
+                        keyword.arg.as_deref() == Some(self.name)
+                            && self.query.matches_type_expr(self.semantic, &keyword.value)
+                    });
+                }
             }
             _ => visitor::walk_stmt(self, statement),
         }
     }
 }
 
-fn declare_expr_has_c_type(expr: &Expr, name: &str, semantic: &SemanticModel) -> bool {
-    let Expr::Call(ast::ExprCall {
-        func, arguments, ..
-    }) = expr
-    else {
-        return false;
-    };
-    if !semantic
-        .resolve_qualified_name(func)
-        .is_some_and(|qualified_name| matches!(qualified_name.segments(), ["cython", "declare"]))
-    {
-        return false;
-    }
-    arguments.keywords.iter().any(|keyword| {
-        keyword.arg.as_deref() == Some(name)
-            && !is_python_object_cython_type_expr(semantic, &keyword.value)
-    })
-}
-
-fn declare_expr_has_bint_type(expr: &Expr, name: &str, semantic: &SemanticModel) -> bool {
-    let Expr::Call(ast::ExprCall {
-        func, arguments, ..
-    }) = expr
-    else {
-        return false;
-    };
-    if !semantic
-        .resolve_qualified_name(func)
-        .is_some_and(|qualified_name| matches!(qualified_name.segments(), ["cython", "declare"]))
-    {
-        return false;
-    }
-    arguments.keywords.iter().any(|keyword| {
-        keyword.arg.as_deref() == Some(name) && is_bint_cython_type_expr(semantic, &keyword.value)
-    })
-}
-
-fn declare_keyword_is_object(call: &Expr, binding: &Binding, semantic: &SemanticModel) -> bool {
-    let Expr::Call(ast::ExprCall { arguments, .. }) = call else {
-        return false;
-    };
-    arguments
+fn declare_keyword_value<'a>(call: &'a Expr, binding: &Binding) -> Option<&'a Expr> {
+    call.as_call_expr()?
+        .arguments
         .keywords
         .iter()
         .find(|keyword| {
@@ -1139,23 +1006,7 @@ fn declare_keyword_is_object(call: &Expr, binding: &Binding, semantic: &Semantic
                 .as_ref()
                 .is_some_and(|name| name.range() == binding.range())
         })
-        .is_some_and(|keyword| is_python_object_cython_type_expr(semantic, &keyword.value))
-}
-
-fn declare_keyword_is_bint(call: &Expr, binding: &Binding, semantic: &SemanticModel) -> bool {
-    let Expr::Call(ast::ExprCall { arguments, .. }) = call else {
-        return false;
-    };
-    arguments
-        .keywords
-        .iter()
-        .find(|keyword| {
-            keyword
-                .arg
-                .as_ref()
-                .is_some_and(|name| name.range() == binding.range())
-        })
-        .is_some_and(|keyword| is_bint_cython_type_expr(semantic, &keyword.value))
+        .map(|keyword| &keyword.value)
 }
 
 fn is_python_object_declaration(

@@ -214,17 +214,6 @@ impl<'a> Definition<'a> {
         }
     }
 
-    /// Return the [`ast::StmtClassDef`] of the definition, if it's a class definition.
-    pub fn as_class_def(&self) -> Option<&'a ast::StmtClassDef> {
-        match self {
-            Definition::Member(Member {
-                kind: MemberKind::Class(class) | MemberKind::NestedClass(class),
-                ..
-            }) => Some(class),
-            _ => None,
-        }
-    }
-
     /// Return the [`ast::StmtCFunctionDef`] of the definition, if it's a Cython function
     /// definition.
     pub fn as_c_function_def(&self) -> Option<&'a ast::StmtCFunctionDef> {

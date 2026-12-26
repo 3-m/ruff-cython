@@ -1349,7 +1349,9 @@ mod tests {
     #[test_case(Rule::UnnecessaryMap, "map(lambda value: value + 1, values)"; "map")]
     #[test_case(Rule::UnnecessaryIterableAllocationForFirstElement, "[value + 1 for value in values][0]"; "first_element")]
     #[test_case(Rule::UnnecessaryIterableAllocationForFirstElement, "list([value + 1 for value in values])[0]"; "wrapped_first_element")]
-    fn cython_ccall_avoids_generator_rewrites(rule: Rule, expression: &str) {
+    fn cython_ccall_avoids_generator_rewrites(rule: Rule, expression: &str) -> Result<()> {
+        let directory = TempDir::new()?;
+        let path = directory.path().join("module.py");
         for (setup, decorator, suppressed) in [
             ("import cython", "cython.ccall", true),
             ("import cython as cy", "cy.ccall", true),
@@ -1364,7 +1366,7 @@ mod tests {
                 source_type: PySourceType::CythonPure,
             };
             let result = lint_only(
-                Path::new("<filename>.py"),
+                &path,
                 None,
                 &LinterSettings::for_rule(rule),
                 settings::flags::Noqa::Enabled,
@@ -1380,6 +1382,7 @@ mod tests {
                 "{decorator}"
             );
         }
+        Ok(())
     }
 
     #[test_case(Rule::UnnecessaryComprehensionInAnyOrAll, "any([value for value in values])"; "comprehension")]
@@ -1434,7 +1437,8 @@ mod tests {
 
     #[test_case("True", "False"; "any")]
     #[test_case("False", "True"; "all")]
-    fn cython_ccall_loop_avoids_generator_rewrites(found: &str, missing: &str) {
+    fn cython_ccall_loop_avoids_generator_rewrites(found: &str, missing: &str) -> Result<()> {
+        let directory = TempDir::new()?;
         let source = SourceKind::Python {
             code: format!(
                 "import cython\n\n@cython.ccall\ndef collected(values):\n    for value in values:\n        if value:\n            return {found}\n    return {missing}\n"
@@ -1442,7 +1446,7 @@ mod tests {
             source_type: PySourceType::CythonPure,
         };
         let result = lint_only(
-            Path::new("<filename>.py"),
+            &directory.path().join("module.py"),
             None,
             &LinterSettings::for_rule(Rule::ReimplementedBuiltin),
             settings::flags::Noqa::Enabled,
@@ -1453,6 +1457,7 @@ mod tests {
         );
         assert!(!result.has_invalid_syntax());
         assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+        Ok(())
     }
 
     #[test]

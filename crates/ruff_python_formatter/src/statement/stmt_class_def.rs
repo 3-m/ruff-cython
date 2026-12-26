@@ -1,12 +1,12 @@
 use ruff_formatter::write;
-use ruff_python_ast::{Decorator, NodeKind, StmtClassDef};
+use ruff_python_ast::{AnyNodeRef, Decorator, NodeKind, StmtClassDef};
 use ruff_python_trivia::lines_after_ignoring_end_of_line_trivia;
 use ruff_text_size::Ranged;
 
 use crate::comments::format::{
     empty_lines_after_leading_comments, empty_lines_before_trailing_comments,
 };
-use crate::comments::{SourceComment, leading_comments, trailing_comments};
+use crate::comments::{Comments, SourceComment, leading_comments, trailing_comments};
 use crate::prelude::*;
 use crate::statement::clause::{ClauseHeader, clause};
 use crate::statement::suite::SuiteKind;
@@ -27,13 +27,6 @@ impl FormatNodeRule<StmtClassDef> for FormatStmtClassDef {
         } = item;
 
         let comments = f.context().comments().clone();
-
-        let dangling_comments = comments.dangling(item);
-        let trailing_definition_comments_start =
-            dangling_comments.partition_point(|comment| comment.line_position().is_own_line());
-
-        let (leading_definition_comments, trailing_definition_comments) =
-            dangling_comments.split_at(trailing_definition_comments_start);
 
         // If the class contains leading comments, insert newlines before them.
         // For example, given:
@@ -56,86 +49,81 @@ impl FormatNodeRule<StmtClassDef> for FormatStmtClassDef {
         // newline between the comment and the node, but we _require_ two newlines. If there are
         // _no_ newlines between the comment and the node, we don't insert _any_ newlines; if there
         // are more than two, then `leading_comments` will preserve the correct number of newlines.
-        empty_lines_after_leading_comments(comments.leading(item)).fmt(f)?;
+        let trailing_definition_comments =
+            format_definition_decorators(item.into(), decorator_list, &comments, f)?;
 
         write!(
             f,
-            [
-                FormatDecorators {
-                    decorators: decorator_list,
-                    leading_definition_comments,
-                },
-                clause(
-                    ClauseHeader::Class(item),
-                    &format_with(|f| {
-                        write!(f, [token("class"), space(), name.format()])?;
+            [clause(
+                ClauseHeader::Class(item),
+                &format_with(|f| {
+                    write!(f, [token("class"), space(), name.format()])?;
 
-                        if let Some(type_params) = type_params.as_deref() {
-                            write!(f, [type_params.format()])?;
+                    if let Some(type_params) = type_params.as_deref() {
+                        write!(f, [type_params.format()])?;
+                    }
+
+                    if let Some(arguments) = arguments.as_deref() {
+                        // Drop empty the arguments node entirely (i.e., remove the parentheses) if it is empty,
+                        // e.g., given:
+                        // ```python
+                        // class A():
+                        //     ...
+                        // ```
+                        //
+                        // Format as:
+                        // ```python
+                        // class A:
+                        //     ...
+                        // ```
+                        //
+                        // However, preserve any dangling end-of-line comments, e.g., given:
+                        // ```python
+                        // class A(  # comment
+                        // ):
+                        //     ...
+                        //
+                        // Format as:
+                        // ```python
+                        // class A:  # comment
+                        //     ...
+                        // ```
+                        //
+                        // However, the arguments contain any dangling own-line comments, we retain the
+                        // parentheses, e.g., given:
+                        // ```python
+                        // class A(  # comment
+                        //     # comment
+                        // ):
+                        //     ...
+                        // ```
+                        //
+                        // Format as:
+                        // ```python
+                        // class A(  # comment
+                        //     # comment
+                        // ):
+                        //     ...
+                        // ```
+                        if arguments.is_empty()
+                            && comments
+                                .dangling(arguments)
+                                .iter()
+                                .all(|comment| comment.line_position().is_end_of_line())
+                        {
+                            let dangling = comments.dangling(arguments);
+                            write!(f, [trailing_comments(dangling)])?;
+                        } else {
+                            write!(f, [arguments.format()])?;
                         }
+                    }
 
-                        if let Some(arguments) = arguments.as_deref() {
-                            // Drop empty the arguments node entirely (i.e., remove the parentheses) if it is empty,
-                            // e.g., given:
-                            // ```python
-                            // class A():
-                            //     ...
-                            // ```
-                            //
-                            // Format as:
-                            // ```python
-                            // class A:
-                            //     ...
-                            // ```
-                            //
-                            // However, preserve any dangling end-of-line comments, e.g., given:
-                            // ```python
-                            // class A(  # comment
-                            // ):
-                            //     ...
-                            //
-                            // Format as:
-                            // ```python
-                            // class A:  # comment
-                            //     ...
-                            // ```
-                            //
-                            // However, the arguments contain any dangling own-line comments, we retain the
-                            // parentheses, e.g., given:
-                            // ```python
-                            // class A(  # comment
-                            //     # comment
-                            // ):
-                            //     ...
-                            // ```
-                            //
-                            // Format as:
-                            // ```python
-                            // class A(  # comment
-                            //     # comment
-                            // ):
-                            //     ...
-                            // ```
-                            if arguments.is_empty()
-                                && comments
-                                    .dangling(arguments)
-                                    .iter()
-                                    .all(|comment| comment.line_position().is_end_of_line())
-                            {
-                                let dangling = comments.dangling(arguments);
-                                write!(f, [trailing_comments(dangling)])?;
-                            } else {
-                                write!(f, [arguments.format()])?;
-                            }
-                        }
-
-                        Ok(())
-                    }),
-                    trailing_definition_comments,
-                    body,
-                    SuiteKind::Class,
-                ),
-            ]
+                    Ok(())
+                }),
+                trailing_definition_comments,
+                body,
+                SuiteKind::Class,
+            ),]
         )?;
 
         // If the class contains trailing comments, insert newlines before them.
@@ -159,6 +147,26 @@ impl FormatNodeRule<StmtClassDef> for FormatStmtClassDef {
 
         Ok(())
     }
+}
+
+/// Formats decorators and any comments before the definition, returning the
+/// comments that belong to the clause header.
+pub(super) fn format_definition_decorators<'a, 'ast>(
+    item: AnyNodeRef<'ast>,
+    decorators: &[Decorator],
+    comments: &'a Comments<'ast>,
+    f: &mut PyFormatter,
+) -> FormatResult<&'a [SourceComment]> {
+    let dangling = comments.dangling(item);
+    let (leading_definition_comments, header) = dangling
+        .split_at(dangling.partition_point(|comment| comment.line_position().is_own_line()));
+    empty_lines_after_leading_comments(comments.leading(item)).fmt(f)?;
+    FormatDecorators {
+        decorators,
+        leading_definition_comments,
+    }
+    .fmt(f)?;
+    Ok(header)
 }
 
 pub(crate) struct FormatDecorators<'a> {

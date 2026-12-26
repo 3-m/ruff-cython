@@ -2419,19 +2419,9 @@ impl<'a> Generator<'a> {
                 self.unparse_c_declarator(base);
                 self.p("(");
                 let mut first = true;
-                for (index, parameter) in parameters.iter().enumerate() {
+                for parameter in parameters {
                     self.p_delim(&mut first, ", ");
-                    if parameter.kw_only
-                        && !parameters[..index].iter().any(|earlier| earlier.kw_only)
-                    {
-                        self.p("*, ");
-                    }
                     self.unparse_c_parameter(parameter);
-                    if parameter.pos_only
-                        && !parameters[index + 1..].iter().any(|later| later.pos_only)
-                    {
-                        self.p(", /");
-                    }
                 }
                 if *has_varargs {
                     self.p_delim(&mut first, ", ");
@@ -2483,8 +2473,6 @@ impl<'a> Generator<'a> {
             default,
             pxd_default,
             none_check,
-            kw_only: _,
-            pos_only: _,
             range: _,
             node_index: _,
         } = parameter;
@@ -2904,7 +2892,7 @@ def f(a, **kw, b, /):
     /// Parses Cython and regenerates it from the AST.
     fn cython_generate(contents: &str) -> String {
         let indentation = Indentation::default();
-        let line_ending = LineEnding::default();
+        let line_ending = LineEnding::Lf;
         let parsed = ruff_python_parser::parse(contents, ParseOptions::from(Mode::Cython)).unwrap();
         let Mod::Module(ModModule { body, .. }) = parsed.into_syntax() else {
             panic!("Source code didn't return ModModule")
@@ -3146,6 +3134,8 @@ cdef cppclass After:
     /// A `def` function in a `.pyx` file may give a parameter a C type.
     #[test]
     fn unparse_cython_def_parameters() {
+        let signature = "def parse(int a, /, *, int b=1):\n    pass";
+        assert_eq!(cython_generate(signature), signature);
         assert_eq!(
             cython_generate("def f(int x):\n    pass"),
             "def f(int x):\n    pass"

@@ -559,7 +559,7 @@ impl<'src> Parser<'src> {
     /// A parameter that starts with `(` may also be a C tuple type, as in
     /// `def f((int, double) pair):`. The two differ in what follows the closing parenthesis: a C
     /// tuple type is followed by the declarator, and a tuple parameter by `,`, `=` or `)`.
-    pub(in crate::parser) fn at_python2_tuple_parameter_definition(&mut self) -> bool {
+    fn at_python2_tuple_parameter_definition(&mut self) -> bool {
         if !matches!(self.current_token_kind(), TokenKind::Def | TokenKind::At) {
             return false;
         }
@@ -4820,13 +4820,13 @@ struct ParsedWithItem {
 }
 
 #[derive(Debug, Copy, Clone)]
-enum ElifOrElse {
+pub(super) enum ElifOrElse {
     Elif,
     Else,
 }
 
 impl ElifOrElse {
-    const fn is_elif(self) -> bool {
+    pub(super) const fn is_elif(self) -> bool {
         matches!(self, ElifOrElse::Elif)
     }
 
@@ -4837,7 +4837,7 @@ impl ElifOrElse {
         }
     }
 
-    const fn as_clause(self) -> Clause {
+    pub(super) const fn as_clause(self) -> Clause {
         match self {
             ElifOrElse::Elif => Clause::ElIf,
             ElifOrElse::Else => Clause::Else,

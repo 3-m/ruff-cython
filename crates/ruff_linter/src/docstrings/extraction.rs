@@ -43,68 +43,28 @@ pub(crate) fn extract_definition<'a>(
     parent: DefinitionId,
     definitions: &Definitions<'a>,
 ) -> Member<'a> {
-    match target {
-        ExtractionTarget::Function(function) => match &definitions[parent] {
-            Definition::Module(..) => Member {
-                parent,
-                kind: MemberKind::Function(function),
-            },
-            Definition::Member(Member {
-                kind:
-                    MemberKind::Class(_)
-                    | MemberKind::NestedClass(_)
-                    | MemberKind::CClass(_)
-                    | MemberKind::NestedCClass(_),
-                ..
-            }) => Member {
-                parent,
-                kind: MemberKind::Method(function),
-            },
-            Definition::Member(_) => Member {
-                parent,
-                kind: MemberKind::NestedFunction(function),
-            },
-        },
-        ExtractionTarget::CFunction(function) => match &definitions[parent] {
-            Definition::Module(..) => Member {
-                parent,
-                kind: MemberKind::CFunction(function),
-            },
-            Definition::Member(Member {
-                kind:
-                    MemberKind::Class(_)
-                    | MemberKind::NestedClass(_)
-                    | MemberKind::CClass(_)
-                    | MemberKind::NestedCClass(_),
-                ..
-            }) => Member {
-                parent,
-                kind: MemberKind::CMethod(function),
-            },
-            Definition::Member(_) => Member {
-                parent,
-                kind: MemberKind::NestedCFunction(function),
-            },
-        },
-        ExtractionTarget::Class(class) => match &definitions[parent] {
-            Definition::Module(_) => Member {
-                parent,
-                kind: MemberKind::Class(class),
-            },
-            Definition::Member(_) => Member {
-                parent,
-                kind: MemberKind::NestedClass(class),
-            },
-        },
-        ExtractionTarget::CClass(class) => match &definitions[parent] {
-            Definition::Module(_) => Member {
-                parent,
-                kind: MemberKind::CClass(class),
-            },
-            Definition::Member(_) => Member {
-                parent,
-                kind: MemberKind::NestedCClass(class),
-            },
-        },
-    }
+    let at_module = definitions[parent].is_module();
+    let in_class = matches!(
+        &definitions[parent],
+        Definition::Member(Member {
+            kind: MemberKind::Class(_)
+                | MemberKind::NestedClass(_)
+                | MemberKind::CClass(_)
+                | MemberKind::NestedCClass(_),
+            ..
+        })
+    );
+    let kind = match target {
+        ExtractionTarget::Function(function) if at_module => MemberKind::Function(function),
+        ExtractionTarget::Function(function) if in_class => MemberKind::Method(function),
+        ExtractionTarget::Function(function) => MemberKind::NestedFunction(function),
+        ExtractionTarget::CFunction(function) if at_module => MemberKind::CFunction(function),
+        ExtractionTarget::CFunction(function) if in_class => MemberKind::CMethod(function),
+        ExtractionTarget::CFunction(function) => MemberKind::NestedCFunction(function),
+        ExtractionTarget::Class(class) if at_module => MemberKind::Class(class),
+        ExtractionTarget::Class(class) => MemberKind::NestedClass(class),
+        ExtractionTarget::CClass(class) if at_module => MemberKind::CClass(class),
+        ExtractionTarget::CClass(class) => MemberKind::NestedCClass(class),
+    };
+    Member { parent, kind }
 }

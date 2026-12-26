@@ -352,7 +352,7 @@ impl Parser<'_> {
     /// statement is not one.
     ///
     /// The parser is positioned at the `cdef`, `cpdef` or `ctypedef` keyword.
-    pub(in crate::parser) fn try_parse_c_class_definition(
+    fn try_parse_c_class_definition(
         &mut self,
         start: TextSize,
         decorators: &DecoratorList,
@@ -656,7 +656,7 @@ impl Parser<'_> {
     /// C tuple type such as the `(int, double)` of `def indexing((int, double) xy): ...`. Python 2
     /// also allowed a parenthesised parameter, spelled `def f((a, b)): ...`. A `def` statement
     /// written that way is recognized before its parameters are parsed (see
-    /// [`Parser::at_python2_tuple_parameter_definition`]); anywhere else, such as in a `lambda`,
+    /// `Parser::at_python2_tuple_parameter_definition`); anywhere else, such as in a `lambda`,
     /// the group is consumed and reported so that the parameter list keeps making progress.
     pub(in crate::parser) fn recover_from_unparsable_parenthesized_parameter(
         &mut self,

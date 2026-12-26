@@ -230,14 +230,14 @@ impl<'a> LogicalLine<'a> {
         self.line.flags
     }
 
-    pub(crate) fn is_in_debug_expression(&self, range: TextRange) -> bool {
+    fn is_in_debug_expression(&self, range: TextRange) -> bool {
         self.lines
             .debug_ranges
             .iter()
             .any(|debug_range| debug_range.contains_range(range))
     }
 
-    pub(crate) fn is_in_debug_text(&self, range: TextRange) -> bool {
+    fn is_in_debug_text(&self, range: TextRange) -> bool {
         self.lines
             .debug_text_ranges
             .iter()
@@ -318,7 +318,7 @@ impl LogicalLineToken {
     /// the punctuation that Cython borrows from C. Rules about whitespace around *operators*
     /// have nothing to say about those tokens.
     #[inline]
-    pub(crate) const fn is_c_syntax(&self) -> bool {
+    const fn is_c_syntax(&self) -> bool {
         self.c_syntax
     }
 }

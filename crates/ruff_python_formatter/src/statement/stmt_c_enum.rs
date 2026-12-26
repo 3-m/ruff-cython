@@ -1,10 +1,12 @@
 use ruff_formatter::{format_args, write};
 use ruff_python_ast::{CEnumPayload, CEnumScope, StmtCEnum};
-use ruff_python_trivia::{SimpleTokenKind, SimpleTokenizer, lines_before};
+use ruff_python_trivia::lines_before;
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::comments::{leading_comments, trailing_comments};
-use crate::cython::{format_c_visibility, format_definition_keyword};
+use crate::cython::{
+    PassComments, body_trailing_comments, format_c_visibility, format_definition_keyword,
+};
 use crate::prelude::*;
 use crate::statement::clause::{ClauseHeader, CythonClause, clause_header};
 use crate::statement::stmt_class_def::FormatDecorators;
@@ -92,42 +94,22 @@ impl FormatNodeRule<StmtCEnum> for FormatStmtCEnum {
             .unwrap_or_else(|| item.start());
 
         let source = f.context().source();
-        let pass_start = (items.is_empty() && doc.is_none()).then(|| {
-            SimpleTokenizer::new(source, TextRange::new(header_end, item.end()))
-                .skip_trivia()
-                .find(|token| token.kind() == SimpleTokenKind::Pass)
-                .map_or(header_end, |token| token.range().start())
-        });
-        let (header_comments, body_comments, trailing_pass_comments) =
-            if let Some(pass_start) = pass_start {
-                let header_end = node_dangling_comments.partition_point(|comment| {
-                    comment.line_position().is_end_of_line() && comment.start() < pass_start
-                });
-                let body_end = node_dangling_comments[header_end..]
-                    .partition_point(|comment| comment.start() < pass_start)
-                    + header_end;
-                (
-                    &node_dangling_comments[..header_end],
-                    &node_dangling_comments[header_end..body_end],
-                    &node_dangling_comments[body_end..],
-                )
-            } else {
-                (node_dangling_comments, &[][..], &[][..])
-            };
-        // The tree has no node for a lone `pass` or docstring body, so an end-of-line comment after
-        // it trails the enum itself and has to be printed inside the body.
+        let PassComments {
+            header: header_comments,
+            leading: body_comments,
+            trailing: trailing_pass_comments,
+            pass_start,
+        } = PassComments::new(
+            node_dangling_comments,
+            (items.is_empty() && doc.is_none()).then(|| TextRange::new(header_end, item.end())),
+            source,
+        );
         let body_start = pass_start.or_else(|| {
             doc.as_ref()
                 .filter(|_| items.is_empty())
                 .map(|doc| doc.start())
         });
-        let body_trailing_comments = body_start.map_or(&[][..], |body_start| {
-            let trailing = comments.trailing(item);
-            let trailing_end = trailing.partition_point(|comment| {
-                comment.start() > body_start && comment.line_position().is_end_of_line()
-            });
-            &trailing[..trailing_end]
-        });
+        let body_trailing_comments = body_trailing_comments(comments.trailing(item), body_start);
 
         let header = clause_header(
             ClauseHeader::Cython(CythonClause::without_statements(item, header_end)),

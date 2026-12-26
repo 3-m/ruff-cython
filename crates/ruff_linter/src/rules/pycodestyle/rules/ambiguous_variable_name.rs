@@ -69,7 +69,7 @@ pub(crate) fn ambiguous_c_declaration_name(checker: &Checker, c_decl: &ast::Stmt
         .payload
         .declarators
         .iter()
-        .filter(|declarator| declarator.parameters().is_none())
+        .filter(|declarator| declarator.function().is_none())
         .filter_map(ast::CDeclarator::name)
     {
         ambiguous_variable_name(checker, name, name.range());
