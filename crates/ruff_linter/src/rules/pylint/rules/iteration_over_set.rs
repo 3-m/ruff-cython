@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use rustc_hash::{FxBuildHasher, FxHashSet};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -31,7 +32,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: `set`](https://docs.python.org/3/library/stdtypes.html#set)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Performance)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Performance, cython = CythonSupport::Supported)]
 pub(crate) struct IterationOverSet;
 
 impl AlwaysFixableViolation for IterationOverSet {

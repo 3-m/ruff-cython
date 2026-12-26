@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S605 Starting a process with a shell: seems safe, but may be changed in the future; consider rewriting without `shell`
+ --> S605.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     os.system("ls")  # S605
+  |     ^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S605 Starting a process with a shell: seems safe, but may be changed in the future; consider rewriting without `shell`
+  --> S605.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     os.system("ls")  # S605
+   |     ^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S605 Starting a process with a shell: seems safe, but may be changed in the future; consider rewriting without `shell`
+  --> S605.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     os.system("ls")  # S605
+   |     ^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S605 Starting a process with a shell: seems safe, but may be changed in the future; consider rewriting without `shell`
+  --> S605.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         os.system("ls")  # S605
+   |         ^^^^^^^^^
+21 |
+22 | # Negative
+   |

@@ -414,16 +414,23 @@ pub(crate) fn add_parameter(
 
 /// Return a fresh binding name derived from `base` that does not shadow an
 /// existing non-builtin symbol in the current semantic scope.
-pub(crate) fn fresh_binding_name(semantic: &SemanticModel<'_>, base: &str) -> Name {
+///
+/// Returns `None` when no name can be shown to be unused, as in a Cython file with an `include`
+/// that cannot be read or a wildcard `cimport`: any candidate might be declared there.
+pub(crate) fn fresh_binding_name(semantic: &SemanticModel<'_>, base: &str) -> Option<Name> {
+    if semantic.cython_companion_may_define_any_name() {
+        return None;
+    }
+
     if semantic.is_available(base) {
-        return Name::new(base);
+        return Some(Name::new(base));
     }
 
     let mut index = 0;
     loop {
         let candidate = format!("{base}_{index}");
         if semantic.is_available(&candidate) {
-            return Name::new(candidate);
+            return Some(Name::new(candidate));
         }
         index += 1;
     }
@@ -498,6 +505,8 @@ fn is_lone_child(child: &Stmt, parent: &Stmt) -> bool {
     match parent {
         Stmt::FunctionDef(ast::StmtFunctionDef { body, .. })
         | Stmt::ClassDef(ast::StmtClassDef { body, .. })
+        | Stmt::CFunctionDef(ast::StmtCFunctionDef { body, .. })
+        | Stmt::CClassDef(ast::StmtCClassDef { body, .. })
         | Stmt::With(ast::StmtWith { body, .. })
             if is_only(body, child) =>
         {

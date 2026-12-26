@@ -1,0 +1,50 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> S110.pyx:7:5
+   |
+ 5 |       try:
+ 6 |           x = 1
+ 7 | /     except Exception:  # S110
+ 8 | |         pass
+   | |____________^
+ 9 |
+10 |   # cdef function
+   |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> S110.pyx:14:5
+   |
+12 |       try:
+13 |           y = 2
+14 | /     except Exception:  # S110
+15 | |         pass
+   | |____________^
+16 |
+17 |   # cpdef function
+   |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> S110.pyx:21:5
+   |
+19 |       try:
+20 |           w = 99
+21 | /     except Exception:  # S110
+22 | |         pass
+   | |____________^
+23 |
+24 |   # cdef class with method
+   |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> S110.pyx:29:9
+   |
+27 |           try:
+28 |               z = 3
+29 | /         except Exception:  # S110
+30 | |             pass
+   | |________________^
+31 |
+32 |   # Negative: except has statement
+   |

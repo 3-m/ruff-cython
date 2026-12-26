@@ -33,6 +33,8 @@ pub(crate) fn extract_docstring<'a>(
 pub(crate) enum ExtractionTarget<'a> {
     Class(&'a ast::StmtClassDef),
     Function(&'a ast::StmtFunctionDef),
+    CClass(&'a ast::StmtCClassDef),
+    CFunction(&'a ast::StmtCFunctionDef),
 }
 
 /// Extract a `Definition` from the AST node defined by a `Stmt`.
@@ -48,7 +50,11 @@ pub(crate) fn extract_definition<'a>(
                 kind: MemberKind::Function(function),
             },
             Definition::Member(Member {
-                kind: MemberKind::Class(_) | MemberKind::NestedClass(_),
+                kind:
+                    MemberKind::Class(_)
+                    | MemberKind::NestedClass(_)
+                    | MemberKind::CClass(_)
+                    | MemberKind::NestedCClass(_),
                 ..
             }) => Member {
                 parent,
@@ -59,6 +65,27 @@ pub(crate) fn extract_definition<'a>(
                 kind: MemberKind::NestedFunction(function),
             },
         },
+        ExtractionTarget::CFunction(function) => match &definitions[parent] {
+            Definition::Module(..) => Member {
+                parent,
+                kind: MemberKind::CFunction(function),
+            },
+            Definition::Member(Member {
+                kind:
+                    MemberKind::Class(_)
+                    | MemberKind::NestedClass(_)
+                    | MemberKind::CClass(_)
+                    | MemberKind::NestedCClass(_),
+                ..
+            }) => Member {
+                parent,
+                kind: MemberKind::CMethod(function),
+            },
+            Definition::Member(_) => Member {
+                parent,
+                kind: MemberKind::NestedCFunction(function),
+            },
+        },
         ExtractionTarget::Class(class) => match &definitions[parent] {
             Definition::Module(_) => Member {
                 parent,
@@ -67,6 +94,16 @@ pub(crate) fn extract_definition<'a>(
             Definition::Member(_) => Member {
                 parent,
                 kind: MemberKind::NestedClass(class),
+            },
+        },
+        ExtractionTarget::CClass(class) => match &definitions[parent] {
+            Definition::Module(_) => Member {
+                parent,
+                kind: MemberKind::CClass(class),
+            },
+            Definition::Member(_) => Member {
+                parent,
+                kind: MemberKind::NestedCClass(class),
             },
         },
     }

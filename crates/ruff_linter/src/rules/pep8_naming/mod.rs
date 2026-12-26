@@ -1,5 +1,5 @@
 //! Rules from [pep8-naming](https://pypi.org/project/pep8-naming/).
-mod helpers;
+pub(crate) mod helpers;
 pub(crate) mod rules;
 pub mod settings;
 
@@ -62,6 +62,95 @@ mod tests {
     #[test_case(
         Rule::InvalidModuleName,
         Path::new("N999/module/invalid_name/import.py")
+    )]
+    #[test_case(Rule::NonCamelCaseClassName, Path::new("cython/N801.pyx"))]
+    #[test_case(Rule::NonLowercaseFunctionName, Path::new("cython/N802.pyx"))]
+    #[test_case(Rule::NonLowercaseParameterName, Path::new("cython/N803.pyx"))]
+    #[test_case(Rule::ClassMethodReceiverNotNamedCls, Path::new("cython/N804.pyx"))]
+    #[test_case(Rule::InstanceMethodReceiverNotNamedSelf, Path::new("cython/N805.pyx"))]
+    #[test_case(Rule::NonLowercaseVariableInFunction, Path::new("cython/N806.pyx"))]
+    #[test_case(Rule::DunderFunctionName, Path::new("cython/N807.pyx"))]
+    #[test_case(Rule::ConstantImportedAsNonConstant, Path::new("cython/N811.pyx"))]
+    #[test_case(Rule::LowercaseImportedAsNonLowercase, Path::new("cython/N812.pyx"))]
+    #[test_case(Rule::CamelCaseImportedAsLowercase, Path::new("cython/N813.pyx"))]
+    #[test_case(Rule::CamelCaseImportedAsConstant, Path::new("cython/N814.pyx"))]
+    #[test_case(Rule::MixedCaseVariableInClassScope, Path::new("cython/N815.pyx"))]
+    #[test_case(Rule::MixedCaseVariableInGlobalScope, Path::new("cython/N816.pyx"))]
+    #[test_case(Rule::CamelCaseImportedAsAcronym, Path::new("cython/N817.pyx"))]
+    #[test_case(Rule::ExceptionClassWithoutErrorSuffix, Path::new("cython/N818.pyx"))]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/mod-with-dashes/__init__.pxd")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/mod with spaces/__init__.pyx")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/mod-with-dashes/file-with-dashes.pyx")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/mod-with-dashes/BadName.pxd")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/valid_name/valid_module.pyx")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/valid_name/valid_module.pxd")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/valid_name/file-with-dashes.pxi")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/CythonOnlyBadPackage/__init__.pyx")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/CythonOnlyBadPackage/BadModule.pyx")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/CythonOnlyBadPackage/BadModule.pxd")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/PxdOnlyBadPackage/__init__.pxd")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/PxdOnlyBadPackage/BadModule.pyx")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/cython_only_valid_package/__init__.pyx")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/cython_only_valid_package/valid_module.pyx")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/cython_only_valid_package/valid_module.pxd")
+    )]
+    #[test_case(
+        Rule::InvalidModuleName,
+        Path::new("cython/N999/no_package/NotInPackage.pyx")
+    )]
+    #[test_case(Rule::NonLowercaseFunctionName, Path::new("cython/declarations.pxd"))]
+    #[test_case(Rule::NonLowercaseParameterName, Path::new("cython/declarations.pxd"))]
+    #[test_case(
+        Rule::ClassMethodReceiverNotNamedCls,
+        Path::new("cython/declarations.pxd")
+    )]
+    #[test_case(
+        Rule::InstanceMethodReceiverNotNamedSelf,
+        Path::new("cython/declarations.pxd")
     )]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());

@@ -1,0 +1,91 @@
+---
+source: crates/ruff_linter/src/rules/flake8_implicit_str_concat/mod.rs
+---
+ISC004 [*] Unparenthesized implicit string concatenation in collection
+ --> ISC004.pyx:4:5
+  |
+2 |   # In list
+3 |   x = [
+4 | /     "foo"  # ISC004
+5 | |     "bar"
+  | |_________^
+6 |   ]
+  |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+  |
+3 | x = [
+  -     "foo"  # ISC004
+  -     "bar"
+4 +     ("foo"  # ISC004
+5 +     "bar")
+6 | ]
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 [*] Unparenthesized implicit string concatenation in collection
+  --> ISC004.pyx:23:9
+   |
+21 |   cdef void check_list():
+22 |       items = [
+23 | /         "first"  # ISC004
+24 | |         "second"
+   | |________________^
+25 |       ]
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+   |
+22 |     items = [
+   -         "first"  # ISC004
+   -         "second"
+23 +         ("first"  # ISC004
+24 +         "second")
+25 |     ]
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 [*] Unparenthesized implicit string concatenation in collection
+  --> ISC004.pyx:30:9
+   |
+28 |   cpdef list check_list_cpdef():
+29 |       items = [
+30 | /         "first"  # ISC004
+31 | |         "second"
+   | |________________^
+32 |       ]
+33 |       return items
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+   |
+29 |     items = [
+   -         "first"  # ISC004
+   -         "second"
+30 +         ("first"  # ISC004
+31 +         "second")
+32 |     ]
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 [*] Unparenthesized implicit string concatenation in collection
+  --> ISC004.pyx:39:13
+   |
+37 |       def get_items(self):
+38 |           return [
+39 | /             "a"  # ISC004
+40 | |             "b"
+   | |_______________^
+41 |           ]
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+   |
+38 |         return [
+   -             "a"  # ISC004
+   -             "b"
+39 +             ("a"  # ISC004
+40 +             "b")
+41 |         ]
+   |
+note: This is an unsafe fix and may change runtime behavior

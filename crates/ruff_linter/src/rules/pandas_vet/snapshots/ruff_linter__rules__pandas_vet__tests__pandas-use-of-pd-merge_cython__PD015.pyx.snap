@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD015 Use `.merge` method instead of `pd.merge` function. They have equivalent functionality.
+ --> PD015.pyx:7:12
+  |
+5 |     df1 = pd.read_csv("a.csv")
+6 |     df2 = pd.read_csv("b.csv")
+7 |     return pd.merge(df1, df2)  # PD015
+  |            ^^^^^^^^
+8 |
+9 | # cdef function with pd.merge - check if fires
+  |
+
+PD015 Use `.merge` method instead of `pd.merge` function. They have equivalent functionality.
+  --> PD015.pyx:13:12
+   |
+11 |     cdef object df1 = pd.read_csv("a.csv")
+12 |     cdef object df2 = pd.read_csv("b.csv")
+13 |     return pd.merge(df1, df2)  # PD015
+   |            ^^^^^^^^
+14 |
+15 | # cpdef function with pd.merge - check if fires
+   |
+
+PD015 Use `.merge` method instead of `pd.merge` function. They have equivalent functionality.
+  --> PD015.pyx:19:12
+   |
+17 |     cdef object df1 = pd.read_csv("a.csv")
+18 |     cdef object df2 = pd.read_csv("b.csv")
+19 |     return pd.merge(df1, df2)  # PD015
+   |            ^^^^^^^^
+20 |
+21 | # cdef class with methods using pd.merge
+   |
+
+PD015 Use `.merge` method instead of `pd.merge` function. They have equivalent functionality.
+  --> PD015.pyx:26:16
+   |
+24 |         cdef object df1 = pd.read_csv("a.csv")
+25 |         cdef object df2 = pd.read_csv("b.csv")
+26 |         return pd.merge(df1, df2)  # PD015
+   |                ^^^^^^^^
+27 |
+28 |     cdef merge_in_cdef(self):
+   |
+
+PD015 Use `.merge` method instead of `pd.merge` function. They have equivalent functionality.
+  --> PD015.pyx:31:16
+   |
+29 |         cdef object df1 = pd.read_csv("a.csv")
+30 |         cdef object df2 = pd.read_csv("b.csv")
+31 |         return pd.merge(df1, df2)  # PD015
+   |                ^^^^^^^^
+32 |
+33 |     cpdef merge_in_cpdef(self):
+   |
+
+PD015 Use `.merge` method instead of `pd.merge` function. They have equivalent functionality.
+  --> PD015.pyx:36:16
+   |
+34 |         cdef object df1 = pd.read_csv("a.csv")
+35 |         cdef object df2 = pd.read_csv("b.csv")
+36 |         return pd.merge(df1, df2)  # PD015
+   |                ^^^^^^^^
+37 |
+38 | # Negative case: using .merge method instead - should NOT fire
+   |

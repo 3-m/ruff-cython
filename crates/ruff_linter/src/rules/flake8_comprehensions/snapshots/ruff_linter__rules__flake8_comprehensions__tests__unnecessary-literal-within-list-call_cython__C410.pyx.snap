@@ -1,0 +1,113 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C410 [*] Unnecessary list literal passed to `list()` (remove the outer call to `list()`)
+ --> C410.pyx:4:10
+  |
+3 | # Python baseline
+4 | result = list([1, 2, 3])  # C410
+  |          ^^^^^^^^^^^^^^^
+5 |
+6 | # cdef function
+  |
+help: Remove outer `list()` call
+  |
+3 | # Python baseline
+  - result = list([1, 2, 3])  # C410
+4 + result = [1, 2, 3]  # C410
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C410 [*] Unnecessary list literal passed to `list()` (remove the outer call to `list()`)
+  --> C410.pyx:8:14
+   |
+ 6 | # cdef function
+ 7 | cdef void cdef_c410():
+ 8 |     result = list([1, 2, 3])  # C410
+   |              ^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+help: Remove outer `list()` call
+  |
+7 | cdef void cdef_c410():
+  -     result = list([1, 2, 3])  # C410
+8 +     result = [1, 2, 3]  # C410
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C410 [*] Unnecessary list literal passed to `list()` (remove the outer call to `list()`)
+  --> C410.pyx:12:14
+   |
+10 | # cpdef function
+11 | cpdef void cpdef_c410():
+12 |     result = list([1, 2, 3])  # C410
+   |              ^^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+help: Remove outer `list()` call
+   |
+11 | cpdef void cpdef_c410():
+   -     result = list([1, 2, 3])  # C410
+12 +     result = [1, 2, 3]  # C410
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C410 [*] Unnecessary list literal passed to `list()` (remove the outer call to `list()`)
+  --> C410.pyx:17:16
+   |
+15 | cdef class C410Class:
+16 |     def py_method(self):
+17 |         return list([1, 2, 3])  # C410
+   |                ^^^^^^^^^^^^^^^
+18 |     
+19 |     cdef cdef_method(self):
+   |
+help: Remove outer `list()` call
+   |
+16 |     def py_method(self):
+   -         return list([1, 2, 3])  # C410
+17 +         return [1, 2, 3]  # C410
+18 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C410 [*] Unnecessary list literal passed to `list()` (remove the outer call to `list()`)
+  --> C410.pyx:20:16
+   |
+19 |     cdef cdef_method(self):
+20 |         return list([1, 2, 3])  # C410
+   |                ^^^^^^^^^^^^^^^
+21 |     
+22 |     cpdef cpdef_method(self):
+   |
+help: Remove outer `list()` call
+   |
+19 |     cdef cdef_method(self):
+   -         return list([1, 2, 3])  # C410
+20 +         return [1, 2, 3]  # C410
+21 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C410 [*] Unnecessary list literal passed to `list()` (remove the outer call to `list()`)
+  --> C410.pyx:23:16
+   |
+22 |     cpdef cpdef_method(self):
+23 |         return list([1, 2, 3])  # C410
+   |                ^^^^^^^^^^^^^^^
+24 |
+25 | # Negative case - should not report
+   |
+help: Remove outer `list()` call
+   |
+22 |     cpdef cpdef_method(self):
+   -         return list([1, 2, 3])  # C410
+23 +         return [1, 2, 3]  # C410
+24 |
+   |
+note: This is an unsafe fix and may change runtime behavior

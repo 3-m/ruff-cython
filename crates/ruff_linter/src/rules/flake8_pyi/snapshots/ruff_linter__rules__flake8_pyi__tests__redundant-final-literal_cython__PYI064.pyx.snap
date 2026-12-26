@@ -1,0 +1,91 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI064 [*] `Final[Literal[42]]` can be replaced with a bare `Final`
+ --> PYI064.pyx:7:1
+  |
+6 | # Python baseline: should fire
+7 | x: Final[Literal[42]]  # PYI064
+  | ^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Python baseline: should NOT fire
+  |
+help: Replace with `Final`
+  |
+6 | # Python baseline: should fire
+  - x: Final[Literal[42]]  # PYI064
+7 + x: Final = 42  # PYI064
+8 |
+  |
+
+PYI064 [*] `Final[Literal["hello"]]` can be replaced with a bare `Final`
+  --> PYI064.pyx:14:5
+   |
+12 | # cdef function: should fire
+13 | cdef void check_cdef():
+14 |     z: Final[Literal["hello"]]  # PYI064
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # cpdef function: should fire
+   |
+help: Replace with `Final`
+   |
+13 | cdef void check_cdef():
+   -     z: Final[Literal["hello"]]  # PYI064
+14 +     z: Final = "hello"  # PYI064
+15 |
+   |
+
+PYI064 [*] `Final[Literal[True]]` can be replaced with a bare `Final`
+  --> PYI064.pyx:18:5
+   |
+16 | # cpdef function: should fire
+17 | cpdef void check_cpdef():
+18 |     w: Final[Literal[True]]  # PYI064
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+19 |
+20 | # cdef class attribute: should fire
+   |
+help: Replace with `Final`
+   |
+17 | cpdef void check_cpdef():
+   -     w: Final[Literal[True]]  # PYI064
+18 +     w: Final = True  # PYI064
+19 |
+   |
+
+PYI064 [*] `Final[Literal["constant"]]` can be replaced with a bare `Final`
+  --> PYI064.pyx:22:5
+   |
+20 | # cdef class attribute: should fire
+21 | cdef class MyClass:
+22 |     attr: Final[Literal["constant"]]  # PYI064
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |
+24 |     # cdef class method: should fire
+   |
+help: Replace with `Final`
+   |
+21 | cdef class MyClass:
+   -     attr: Final[Literal["constant"]]  # PYI064
+22 +     attr: Final = "constant"  # PYI064
+23 |
+   |
+
+PYI064 [*] `Final[Literal[99]]` can be replaced with a bare `Final`
+  --> PYI064.pyx:26:9
+   |
+24 |     # cdef class method: should fire
+25 |     def method_def(self):
+26 |         s: Final[Literal[99]]  # PYI064
+   |         ^^^^^^^^^^^^^^^^^^^^^
+27 |
+28 | # Negative case: just Literal
+   |
+help: Replace with `Final`
+   |
+25 |     def method_def(self):
+   -         s: Final[Literal[99]]  # PYI064
+26 +         s: Final = 99  # PYI064
+27 |
+   |

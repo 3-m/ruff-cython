@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::name::QualifiedName;
@@ -32,7 +33,11 @@ use crate::codes::Category;
 /// os.getenv("1")
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.255", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.255",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct InvalidGetenvKey;
 
 impl Violation for InvalidGetenvKey {

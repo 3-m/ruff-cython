@@ -1,0 +1,126 @@
+---
+source: crates/ruff_linter/src/rules/flake8_commas/mod.rs
+---
+COM812 [*] Trailing comma missing
+  --> COM.pyx:13:10
+   |
+11 |     values = [
+12 |         1,
+13 |         2  # COM812
+   |          ^
+14 |     ]
+   |
+help: Add trailing comma
+   |
+12 |         1,
+   -         2  # COM812
+13 +         2,  # COM812
+14 |     ]
+   |
+
+COM812 [*] Trailing comma missing
+  --> COM.pyx:22:10
+   |
+20 | cdef int cdef_func(
+21 |     int a,
+22 |     int b  # COM812
+   |          ^
+23 | ):
+24 |     return a + b
+   |
+help: Add trailing comma
+   |
+21 |     int a,
+   -     int b  # COM812
+22 +     int b,  # COM812
+23 | ):
+   |
+
+COM812 [*] Trailing comma missing
+  --> COM.pyx:36:10
+   |
+34 | cpdef int cpdef_func(
+35 |     int a,
+36 |     int b  # COM812
+   |          ^
+37 | ):
+38 |     return a + b
+   |
+help: Add trailing comma
+   |
+35 |     int a,
+   -     int b  # COM812
+36 +     int b,  # COM812
+37 | ):
+   |
+
+COM812 [*] Trailing comma missing
+  --> COM.pyx:53:14
+   |
+51 |         self,
+52 |         int a,
+53 |         int b  # COM812
+   |              ^
+54 |     ):
+55 |         return a + b
+   |
+help: Add trailing comma
+   |
+52 |         int a,
+   -         int b  # COM812
+53 +         int b,  # COM812
+54 |     ):
+   |
+
+COM812 [*] Trailing comma missing
+  --> COM.pyx:69:14
+   |
+67 |         self,
+68 |         int a,
+69 |         int b  # COM812
+   |              ^
+70 |     ):
+71 |         return a + b
+   |
+help: Add trailing comma
+   |
+68 |         int a,
+   -         int b  # COM812
+69 +         int b,  # COM812
+70 |     ):
+   |
+
+COM812 [*] Trailing comma missing
+  --> COM.pyx:85:10
+   |
+83 |         self,
+84 |         a,
+85 |         b  # COM812
+   |          ^
+86 |     ):
+87 |         return a + b
+   |
+help: Add trailing comma
+   |
+84 |         a,
+   -         b  # COM812
+85 +         b,  # COM812
+86 |     ):
+   |
+
+COM812 [*] Trailing comma missing
+   --> COM.pyx:100:6
+    |
+ 98 | cdef_list = [
+ 99 |     1,
+100 |     2  # COM812
+    |      ^
+101 | ]
+    |
+help: Add trailing comma
+    |
+99  |     1,
+    -     2  # COM812
+100 +     2,  # COM812
+101 | ]
+    |

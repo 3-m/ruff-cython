@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI042 Type alias `my_type` should be CamelCase
+ --> PYI042.pyx:5:1
+  |
+4 | # Module-level - reported
+5 | my_type: TypeAlias = int  # PYI042
+  | ^^^^^^^
+6 |
+7 | MyType: TypeAlias = str
+  |
+
+PYI042 Type alias `my_local_type` should be CamelCase
+  --> PYI042.pyx:11:5
+   |
+ 9 | # Cdef function - reported (rule checks type aliases at all scopes)
+10 | cdef void cdef_func():
+11 |     my_local_type: TypeAlias = int  # PYI042
+   |     ^^^^^^^^^^^^^
+12 |
+13 | # Cpdef function - reported (rule checks type aliases at all scopes)
+   |
+
+PYI042 Type alias `my_local_type` should be CamelCase
+  --> PYI042.pyx:15:5
+   |
+13 | # Cpdef function - reported (rule checks type aliases at all scopes)
+14 | cpdef void cpdef_func():
+15 |     my_local_type: TypeAlias = int  # PYI042
+   |     ^^^^^^^^^^^^^
+16 |
+17 | # Cdef class - reported (rule checks class-level attributes)
+   |
+
+PYI042 Type alias `my_class_type` should be CamelCase
+  --> PYI042.pyx:19:5
+   |
+17 | # Cdef class - reported (rule checks class-level attributes)
+18 | cdef class CdefClass:
+19 |     my_class_type: TypeAlias = int  # PYI042
+   |     ^^^^^^^^^^^^^

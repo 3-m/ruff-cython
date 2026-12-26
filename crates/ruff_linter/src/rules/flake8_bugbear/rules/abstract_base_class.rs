@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Arguments, Expr, Keyword, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -55,7 +56,7 @@ use crate::registry::Rule;
 /// - [Python documentation: `abc`](https://docs.python.org/3/library/abc.html)
 /// - [Python documentation: `typing.ClassVar`](https://docs.python.org/3/library/typing.html#typing.ClassVar)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.118", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.118", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct AbstractBaseClassWithoutAbstractMethod {
     name: String,
 }
@@ -101,7 +102,7 @@ impl Violation for AbstractBaseClassWithoutAbstractMethod {
 /// ## References
 /// - [Python documentation: `abc`](https://docs.python.org/3/library/abc.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.118", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.118", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct EmptyMethodWithoutAbstractDecorator {
     name: String,
 }

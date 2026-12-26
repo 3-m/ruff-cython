@@ -1,0 +1,131 @@
+---
+source: crates/ruff_linter/src/rules/flake8_annotations/mod.rs
+---
+ANN204 [*] Missing return type annotation for special method `__init__`
+ --> ANN204.pyx:5:9
+  |
+3 | # Python baseline
+4 | class PythonClass:
+5 |     def __init__(self):  # ANN204
+  |         ^^^^^^^^
+6 |         pass
+  |
+help: Add return type annotation: `None`
+  |
+4 | class PythonClass:
+  -     def __init__(self):  # ANN204
+5 +     def __init__(self) -> None:  # ANN204
+6 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN204 [*] Missing return type annotation for special method `__str__`
+ --> ANN204.pyx:8:9
+  |
+6 |         pass
+7 |
+8 |     def __str__(self):  # ANN204
+  |         ^^^^^^^
+9 |         return ""
+  |
+help: Add return type annotation: `str`
+  |
+7 |
+  -     def __str__(self):  # ANN204
+8 +     def __str__(self) -> str:  # ANN204
+9 |         return ""
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN204 [*] Missing return type annotation for special method `__init__`
+  --> ANN204.pyx:25:9
+   |
+23 |     cdef int total
+24 |
+25 |     def __init__(self):  # ANN204
+   |         ^^^^^^^^
+26 |         pass
+   |
+help: Add return type annotation: `None`
+   |
+24 |
+   -     def __init__(self):  # ANN204
+25 +     def __init__(self) -> None:  # ANN204
+26 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN204 Missing return type annotation for special method `__cinit__`
+  --> ANN204.pyx:28:9
+   |
+26 |         pass
+27 |
+28 |     def __cinit__(self):  # ANN204
+   |         ^^^^^^^^^
+29 |         pass
+   |
+help: Add return type annotation
+
+ANN204 Missing return type annotation for special method `__dealloc__`
+  --> ANN204.pyx:31:9
+   |
+29 |         pass
+30 |
+31 |     def __dealloc__(self):  # ANN204
+   |         ^^^^^^^^^^^
+32 |         pass
+   |
+help: Add return type annotation
+
+ANN204 [*] Missing return type annotation for special method `__len__`
+  --> ANN204.pyx:34:9
+   |
+32 |         pass
+33 |
+34 |     def __len__(self):  # ANN204
+   |         ^^^^^^^
+35 |         return self.total
+   |
+help: Add return type annotation: `int`
+   |
+33 |
+   -     def __len__(self):  # ANN204
+34 +     def __len__(self) -> int:  # ANN204
+35 |         return self.total
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN204 [*] Missing return type annotation for special method `__str__`
+  --> ANN204.pyx:37:9
+   |
+35 |         return self.total
+36 |
+37 |     def __str__(self):  # ANN204
+   |         ^^^^^^^
+38 |         return ""
+   |
+help: Add return type annotation: `str`
+   |
+36 |
+   -     def __str__(self):  # ANN204
+37 +     def __str__(self) -> str:  # ANN204
+38 |         return ""
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN204 [*] Missing return type annotation for special method `__init__`
+  --> ANN204.pyx:52:9
+   |
+51 |     # A C-typed parameter doesn't annotate the return value.
+52 |     def __init__(self, int x):  # ANN204
+   |         ^^^^^^^^
+53 |         self.total = x
+   |
+help: Add return type annotation: `None`
+   |
+51 |     # A C-typed parameter doesn't annotate the return value.
+   -     def __init__(self, int x):  # ANN204
+52 +     def __init__(self, int x) -> None:  # ANN204
+53 |         self.total = x
+   |
+note: This is an unsafe fix and may change runtime behavior

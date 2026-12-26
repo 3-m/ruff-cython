@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S602 `subprocess` call with `shell=True` seems safe, but may be changed in the future; consider rewriting without `shell`
+ --> S602.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     subprocess.Popen("ls", shell=True)  # S602
+  |     ^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S602 `subprocess` call with `shell=True` seems safe, but may be changed in the future; consider rewriting without `shell`
+  --> S602.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     subprocess.Popen("ls", shell=True)  # S602
+   |     ^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S602 `subprocess` call with `shell=True` seems safe, but may be changed in the future; consider rewriting without `shell`
+  --> S602.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     subprocess.Popen("ls", shell=True)  # S602
+   |     ^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S602 `subprocess` call with `shell=True` seems safe, but may be changed in the future; consider rewriting without `shell`
+  --> S602.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         subprocess.Popen("ls", shell=True)  # S602
+   |         ^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

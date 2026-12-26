@@ -1,0 +1,143 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D209 [*] Multi-line docstring closing quotes should be on a separate line
+ --> D209.pyx:6:5
+  |
+4 |   def func1():
+5 |       # v D209
+6 | /     """Summary.
+7 | |
+8 | |     Paragraph."""
+  | |_________________^
+9 |       pass
+  |
+help: Move closing quotes to new line
+   |
+7  |
+   -     Paragraph."""
+8  +     Paragraph.
+9  +     """
+10 |     pass
+   |
+
+D209 [*] Multi-line docstring closing quotes should be on a separate line
+  --> D209.pyx:27:5
+   |
+25 |   cdef void cdef_func1():
+26 |       # v D209
+27 | /     """Summary.
+28 | |
+29 | |     Paragraph."""
+   | |_________________^
+30 |       pass
+   |
+help: Move closing quotes to new line
+   |
+28 |
+   -     Paragraph."""
+29 +     Paragraph.
+30 +     """
+31 |     pass
+   |
+
+D209 [*] Multi-line docstring closing quotes should be on a separate line
+  --> D209.pyx:43:5
+   |
+41 |   cpdef void cpdef_func1():
+42 |       # v D209
+43 | /     """Summary.
+44 | |
+45 | |     Paragraph."""
+   | |_________________^
+46 |       pass
+   |
+help: Move closing quotes to new line
+   |
+44 |
+   -     Paragraph."""
+45 +     Paragraph.
+46 +     """
+47 |     pass
+   |
+
+D209 [*] Multi-line docstring closing quotes should be on a separate line
+  --> D209.pyx:59:5
+   |
+57 |   cdef class MyClass:
+58 |       # v D209
+59 | /     """Class summary.
+60 | |
+61 | |     Class paragraph."""
+   | |_______________________^
+62 |
+63 |       # cdef method - closing quotes not on new line
+   |
+help: Move closing quotes to new line
+   |
+60 |
+   -     Class paragraph."""
+61 +     Class paragraph.
+62 +     """
+63 |
+   |
+
+D209 [*] Multi-line docstring closing quotes should be on a separate line
+  --> D209.pyx:66:9
+   |
+64 |       cdef void cdef_method(self):
+65 |           # v D209
+66 | /         """Method summary.
+67 | |
+68 | |         Method paragraph."""
+   | |____________________________^
+69 |           pass
+   |
+help: Move closing quotes to new line
+   |
+67 |
+   -         Method paragraph."""
+68 +         Method paragraph.
+69 +         """
+70 |         pass
+   |
+
+D209 [*] Multi-line docstring closing quotes should be on a separate line
+  --> D209.pyx:74:9
+   |
+72 |       cpdef void cpdef_method(self):
+73 |           # v D209
+74 | /         """Method summary.
+75 | |
+76 | |         Method paragraph."""
+   | |____________________________^
+77 |           pass
+   |
+help: Move closing quotes to new line
+   |
+75 |
+   -         Method paragraph."""
+76 +         Method paragraph.
+77 +         """
+78 |         pass
+   |
+
+D209 [*] Multi-line docstring closing quotes should be on a separate line
+  --> D209.pyx:82:9
+   |
+80 |       def def_method(self):
+81 |           # v D209
+82 | /         """Method summary.
+83 | |
+84 | |         Method paragraph."""
+   | |____________________________^
+85 |           pass
+   |
+help: Move closing quotes to new line
+   |
+83 |
+   -         Method paragraph."""
+84 +         Method paragraph.
+85 +         """
+86 |         pass
+   |

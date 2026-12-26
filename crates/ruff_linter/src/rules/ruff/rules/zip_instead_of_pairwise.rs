@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Arguments, Expr, Int};
 use ruff_text_size::Ranged;
@@ -41,7 +42,7 @@ use crate::{checkers::ast::Checker, importer::ImportRequest};
 /// ## References
 /// - [Python documentation: `itertools.pairwise`](https://docs.python.org/3/library/itertools.html#itertools.pairwise)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.257", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.257", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct ZipInsteadOfPairwise;
 
 impl Violation for ZipInsteadOfPairwise {
@@ -95,6 +96,7 @@ fn match_slice_info(expr: &Expr) -> Option<SliceInfo> {
     let slice_start = if let Some(lower) = lower.as_ref() {
         let Expr::NumberLiteral(ast::ExprNumberLiteral {
             value: ast::Number::Int(int),
+            suffix: _,
             range: _,
             node_index: _,
         }) = lower.as_ref()

@@ -4,6 +4,7 @@ use ruff_python_index::Indexer;
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -31,7 +32,11 @@ use super::LogicalLine;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#maximum-line-length
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.3.3", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.3.3",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RedundantBackslash;
 
 impl AlwaysFixableViolation for RedundantBackslash {

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{
     self as ast, Arguments, Expr, ExprContext, Identifier, Keyword, Stmt, Suite,
@@ -64,7 +65,11 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// [Python keywords]: https://docs.python.org/3/reference/lexical_analysis.html#keywords
 /// [Dunder names]: https://docs.python.org/3/reference/lexical_analysis.html#reserved-classes-of-identifiers
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.155", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "v0.0.155",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct FunctionalTypedDict {
     name: String,
 }

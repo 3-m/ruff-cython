@@ -1,0 +1,31 @@
+---
+source: crates/ruff_linter/src/rules/flake8_unused_arguments/mod.rs
+---
+ARG004 Unused static method parameter: `x`
+ --> ARG004.pyx:4:27
+  |
+2 | class MyClass:
+3 |     @staticmethod
+4 |     def staticmethod_func(x):  # ARG004
+  |                           ^
+5 |         print("Hello")
+  |
+
+ARG004 Unused static method parameter: `x`
+  --> ARG004.pyx:12:27
+   |
+10 | cdef class CythonClass:
+11 |     @staticmethod
+12 |     def staticmethod_func(x):  # ARG004
+   |                           ^
+13 |         print("Hello from staticmethod")
+   |
+
+ARG004 Unused static method parameter: `x`
+  --> ARG004.pyx:16:39
+   |
+15 |     @staticmethod
+16 |     cdef void c_staticmethod_func(int x):  # ARG004
+   |                                       ^
+17 |         print("Hello from c staticmethod")
+   |

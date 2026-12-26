@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B013 [*] A length-one tuple literal is redundant in exception handlers
+ --> B013.pyx:7:12
+  |
+5 |     try:
+6 |         x = 1
+7 |     except (ValueError,):  # B013
+  |            ^^^^^^^^^^^^^
+8 |         pass
+  |
+help: Replace with `except ValueError`
+  |
+6 |         x = 1
+  -     except (ValueError,):  # B013
+7 +     except ValueError:  # B013
+8 |         pass
+  |
+
+B013 [*] A length-one tuple literal is redundant in exception handlers
+  --> B013.pyx:23:12
+   |
+21 |     try:
+22 |         y = 2
+23 |     except (TypeError,):  # B013
+   |            ^^^^^^^^^^^^
+24 |         pass
+   |
+help: Replace with `except TypeError`
+   |
+22 |         y = 2
+   -     except (TypeError,):  # B013
+23 +     except TypeError:  # B013
+24 |         pass
+   |
+
+B013 [*] A length-one tuple literal is redundant in exception handlers
+  --> B013.pyx:32:12
+   |
+30 |     try:
+31 |         y = 2
+32 |     except (TypeError,):  # B013
+   |            ^^^^^^^^^^^^
+33 |         pass
+   |
+help: Replace with `except TypeError`
+   |
+31 |         y = 2
+   -     except (TypeError,):  # B013
+32 +     except TypeError:  # B013
+33 |         pass
+   |
+
+B013 [*] A length-one tuple literal is redundant in exception handlers
+  --> B013.pyx:50:16
+   |
+48 |         try:
+49 |             x = 1
+50 |         except (RuntimeError,):  # B013
+   |                ^^^^^^^^^^^^^^^
+51 |             pass
+   |
+help: Replace with `except RuntimeError`
+   |
+49 |             x = 1
+   -         except (RuntimeError,):  # B013
+50 +         except RuntimeError:  # B013
+51 |             pass
+   |

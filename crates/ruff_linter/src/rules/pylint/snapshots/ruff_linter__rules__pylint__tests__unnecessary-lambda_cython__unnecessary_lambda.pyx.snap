@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0108 [*] Lambda may be unnecessary; consider inlining inner function
+  --> unnecessary_lambda.pyx:15:9
+   |
+14 | cdef void test_cdef():
+15 |     z = lambda w: add_one_cdef(w)  # PLW0108
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # In cdef class - lambda that calls a function (should fire)
+   |
+help: Inline function call
+   |
+14 | cdef void test_cdef():
+   -     z = lambda w: add_one_cdef(w)  # PLW0108
+15 +     z = add_one_cdef  # PLW0108
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW0108 [*] Lambda may be unnecessary; consider inlining inner function
+  --> unnecessary_lambda.pyx:25:21
+   |
+24 |     def __init__(self):
+25 |         self.func = lambda y: add_one(y)  # PLW0108
+   |                     ^^^^^^^^^^^^^^^^^^^^
+26 |
+27 | # Another case - lambda in attribute that's not a function call
+   |
+help: Inline function call
+   |
+24 |     def __init__(self):
+   -         self.func = lambda y: add_one(y)  # PLW0108
+25 +         self.func = add_one  # PLW0108
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW0108 [*] Lambda may be unnecessary; consider inlining inner function
+  --> unnecessary_lambda.pyx:36:5
+   |
+35 | # Should fire: unnecessary lambda in return/standalone
+36 | y = lambda w: add_one(w)  # PLW0108
+   |     ^^^^^^^^^^^^^^^^^^^^
+help: Inline function call
+   |
+35 | # Should fire: unnecessary lambda in return/standalone
+   - y = lambda w: add_one(w)  # PLW0108
+36 + y = add_one  # PLW0108
+   |
+note: This is an unsafe fix and may change runtime behavior

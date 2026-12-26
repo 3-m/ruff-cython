@@ -7,14 +7,14 @@ use ruff_python_semantic::Definition;
 use ruff_python_semantic::analyze::type_inference::{NumberLike, PythonType};
 use ruff_python_semantic::analyze::visibility;
 use ruff_python_stdlib::typing::simple_magic_return_type;
-use ruff_text_size::Ranged;
+use ruff_text_size::{Ranged, TextRange};
 
 use crate::checkers::ast::{Checker, DiagnosticGuard};
 use crate::codes::Category;
 use crate::registry::Rule;
 use crate::rules::flake8_annotations::helpers::{auto_return_type, type_expr};
 use crate::rules::ruff::typing::type_hint_resolves_to_any;
-use crate::{Edit, Fix, FixAvailability, Violation};
+use crate::{CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks that function parameters have type annotations.
@@ -39,7 +39,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## Options
 /// - `lint.flake8-annotations.suppress-dummy-args`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.105", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.105",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnannotatedParameter {
     name: String,
 }
@@ -75,7 +79,11 @@ impl Violation for UnannotatedParameter {
 /// ## Options
 /// - `lint.flake8-annotations.suppress-dummy-args`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.105", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.105",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnannotatedArgs {
     name: String,
 }
@@ -111,7 +119,11 @@ impl Violation for UnannotatedArgs {
 /// ## Options
 /// - `lint.flake8-annotations.suppress-dummy-args`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.105", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.105",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnannotatedKwargs {
     name: String,
 }
@@ -242,7 +254,11 @@ impl Violation for MissingTypeCls {
 ///
 /// - `lint.typing-extensions`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.105", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.105",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingReturnAnnotationForPublicFunction {
     name: String,
     annotation: Option<String>,
@@ -296,7 +312,11 @@ impl Violation for MissingReturnAnnotationForPublicFunction {
 ///
 /// - `lint.typing-extensions`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.105", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.105",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingReturnAnnotationForPrivateFunction {
     name: String,
     annotation: Option<String>,
@@ -357,7 +377,11 @@ impl Violation for MissingReturnAnnotationForPrivateFunction {
 ///
 /// - `lint.flake8-annotations.mypy-init-return`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.105", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.105",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingReturnAnnotationForSpecialMethod {
     name: String,
     annotation: Option<String>,
@@ -409,7 +433,11 @@ impl Violation for MissingReturnAnnotationForSpecialMethod {
 ///
 /// - `lint.flake8-annotations.suppress-none-returning`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.105", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.105",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingReturnAnnotationForStaticMethod {
     name: String,
     annotation: Option<String>,
@@ -461,7 +489,11 @@ impl Violation for MissingReturnAnnotationForStaticMethod {
 ///
 /// - `lint.flake8-annotations.suppress-none-returning`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.105", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.105",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingReturnAnnotationForClassMethod {
     name: String,
     annotation: Option<String>,
@@ -534,7 +566,11 @@ impl Violation for MissingReturnAnnotationForClassMethod {
 /// - [Python documentation: `typing.Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 /// - [Mypy documentation: The Any type](https://mypy.readthedocs.io/en/stable/kinds_of_types.html#the-any-type)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.108", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.108",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct AnyType {
     name: String,
 }
@@ -628,6 +664,162 @@ fn is_stub_function(function_def: &ast::StmtFunctionDef, checker: &Checker) -> b
     false
 }
 
+/// A function whose signature the annotation rules inspect: a `def` function, or a Cython `cdef`
+/// or `cpdef` function.
+#[derive(Clone, Copy)]
+enum Function<'a> {
+    Python(&'a ast::StmtFunctionDef),
+    C(&'a ast::StmtCFunctionDef),
+}
+
+/// A parameter of a [`Function`].
+struct FunctionParameter<'a> {
+    name: &'a str,
+    range: TextRange,
+    /// The parameter's annotation expression. A parameter whose type is a C type has none.
+    annotation: Option<&'a Expr>,
+    /// Whether the parameter has an annotation or a C type.
+    is_typed: bool,
+}
+
+impl<'a> Function<'a> {
+    fn from_definition(definition: &Definition<'a>) -> Option<Self> {
+        definition
+            .as_function_def()
+            .map(Self::Python)
+            .or_else(|| definition.as_c_function_def().map(Self::C))
+    }
+
+    /// The name of the function, or `None` for a C function that has no name, such as an
+    /// operator.
+    fn name(self) -> Option<&'a str> {
+        match self {
+            Self::Python(function) => Some(function.name.as_str()),
+            Self::C(function) => function
+                .payload
+                .declarator
+                .name()
+                .map(ast::Identifier::as_str),
+        }
+    }
+
+    fn decorator_list(self) -> &'a [ast::Decorator] {
+        match self {
+            Self::Python(function) => &function.decorator_list,
+            Self::C(function) => &function.payload.decorator_list,
+        }
+    }
+
+    fn body(self) -> &'a [Stmt] {
+        match self {
+            Self::Python(function) => &function.body,
+            Self::C(function) => &function.body,
+        }
+    }
+
+    fn identifier(self) -> TextRange {
+        match self {
+            Self::Python(function) => function.identifier(),
+            Self::C(function) => function.identifier(),
+        }
+    }
+
+    /// The `def` function, if this isn't a `cdef` or `cpdef` function.
+    ///
+    /// Only a `def` function can be annotated with `-> T`: Cython rejects a return annotation in
+    /// a `cdef` or `cpdef` signature, where the return type goes before the function name. So the
+    /// fixes inserting a return annotation are limited to these functions.
+    fn python(self) -> Option<&'a ast::StmtFunctionDef> {
+        match self {
+            Self::Python(function) => Some(function),
+            Self::C(_) => None,
+        }
+    }
+
+    /// Returns `true` if a `cdef` or `cpdef` function declares a C return type, as in
+    /// `cdef int f()`. Without one, as in `cdef f()`, the function returns a Python object.
+    fn has_c_return_type(self) -> bool {
+        match self {
+            Self::Python(_) => false,
+            Self::C(function) => function.payload.return_type.is_some(),
+        }
+    }
+
+    /// The positional and keyword parameters, without `*args` and `**kwargs`.
+    ///
+    /// A `cdef` or `cpdef` function can't take `*args` or `**kwargs`, and its nameless
+    /// parameters, as in `cdef void f(int)`, can't be referred to, so they're skipped.
+    fn parameters(self) -> Vec<FunctionParameter<'a>> {
+        match self {
+            Self::Python(function) => function
+                .parameters
+                .split_variadic()
+                .map(|parameter| FunctionParameter {
+                    name: parameter.name().as_str(),
+                    range: parameter.name.range(),
+                    annotation: parameter.annotation(),
+                    is_typed: parameter.annotation().is_some() || has_c_type(parameter),
+                })
+                .collect(),
+            Self::C(function) => function
+                .payload
+                .declarator
+                .parameters()
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|parameter| {
+                    let name = parameter.name()?;
+                    let annotation = parameter.annotation.as_deref();
+                    Some(FunctionParameter {
+                        name: name.as_str(),
+                        range: name.range(),
+                        annotation,
+                        // An untyped parameter, as in `cdef f(x)`, has the name where the type
+                        // would go, and is an implicitly typed Python object.
+                        is_typed: annotation.is_some() || parameter.implicit_name().is_none(),
+                    })
+                })
+                .collect(),
+        }
+    }
+
+    /// Returns `true` if the first positional parameter is annotated or has a C type.
+    fn is_first_positional_parameter_typed(self) -> bool {
+        match self {
+            Self::Python(function) => function
+                .parameters
+                .first_positional()
+                .is_some_and(|first| first.annotation().is_some() || has_c_type(first)),
+            Self::C(_) => self
+                .parameters()
+                .first()
+                .is_some_and(|parameter| parameter.is_typed),
+        }
+    }
+}
+
+/// Returns `true` if a `def` parameter has a C type, as in `def f(int x)`.
+fn has_c_type(parameter: &ast::Parameter) -> bool {
+    parameter
+        .cython
+        .as_ref()
+        .is_some_and(|cython| cython.base_type.is_some())
+}
+
+/// Guesses the return type of a function, returning the annotation and the edits that import what
+/// it needs.
+fn inferred_return_type(
+    checker: &Checker,
+    function: &ast::StmtFunctionDef,
+) -> Option<(String, Vec<Edit>)> {
+    if is_stub_function(function, checker) {
+        return None;
+    }
+    auto_return_type(function, checker.semantic())
+        .and_then(|return_type| return_type.into_expression(checker, function.parameters.start()))
+        .map(|(return_type, edits)| (checker.generator().expr(&return_type), edits))
+}
+
 /// Generate flake8-annotation checks for a given `Definition`.
 /// ANN001, ANN401
 pub(crate) fn definition(
@@ -635,21 +827,14 @@ pub(crate) fn definition(
     definition: &Definition,
     visibility: visibility::Visibility,
 ) {
-    let Some(function) = definition.as_function_def() else {
+    let Some(function) = Function::from_definition(definition) else {
         return;
     };
-
-    let ast::StmtFunctionDef {
-        range: _,
-        node_index: _,
-        is_async: _,
-        decorator_list,
-        name,
-        type_params: _,
-        parameters,
-        returns,
-        body,
-    } = function;
+    let Some(name) = function.name() else {
+        return;
+    };
+    let decorator_list = function.decorator_list();
+    let python_function = function.python();
 
     let is_method = definition.is_method();
 
@@ -664,19 +849,20 @@ pub(crate) fn definition(
     let is_overridden = visibility::is_override(decorator_list, checker.semantic());
 
     // If this is a non-static method, skip `cls` or `self`.
-    let mut params = parameters.split_variadic();
-    if is_method && !visibility::is_staticmethod(decorator_list, checker.semantic()) {
-        params.next();
-    }
-    for parameter in &mut params {
+    for parameter in function.parameters().into_iter().skip(usize::from(
+        is_method && !visibility::is_staticmethod(decorator_list, checker.semantic()),
+    )) {
         // ANN401 for dynamically typed parameters
-        if let Some(annotation) = parameter.annotation() {
+        if parameter.is_typed {
             has_any_typed_arg = true;
-            if checker.is_rule_enabled(Rule::AnyType) && !is_overridden {
+            if let Some(annotation) = parameter.annotation
+                && checker.is_rule_enabled(Rule::AnyType)
+                && !is_overridden
+            {
                 check_dynamically_typed(
                     checker,
                     annotation,
-                    || parameter.name().to_string(),
+                    || parameter.name.to_string(),
                     &mut diagnostics,
                 );
             }
@@ -685,21 +871,27 @@ pub(crate) fn definition(
                 && checker
                     .settings()
                     .dummy_variable_rgx
-                    .is_match(parameter.name()))
+                    .is_match(parameter.name))
             {
                 if checker.is_rule_enabled(Rule::UnannotatedParameter) {
                     diagnostics.push(checker.report_diagnostic(
                         UnannotatedParameter {
-                            name: parameter.name().to_string(),
+                            name: parameter.name.to_string(),
                         },
-                        parameter.name.range(),
+                        parameter.range,
                     ));
                 }
             }
         }
     }
 
-    let (vararg, kwarg) = params.into_variadics();
+    // A `cdef` or `cpdef` function can't take `*args` or `**kwargs`.
+    let (vararg, kwarg) = python_function.map_or((None, None), |function| {
+        (
+            function.parameters.first_vararg(),
+            function.parameters.last_kwarg(),
+        )
+    });
 
     // ANN002, ANN401
     if let Some(arg) = vararg {
@@ -759,11 +951,13 @@ pub(crate) fn definition(
     }
 
     // ANN201, ANN202, ANN401
-    if let Some(expr) = &returns {
+    if let Some(expr) = python_function.and_then(|function| function.returns.as_deref()) {
         has_typed_return = true;
         if checker.is_rule_enabled(Rule::AnyType) && !is_overridden {
             check_dynamically_typed(checker, expr, || name.to_string(), &mut diagnostics);
         }
+    } else if function.has_c_return_type() {
+        has_typed_return = true;
     } else if !(
         // Allow omission of return annotation if the function only returns `None`
         // (explicitly or implicitly).
@@ -771,20 +965,13 @@ pub(crate) fn definition(
             .settings()
             .flake8_annotations
             .suppress_none_returning
-            && is_none_returning(body)
+            && is_none_returning(function.body())
     ) {
         // ANN206
         if is_method && visibility::is_classmethod(decorator_list, checker.semantic()) {
             if checker.is_rule_enabled(Rule::MissingReturnAnnotationForClassMethod) {
-                let return_type = if is_stub_function(function, checker) {
-                    None
-                } else {
-                    auto_return_type(function, checker.semantic())
-                        .and_then(|return_type| {
-                            return_type.into_expression(checker, function.parameters.start())
-                        })
-                        .map(|(return_type, edits)| (checker.generator().expr(&return_type), edits))
-                };
+                let return_type =
+                    python_function.and_then(|function| inferred_return_type(checker, function));
                 let mut diagnostic = checker.report_diagnostic(
                     MissingReturnAnnotationForClassMethod {
                         name: name.to_string(),
@@ -792,7 +979,9 @@ pub(crate) fn definition(
                     },
                     function.identifier(),
                 );
-                if let Some((return_type, edits)) = return_type {
+                if let Some(function) = python_function
+                    && let Some((return_type, edits)) = return_type
+                {
                     diagnostic.set_fix(Fix::unsafe_edits(
                         Edit::insertion(format!(" -> {return_type}"), function.parameters.end()),
                         edits,
@@ -803,15 +992,8 @@ pub(crate) fn definition(
         } else if is_method && visibility::is_staticmethod(decorator_list, checker.semantic()) {
             // ANN205
             if checker.is_rule_enabled(Rule::MissingReturnAnnotationForStaticMethod) {
-                let return_type = if is_stub_function(function, checker) {
-                    None
-                } else {
-                    auto_return_type(function, checker.semantic())
-                        .and_then(|return_type| {
-                            return_type.into_expression(checker, function.parameters.start())
-                        })
-                        .map(|(return_type, edits)| (checker.generator().expr(&return_type), edits))
-                };
+                let return_type =
+                    python_function.and_then(|function| inferred_return_type(checker, function));
                 let mut diagnostic = checker.report_diagnostic(
                     MissingReturnAnnotationForStaticMethod {
                         name: name.to_string(),
@@ -819,7 +1001,9 @@ pub(crate) fn definition(
                     },
                     function.identifier(),
                 );
-                if let Some((return_type, edits)) = return_type {
+                if let Some(function) = python_function
+                    && let Some((return_type, edits)) = return_type
+                {
                     diagnostic.set_fix(Fix::unsafe_edits(
                         Edit::insertion(format!(" -> {return_type}"), function.parameters.end()),
                         edits,
@@ -827,7 +1011,10 @@ pub(crate) fn definition(
                 }
                 diagnostics.push(diagnostic);
             }
-        } else if is_method && visibility::is_init(name) {
+        } else if let Some(function) = python_function
+            && is_method
+            && visibility::is_init(name)
+        {
             // ANN204
             // Allow omission of return annotation in `__init__` functions, as long as at
             // least one argument is typed.
@@ -847,7 +1034,10 @@ pub(crate) fn definition(
                     diagnostics.push(diagnostic);
                 }
             }
-        } else if is_method && visibility::is_magic(name) {
+        } else if let Some(function) = python_function
+            && is_method
+            && visibility::is_magic(name)
+        {
             if checker.is_rule_enabled(Rule::MissingReturnAnnotationForSpecialMethod) {
                 let return_type = simple_magic_return_type(name);
                 let mut diagnostic = checker.report_diagnostic(
@@ -889,18 +1079,8 @@ pub(crate) fn definition(
             match visibility {
                 visibility::Visibility::Public => {
                     if checker.is_rule_enabled(Rule::MissingReturnAnnotationForPublicFunction) {
-                        let return_type = if is_stub_function(function, checker) {
-                            None
-                        } else {
-                            auto_return_type(function, checker.semantic())
-                                .and_then(|return_type| {
-                                    return_type
-                                        .into_expression(checker, function.parameters.start())
-                                })
-                                .map(|(return_type, edits)| {
-                                    (checker.generator().expr(&return_type), edits)
-                                })
-                        };
+                        let return_type = python_function
+                            .and_then(|function| inferred_return_type(checker, function));
                         let mut diagnostic = checker.report_diagnostic(
                             MissingReturnAnnotationForPublicFunction {
                                 name: name.to_string(),
@@ -910,7 +1090,9 @@ pub(crate) fn definition(
                             },
                             function.identifier(),
                         );
-                        if let Some((return_type, edits)) = return_type {
+                        if let Some(function) = python_function
+                            && let Some((return_type, edits)) = return_type
+                        {
                             diagnostic.set_fix(Fix::unsafe_edits(
                                 Edit::insertion(
                                     format!(" -> {return_type}"),
@@ -924,18 +1106,8 @@ pub(crate) fn definition(
                 }
                 visibility::Visibility::Private => {
                     if checker.is_rule_enabled(Rule::MissingReturnAnnotationForPrivateFunction) {
-                        let return_type = if is_stub_function(function, checker) {
-                            None
-                        } else {
-                            auto_return_type(function, checker.semantic())
-                                .and_then(|return_type| {
-                                    return_type
-                                        .into_expression(checker, function.parameters.start())
-                                })
-                                .map(|(return_type, edits)| {
-                                    (checker.generator().expr(&return_type), edits)
-                                })
-                        };
+                        let return_type = python_function
+                            .and_then(|function| inferred_return_type(checker, function));
                         let mut diagnostic = checker.report_diagnostic(
                             MissingReturnAnnotationForPrivateFunction {
                                 name: name.to_string(),
@@ -945,7 +1117,9 @@ pub(crate) fn definition(
                             },
                             function.identifier(),
                         );
-                        if let Some((return_type, edits)) = return_type {
+                        if let Some(function) = python_function
+                            && let Some((return_type, edits)) = return_type
+                        {
                             diagnostic.set_fix(Fix::unsafe_edits(
                                 Edit::insertion(
                                     format!(" -> {return_type}"),
@@ -968,9 +1142,7 @@ pub(crate) fn definition(
         || has_typed_return
         || (is_method
             && !visibility::is_staticmethod(decorator_list, checker.semantic())
-            && parameters
-                .first_positional()
-                .is_some_and(ast::Parameter::has_annotation));
+            && function.is_first_positional_parameter_typed());
 
     if !diagnostics_enabled {
         for diagnostic in diagnostics {

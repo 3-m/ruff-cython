@@ -1,0 +1,78 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> relative_dot.pyx:1:1
+  |
+1 | / from .zmod cimport Zed  # I001
+2 | | from . cimport Common
+3 | | from ..pkg cimport Outer
+4 | | from .amod cimport A
+  | |____________________^
+help: Organize imports
+  |
+  - from .zmod cimport Zed  # I001
+1 + from ..pkg cimport Outer
+2 | from . cimport Common
+  - from ..pkg cimport Outer
+3 | from .amod cimport A
+4 + from .zmod cimport Zed  # I001
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> relative_dot.pyx:8:5
+   |
+ 7 |   cdef void c_imports():
+ 8 | /     from .zmod import zed  # I001
+ 9 | |     from . import common
+10 | |     from ..pkg import outer
+   | |___________________________^
+help: Organize imports
+   |
+7  | cdef void c_imports():
+8  +     from ..pkg import outer
+9  +     from . import common
+10 |     from .zmod import zed  # I001
+   -     from . import common
+   -     from ..pkg import outer
+11 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> relative_dot.pyx:14:5
+   |
+13 |   cpdef void cp_imports():
+14 | /     from .zmod import zed  # I001
+15 | |     from . import common
+16 | |     from ..pkg import outer
+   | |___________________________^
+help: Organize imports
+   |
+13 | cpdef void cp_imports():
+14 +     from ..pkg import outer
+15 +     from . import common
+16 |     from .zmod import zed  # I001
+   -     from . import common
+   -     from ..pkg import outer
+17 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> relative_dot.pyx:21:9
+   |
+19 |   cdef class Holder:
+20 |       def method(self):
+21 | /         from .zmod import zed  # I001
+22 | |         from . import common
+23 | |         from ..pkg import outer
+   | |_______________________________^
+help: Organize imports
+   |
+20 |     def method(self):
+21 +         from ..pkg import outer
+22 +         from . import common
+23 |         from .zmod import zed  # I001
+   -         from . import common
+   -         from ..pkg import outer
+   |

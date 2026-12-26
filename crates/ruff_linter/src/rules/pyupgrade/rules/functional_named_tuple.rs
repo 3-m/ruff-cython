@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use log::debug;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -53,7 +54,11 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `typing.NamedTuple`](https://docs.python.org/3/library/typing.html#typing.NamedTuple)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.155", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "v0.0.155",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct FunctionalNamedTuple {
     name: String,
 }

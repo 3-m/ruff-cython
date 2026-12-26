@@ -68,6 +68,18 @@ path = "fuzz_targets/ruff_parse_idempotency.rs"
 name = "ruff_formatter_idempotency"
 path = "fuzz_targets/ruff_formatter_idempotency.rs"
 
+[[bin]]
+name = "ruff_parse_cython"
+path = "fuzz_targets/ruff_parse_cython.rs"
+
+[[bin]]
+name = "ruff_formatter_cython_idempotency"
+path = "fuzz_targets/ruff_formatter_cython_idempotency.rs"
+
+[[bin]]
+name = "ruff_fix_cython_validity"
+path = "fuzz_targets/ruff_fix_cython_validity.rs"
+
 [profile.release]
 opt-level = 3
 debug = true

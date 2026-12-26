@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::collections::HashMap;
 use std::fmt::Debug;
 
@@ -7,7 +8,7 @@ use ruff_python_ast::name::UnqualifiedName;
 use ruff_python_ast::statement_visitor::{self, StatementVisitor};
 use ruff_python_ast::{
     ExceptHandler, Expr, ExprAttribute, ExprCall, ExprSubscript, ExprTuple, Stmt, StmtAssign,
-    StmtAugAssign, StmtDelete, StmtFor, StmtIf, StmtTry, StmtWhile,
+    StmtAugAssign, StmtCForFrom, StmtDelete, StmtFor, StmtIf, StmtTry, StmtWhile,
     visitor::{self, Visitor},
 };
 use ruff_text_size::TextRange;
@@ -38,7 +39,7 @@ use crate::fix::snippet::SourceCodeSnippet;
 /// ## References
 /// - [Python documentation: Mutable Sequence Types](https://docs.python.org/3/library/stdtypes.html#typesseq-mutable)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.3.7", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "v0.3.7", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct LoopIteratorMutation {
     name: Option<SourceCodeSnippet>,
 }
@@ -157,9 +158,16 @@ impl StatementVisitor<'_> for SkipsElseFinder {
             Stmt::For(StmtFor { orelse, .. }) | Stmt::While(StmtWhile { orelse, .. }) => {
                 self.visit_body(orelse);
             }
+            Stmt::CForFrom(StmtCForFrom { orelse, .. }) => {
+                self.visit_body(orelse);
+            }
             // Nested function/class bodies can't affect the enclosing
             // loop's control flow.
-            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
+            Stmt::FunctionDef(_)
+            | Stmt::ClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_) => {}
             _ => statement_visitor::walk_stmt(self, stmt),
         }
     }

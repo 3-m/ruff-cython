@@ -1,0 +1,54 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging_format/mod.rs
+---
+G202 Logging statement has redundant `exc_info`
+  --> G202.pyx:9:32
+   |
+ 7 |     pass
+ 8 | except Exception:
+ 9 |     logging.exception("Error", exc_info=True)  # G202
+   |                                ^^^^^^^^^^^^^
+10 |
+11 | # Negative case - exception() without exc_info
+   |
+
+G202 Logging statement has redundant `exc_info`
+  --> G202.pyx:22:34
+   |
+20 |         pass
+21 |     except:
+22 |         logging.exception("Err", exc_info=True)  # G202
+   |                                  ^^^^^^^^^^^^^
+23 |
+24 | # cpdef function
+   |
+
+G202 Logging statement has redundant `exc_info`
+  --> G202.pyx:29:40
+   |
+27 |         pass
+28 |     except:
+29 |         logging.exception("Error msg", exc_info=True)  # G202
+   |                                        ^^^^^^^^^^^^^
+30 |
+31 | # cdef class with methods
+   |
+
+G202 Logging statement has redundant `exc_info`
+  --> G202.pyx:37:38
+   |
+35 |             pass
+36 |         except:
+37 |             logging.exception("Msg", exc_info=True)  # G202
+   |                                      ^^^^^^^^^^^^^
+38 |     
+39 |     cdef void c_method(self):
+   |
+
+G202 Logging statement has redundant `exc_info`
+  --> G202.pyx:43:39
+   |
+41 |             pass
+42 |         except:
+43 |             logging.exception("Info", exc_info=True)  # G202
+   |                                       ^^^^^^^^^^^^^

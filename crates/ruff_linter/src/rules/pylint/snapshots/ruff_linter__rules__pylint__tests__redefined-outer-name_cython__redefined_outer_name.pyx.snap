@@ -1,0 +1,36 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0621 Redefining name `counter` from outer scope (line 4)
+ --> redefined_outer_name.pyx:7:25
+  |
+7 | cdef int c_function(int counter):  # PLW0621
+  |                         ^^^^^^^
+8 |     return counter
+  |
+
+PLW0621 Redefining name `sqrt` from outer scope (line 1)
+  --> redefined_outer_name.pyx:12:17
+   |
+11 | cpdef double cp_function(double value):
+12 |     cdef double sqrt = value  # PLW0621
+   |                 ^^^^
+13 |     return sqrt
+   |
+
+PLW0621 Redefining name `os` from outer scope (line 2)
+  --> redefined_outer_name.pyx:20:21
+   |
+19 |     cdef void method(self, int size):  # Extension attributes are not module-level names.
+20 |         cdef object os  # PLW0621
+   |                     ^^
+21 |         os = size
+   |
+
+PLW0621 Redefining name `counter` from outer scope (line 4)
+  --> redefined_outer_name.pyx:24:25
+   |
+24 | def python_function(int counter):  # PLW0621
+   |                         ^^^^^^^
+25 |     return counter
+   |

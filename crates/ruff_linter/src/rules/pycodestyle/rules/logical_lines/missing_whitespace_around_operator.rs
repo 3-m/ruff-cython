@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::TokenKind;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::rules::pycodestyle::helpers::is_non_logical_token;
@@ -31,7 +32,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// [PEP 8]: https://peps.python.org/pep-0008/#pet-peeves
 // E225
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingWhitespaceAroundOperator;
 
 impl AlwaysFixableViolation for MissingWhitespaceAroundOperator {
@@ -71,7 +76,11 @@ impl AlwaysFixableViolation for MissingWhitespaceAroundOperator {
 /// [PEP 8]: https://peps.python.org/pep-0008/#other-recommendations
 // E226
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingWhitespaceAroundArithmeticOperator;
 
 impl AlwaysFixableViolation for MissingWhitespaceAroundArithmeticOperator {
@@ -111,7 +120,11 @@ impl AlwaysFixableViolation for MissingWhitespaceAroundArithmeticOperator {
 /// [PEP 8]: https://peps.python.org/pep-0008/#other-recommendations
 // E227
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingWhitespaceAroundBitwiseOrShiftOperator;
 
 impl AlwaysFixableViolation for MissingWhitespaceAroundBitwiseOrShiftOperator {
@@ -151,7 +164,11 @@ impl AlwaysFixableViolation for MissingWhitespaceAroundBitwiseOrShiftOperator {
 /// [PEP 8]: https://peps.python.org/pep-0008/#other-recommendations
 // E228
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingWhitespaceAroundModuloOperator;
 
 impl AlwaysFixableViolation for MissingWhitespaceAroundModuloOperator {
@@ -190,12 +207,36 @@ pub(crate) fn missing_whitespace_around_operator(line: &LogicalLine, context: &L
             continue;
         }
 
+        if line.is_in_debug_expression(token.range()) {
+            prev_token = token;
+            continue;
+        }
+
         match kind {
             TokenKind::FStringStart => fstrings += 1,
             TokenKind::FStringEnd => fstrings = fstrings.saturating_sub(1),
             TokenKind::Lpar | TokenKind::Lambda => parens += 1,
             TokenKind::Rpar => parens = parens.saturating_sub(1),
             _ => {}
+        }
+
+        // Cython's C declaration syntax reuses Python's operator punctuation:
+        //
+        // ```cython
+        // cdef int *p
+        // x = <int>y
+        // ```
+        //
+        // Those tokens are not checked. They still become `prev_token` so that the unary/binary
+        // decision for the token after them sees the shape of the line, but only when they are
+        // punctuation Python also knows. Cython's `?` has no Python meaning, and letting it stand
+        // as `prev_token` would make the `-` of `cdef int f() except? -1` look binary; skipping
+        // over it leaves the `except` keyword in place, which correctly marks the `-` as unary.
+        if token.is_c_syntax() {
+            if kind.is_operator() || kind.is_keyword() {
+                prev_token = token;
+            }
+            continue;
         }
 
         let needs_space = if kind == TokenKind::Equal
@@ -216,6 +257,16 @@ pub(crate) fn missing_whitespace_around_operator(line: &LogicalLine, context: &L
             );
 
             NeedsSpace::from(!slash_in_func)
+        } else if kind == TokenKind::Amper
+            && tokens.peek().is_some_and(|next| {
+                next.kind() == TokenKind::Amper && next.is_c_syntax() && next.start() == token.end()
+            })
+        {
+            // `a && b` is C's spelling of `and`, which Cython rejects with a syntax error. The
+            // parser recovers by reading it as `a &` followed by the address-of `&b`; demanding a
+            // space after the first `&` would only pile a second diagnostic onto the syntax error,
+            // and its fix would produce `a & & b`.
+            NeedsSpace::No
         } else if kind.is_unary_arithmetic_operator()
             || matches!(kind, TokenKind::Star | TokenKind::DoubleStar)
         {

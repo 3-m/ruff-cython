@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::{Result, bail};
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -51,7 +52,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// [PEP 709]: https://peps.python.org/pep-0709/
 /// [#7771]: https://github.com/astral-sh/ruff/issues/7771
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.291", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "v0.0.291", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct ReimplementedStarmap;
 
 impl Violation for ReimplementedStarmap {
@@ -73,6 +74,9 @@ pub(crate) fn reimplemented_starmap(checker: &Checker, target: &StarmapCandidate
     let [comprehension] = target.generators() else {
         return;
     };
+    if comprehension.iter.is_c_for_from_bounds_expr() {
+        return;
+    }
 
     // This comprehension should have a form:
     // ```python

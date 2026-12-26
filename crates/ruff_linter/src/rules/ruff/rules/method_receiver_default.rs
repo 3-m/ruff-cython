@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast};
 use ruff_python_semantic::analyze::function_type::is_class_method;
@@ -52,7 +53,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## Options
 /// - `lint.pep8-naming.classmethod-decorators`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.16.7", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "0.16.7", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct MethodReceiverDefault;
 
 impl Violation for MethodReceiverDefault {

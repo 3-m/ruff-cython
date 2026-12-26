@@ -1,0 +1,88 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F504 [*] `%`-format string has unused named argument(s): b
+ --> F504.pyx:2:5
+  |
+1 | # F504: percent-format-extra-named-arguments - Python def baseline
+2 | _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | _ = "%(a)s" % {"a": 1}
+  |
+help: Remove unused named arguments: b
+  |
+1 | # F504: percent-format-extra-named-arguments - Python def baseline
+  - _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+2 + _ = "%(a)s" % {"a": 1, }  # F504
+3 | _ = "%(a)s" % {"a": 1}
+  |
+
+F504 [*] `%`-format string has unused named argument(s): b
+ --> F504.pyx:7:9
+  |
+5 | # cdef function - should report
+6 | cdef void cdef_format_extra():
+7 |     _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cpdef function - should report
+  |
+help: Remove unused named arguments: b
+  |
+6 | cdef void cdef_format_extra():
+  -     _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+7 +     _ = "%(a)s" % {"a": 1, }  # F504
+8 |
+  |
+
+F504 [*] `%`-format string has unused named argument(s): b
+  --> F504.pyx:11:9
+   |
+ 9 | # cpdef function - should report
+10 | cpdef object cpdef_format_extra():
+11 |     _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     return _
+   |
+help: Remove unused named arguments: b
+   |
+10 | cpdef object cpdef_format_extra():
+   -     _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+11 +     _ = "%(a)s" % {"a": 1, }  # F504
+12 |     return _
+   |
+
+F504 [*] `%`-format string has unused named argument(s): b
+  --> F504.pyx:17:13
+   |
+15 | cdef class MyClass:
+16 |     def method_format_extra(self):
+17 |         _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |     
+19 |     cpdef method_format_extra_cpdef(self):
+   |
+help: Remove unused named arguments: b
+   |
+16 |     def method_format_extra(self):
+   -         _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+17 +         _ = "%(a)s" % {"a": 1, }  # F504
+18 |     
+   |
+
+F504 [*] `%`-format string has unused named argument(s): b
+  --> F504.pyx:20:13
+   |
+19 |     cpdef method_format_extra_cpdef(self):
+20 |         _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative case - no extra arguments
+   |
+help: Remove unused named arguments: b
+   |
+19 |     cpdef method_format_extra_cpdef(self):
+   -         _ = "%(a)s" % {"a": 1, "b": 2}  # F504
+20 +         _ = "%(a)s" % {"a": 1, }  # F504
+21 |
+   |

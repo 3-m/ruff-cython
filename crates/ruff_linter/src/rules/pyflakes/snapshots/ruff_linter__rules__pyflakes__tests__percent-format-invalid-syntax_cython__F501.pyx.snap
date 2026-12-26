@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F501 `%`-format string has invalid format string: incomplete format
+ --> F501.pyx:2:5
+  |
+1 | # F501: percent-format-invalid-format - Python def baseline
+2 | _ = "%(a)" % {"a": 1}  # F501
+  |     ^^^^^^^^^^^^^^^^^
+3 | _ = "%(a)s" % {"a": 1}
+  |
+
+F501 `%`-format string has invalid format string: incomplete format
+ --> F501.pyx:7:9
+  |
+5 | # cdef function - should report
+6 | cdef void cdef_format_invalid():
+7 |     _ = "%(a)" % {"a": 1}  # F501
+  |         ^^^^^^^^^^^^^^^^^
+8 |
+9 | # cpdef function - should report
+  |
+
+F501 `%`-format string has invalid format string: incomplete format
+  --> F501.pyx:11:9
+   |
+ 9 | # cpdef function - should report
+10 | cpdef object cpdef_format_invalid():
+11 |     _ = "%(a)" % {"a": 1}  # F501
+   |         ^^^^^^^^^^^^^^^^^
+12 |     return _
+   |
+
+F501 `%`-format string has invalid format string: incomplete format
+  --> F501.pyx:17:13
+   |
+15 | cdef class MyClass:
+16 |     def method_format_invalid(self):
+17 |         _ = "%(a)" % {"a": 1}  # F501
+   |             ^^^^^^^^^^^^^^^^^
+18 |     
+19 |     cpdef method_format_invalid_cpdef(self):
+   |
+
+F501 `%`-format string has invalid format string: incomplete format
+  --> F501.pyx:20:13
+   |
+19 |     cpdef method_format_invalid_cpdef(self):
+20 |         _ = "%(a)" % {"a": 1}  # F501
+   |             ^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative case - valid format
+   |

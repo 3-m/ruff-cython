@@ -1,0 +1,20 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0604 `global` at module level is redundant
+ --> global_at_module_level.pyx:5:1
+  |
+4 | # Should fire: global at module level is redundant
+5 | global unused_var  # PLW0604
+  | ^^^^^^^^^^^^^^^^^
+6 | unused_var = 42
+  |
+
+PLW0604 `global` at module level is redundant
+  --> global_at_module_level.pyx:9:1
+   |
+ 8 | # Should fire: another module-level global
+ 9 | global another_var  # PLW0604
+   | ^^^^^^^^^^^^^^^^^^
+10 | another_var = "value"
+   |

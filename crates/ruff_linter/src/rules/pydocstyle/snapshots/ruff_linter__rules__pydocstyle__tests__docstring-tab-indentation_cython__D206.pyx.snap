@@ -1,0 +1,75 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D206 Docstring should be indented with spaces, not tabs
+ --> D206.pyx:4:5
+  |
+3 |   def python_function():  # v D206
+4 | /     """Summary.
+5 | |
+6 | |     Tab-indented line.
+7 | |     """
+  | |_______^
+8 |       pass
+  |
+
+D206 Docstring should be indented with spaces, not tabs
+  --> D206.pyx:12:5
+   |
+11 |   cdef int cdef_function():  # v D206
+12 | /     """Summary.
+13 | |
+14 | |     Tab-indented line.
+15 | |     """
+   | |_______^
+16 |       return 0
+   |
+
+D206 Docstring should be indented with spaces, not tabs
+  --> D206.pyx:20:5
+   |
+19 |   cpdef int cpdef_function():  # v D206
+20 | /     """Summary.
+21 | |
+22 | |     Tab-indented line.
+23 | |     """
+   | |_______^
+24 |       return 0
+   |
+
+D206 Docstring should be indented with spaces, not tabs
+  --> D206.pyx:29:9
+   |
+27 |   cdef class CythonClass:
+28 |       def def_method(self):  # v D206
+29 | /         """Summary.
+30 | |
+31 | |     Tab-indented line.
+32 | |         """
+   | |___________^
+33 |           pass
+   |
+
+D206 Docstring should be indented with spaces, not tabs
+  --> D206.pyx:36:9
+   |
+35 |       cdef void cdef_method(self):  # v D206
+36 | /         """Summary.
+37 | |
+38 | |     Tab-indented line.
+39 | |         """
+   | |___________^
+40 |           pass
+   |
+
+D206 Docstring should be indented with spaces, not tabs
+  --> D206.pyx:43:9
+   |
+42 |       cpdef void cpdef_method(self):  # v D206
+43 | /         """Summary.
+44 | |
+45 | |     Tab-indented line.
+46 | |         """
+   | |___________^
+47 |           pass
+   |

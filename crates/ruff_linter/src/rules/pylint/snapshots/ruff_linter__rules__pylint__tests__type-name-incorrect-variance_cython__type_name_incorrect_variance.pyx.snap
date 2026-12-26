@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC0105 `TypeVar` name "T" does not reflect its covariance; consider renaming it to "T_co"
+ --> type_name_incorrect_variance.pyx:7:5
+  |
+6 | # Python cases: incorrect variance naming (should fire)
+7 | T = TypeVar("T", covariant=True)  # PLC0105
+  |     ^^^^^^^
+8 | U = TypeVar("U", contravariant=True)  # PLC0105
+9 | V_co = TypeVar("V_co")  # PLC0105
+  |
+
+PLC0105 `TypeVar` name "U" does not reflect its contravariance; consider renaming it to "U_contra"
+ --> type_name_incorrect_variance.pyx:8:5
+  |
+6 | # Python cases: incorrect variance naming (should fire)
+7 | T = TypeVar("T", covariant=True)  # PLC0105
+8 | U = TypeVar("U", contravariant=True)  # PLC0105
+  |     ^^^^^^^
+9 | V_co = TypeVar("V_co")  # PLC0105
+  |
+
+PLC0105 `TypeVar` name "V_co" does not reflect its invariance; consider renaming it to "V"
+  --> type_name_incorrect_variance.pyx:9:8
+   |
+ 7 | T = TypeVar("T", covariant=True)  # PLC0105
+ 8 | U = TypeVar("U", contravariant=True)  # PLC0105
+ 9 | V_co = TypeVar("V_co")  # PLC0105
+   |        ^^^^^^^
+10 |
+11 | # Cython cases: incorrect variance in cdef (should also fire)
+   |
+
+PLC0105 `TypeVar` name "W" does not reflect its covariance; consider renaming it to "W_co"
+  --> type_name_incorrect_variance.pyx:12:5
+   |
+11 | # Cython cases: incorrect variance in cdef (should also fire)
+12 | W = TypeVar("W", covariant=True)  # PLC0105
+   |     ^^^^^^^
+13 |
+14 | # No diagnostic: correct naming
+   |
+
+PLC0105 `TypeVar` name "Y" does not reflect its covariance; consider renaming it to "Y_co"
+  --> type_name_incorrect_variance.pyx:22:9
+   |
+20 | # cdef function: TypeVar with incorrect variance
+21 | cdef function_scope():
+22 |     Y = TypeVar("Y", covariant=True)  # PLC0105
+   |         ^^^^^^^
+23 |
+24 | # cpdef function: TypeVar with incorrect variance
+   |
+
+PLC0105 `TypeVar` name "Z" does not reflect its contravariance; consider renaming it to "Z_contra"
+  --> type_name_incorrect_variance.pyx:26:9
+   |
+24 | # cpdef function: TypeVar with incorrect variance
+25 | cpdef function_scope_cpdef():
+26 |     Z = TypeVar("Z", contravariant=True)  # PLC0105
+   |         ^^^^^^^
+27 |
+28 | # cdef class: TypeVar with incorrect variance
+   |
+
+PLC0105 `TypeVar` name "A" does not reflect its covariance; consider renaming it to "A_co"
+  --> type_name_incorrect_variance.pyx:31:13
+   |
+29 | cdef class MyClass:
+30 |     def method_scope(self):
+31 |         A = TypeVar("A", covariant=True)  # PLC0105
+   |             ^^^^^^^

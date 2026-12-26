@@ -57,6 +57,14 @@ def oof():
     # ################################################################ #
     # ####################### another separator ###################### #
     # ################################################################ #
+
+    # Comment text inside a debug replacement field is rendered verbatim.
+    #:
+    value = f'''{
+    40 #comment
+    +  ### plus
+    2 = #two
+    }'''
 #: E262:3:9
 # -*- coding: utf8 -*-
 #  (One space one NBSP) Ok for block comment

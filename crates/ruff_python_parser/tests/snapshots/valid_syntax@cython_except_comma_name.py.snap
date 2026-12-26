@@ -1,0 +1,114 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_except_comma_name.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..132,
+        body: [
+            Try(
+                StmtTry {
+                    node_index: NodeIndex(None),
+                    range: 36..131,
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 45..49,
+                            },
+                        ),
+                    ],
+                    handlers: [
+                        ExceptHandler {
+                            is_star: false,
+                            range: 50..84,
+                            node_index: NodeIndex(None),
+                            type_: Some(
+                                Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 57..67,
+                                        id: Name("ValueError"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            ),
+                            name: Some(
+                                Identifier {
+                                    id: Name("error"),
+                                    range: 69..74,
+                                    node_index: NodeIndex(None),
+                                },
+                            ),
+                            name_after_comma: true,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 80..84,
+                                    },
+                                ),
+                            ],
+                        },
+                        ExceptHandler {
+                            is_star: false,
+                            range: 85..131,
+                            node_index: NodeIndex(None),
+                            type_: Some(
+                                Tuple(
+                                    ExprTuple {
+                                        node_index: NodeIndex(None),
+                                        range: 92..114,
+                                        elts: [
+                                            Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 93..101,
+                                                    id: Name("KeyError"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                            Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 103..113,
+                                                    id: Name("IndexError"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                        ],
+                                        ctx: Load,
+                                        parenthesized: true,
+                                    },
+                                ),
+                            ),
+                            name: Some(
+                                Identifier {
+                                    id: Name("error"),
+                                    range: 116..121,
+                                    node_index: NodeIndex(None),
+                                },
+                            ),
+                            name_after_comma: true,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 127..131,
+                                    },
+                                ),
+                            ],
+                        },
+                    ],
+                    orelse: [],
+                    finalbody: [],
+                },
+            ),
+        ],
+    },
+)
+```

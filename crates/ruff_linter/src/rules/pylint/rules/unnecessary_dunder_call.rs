@@ -1,6 +1,7 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{self as ast, Expr, OperatorPrecedence, Stmt};
-use ruff_python_semantic::SemanticModel;
+use ruff_python_ast::{self as ast, Expr, Identifier, OperatorPrecedence, Stmt};
+use ruff_python_semantic::{ScopeKind, SemanticModel};
 use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
@@ -65,7 +66,7 @@ use ruff_python_ast::PythonVersion;
 ///     return x > 2
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.12", category = Category::Complexity)]
+#[violation_metadata(preview_since = "v0.1.12", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryDunderCall {
     method: String,
     replacement: Option<String>,
@@ -118,6 +119,16 @@ pub(crate) fn unnecessary_dunder_call(checker: &Checker, call: &ast::ExprCall) {
 
     // Ignore dunder method calls within dunder methods definitions.
     if in_dunder_method_definition(checker.semantic()) {
+        return;
+    }
+
+    // Cython uses an explicit `Base.__init__(...)` call to invoke a C++ base-class
+    // constructor. Unlike Python, the Cython `cppclass` constructor has no `self`
+    // argument, so the usual dunder-method exemption does not apply.
+    if attr == "__init__"
+        && let Expr::Name(receiver) = value.as_ref()
+        && in_cppclass_base_constructor(receiver.id.as_str(), checker.semantic())
+    {
         return;
     }
 
@@ -619,4 +630,38 @@ fn in_dunder_method_definition(semantic: &SemanticModel) -> bool {
         };
         func_def.name.starts_with("__") && func_def.name.ends_with("__")
     })
+}
+
+/// Returns `true` if `receiver` names a base class of the current Cython `cppclass` method.
+fn in_cppclass_base_constructor(receiver: &str, semantic: &SemanticModel) -> bool {
+    semantic.current_scope().kind.is_function_body()
+        && semantic
+            .first_non_type_parent_scope(semantic.current_scope())
+            .is_some_and(|scope| {
+                let ScopeKind::CppClass(cpp_class) = scope.kind else {
+                    return false;
+                };
+                cpp_class.payload.bases.iter().any(|base| {
+                    base.base_type
+                        .as_deref()
+                        .and_then(cpp_type_final_name)
+                        .is_some_and(|name| name == receiver)
+                })
+            })
+}
+
+/// Returns the final name of a Cython C type, ignoring qualification and template arguments.
+fn cpp_type_final_name(ty: &ast::CType) -> Option<&str> {
+    match ty {
+        ast::CType::Name(name) => name
+            .name
+            .as_ref()
+            .or_else(|| name.path.last())
+            .map(Identifier::as_str),
+        ast::CType::Qualified(qualified) => cpp_type_final_name(&qualified.base_type),
+        ast::CType::Grouped(grouped) => grouped.base_type.as_deref().and_then(cpp_type_final_name),
+        ast::CType::Templated(templated) => cpp_type_final_name(&templated.base_type),
+        ast::CType::Nested(nested) => cpp_type_final_name(&nested.base_type),
+        ast::CType::Tuple(_) | ast::CType::MemoryView(_) => None,
+    }
 }

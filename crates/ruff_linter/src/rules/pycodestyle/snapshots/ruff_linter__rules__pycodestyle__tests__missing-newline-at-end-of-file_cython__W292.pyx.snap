@@ -1,0 +1,16 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+W292 [*] No newline at end of file
+  --> W292.pyx:19:25
+   |
+17 | cdef class C:
+18 |     def method(self):
+19 |         return 1  # W292
+   |                         ^
+help: Add trailing newline
+   |
+18 |     def method(self):
+   -         return 1  # W292
+19 +         return 1  # W292
+   |

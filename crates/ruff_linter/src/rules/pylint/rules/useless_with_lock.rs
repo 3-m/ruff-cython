@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast};
 use ruff_text_size::Ranged;
@@ -49,7 +50,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `Lock Objects`](https://docs.python.org/3/library/threading.html#lock-objects)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct UselessWithLock;
 
 impl Violation for UselessWithLock {

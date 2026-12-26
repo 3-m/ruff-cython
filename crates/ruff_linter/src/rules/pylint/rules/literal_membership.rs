@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, CmpOp, Expr};
 use ruff_python_semantic::analyze::typing;
@@ -35,7 +36,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [What’s New In Python 3.2](https://docs.python.org/3/whatsnew/3.2.html#optimizations)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.1", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "v0.1.1", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct LiteralMembership;
 
 impl AlwaysFixableViolation for LiteralMembership {

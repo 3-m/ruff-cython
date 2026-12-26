@@ -1,0 +1,88 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> ordinary.pyx:1:1
+  |
+1 | / import zlib  # I001
+2 | | import os
+3 | | import numpy
+4 | | import alpha
+  | |____________^
+help: Organize imports
+  |
+  - import zlib  # I001
+1 | import os
+  - import numpy
+2 + import zlib  # I001
+3 +
+4 | import alpha
+5 + import numpy
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> ordinary.pyx:8:5
+   |
+ 7 |   cdef void cdef_f():
+ 8 | /     import zlib  # I001
+ 9 | |     import os
+10 | |     import numpy
+11 | |     import alpha
+   | |________________^
+help: Organize imports
+   |
+7  | cdef void cdef_f():
+   -     import zlib  # I001
+8  |     import os
+   -     import numpy
+9  +     import zlib  # I001
+10 +
+11 |     import alpha
+12 +     import numpy
+13 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> ordinary.pyx:15:5
+   |
+14 |   cpdef void cpdef_f():
+15 | /     import zlib  # I001
+16 | |     import os
+17 | |     import numpy
+18 | |     import alpha
+   | |________________^
+help: Organize imports
+   |
+14 | cpdef void cpdef_f():
+   -     import zlib  # I001
+15 |     import os
+   -     import numpy
+16 +     import zlib  # I001
+17 +
+18 |     import alpha
+19 +     import numpy
+20 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> ordinary.pyx:23:9
+   |
+21 |   cdef class Ordinary:
+22 |       cdef void cdef_method(self):
+23 | /         import zlib  # I001
+24 | |         import os
+25 | |         import numpy
+26 | |         import alpha
+   | |____________________^
+help: Organize imports
+   |
+22 |     cdef void cdef_method(self):
+   -         import zlib  # I001
+23 |         import os
+   -         import numpy
+24 +         import zlib  # I001
+25 +
+26 |         import alpha
+27 +         import numpy
+   |

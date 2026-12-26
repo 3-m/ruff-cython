@@ -1,0 +1,36 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT025 [*] `pytest.mark.usefixtures` has no effect on fixtures
+ --> PT025.pyx:7:1
+  |
+5 | # Python def - should fire
+6 | @pytest.fixture
+7 | @pytest.mark.usefixtures("other_fixture")  # PT025
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 | def test_fixture_usefixtures():
+9 |     return 42
+  |
+help: Remove `pytest.mark.usefixtures`
+  |
+6 | @pytest.fixture
+  - @pytest.mark.usefixtures("other_fixture")  # PT025
+7 | def test_fixture_usefixtures():
+  |
+
+PT025 [*] `pytest.mark.usefixtures` has no effect on fixtures
+  --> PT025.pyx:19:5
+   |
+17 | cdef class TestUsefixtures:
+18 |     @pytest.fixture
+19 |     @pytest.mark.usefixtures("other_fixture")  # PT025
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |     def test_method_usefixtures(self):
+21 |         return 42
+   |
+help: Remove `pytest.mark.usefixtures`
+   |
+18 |     @pytest.fixture
+   -     @pytest.mark.usefixtures("other_fixture")  # PT025
+19 |     def test_method_usefixtures(self):
+   |

@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B023 Function definition does not bind loop variable `index`
+   --> B007_B008_B015_B020_B023.pyx:187:34
+    |
+185 |     functions = []
+186 |     for index in range(3):
+187 |         functions.append(lambda: index)  # B023
+    |                                  ^^^^^
+188 |     return functions
+    |
+
+B023 Function definition does not bind loop variable `index`
+   --> B007_B008_B015_B020_B023.pyx:202:34
+    |
+200 |     cdef list functions = []
+201 |     for index in range(3):
+202 |         functions.append(lambda: index)  # B023
+    |                                  ^^^^^
+203 |     return functions
+    |
+
+B023 Function definition does not bind loop variable `index`
+   --> B007_B008_B015_B020_B023.pyx:246:38
+    |
+244 |         functions = []
+245 |         for index in range(3):
+246 |             functions.append(lambda: index)  # B023
+    |                                      ^^^^^
+247 |         return functions
+    |

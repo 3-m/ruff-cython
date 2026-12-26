@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC1901 `x == ""` can be simplified to `not x` as an empty string is falsey
+ --> compare_to_empty_string.pyx:3:9
+  |
+1 | # Python-style usage (should fire)
+2 | x = "test"
+3 | if x == "":  # PLC1901
+  |         ^^
+4 |     pass
+  |
+
+PLC1901 `y == ""` can be simplified to `not y` as an empty string is falsey
+  --> compare_to_empty_string.pyx:9:13
+   |
+ 7 | cdef void cdef_func():
+ 8 |     cdef str y = "value"
+ 9 |     if y == "":  # PLC1901
+   |             ^^
+10 |         pass
+   |
+
+PLC1901 `z != ""` can be simplified to `z` as an empty string is falsey
+  --> compare_to_empty_string.pyx:14:13
+   |
+12 | # cpdef function (should fire)
+13 | cpdef cpdef_func(str z):
+14 |     if z != "":  # PLC1901
+   |             ^^
+15 |         return True
+   |
+
+PLC1901 `self.member != ""` can be simplified to `self.member` as an empty string is falsey
+  --> compare_to_empty_string.pyx:21:27
+   |
+19 |     cdef str member
+20 |     def check(self):
+21 |         if self.member != "":  # PLC1901
+   |                           ^^
+22 |             return True
+   |

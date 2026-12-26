@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF018 Avoid assignment expressions in `assert` statements
+ --> RUF018.pyx:6:13
+  |
+4 | def python_bad():
+5 |     x = 0
+6 |     assert (x := 0) == 0  # RUF018
+  |             ^^^^^^
+7 |     return x
+  |
+
+RUF018 Avoid assignment expressions in `assert` statements
+  --> RUF018.pyx:12:13
+   |
+10 | def cython_bad():
+11 |     # Should trigger
+12 |     assert (y := 5) > 0  # RUF018
+   |             ^^^^^^
+13 |     return y
+   |
+
+RUF018 Avoid assignment expressions in `assert` statements
+  --> RUF018.pyx:17:13
+   |
+15 | # cdef function
+16 | cdef int cdef_bad():
+17 |     assert (z := 5) > 0  # RUF018
+   |             ^^^^^^
+18 |     return z
+   |
+
+RUF018 Avoid assignment expressions in `assert` statements
+  --> RUF018.pyx:22:13
+   |
+20 | # cpdef function
+21 | cpdef int cpdef_bad():
+22 |     assert (w := 5) > 0  # RUF018
+   |             ^^^^^^
+23 |     return w
+   |
+
+RUF018 Avoid assignment expressions in `assert` statements
+  --> RUF018.pyx:28:17
+   |
+26 | cdef class MyClass:
+27 |     def method(self):
+28 |         assert (v := 5) > 0  # RUF018
+   |                 ^^^^^^
+29 |         return v
+   |

@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/flake8_implicit_str_concat/mod.rs
+---
+ISC003 [*] Explicitly concatenated string should be implicitly concatenated
+ --> ISC003.pyx:7:5
+  |
+5 |   # Should detect: multi-line concatenation within parens
+6 |   z = (
+7 | /     "The quick brown fox jumps over the lazy "  # ISC003
+8 | |     + "dog"
+  | |___________^
+9 |   )
+  |
+help: Remove redundant '+' operator to implicitly concatenate
+  |
+7 |     "The quick brown fox jumps over the lazy "  # ISC003
+  -     + "dog"
+8 +      "dog"
+9 | )
+  |
+
+ISC003 [*] Explicitly concatenated string should be implicitly concatenated
+  --> ISC003.pyx:14:9
+   |
+12 |   cdef void concat_strings():
+13 |       s = (
+14 | /         "foo"  # ISC003
+15 | |         + "bar"
+   | |_______________^
+16 |       )
+   |
+help: Remove redundant '+' operator to implicitly concatenate
+   |
+14 |         "foo"  # ISC003
+   -         + "bar"
+15 +          "bar"
+16 |     )
+   |
+
+ISC003 [*] Explicitly concatenated string should be implicitly concatenated
+  --> ISC003.pyx:21:9
+   |
+19 |   cpdef void concat_strings_cpdef():
+20 |       s = (
+21 | /         "foo"  # ISC003
+22 | |         + "bar"
+   | |_______________^
+23 |       )
+   |
+help: Remove redundant '+' operator to implicitly concatenate
+   |
+21 |         "foo"  # ISC003
+   -         + "bar"
+22 +          "bar"
+23 |     )
+   |
+
+ISC003 [*] Explicitly concatenated string should be implicitly concatenated
+  --> ISC003.pyx:29:13
+   |
+27 |       def concat_in_method(self):
+28 |           s = (
+29 | /             "foo"  # ISC003
+30 | |             + "bar"
+   | |___________________^
+31 |           )
+   |
+help: Remove redundant '+' operator to implicitly concatenate
+   |
+29 |             "foo"  # ISC003
+   -             + "bar"
+30 +              "bar"
+31 |         )
+   |

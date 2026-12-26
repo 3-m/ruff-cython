@@ -1,3 +1,4 @@
+use ruff_python_semantic::BindingKind;
 use ruff_text_size::Ranged;
 
 use crate::Fix;
@@ -32,13 +33,12 @@ pub(crate) fn bindings(checker: &Checker) {
     }
 
     for (binding_id, binding) in checker.semantic.bindings.iter_enumerated() {
-        if checker.is_rule_enabled(Rule::UnnecessaryAssign) {
-            if binding.kind.is_function_definition() {
-                flake8_return::rules::unnecessary_assign(
-                    checker,
-                    binding.statement(checker.semantic()).unwrap(),
-                );
-            }
+        if checker.is_rule_enabled(Rule::UnnecessaryAssign)
+            && let BindingKind::FunctionDefinition(scope_id)
+            | BindingKind::CFunctionDefinition(scope_id) = binding.kind
+            && let Some(statement) = binding.statement(checker.semantic())
+        {
+            flake8_return::rules::unnecessary_assign(checker, statement, scope_id);
         }
         if checker.is_rule_enabled(Rule::UnnecessaryAssignBeforeYield) {
             if binding.kind.is_function_definition() {
@@ -60,6 +60,7 @@ pub(crate) fn bindings(checker: &Checker) {
                     .report_diagnostic(
                         pyflakes::rules::UnusedVariable {
                             name: binding.name(checker.source()).to_string(),
+                            is_declaration: false,
                         },
                         binding.range(),
                     )
@@ -84,12 +85,13 @@ pub(crate) fn bindings(checker: &Checker) {
         if checker.is_rule_enabled(Rule::UnconventionalImportAlias) {
             flake8_import_conventions::rules::unconventional_import_alias(
                 checker,
+                binding_id,
                 binding,
                 &checker.settings().flake8_import_conventions.aliases,
             );
         }
         if checker.is_rule_enabled(Rule::UnaliasedCollectionsAbcSetImport) {
-            flake8_pyi::rules::unaliased_collections_abc_set_import(checker, binding);
+            flake8_pyi::rules::unaliased_collections_abc_set_import(checker, binding_id, binding);
         }
         if !checker.source_type.is_stub() && checker.is_rule_enabled(Rule::UnquotedTypeAlias) {
             flake8_type_checking::rules::unquoted_type_alias(checker, binding);

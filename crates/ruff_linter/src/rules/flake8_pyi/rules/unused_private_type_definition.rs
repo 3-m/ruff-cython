@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::map_subscript;
 use ruff_python_ast::{self as ast, Expr, Stmt};
@@ -31,7 +32,7 @@ use crate::{Fix, FixAvailability, Violation};
 /// The fix is always marked as unsafe, as it would break your code if the type
 /// variable is imported by another module.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct UnusedPrivateTypeVar {
     type_var_like_name: String,
     type_var_like_kind: String,
@@ -88,7 +89,7 @@ impl Violation for UnusedPrivateTypeVar {
 /// def func(arg: _PrivateProtocol) -> None: ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct UnusedPrivateProtocol {
     name: String,
 }
@@ -127,7 +128,7 @@ impl Violation for UnusedPrivateProtocol {
 /// def func(arg: _UsedTypeAlias) -> _UsedTypeAlias: ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct UnusedPrivateTypeAlias {
     name: String,
 }
@@ -168,7 +169,7 @@ impl Violation for UnusedPrivateTypeAlias {
 /// def func(arg: _UsedPrivateTypedDict) -> _UsedPrivateTypedDict: ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct UnusedPrivateTypedDict {
     name: String,
 }
@@ -183,8 +184,14 @@ impl Violation for UnusedPrivateTypedDict {
 
 /// PYI018
 pub(crate) fn unused_private_type_var(checker: &Checker, scope: &Scope) {
+    // In Cython, a use the semantic model couldn't see would make a used name look unused.
+    if checker.cython_references_may_be_incomplete() {
+        return;
+    }
+
     for binding in scope
         .binding_ids()
+        .filter(|&binding_id| !checker.semantic().is_cython_companion_reference(binding_id))
         .map(|binding_id| checker.semantic().binding(binding_id))
     {
         if !(binding.kind.is_assignment() && binding.is_private_declaration()) {
@@ -239,7 +246,7 @@ pub(crate) fn unused_private_type_var(checker: &Checker, scope: &Scope) {
             )
             .set_fix(Fix::unsafe_edit(fix::edits::delete_stmt(
                 stmt,
-                None,
+                checker.semantic().parent_statement(source),
                 checker.locator(),
                 checker.indexer(),
             )));
@@ -248,8 +255,13 @@ pub(crate) fn unused_private_type_var(checker: &Checker, scope: &Scope) {
 
 /// PYI046
 pub(crate) fn unused_private_protocol(checker: &Checker, scope: &Scope) {
+    if checker.cython_references_may_be_incomplete() {
+        return;
+    }
+
     for binding in scope
         .binding_ids()
+        .filter(|&binding_id| !checker.semantic().is_cython_companion_reference(binding_id))
         .map(|binding_id| checker.semantic().binding(binding_id))
     {
         if !(binding.kind.is_class_definition() && binding.is_private_declaration()) {
@@ -286,10 +298,15 @@ pub(crate) fn unused_private_protocol(checker: &Checker, scope: &Scope) {
 
 /// PYI047
 pub(crate) fn unused_private_type_alias(checker: &Checker, scope: &Scope) {
+    if checker.cython_references_may_be_incomplete() {
+        return;
+    }
+
     let semantic = checker.semantic();
 
     for binding in scope
         .binding_ids()
+        .filter(|&binding_id| !semantic.is_cython_companion_reference(binding_id))
         .map(|binding_id| semantic.binding(binding_id))
     {
         if !(binding.kind.is_assignment() && binding.is_private_declaration()) {
@@ -338,10 +355,15 @@ fn extract_type_alias_name<'a>(stmt: &'a ast::Stmt, semantic: &SemanticModel) ->
 
 /// PYI049
 pub(crate) fn unused_private_typed_dict(checker: &Checker, scope: &Scope) {
+    if checker.cython_references_may_be_incomplete() {
+        return;
+    }
+
     let semantic = checker.semantic();
 
     for binding in scope
         .binding_ids()
+        .filter(|&binding_id| !semantic.is_cython_companion_reference(binding_id))
         .map(|binding_id| semantic.binding(binding_id))
     {
         if !binding.is_private_declaration() {

@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC2701 Private name import `_getframe` from external module `sys`
+ --> __main__.pyx:4:17
+  |
+2 | from os import _exit
+3 |
+4 | from sys import _getframe  # PLC2701
+  |                 ^^^^^^^^^
+5 |
+6 | cdef void use_private():
+  |
+
+PLC2701 Private name import `_make_encoder` from external module `json`
+ --> __main__.pyx:7:22
+  |
+6 | cdef void use_private():
+7 |     from json import _make_encoder  # PLC2701
+  |                      ^^^^^^^^^^^^^
+8 |
+9 | cpdef cpdef_func():
+  |
+
+PLC2701 Private name import `_utils` from external module `urllib`
+  --> __main__.pyx:10:24
+   |
+ 9 | cpdef cpdef_func():
+10 |     from urllib import _utils  # PLC2701
+   |                        ^^^^^^
+11 |
+12 | cdef class MyClass:
+   |
+
+PLC2701 Private name import `_GLOBAL_DEFAULT_TIMEOUT` from external module `socket`
+  --> __main__.pyx:14:28
+   |
+12 | cdef class MyClass:
+13 |     def method(self):
+14 |         from socket import _GLOBAL_DEFAULT_TIMEOUT  # PLC2701
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^

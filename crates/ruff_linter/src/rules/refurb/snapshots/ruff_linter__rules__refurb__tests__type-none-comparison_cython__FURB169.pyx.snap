@@ -1,0 +1,106 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB169 [*] When checking against `None`, use `is` instead of comparison with `type(None)`
+ --> FURB169.pyx:6:4
+  |
+4 | # Python baseline - should fire
+5 | obj = None
+6 | if type(obj) is type(None):  # FURB169
+  |    ^^^^^^^^^^^^^^^^^^^^^^^
+7 |     pass
+  |
+help: Replace with `is None`
+  |
+5 | obj = None
+  - if type(obj) is type(None):  # FURB169
+6 + if obj is None:  # FURB169
+7 |     pass
+  |
+
+FURB169 [*] When checking against `None`, use `is` instead of comparison with `type(None)`
+  --> FURB169.pyx:12:8
+   |
+10 | cdef void cdef_check():
+11 |     val = None
+12 |     if type(val) is type(None):  # FURB169
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+13 |         pass
+   |
+help: Replace with `is None`
+   |
+11 |     val = None
+   -     if type(val) is type(None):  # FURB169
+12 +     if val is None:  # FURB169
+13 |         pass
+   |
+
+FURB169 [*] When checking against `None`, use `is` instead of comparison with `type(None)`
+  --> FURB169.pyx:17:12
+   |
+15 | # cpdef function
+16 | cpdef bint cpdef_check(object val):
+17 |     return type(val) is type(None)  # FURB169
+   |            ^^^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 | # cdef class with methods
+   |
+help: Replace with `is None`
+   |
+16 | cpdef bint cpdef_check(object val):
+   -     return type(val) is type(None)  # FURB169
+17 +     return val is None  # FURB169
+18 |
+   |
+
+FURB169 [*] When checking against `None`, use `is` instead of comparison with `type(None)`
+  --> FURB169.pyx:22:12
+   |
+20 | cdef class TypeComparator:
+21 |     def def_method(self):
+22 |         if type(obj) is type(None):  # FURB169
+   |            ^^^^^^^^^^^^^^^^^^^^^^^
+23 |             return True
+24 |         return False
+   |
+help: Replace with `is None`
+   |
+21 |     def def_method(self):
+   -         if type(obj) is type(None):  # FURB169
+22 +         if obj is None:  # FURB169
+23 |             return True
+   |
+
+FURB169 [*] When checking against `None`, use `is` instead of comparison with `type(None)`
+  --> FURB169.pyx:27:16
+   |
+26 |     cdef bint cdef_method(self, object val):
+27 |         return type(val) is type(None)  # FURB169
+   |                ^^^^^^^^^^^^^^^^^^^^^^^
+28 |     
+29 |     cpdef bint cpdef_method(self, object val):
+   |
+help: Replace with `is None`
+   |
+26 |     cdef bint cdef_method(self, object val):
+   -         return type(val) is type(None)  # FURB169
+27 +         return val is None  # FURB169
+28 |     
+   |
+
+FURB169 [*] When checking against `None`, use `is` instead of comparison with `type(None)`
+  --> FURB169.pyx:30:16
+   |
+29 |     cpdef bint cpdef_method(self, object val):
+30 |         return type(val) is type(None)  # FURB169
+   |                ^^^^^^^^^^^^^^^^^^^^^^^
+31 |
+32 | # Negative case - should not fire
+   |
+help: Replace with `is None`
+   |
+29 |     cpdef bint cpdef_method(self, object val):
+   -         return type(val) is type(None)  # FURB169
+30 +         return val is None  # FURB169
+31 |
+   |

@@ -1,0 +1,117 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF036 [*] `None` not at the end of the type union.
+ --> RUF036.pyx:4:16
+  |
+3 | # Python case - should fire
+4 | def func1(arg: None | int):  # RUF036
+  |                ^^^^^^^^^^
+5 |     pass
+  |
+help: Move `None` to the end of the type union
+  |
+3 | # Python case - should fire
+  - def func1(arg: None | int):  # RUF036
+4 + def func1(arg: int | None):  # RUF036
+5 |     pass
+  |
+
+RUF036 [*] `None` not at the end of the type union.
+ --> RUF036.pyx:7:16
+  |
+5 |     pass
+6 |
+7 | def func2() -> None | int:  # RUF036
+  |                ^^^^^^^^^^
+8 |     pass
+  |
+help: Move `None` to the end of the type union
+  |
+6 |
+  - def func2() -> None | int:  # RUF036
+7 + def func2() -> int | None:  # RUF036
+8 |     pass
+  |
+
+RUF036 [*] `None` not at the end of the type union.
+  --> RUF036.pyx:15:16
+   |
+14 | # Another Python case - should fire
+15 | def func4(arg: None | str):  # RUF036
+   |                ^^^^^^^^^^
+16 |     pass
+   |
+help: Move `None` to the end of the type union
+   |
+14 | # Another Python case - should fire
+   - def func4(arg: None | str):  # RUF036
+15 + def func4(arg: str | None):  # RUF036
+16 |     pass
+   |
+
+RUF036 [*] `None` not at the end of the type union.
+  --> RUF036.pyx:18:16
+   |
+16 |     pass
+17 |
+18 | def func5() -> None | float:  # RUF036
+   |                ^^^^^^^^^^^^
+19 |     pass
+   |
+help: Move `None` to the end of the type union
+   |
+17 |
+   - def func5() -> None | float:  # RUF036
+18 + def func5() -> float | None:  # RUF036
+19 |     pass
+   |
+
+RUF036 [*] `None` not at the end of the type union.
+  --> RUF036.pyx:29:25
+   |
+28 | # Cython: cdef function with None at start (should fire)
+29 | cdef void c_func_bad(x: None | int = None):  # RUF036
+   |                         ^^^^^^^^^^
+30 |     pass
+   |
+help: Move `None` to the end of the type union
+   |
+28 | # Cython: cdef function with None at start (should fire)
+   - cdef void c_func_bad(x: None | int = None):  # RUF036
+29 + cdef void c_func_bad(x: int | None = None):  # RUF036
+30 |     pass
+   |
+
+RUF036 [*] `None` not at the end of the type union.
+  --> RUF036.pyx:37:27
+   |
+36 | # Cython: cpdef function with None at start (should fire)
+37 | cpdef void cp_func_bad(z: None | str = None):  # RUF036
+   |                           ^^^^^^^^^^
+38 |     pass
+   |
+help: Move `None` to the end of the type union
+   |
+36 | # Cython: cpdef function with None at start (should fire)
+   - cpdef void cp_func_bad(z: None | str = None):  # RUF036
+37 + cpdef void cp_func_bad(z: str | None = None):  # RUF036
+38 |     pass
+   |
+
+RUF036 [*] `None` not at the end of the type union.
+  --> RUF036.pyx:46:31
+   |
+44 | # Cython: cdef class method
+45 | cdef class UnionClass:
+46 |     def method_bad(self, arg: None | int):  # RUF036
+   |                               ^^^^^^^^^^
+47 |         pass
+   |
+help: Move `None` to the end of the type union
+   |
+45 | cdef class UnionClass:
+   -     def method_bad(self, arg: None | int):  # RUF036
+46 +     def method_bad(self, arg: int | None):  # RUF036
+47 |         pass
+   |

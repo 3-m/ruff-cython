@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Expr;
 use ruff_python_semantic::analyze::typing::traverse_literal;
@@ -56,7 +57,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// [#14764]: https://github.com/python/mypy/issues/14764
 /// [#5421]: https://github.com/microsoft/pyright/issues/5421
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.8.0", category = Category::Complexity)]
+#[violation_metadata(preview_since = "0.8.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct RedundantBoolLiteral {
     seen_others: bool,
 }

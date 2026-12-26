@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::comparable::ComparableExpr;
@@ -40,7 +41,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `min`](https://docs.python.org/3/library/functions.html#min)
 /// - [Python documentation: `max`](https://docs.python.org/3/library/functions.html#max)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct IfExprMinMax {
     min_max: MinMax,
     expression: SourceCodeSnippet,

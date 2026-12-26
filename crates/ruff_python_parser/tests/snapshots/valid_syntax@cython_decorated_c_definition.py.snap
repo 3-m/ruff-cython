@@ -1,0 +1,743 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_decorated_c_definition.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..529,
+        body: [
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 36..77,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Extension"),
+                            range: 58..67,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: None,
+                        decorator_list: [
+                            Decorator {
+                                range: 36..46,
+                                node_index: NodeIndex(None),
+                                expression: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 37..46,
+                                        id: Name("decorator"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                        ],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 73..77,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CFunctionDef(
+                StmtCFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 78..201,
+                    payload: CFunctionDefPayload {
+                        return_type: Some(
+                            Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 165..168,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("int"),
+                                            range: 165..168,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unspecified,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: true,
+                                },
+                            ),
+                        ),
+                        declarator: Function(
+                            CDeclaratorFunction {
+                                node_index: NodeIndex(None),
+                                range: 169..187,
+                                base: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 169..180,
+                                        name: Some(
+                                            Identifier {
+                                                id: Name("overridable"),
+                                                range: 169..180,
+                                                node_index: NodeIndex(None),
+                                            },
+                                        ),
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                                parameters: [
+                                    CParameter {
+                                        range: 181..186,
+                                        node_index: NodeIndex(None),
+                                        base_type: Some(
+                                            Name(
+                                                CTypeName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 181..184,
+                                                    path: [],
+                                                    name: Some(
+                                                        Identifier {
+                                                            id: Name("int"),
+                                                            range: 181..184,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                    ),
+                                                    signedness: Unspecified,
+                                                    longness: Unspecified,
+                                                    is_complex: false,
+                                                    is_basic: true,
+                                                },
+                                            ),
+                                        ),
+                                        declarator: Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 185..186,
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("x"),
+                                                        range: 185..186,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                        annotation: None,
+                                        default: None,
+                                        pxd_default: Unspecified,
+                                        none_check: Unspecified,
+                                        kw_only: false,
+                                        pos_only: false,
+                                    },
+                                ],
+                                has_varargs: false,
+                                exception: None,
+                                nogil: false,
+                                with_gil: false,
+                                is_const_method: false,
+                            },
+                        ),
+                        decorator_list: [
+                            Decorator {
+                                range: 78..84,
+                                node_index: NodeIndex(None),
+                                expression: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 79..84,
+                                        id: Name("first"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                            Decorator {
+                                range: 85..102,
+                                node_index: NodeIndex(None),
+                                expression: Attribute(
+                                    ExprAttribute {
+                                        node_index: NodeIndex(None),
+                                        range: 86..102,
+                                        value: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 86..92,
+                                                id: Name("second"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        attr: Identifier {
+                                            id: Name("attribute"),
+                                            range: 93..102,
+                                            node_index: NodeIndex(None),
+                                        },
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                            Decorator {
+                                range: 103..158,
+                                node_index: NodeIndex(None),
+                                expression: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 104..158,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 104..109,
+                                                id: Name("third"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 109..158,
+                                            node_index: NodeIndex(None),
+                                            args: [
+                                                StringLiteral(
+                                                    ExprStringLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 110..120,
+                                                        value: StringLiteralValue {
+                                                            inner: Single(
+                                                                StringLiteral {
+                                                                    range: 110..120,
+                                                                    node_index: NodeIndex(None),
+                                                                    value: "argument",
+                                                                    flags: StringLiteralFlags {
+                                                                        quote_style: Double,
+                                                                        prefix: Empty,
+                                                                        triple_quoted: false,
+                                                                        unclosed: false,
+                                                                    },
+                                                                },
+                                                            ),
+                                                        },
+                                                    },
+                                                ),
+                                                StringLiteral(
+                                                    ExprStringLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 129..157,
+                                                        value: StringLiteralValue {
+                                                            inner: Single(
+                                                                StringLiteral {
+                                                                    range: 129..157,
+                                                                    node_index: NodeIndex(None),
+                                                                    value: "continued on the next line",
+                                                                    flags: StringLiteralFlags {
+                                                                        quote_style: Double,
+                                                                        prefix: Empty,
+                                                                        triple_quoted: false,
+                                                                        unclosed: false,
+                                                                    },
+                                                                },
+                                                            ),
+                                                        },
+                                                    },
+                                                ),
+                                            ],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ],
+                        kind: Cpdef,
+                        visibility: Private,
+                        api: false,
+                        inline_count: 0,
+                    },
+                    body: [
+                        Return(
+                            StmtReturn {
+                                node_index: NodeIndex(None),
+                                range: 193..201,
+                                value: Some(
+                                    Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 200..201,
+                                            id: Name("x"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 202..284,
+                    payload: CClassDefPayload {
+                        module_path: [
+                            Identifier {
+                                id: Name("builtins"),
+                                range: 239..247,
+                                node_index: NodeIndex(None),
+                            },
+                        ],
+                        name: Identifier {
+                            id: Name("list"),
+                            range: 248..252,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: Some(
+                            CClassOptions {
+                                range: 253..274,
+                                node_index: NodeIndex(None),
+                                objstruct_name: Some(
+                                    Identifier {
+                                        id: Name("PyListObject"),
+                                        range: 261..273,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                                typeobj_name: None,
+                                check_size: None,
+                            },
+                        ),
+                        decorator_list: [
+                            Decorator {
+                                range: 202..223,
+                                node_index: NodeIndex(None),
+                                expression: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 203..223,
+                                        func: Attribute(
+                                            ExprAttribute {
+                                                node_index: NodeIndex(None),
+                                                range: 203..217,
+                                                value: Name(
+                                                    ExprName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 203..209,
+                                                        id: Name("cython"),
+                                                        ctx: Load,
+                                                    },
+                                                ),
+                                                attr: Identifier {
+                                                    id: Name("binding"),
+                                                    range: 210..217,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 217..223,
+                                            node_index: NodeIndex(None),
+                                            args: [
+                                                BooleanLiteral(
+                                                    ExprBooleanLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 218..222,
+                                                        value: true,
+                                                    },
+                                                ),
+                                            ],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: true,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 280..284,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CDecl(
+                StmtCDecl {
+                    node_index: NodeIndex(None),
+                    range: 285..326,
+                    payload: CDeclPayload {
+                        base_type: Some(
+                            Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 301..304,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("int"),
+                                            range: 301..304,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unspecified,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: true,
+                                },
+                            ),
+                        ),
+                        declarators: [
+                            Name(
+                                CDeclaratorName {
+                                    node_index: NodeIndex(None),
+                                    range: 305..326,
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("module_level_variable"),
+                                            range: 305..326,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    cname: None,
+                                    default: None,
+                                    calling_convention: Unspecified,
+                                },
+                            ),
+                        ],
+                        decorator_list: [
+                            Decorator {
+                                range: 285..295,
+                                node_index: NodeIndex(None),
+                                expression: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 286..295,
+                                        id: Name("decorator"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                        ],
+                        kind: Cdef,
+                        visibility: Private,
+                        api: false,
+                        inline_count: 0,
+                    },
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 327..528,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("WithMembers"),
+                            range: 338..349,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        FunctionDef(
+                            StmtFunctionDef {
+                                node_index: NodeIndex(None),
+                                range: 355..411,
+                                is_async: false,
+                                decorator_list: [
+                                    Decorator {
+                                        range: 355..368,
+                                        node_index: NodeIndex(None),
+                                        expression: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 356..368,
+                                                id: Name("staticmethod"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                    },
+                                ],
+                                name: Identifier {
+                                    id: Name("python_method"),
+                                    range: 377..390,
+                                    node_index: NodeIndex(None),
+                                },
+                                type_params: None,
+                                parameters: Parameters {
+                                    range: 390..393,
+                                    node_index: NodeIndex(None),
+                                    items: [
+                                        Parameter {
+                                            range: 391..392,
+                                            node_index: NodeIndex(None),
+                                            kind: PositionalOrKeyword,
+                                            name: Identifier {
+                                                id: Name("x"),
+                                                range: 391..392,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            annotation: None,
+                                            default: None,
+                                            cython: None,
+                                        },
+                                    ],
+                                },
+                                returns: None,
+                                body: [
+                                    Return(
+                                        StmtReturn {
+                                            node_index: NodeIndex(None),
+                                            range: 403..411,
+                                            value: Some(
+                                                Name(
+                                                    ExprName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 410..411,
+                                                        id: Name("x"),
+                                                        ctx: Load,
+                                                    },
+                                                ),
+                                            ),
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                        CFunctionDef(
+                            StmtCFunctionDef {
+                                node_index: NodeIndex(None),
+                                range: 416..476,
+                                payload: CFunctionDefPayload {
+                                    return_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 439..442,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 439..442,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarator: Function(
+                                        CDeclaratorFunction {
+                                            node_index: NodeIndex(None),
+                                            range: 443..458,
+                                            base: Name(
+                                                CDeclaratorName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 443..451,
+                                                    name: Some(
+                                                        Identifier {
+                                                            id: Name("c_method"),
+                                                            range: 443..451,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                    ),
+                                                    cname: None,
+                                                    default: None,
+                                                    calling_convention: Unspecified,
+                                                },
+                                            ),
+                                            parameters: [
+                                                CParameter {
+                                                    range: 452..457,
+                                                    node_index: NodeIndex(None),
+                                                    base_type: Some(
+                                                        Name(
+                                                            CTypeName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 452..455,
+                                                                path: [],
+                                                                name: Some(
+                                                                    Identifier {
+                                                                        id: Name("int"),
+                                                                        range: 452..455,
+                                                                        node_index: NodeIndex(None),
+                                                                    },
+                                                                ),
+                                                                signedness: Unspecified,
+                                                                longness: Unspecified,
+                                                                is_complex: false,
+                                                                is_basic: true,
+                                                            },
+                                                        ),
+                                                    ),
+                                                    declarator: Name(
+                                                        CDeclaratorName {
+                                                            node_index: NodeIndex(None),
+                                                            range: 456..457,
+                                                            name: Some(
+                                                                Identifier {
+                                                                    id: Name("x"),
+                                                                    range: 456..457,
+                                                                    node_index: NodeIndex(None),
+                                                                },
+                                                            ),
+                                                            cname: None,
+                                                            default: None,
+                                                            calling_convention: Unspecified,
+                                                        },
+                                                    ),
+                                                    annotation: None,
+                                                    default: None,
+                                                    pxd_default: Unspecified,
+                                                    none_check: Unspecified,
+                                                    kw_only: false,
+                                                    pos_only: false,
+                                                },
+                                            ],
+                                            has_varargs: false,
+                                            exception: None,
+                                            nogil: false,
+                                            with_gil: false,
+                                            is_const_method: false,
+                                        },
+                                    ),
+                                    decorator_list: [
+                                        Decorator {
+                                            range: 416..429,
+                                            node_index: NodeIndex(None),
+                                            expression: Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 417..429,
+                                                    id: Name("staticmethod"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                        },
+                                    ],
+                                    kind: Cdef,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                                body: [
+                                    Return(
+                                        StmtReturn {
+                                            node_index: NodeIndex(None),
+                                            range: 468..476,
+                                            value: Some(
+                                                Name(
+                                                    ExprName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 475..476,
+                                                        id: Name("x"),
+                                                        ctx: Load,
+                                                    },
+                                                ),
+                                            ),
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                        FunctionDef(
+                            StmtFunctionDef {
+                                node_index: NodeIndex(None),
+                                range: 481..528,
+                                is_async: false,
+                                decorator_list: [
+                                    Decorator {
+                                        range: 481..490,
+                                        node_index: NodeIndex(None),
+                                        expression: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 482..490,
+                                                id: Name("property"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                    },
+                                ],
+                                name: Identifier {
+                                    id: Name("value"),
+                                    range: 499..504,
+                                    node_index: NodeIndex(None),
+                                },
+                                type_params: None,
+                                parameters: Parameters {
+                                    range: 504..510,
+                                    node_index: NodeIndex(None),
+                                    items: [
+                                        Parameter {
+                                            range: 505..509,
+                                            node_index: NodeIndex(None),
+                                            kind: PositionalOrKeyword,
+                                            name: Identifier {
+                                                id: Name("self"),
+                                                range: 505..509,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            annotation: None,
+                                            default: None,
+                                            cython: None,
+                                        },
+                                    ],
+                                },
+                                returns: None,
+                                body: [
+                                    Return(
+                                        StmtReturn {
+                                            node_index: NodeIndex(None),
+                                            range: 520..528,
+                                            value: Some(
+                                                NumberLiteral(
+                                                    ExprNumberLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 527..528,
+                                                        value: Int(
+                                                            1,
+                                                        ),
+                                                        suffix: None,
+                                                    },
+                                                ),
+                                            ),
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

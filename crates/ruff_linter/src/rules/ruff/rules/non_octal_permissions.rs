@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::{Edit, Fix};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::QualifiedName;
@@ -77,7 +78,7 @@ use crate::{FixAvailability, Violation};
 ///
 /// A fix is only available if the integer literal matches a set of common modes.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.15.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.15.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct NonOctalPermissions;
 
 impl Violation for NonOctalPermissions {

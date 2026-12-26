@@ -32,7 +32,21 @@ pub fn walk_stmt<'a, V: StatementVisitor<'a> + ?Sized>(visitor: &mut V, stmt: &'
         Stmt::FunctionDef(ast::StmtFunctionDef { body, .. }) => {
             visitor.visit_body(body);
         }
+        Stmt::CFunctionDef(ast::StmtCFunctionDef { body, .. })
+        | Stmt::CExtern(ast::StmtCExtern { body, .. })
+        | Stmt::CStruct(ast::StmtCStruct { body, .. })
+        | Stmt::CppClass(ast::StmtCppClass { body, .. })
+        | Stmt::CClassDef(ast::StmtCClassDef { body, .. })
+        | Stmt::CProperty(ast::StmtCProperty { body, .. })
+        | Stmt::CWithTemplate(ast::StmtCWithTemplate { body, .. })
+        | Stmt::CDefBlock(ast::StmtCDefBlock { body, .. }) => {
+            visitor.visit_body(body);
+        }
         Stmt::For(ast::StmtFor { body, orelse, .. }) => {
+            visitor.visit_body(body);
+            visitor.visit_body(orelse);
+        }
+        Stmt::CForFrom(ast::StmtCForFrom { body, orelse, .. }) => {
             visitor.visit_body(body);
             visitor.visit_body(orelse);
         }
@@ -44,6 +58,16 @@ pub fn walk_stmt<'a, V: StatementVisitor<'a> + ?Sized>(visitor: &mut V, stmt: &'
             visitor.visit_body(orelse);
         }
         Stmt::If(ast::StmtIf {
+            body,
+            elif_else_clauses,
+            ..
+        }) => {
+            visitor.visit_body(body);
+            for clause in elif_else_clauses {
+                visitor.visit_elif_else_clause(clause);
+            }
+        }
+        Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
             body,
             elif_else_clauses,
             ..

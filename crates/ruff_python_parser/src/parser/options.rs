@@ -26,6 +26,9 @@ pub struct ParseOptions {
     pub(crate) mode: Mode,
     /// Target version for detecting version-related syntax errors.
     pub(crate) target_version: PythonVersion,
+    /// Whether a Cython source is in pure Python mode, where Cython's C-level syntax is
+    /// unavailable.
+    pub(crate) cython_pure: bool,
 }
 
 impl ParseOptions {
@@ -45,6 +48,7 @@ impl From<Mode> for ParseOptions {
         Self {
             mode,
             target_version: PythonVersion::default(),
+            cython_pure: false,
         }
     }
 }
@@ -54,6 +58,7 @@ impl From<PySourceType> for ParseOptions {
         Self {
             mode: source_type.as_mode(),
             target_version: PythonVersion::default(),
+            cython_pure: source_type == PySourceType::CythonPure,
         }
     }
 }

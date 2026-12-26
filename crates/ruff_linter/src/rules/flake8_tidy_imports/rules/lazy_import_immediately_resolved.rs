@@ -226,7 +226,15 @@ fn is_immediate_resolution_context(semantic: &SemanticModel, source_type: PySour
             kind: GeneratorKind::Generator,
             ..
         }
-        | ScopeKind::DunderClassCell => false,
+        | ScopeKind::DunderClassCell
+        // A `lazy` import is a Python-only construct, and none of the Cython blocks evaluate
+        // their contents eagerly at module import time.
+        | ScopeKind::CFunction(_)
+        | ScopeKind::CClass(_)
+        | ScopeKind::CStruct(_)
+        | ScopeKind::CppClass(_)
+        | ScopeKind::CScopedEnum(_)
+        | ScopeKind::CProperty(_) => false,
     }
 }
 
@@ -252,7 +260,13 @@ fn in_immediate_eager_comprehension_context(semantic: &SemanticModel) -> bool {
             | ScopeKind::Generator {
                 kind: GeneratorKind::Generator,
                 ..
-            } => return false,
+            }
+            | ScopeKind::CFunction(_)
+            | ScopeKind::CClass(_)
+            | ScopeKind::CStruct(_)
+            | ScopeKind::CppClass(_)
+            | ScopeKind::CScopedEnum(_)
+            | ScopeKind::CProperty(_) => return false,
         }
     }
 

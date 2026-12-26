@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr};
 use ruff_python_semantic::Modules;
@@ -46,7 +47,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// [logging documentation]: https://docs.python.org/3/library/logging.html#logger-objects
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.2.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct FilePathAsLoggerName;
 
 impl Violation for FilePathAsLoggerName {

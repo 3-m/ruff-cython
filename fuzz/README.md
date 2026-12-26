@@ -15,7 +15,8 @@ This will install [`cargo-fuzz`](https://github.com/rust-fuzz/cargo-fuzz) and op
 
 > [!NOTE]
 >
-> This step is necessary for initialising the corpus directory, as all fuzzers share a common corpus.
+> Most fuzzers share `corpus/common`. The Cython targets share `corpus/cython`, seeded from repository
+> fixtures. Use `./fuzz/init-fuzzer.sh --cython-only` to initialise them without downloads.
 
 The dataset may take several hours to download and clean, so if you're just looking to try out the
 fuzzers, skip the dataset download, though be warned that some features simply cannot be tested
@@ -123,6 +124,64 @@ This fuzz harness checks that fixes applied by Ruff do not introduce new errors 
 [`ruff_linter::test::test_snippet`](../crates/ruff_linter/src/test.rs) testing utility.
 It currently is only configured to use default settings, but may be extended in future versions to
 test non-default linter settings.
+
+### Cython targets
+
+`ruff_parse_cython` checks token and diagnostic UTF-8 boundaries, including recovery trees, and
+exercises code generation on valid inputs. `ruff_formatter_cython_idempotency` checks that formatting
+preserves parse validity and converges. `ruff_fix_cython_validity` checks default safe fixes for parse
+validity and convergence. Each target exercises `.pyx`, `.pxd`, `.pxi`, and pure-Python Cython modes.
+The fix target treats companions as unresolved rather than reading arbitrary filesystem paths from
+fuzz inputs. These are same-parser invariants, not compiler or runtime equivalence checks.
+
+For a bounded smoke run:
+
+```sh
+./fuzz/init-fuzzer.sh --cython-only
+uv run --only-dev cargo fuzz run --dev -s none ruff_parse_cython -- -runs=64 -timeout=5
+```
+
+#### Long runs
+
+Run long sessions on Linux with AddressSanitizer. Instrumented (`-s address`) builds do not currently
+link on macOS with the nightly toolchain. Run each target for about three hours:
+
+```sh
+./fuzz/init-fuzzer.sh --cython-only
+for target in ruff_parse_cython ruff_formatter_cython_idempotency ruff_fix_cython_validity; do
+  uv run --only-dev cargo fuzz run -s address "$target" -- -max_total_time=10800 -max_len=4096 -timeout=5
+done
+```
+
+Building all nine targets with `-s address` peaked at roughly 14 GB of memory with four jobs, so
+use `--jobs` to limit parallelism on smaller machines. Building only the Cython targets needs less.
+
+Run these targets before each release that changes Cython parsing, formatting, or fixes, and after
+large parser or formatter changes. An occasional (for example monthly) long run is also useful. The
+`daily_fuzz` workflow only exercises the Python fuzzing script, not these targets.
+
+To triage a crash, first reproduce the input on a build without the Cython changes (for example
+with `ruff_parse_simple` or the Python targets) to check that it is not an upstream issue.
+Then minimise it with `cargo fuzz tmin -s address <target> <artifact>` and add it as a parser or
+formatter fixture.
+
+The pinned compiler gate is separate:
+
+```sh
+cargo dev cython-corpus path/to/cython \
+  --baseline crates/ruff_dev/src/cython_corpus/baseline.json \
+  --validation-output target/cython-corpus
+```
+
+Use a clean checkout at the baseline revision. The output directory must not already exist.
+The legacy 189/1322 AST selection and its three reviewed generator exceptions are unchanged.
+An additional fixed 18-file selection uses explicit language level 3, real C/C++ consumers, and
+include paths; absent language directives do not exclude these inputs. Every selected original,
+formatted, generated, and safely fixed source must translate successfully with the pinned Cython
+compiler. `.pxi` fragments and `.pxd` declarations are compiled through their recorded consumers.
+Compiler output and convergence evidence are retained in `report.json` and per-input artifacts.
+Translation to C/C++ does not establish native build success or unchanged runtime meaning; unselected
+files remain unmeasured by this compiler gate, not classified as broken.
 
 ### `ruff_formatter_idempotency`
 

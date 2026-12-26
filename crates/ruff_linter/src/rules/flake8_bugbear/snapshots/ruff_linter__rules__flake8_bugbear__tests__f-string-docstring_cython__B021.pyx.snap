@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B021 f-string used as docstring. Python will interpret this as a joined string, rather than a docstring.
+ --> B021.pyx:5:5
+  |
+3 | # Python case: f-string as docstring
+4 | def foo1():
+5 |     f"""hello {VARIABLE}!"""  # B021
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Cython case: f-string as docstring in cdef class
+  |
+
+B021 f-string used as docstring. Python will interpret this as a joined string, rather than a docstring.
+  --> B021.pyx:10:9
+   |
+ 8 | cdef class Bar:
+ 9 |     def method(self):
+10 |         f"""hello {VARIABLE}!"""  # B021
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # Cython case: f-string as docstring in cpdef function
+   |
+
+B021 f-string used as docstring. Python will interpret this as a joined string, rather than a docstring.
+  --> B021.pyx:14:5
+   |
+12 | # Cython case: f-string as docstring in cpdef function
+13 | cpdef void cpdef_with_fstring():
+14 |     f"""hello {VARIABLE}!"""  # B021
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # Cython case: f-string as docstring in cdef function
+   |
+
+B021 f-string used as docstring. Python will interpret this as a joined string, rather than a docstring.
+  --> B021.pyx:18:5
+   |
+16 | # Cython case: f-string as docstring in cdef function
+17 | cdef void cdef_with_fstring():
+18 |     f"""hello {VARIABLE}!"""  # B021
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+19 |
+20 | # OK case: regular docstring
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Expr};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -26,7 +27,7 @@ use crate::codes::Category;
 /// a = 42
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.270", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.270", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct NamedExprWithoutContext;
 
 impl Violation for NamedExprWithoutContext {

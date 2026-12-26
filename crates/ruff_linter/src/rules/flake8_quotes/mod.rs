@@ -142,6 +142,22 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn require_docstring_doubles_cython() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("flake8_quotes/docstring_singles_cython.pyx"),
+            &LinterSettings {
+                flake8_quotes: super::settings::Settings {
+                    docstring_quotes: Quote::Double,
+                    ..super::settings::Settings::default()
+                },
+                ..LinterSettings::for_rule(Rule::BadQuotesDocstring)
+            },
+        )?;
+        assert_diagnostics!(diagnostics);
+        Ok(())
+    }
+
     #[test_case(Path::new("docstring_doubles.py"))]
     #[test_case(Path::new("docstring_doubles_module_multiline.py"))]
     #[test_case(Path::new("docstring_doubles_module_singleline.py"))]
@@ -228,6 +244,21 @@ mod tests {
                 },
                 ..LinterSettings::for_rules(vec![Rule::BadQuotesDocstring])
             },
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::BadQuotesInlineString, Path::new("Q000.pyx"))]
+    #[test_case(Rule::BadQuotesMultilineString, Path::new("Q001.pyx"))]
+    #[test_case(Rule::BadQuotesDocstring, Path::new("Q002.pyx"))]
+    #[test_case(Rule::AvoidableEscapedQuote, Path::new("Q003.pyx"))]
+    #[test_case(Rule::UnnecessaryEscapedQuote, Path::new("Q004.pyx"))]
+    fn cython(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_cython__{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("flake8_quotes/cython").join(path).as_path(),
+            &LinterSettings::for_rule(rule_code),
         )?;
         assert_diagnostics!(snapshot, diagnostics);
         Ok(())

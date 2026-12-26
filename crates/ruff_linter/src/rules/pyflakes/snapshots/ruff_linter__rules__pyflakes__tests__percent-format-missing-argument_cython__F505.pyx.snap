@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F505 `%`-format string is missing argument(s) for placeholder(s): b
+ --> F505.pyx:2:5
+  |
+1 | # F505: percent-format-missing-argument - Python def baseline
+2 | _ = "%(a)s %(b)s" % {"a": 1}  # F505
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+3 | _ = "%(a)s %(b)s" % {"a": 1, "b": 2}
+  |
+
+F505 `%`-format string is missing argument(s) for placeholder(s): b
+ --> F505.pyx:7:9
+  |
+5 | # cdef function - should report
+6 | cdef void cdef_format_missing():
+7 |     _ = "%(a)s %(b)s" % {"a": 1}  # F505
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cpdef function - should report
+  |
+
+F505 `%`-format string is missing argument(s) for placeholder(s): b
+  --> F505.pyx:11:9
+   |
+ 9 | # cpdef function - should report
+10 | cpdef object cpdef_format_missing():
+11 |     _ = "%(a)s %(b)s" % {"a": 1}  # F505
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     return _
+   |
+
+F505 `%`-format string is missing argument(s) for placeholder(s): b
+  --> F505.pyx:17:13
+   |
+15 | cdef class MyClass:
+16 |     def method_format_missing(self):
+17 |         _ = "%(a)s %(b)s" % {"a": 1}  # F505
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^
+18 |     
+19 |     cpdef method_format_missing_cpdef(self):
+   |
+
+F505 `%`-format string is missing argument(s) for placeholder(s): b
+  --> F505.pyx:20:13
+   |
+19 |     cpdef method_format_missing_cpdef(self):
+20 |         _ = "%(a)s %(b)s" % {"a": 1}  # F505
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative case - all arguments provided
+   |

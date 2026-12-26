@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S509 You should not use SNMPv3 without encryption. `noAuthNoPriv` & `authNoPriv` is insecure.
+ --> S509.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     UsmUserData("user")  # S509
+  |     ^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S509 You should not use SNMPv3 without encryption. `noAuthNoPriv` & `authNoPriv` is insecure.
+  --> S509.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     UsmUserData("user")  # S509
+   |     ^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S509 You should not use SNMPv3 without encryption. `noAuthNoPriv` & `authNoPriv` is insecure.
+  --> S509.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     UsmUserData("user")  # S509
+   |     ^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S509 You should not use SNMPv3 without encryption. `noAuthNoPriv` & `authNoPriv` is insecure.
+  --> S509.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         UsmUserData("user")  # S509
+   |         ^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

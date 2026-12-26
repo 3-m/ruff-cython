@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S303 Use of insecure MD2, MD4, MD5, or SHA1 hash function
+ --> S303.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     MD5.new()  # S303
+  |     ^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S303 Use of insecure MD2, MD4, MD5, or SHA1 hash function
+  --> S303.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     MD5.new()  # S303
+   |     ^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S303 Use of insecure MD2, MD4, MD5, or SHA1 hash function
+  --> S303.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     MD5.new()  # S303
+   |     ^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S303 Use of insecure MD2, MD4, MD5, or SHA1 hash function
+  --> S303.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         MD5.new()  # S303
+   |         ^^^^^^^^^
+21 |
+22 | # Negative
+   |

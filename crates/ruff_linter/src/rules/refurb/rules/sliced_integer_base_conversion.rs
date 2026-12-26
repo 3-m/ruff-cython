@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr, ExprCall, Number, PythonVersion, UnaryOp};
 use ruff_source_file::find_newline;
@@ -33,7 +34,11 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// or introduce syntax errors. The fix for integer literals is also marked as unsafe
 /// if the expression contains comments that would be removed by the fix.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.13.0", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "0.13.0",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct SlicedIntegerBaseConversion {
     replacement: Option<SourceCodeSnippet>,
     base: Base,

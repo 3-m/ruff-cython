@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+assertion_line: 164
+---
+UP034 [*] Avoid extraneous parentheses
+ --> UP034.pyx:5:7
+  |
+4 | # Python baseline: should fire
+5 | print(("foo"))  # UP034
+  |       ^^^^^^^
+6 |
+7 | # Python baseline: should NOT fire
+  |
+help: Remove extraneous parentheses
+  |
+4 | # Python baseline: should fire
+  - print(("foo"))  # UP034
+5 + print("foo")  # UP034
+6 |
+  |
+
+UP034 [*] Avoid extraneous parentheses
+  --> UP034.pyx:12:11
+   |
+10 | # cdef function: should fire
+11 | cdef void check_cdef():
+12 |     print(("bar"))  # UP034
+   |           ^^^^^^^
+13 |
+14 | # cpdef function: should fire
+   |
+help: Remove extraneous parentheses
+   |
+11 | cdef void check_cdef():
+   -     print(("bar"))  # UP034
+12 +     print("bar")  # UP034
+13 |
+   |
+
+UP034 [*] Avoid extraneous parentheses
+  --> UP034.pyx:16:11
+   |
+14 | # cpdef function: should fire
+15 | cpdef void check_cpdef():
+16 |     print(("baz"))  # UP034
+   |           ^^^^^^^
+17 |
+18 | # cdef class with methods
+   |
+help: Remove extraneous parentheses
+   |
+15 | cpdef void check_cpdef():
+   -     print(("baz"))  # UP034
+16 +     print("baz")  # UP034
+17 |
+   |
+
+UP034 [*] Avoid extraneous parentheses
+  --> UP034.pyx:22:15
+   |
+20 |     # cdef method: should fire
+21 |     cdef void method_cdef(self):
+22 |         print(("qux"))  # UP034
+   |               ^^^^^^^
+23 |     
+24 |     # cpdef method: should fire
+   |
+help: Remove extraneous parentheses
+   |
+21 |     cdef void method_cdef(self):
+   -         print(("qux"))  # UP034
+22 +         print("qux")  # UP034
+23 |     
+   |
+
+UP034 [*] Avoid extraneous parentheses
+  --> UP034.pyx:26:15
+   |
+24 |     # cpdef method: should fire
+25 |     cpdef void method_cpdef(self):
+26 |         print(("quux"))  # UP034
+   |               ^^^^^^^^
+27 |     
+28 |     # def method: should fire
+   |
+help: Remove extraneous parentheses
+   |
+25 |     cpdef void method_cpdef(self):
+   -         print(("quux"))  # UP034
+26 +         print("quux")  # UP034
+27 |     
+   |
+
+UP034 [*] Avoid extraneous parentheses
+  --> UP034.pyx:30:15
+   |
+28 |     # def method: should fire
+29 |     def method_def(self):
+30 |         print(("corge"))  # UP034
+   |               ^^^^^^^^^
+31 |
+32 | # Negative case: no extra parens
+   |
+help: Remove extraneous parentheses
+   |
+29 |     def method_def(self):
+   -         print(("corge"))  # UP034
+30 +         print("corge")  # UP034
+31 |
+   |

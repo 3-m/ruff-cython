@@ -1,8 +1,10 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{Decorator, Stmt, identifier::Identifier};
+use ruff_python_ast::{CDeclarator, Decorator, Stmt, identifier::Identifier};
 use ruff_python_semantic::SemanticModel;
 use ruff_python_semantic::analyze::{class::any_base_class, visibility};
 use ruff_python_stdlib::str;
+use ruff_text_size::Ranged;
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
@@ -48,7 +50,11 @@ use crate::rules::pep8_naming::settings::IgnoreNames;
 /// [PEP 8]: https://peps.python.org/pep-0008/#function-and-variable-names
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.77", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.77",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonLowercaseFunctionName {
     name: String,
 }
@@ -134,7 +140,16 @@ pub(crate) fn non_lowercase_function_name(
         NonLowercaseFunctionName {
             name: name.to_string(),
         },
-        stmt.identifier(),
+        match stmt {
+            Stmt::CDecl(declaration) => declaration
+                .payload
+                .declarators
+                .iter()
+                .filter_map(CDeclarator::name)
+                .find(|identifier| identifier.as_str() == name)
+                .map_or_else(|| stmt.identifier(), Ranged::range),
+            _ => stmt.identifier(),
+        },
     );
     if parent_class.is_some() {
         diagnostic.help(

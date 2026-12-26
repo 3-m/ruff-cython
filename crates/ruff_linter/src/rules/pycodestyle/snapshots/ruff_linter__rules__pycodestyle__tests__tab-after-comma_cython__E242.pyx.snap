@@ -1,0 +1,120 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E242 [*] Tab after comma
+ --> E242.pyx:4:8
+  |
+3 | # Python baseline
+4 | x = [1,    2]  # E242
+  |        ^^^^
+5 | y = [1, 2]
+  |
+help: Replace with single space
+  |
+3 | # Python baseline
+  - x = [1,	2]  # E242
+4 + x = [1, 2]  # E242
+5 | y = [1, 2]
+  |
+
+E242 [*] Tab after comma
+  --> E242.pyx:8:18
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a,    int b):  # E242
+   |                  ^^^^
+ 9 |     z = [1,    2]  # E242
+10 |     return a
+   |
+help: Replace with single space
+  |
+7 | # cdef function
+  - cdef int f(int a,	int b):  # E242
+8 + cdef int f(int a, int b):  # E242
+9 |     z = [1,	2]  # E242
+  |
+
+E242 [*] Tab after comma
+  --> E242.pyx:9:12
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a,    int b):  # E242
+ 9 |     z = [1,    2]  # E242
+   |            ^^^^
+10 |     return a
+   |
+help: Replace with single space
+   |
+8  | cdef int f(int a,	int b):  # E242
+   -     z = [1,	2]  # E242
+9  +     z = [1, 2]  # E242
+10 |     return a
+   |
+
+E242 [*] Tab after comma
+  --> E242.pyx:13:19
+   |
+12 | # cpdef function
+13 | cpdef int g(int a,    int b):  # E242
+   |                   ^^^^
+14 |     z = [1,    2]  # E242
+15 |     return a
+   |
+help: Replace with single space
+   |
+12 | # cpdef function
+   - cpdef int g(int a,	int b):  # E242
+13 + cpdef int g(int a, int b):  # E242
+14 |     z = [1,	2]  # E242
+   |
+
+E242 [*] Tab after comma
+  --> E242.pyx:14:12
+   |
+12 | # cpdef function
+13 | cpdef int g(int a,    int b):  # E242
+14 |     z = [1,    2]  # E242
+   |            ^^^^
+15 |     return a
+   |
+help: Replace with single space
+   |
+13 | cpdef int g(int a,	int b):  # E242
+   -     z = [1,	2]  # E242
+14 +     z = [1, 2]  # E242
+15 |     return a
+   |
+
+E242 [*] Tab after comma
+  --> E242.pyx:20:16
+   |
+18 | cdef class C:
+19 |     cdef int x
+20 |     cdef int y,    z  # E242
+   |                ^^^^
+21 |     
+22 |     def method(self):
+   |
+help: Replace with single space
+   |
+19 |     cdef int x
+   -     cdef int y,	z  # E242
+20 +     cdef int y, z  # E242
+21 |     
+   |
+
+E242 [*] Tab after comma
+  --> E242.pyx:23:16
+   |
+22 |     def method(self):
+23 |         w = [1,    2]  # E242
+   |                ^^^^
+24 |         return w
+   |
+help: Replace with single space
+   |
+22 |     def method(self):
+   -         w = [1,	2]  # E242
+23 +         w = [1, 2]  # E242
+24 |         return w
+   |

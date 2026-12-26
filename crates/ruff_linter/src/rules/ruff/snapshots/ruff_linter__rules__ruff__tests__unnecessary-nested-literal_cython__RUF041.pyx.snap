@@ -1,0 +1,120 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF041 [*] Unnecessary nested `Literal`
+ --> RUF041.pyx:4:4
+  |
+3 | # Python case - should fire (nested Literal in type annotation)
+4 | y: Literal[1, Literal[1]]  # RUF041
+  |    ^^^^^^^^^^^^^^^^^^^^^^
+5 | z: Literal[1, Literal[2, 1]]  # RUF041
+  |
+help: Replace with flattened `Literal`
+  |
+3 | # Python case - should fire (nested Literal in type annotation)
+  - y: Literal[1, Literal[1]]  # RUF041
+4 + y: Literal[1, 1]  # RUF041
+5 | z: Literal[1, Literal[2, 1]]  # RUF041
+  |
+
+RUF041 [*] Unnecessary nested `Literal`
+ --> RUF041.pyx:5:4
+  |
+3 | # Python case - should fire (nested Literal in type annotation)
+4 | y: Literal[1, Literal[1]]  # RUF041
+5 | z: Literal[1, Literal[2, 1]]  # RUF041
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # OK
+  |
+help: Replace with flattened `Literal`
+  |
+4 | y: Literal[1, Literal[1]]  # RUF041
+  - z: Literal[1, Literal[2, 1]]  # RUF041
+5 + z: Literal[1, 2, 1]  # RUF041
+6 |
+  |
+
+RUF041 [*] Unnecessary nested `Literal`
+  --> RUF041.pyx:12:9
+   |
+11 | # Another nested case - should fire
+12 | result: Literal["x", Literal["x"]]  # RUF041
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Nested literals with multiple levels (should fire)
+   |
+help: Replace with flattened `Literal`
+   |
+11 | # Another nested case - should fire
+   - result: Literal["x", Literal["x"]]  # RUF041
+12 + result: Literal["x", "x"]  # RUF041
+13 |
+   |
+
+RUF041 [*] Unnecessary nested `Literal`
+  --> RUF041.pyx:15:10
+   |
+14 | # Nested literals with multiple levels (should fire)
+15 | my_type: Literal[1, Literal[2, 1]]  # RUF041
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # OK
+   |
+help: Replace with flattened `Literal`
+   |
+14 | # Nested literals with multiple levels (should fire)
+   - my_type: Literal[1, Literal[2, 1]]  # RUF041
+15 + my_type: Literal[1, 2, 1]  # RUF041
+16 |
+   |
+
+RUF041 [*] Unnecessary nested `Literal`
+  --> RUF041.pyx:25:21
+   |
+24 | # Cython: cdef function with nested Literal
+25 | cdef void c_func(x: Literal[1, Literal[1]]):  # RUF041
+   |                     ^^^^^^^^^^^^^^^^^^^^^^
+26 |     pass
+   |
+help: Replace with flattened `Literal`
+   |
+24 | # Cython: cdef function with nested Literal
+   - cdef void c_func(x: Literal[1, Literal[1]]):  # RUF041
+25 + cdef void c_func(x: Literal[1, 1]):  # RUF041
+26 |     pass
+   |
+
+RUF041 [*] Unnecessary nested `Literal`
+  --> RUF041.pyx:29:23
+   |
+28 | # Cython: cpdef function with nested Literal
+29 | cpdef void cp_func(y: Literal[1, Literal[2, 1]]):  # RUF041
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |     pass
+   |
+help: Replace with flattened `Literal`
+   |
+28 | # Cython: cpdef function with nested Literal
+   - cpdef void cp_func(y: Literal[1, Literal[2, 1]]):  # RUF041
+29 + cpdef void cp_func(y: Literal[1, 2, 1]):  # RUF041
+30 |     pass
+   |
+
+RUF041 [*] Unnecessary nested `Literal`
+  --> RUF041.pyx:34:25
+   |
+32 | # Cython: cdef class method with nested Literal
+33 | cdef class NestedLiteralClass:
+34 |     def method(self, x: Literal[1, Literal[1]]):  # RUF041
+   |                         ^^^^^^^^^^^^^^^^^^^^^^
+35 |         """Method in cdef class is regular Python def"""
+36 |         pass
+   |
+help: Replace with flattened `Literal`
+   |
+33 | cdef class NestedLiteralClass:
+   -     def method(self, x: Literal[1, Literal[1]]):  # RUF041
+34 +     def method(self, x: Literal[1, 1]):  # RUF041
+35 |         """Method in cdef class is regular Python def"""
+   |

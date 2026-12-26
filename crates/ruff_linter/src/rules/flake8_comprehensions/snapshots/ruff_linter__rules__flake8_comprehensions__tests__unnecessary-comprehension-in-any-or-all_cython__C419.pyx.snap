@@ -1,0 +1,114 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C419 [*] Unnecessary list comprehension
+ --> C419.pyx:6:15
+  |
+4 | # Python baseline
+5 | x = [1, 2, 3]
+6 | result1 = any([i for i in x])  # C419
+  |               ^^^^^^^^^^^^^^
+7 | result2 = all([i for i in x])  # C419
+  |
+help: Remove unnecessary comprehension
+  |
+5 | x = [1, 2, 3]
+  - result1 = any([i for i in x])  # C419
+6 + result1 = any(i for i in x)  # C419
+7 | result2 = all([i for i in x])  # C419
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C419 [*] Unnecessary list comprehension
+ --> C419.pyx:7:15
+  |
+5 | x = [1, 2, 3]
+6 | result1 = any([i for i in x])  # C419
+7 | result2 = all([i for i in x])  # C419
+  |               ^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+help: Remove unnecessary comprehension
+  |
+6 | result1 = any([i for i in x])  # C419
+  - result2 = all([i for i in x])  # C419
+7 + result2 = all(i for i in x)  # C419
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C419 [*] Unnecessary list comprehension
+  --> C419.pyx:12:19
+   |
+10 | cdef void cdef_c419():
+11 |     cdef list x = [1, 2, 3]
+12 |     result1 = any([i for i in x])  # C419
+   |                   ^^^^^^^^^^^^^^
+13 |     result2 = all([i for i in x])  # C419
+   |
+help: Remove unnecessary comprehension
+   |
+11 |     cdef list x = [1, 2, 3]
+   -     result1 = any([i for i in x])  # C419
+12 +     result1 = any(i for i in x)  # C419
+13 |     result2 = all([i for i in x])  # C419
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C419 [*] Unnecessary list comprehension
+  --> C419.pyx:13:19
+   |
+11 |     cdef list x = [1, 2, 3]
+12 |     result1 = any([i for i in x])  # C419
+13 |     result2 = all([i for i in x])  # C419
+   |                   ^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+help: Remove unnecessary comprehension
+   |
+12 |     result1 = any([i for i in x])  # C419
+   -     result2 = all([i for i in x])  # C419
+13 +     result2 = all(i for i in x)  # C419
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C419 [*] Unnecessary list comprehension
+  --> C419.pyx:28:20
+   |
+26 |     def py_method(self):
+27 |         x = [1, 2, 3]
+28 |         return any([i for i in x])  # C419
+   |                    ^^^^^^^^^^^^^^
+29 |
+30 |     cdef cdef_method(self):
+   |
+help: Remove unnecessary comprehension
+   |
+27 |         x = [1, 2, 3]
+   -         return any([i for i in x])  # C419
+28 +         return any(i for i in x)  # C419
+29 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C419 [*] Unnecessary list comprehension
+  --> C419.pyx:32:20
+   |
+30 |     cdef cdef_method(self):
+31 |         x = [1, 2, 3]
+32 |         return all([i for i in x])  # C419
+   |                    ^^^^^^^^^^^^^^
+33 |
+34 |     cpdef cpdef_method(self):
+   |
+help: Remove unnecessary comprehension
+   |
+31 |         x = [1, 2, 3]
+   -         return all([i for i in x])  # C419
+32 +         return all(i for i in x)  # C419
+33 |
+   |
+note: This is an unsafe fix and may change runtime behavior

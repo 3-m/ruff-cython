@@ -1,0 +1,92 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1704 Redefining parameter with the local name `host_id`
+ --> redefined_argument_from_local.pyx:5:9
+  |
+3 | # Python function with redefined parameter
+4 | def show_python(host_id=10):
+5 |     for host_id, host in [[12, "Venus"], [14, "Mars"]]:  # PLR1704
+  |         ^^^^^^^
+6 |         print(host_id, host)
+  |
+
+PLR1704 Redefining parameter with the local name `host_id`
+  --> redefined_argument_from_local.pyx:10:9
+   |
+ 8 | # Cython cpdef with redefined parameter
+ 9 | cpdef void show_cython(int host_id=10):
+10 |     for host_id, host in [[12, "Venus"], [14, "Mars"]]:  # PLR1704
+   |         ^^^^^^^
+11 |         print(host_id, host)
+   |
+
+PLR1704 Redefining parameter with the local name `host_id`
+  --> redefined_argument_from_local.pyx:15:9
+   |
+13 | # Cython cdef with redefined parameter
+14 | cdef void show_cdef(int host_id=10):
+15 |     for host_id, host in [[12, "Venus"], [14, "Mars"]]:  # PLR1704
+   |         ^^^^^^^
+16 |         print(host_id, host)
+   |
+
+PLR1704 Redefining parameter with the local name `error_var`
+  --> redefined_argument_from_local.pyx:22:26
+   |
+20 |     try:
+21 |         pass
+22 |     except ValueError as error_var:  # PLR1704
+   |                          ^^^^^^^^^
+23 |         pass
+   |
+
+PLR1704 Redefining parameter with the local name `ctx`
+  --> redefined_argument_from_local.pyx:27:30
+   |
+25 | # Cython with with statement redefinition
+26 | cpdef void with_redefine(str ctx):
+27 |     with open("file.txt") as ctx:  # PLR1704
+   |                              ^^^
+28 |         pass
+   |
+
+PLR1704 Redefining parameter with the local name `host_id`
+  --> redefined_argument_from_local.pyx:33:13
+   |
+31 | cdef class DataContainer:
+32 |     def process(self, int host_id=10):
+33 |         for host_id, host in [[12, "Venus"], [14, "Mars"]]:  # PLR1704
+   |             ^^^^^^^
+34 |             print(host_id, host)
+   |
+
+PLR1704 Redefining parameter with the local name `param`
+  --> redefined_argument_from_local.pyx:43:9
+   |
+41 | # Cdef function redefine
+42 | cdef redef_in_cdef(int param=5):
+43 |     for param, val in [[1, 2], [3, 4]]:  # PLR1704
+   |         ^^^^^
+44 |         pass
+   |
+
+PLR1704 Redefining parameter with the local name `param`
+  --> redefined_argument_from_local.pyx:48:9
+   |
+46 | # Cpdef function redefine
+47 | cpdef redef_in_cpdef(int param=5):
+48 |     for param, val in [[1, 2], [3, 4]]:  # PLR1704
+   |         ^^^^^
+49 |         pass
+   |
+
+PLR1704 Redefining parameter with the local name `param`
+  --> redefined_argument_from_local.pyx:54:13
+   |
+52 | cdef class RedefClass:
+53 |     def redef_method(self, int param=5):
+54 |         for param, val in [[1, 2], [3, 4]]:  # PLR1704
+   |             ^^^^^
+55 |             pass
+   |

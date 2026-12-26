@@ -1,0 +1,31 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF065 Unnecessary `str()` conversion when formatting with `%s`
+ --> RUF065.pyx:8:23
+  |
+7 | def python_function(value):
+8 |     logger.info("%s", str(value))  # RUF065
+  |                       ^^^^^^^^^^
+
+RUF065 Unnecessary `str()` conversion when formatting with `%s`
+  --> RUF065.pyx:12:26
+   |
+11 | cpdef void cython_function(object value):
+12 |     logger.warning("%s", str(value))  # RUF065
+   |                          ^^^^^^^^^^
+
+RUF065 Unnecessary `str()` conversion when formatting with `%s`
+  --> RUF065.pyx:16:25
+   |
+15 | cdef void c_function(object value):
+16 |     logging.error("%s", str(value))  # RUF065
+   |                         ^^^^^^^^^^
+
+RUF065 Unnecessary `str()` conversion when formatting with `%s`
+  --> RUF065.pyx:21:28
+   |
+19 | cdef class CythonClass:
+20 |     def method(self, object value):
+21 |         logger.debug("%s", str(value))  # RUF065
+   |                            ^^^^^^^^^^

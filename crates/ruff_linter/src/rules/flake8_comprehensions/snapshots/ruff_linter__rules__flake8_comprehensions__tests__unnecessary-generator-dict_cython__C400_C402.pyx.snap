@@ -1,0 +1,54 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C402 [*] Unnecessary generator (rewrite as a dict comprehension)
+  --> C400_C402.pyx:9:1
+   |
+ 7 | list(x for x in range(3))  # C400
+ 8 | set(x for x in range(3))  # C401
+ 9 | dict((x, x) for x in range(3))  # C402
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |
+11 | def counted_generators(n):
+   |
+help: Rewrite as a dict comprehension
+   |
+8  | set(x for x in range(3))  # C401
+   - dict((x, x) for x in range(3))  # C402
+9  + {x: x for x in range(3)}  # C402
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C402 [*] Unnecessary generator (rewrite as a dict comprehension)
+  --> C400_C402.pyx:24:15
+   |
+22 |     result1 = list(x for x in [1, 2, 3])  # C400
+23 |     result2 = set(x for x in [1, 2, 3])  # C401
+24 |     result3 = dict((x, x) for x in [1, 2, 3])  # C402
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |
+26 | # cdef class context
+   |
+help: Rewrite as a dict comprehension
+   |
+23 |     result2 = set(x for x in [1, 2, 3])  # C401
+   -     result3 = dict((x, x) for x in [1, 2, 3])  # C402
+24 +     result3 = {x: x for x in [1, 2, 3]}  # C402
+25 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C402 [*] Unnecessary generator (rewrite as a dict comprehension)
+  --> C400_C402.pyx:40:16
+   |
+39 |     def make_dict(self):
+40 |         return dict((x, x) for x in self.values)  # C402
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Rewrite as a dict comprehension
+   |
+39 |     def make_dict(self):
+   -         return dict((x, x) for x in self.values)  # C402
+40 +         return {x: x for x in self.values}  # C402
+   |
+note: This is an unsafe fix and may change runtime behavior

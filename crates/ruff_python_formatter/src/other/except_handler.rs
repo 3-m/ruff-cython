@@ -31,6 +31,8 @@ impl FormatNodeRule<ExceptHandler> for FormatExceptHandler {
             node_index: _,
             type_,
             name,
+            name_after_comma,
+            cython_target,
             body,
         } = item;
 
@@ -77,6 +79,7 @@ impl FormatNodeRule<ExceptHandler> for FormatExceptHandler {
                         Some(Expr::Tuple(tuple))
                             if f.options().target_version() >= PythonVersion::PY314
                                 && name.is_none()
+                                && cython_target.is_none()
                                 && !tuple.iter().any(Expr::is_starred_expr) =>
                         {
                             write!(
@@ -100,7 +103,24 @@ impl FormatNodeRule<ExceptHandler> for FormatExceptHandler {
                                 ]
                             )?;
                             if let Some(name) = name {
-                                write!(f, [space(), token("as"), space(), name.format()])?;
+                                if *name_after_comma {
+                                    write!(f, [token(","), space(), name.format()])?;
+                                } else {
+                                    write!(f, [space(), token("as"), space(), name.format()])?;
+                                }
+                            } else if let Some(target) = cython_target {
+                                write!(
+                                    f,
+                                    [
+                                        token(","),
+                                        space(),
+                                        maybe_parenthesize_expression(
+                                            target,
+                                            item,
+                                            Parenthesize::IfBreaks
+                                        )
+                                    ]
+                                )?;
                             }
                         }
                         _ => {}

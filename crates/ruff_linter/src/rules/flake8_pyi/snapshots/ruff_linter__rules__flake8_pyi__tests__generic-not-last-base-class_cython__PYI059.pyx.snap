@@ -1,0 +1,37 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI059 [*] `Generic[]` should always be the last base class
+ --> PYI059.pyx:7:15
+  |
+6 | # Python baseline
+7 | class BadClass(Generic[T], int):  # PYI059
+  |               ^^^^^^^^^^^^^^^^^
+8 |     pass
+  |
+help: Move `Generic[]` to the end
+  |
+6 | # Python baseline
+  - class BadClass(Generic[T], int):  # PYI059
+7 + class BadClass(int, Generic[T]):  # PYI059
+8 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI059 [*] `Generic[]` should always be the last base class
+  --> PYI059.pyx:18:19
+   |
+16 | # Cdef function - reported (rule checks class definitions at all scopes)
+17 | cdef void cdef_func():
+18 |     class BadClass(Generic[T], int):  # PYI059
+   |                   ^^^^^^^^^^^^^^^^^
+19 |         pass
+   |
+help: Move `Generic[]` to the end
+   |
+17 | cdef void cdef_func():
+   -     class BadClass(Generic[T], int):  # PYI059
+18 +     class BadClass(int, Generic[T]):  # PYI059
+19 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior

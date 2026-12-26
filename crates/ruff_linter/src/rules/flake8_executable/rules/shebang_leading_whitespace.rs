@@ -6,7 +6,7 @@ use ruff_text_size::{TextRange, TextSize};
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
-use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
+use crate::{AlwaysFixableViolation, Applicability, CythonSupport, Edit, Fix};
 
 /// ## What it does
 /// Checks for whitespace before a shebang directive.
@@ -38,7 +38,11 @@ use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
 /// ## References
 /// - [Python documentation: Executable Python Scripts](https://docs.python.org/3/tutorial/appendix.html#executable-python-scripts)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.229", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.229",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ShebangLeadingWhitespace;
 
 impl AlwaysFixableViolation for ShebangLeadingWhitespace {

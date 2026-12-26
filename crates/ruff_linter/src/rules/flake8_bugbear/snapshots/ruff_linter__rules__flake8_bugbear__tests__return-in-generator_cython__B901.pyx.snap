@@ -1,0 +1,35 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B901 Using `yield` and `return {value}` in a generator function can lead to confusing behavior
+ --> B901.pyx:4:5
+  |
+2 | def gen():
+3 |     yield 1
+4 |     return 2  # B901
+  |     ^^^^^^^^
+5 |
+6 | # Cython def version
+  |
+
+B901 Using `yield` and `return {value}` in a generator function can lead to confusing behavior
+  --> B901.pyx:9:5
+   |
+ 7 | def cython_gen():
+ 8 |     yield 1
+ 9 |     return 2  # B901
+   |     ^^^^^^^^
+10 |
+11 | # Ok - no yield
+   |
+
+B901 Using `yield` and `return {value}` in a generator function can lead to confusing behavior
+  --> B901.pyx:19:9
+   |
+17 |     def gen_method(self):
+18 |         yield 1
+19 |         return 2  # B901
+   |         ^^^^^^^^
+20 |
+21 | # not-applicable(cdef): cython error "'yield' not supported here"
+   |

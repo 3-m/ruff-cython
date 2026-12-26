@@ -1,0 +1,97 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB171 [*] Membership test against single-item container
+ --> FURB171.pyx:5:8
+  |
+3 | # Python baseline
+4 | def membership_check():
+5 |     if 1 in (1,):  # FURB171
+  |        ^^^^^^^^^
+6 |         return True
+7 |     if "a" in [1]:  # FURB171
+  |
+help: Convert to equality test
+  |
+4 | def membership_check():
+  -     if 1 in (1,):  # FURB171
+5 +     if 1 == 1:  # FURB171
+6 |         return True
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB171 [*] Membership test against single-item container
+ --> FURB171.pyx:7:8
+  |
+5 |     if 1 in (1,):  # FURB171
+6 |         return True
+7 |     if "a" in [1]:  # FURB171
+  |        ^^^^^^^^^^
+8 |         return True
+9 |     return False
+  |
+help: Convert to equality test
+  |
+6 |         return True
+  -     if "a" in [1]:  # FURB171
+7 +     if "a" == 1:  # FURB171
+8 |         return True
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB171 [*] Membership test against single-item container
+  --> FURB171.pyx:13:8
+   |
+11 | # cdef function
+12 | cdef bint check_membership_cdef():
+13 |     if 1 in (1,):  # FURB171
+   |        ^^^^^^^^^
+14 |         return True
+15 |     return False
+   |
+help: Convert to equality test
+   |
+12 | cdef bint check_membership_cdef():
+   -     if 1 in (1,):  # FURB171
+13 +     if 1 == 1:  # FURB171
+14 |         return True
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB171 [*] Membership test against single-item container
+  --> FURB171.pyx:19:8
+   |
+17 | # cpdef function
+18 | cpdef bint check_membership_cpdef():
+19 |     if 1 in (1,):  # FURB171
+   |        ^^^^^^^^^
+20 |         return True
+21 |     return False
+   |
+help: Convert to equality test
+   |
+18 | cpdef bint check_membership_cpdef():
+   -     if 1 in (1,):  # FURB171
+19 +     if 1 == 1:  # FURB171
+20 |         return True
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB171 [*] Membership test against single-item container
+  --> FURB171.pyx:26:12
+   |
+24 | cdef class MembershipTest:
+25 |     def test(self):
+26 |         if 1 in (1,):  # FURB171
+   |            ^^^^^^^^^
+27 |             return True
+28 |         return False
+   |
+help: Convert to equality test
+   |
+25 |     def test(self):
+   -         if 1 in (1,):  # FURB171
+26 +         if 1 == 1:  # FURB171
+27 |             return True
+   |
+note: This is an unsafe fix and may change runtime behavior

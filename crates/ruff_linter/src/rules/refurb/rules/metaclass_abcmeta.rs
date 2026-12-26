@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -52,7 +53,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// - [Python documentation: `abc.ABC`](https://docs.python.org/3/library/abc.html#abc.ABC)
 /// - [Python documentation: `abc.ABCMeta`](https://docs.python.org/3/library/abc.html#abc.ABCMeta)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.2.0", category = Category::Complexity)]
+#[violation_metadata(preview_since = "v0.2.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct MetaClassABCMeta;
 
 impl AlwaysFixableViolation for MetaClassABCMeta {

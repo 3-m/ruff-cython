@@ -7,11 +7,11 @@ use ruff_python_stdlib::identifiers::{is_migration_name, is_module_name};
 use ruff_python_stdlib::path::is_module_file;
 use ruff_text_size::TextRange;
 
-use crate::Violation;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::package::PackageRoot;
 use crate::rules::pep8_naming::settings::IgnoreNames;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for module names that do not follow the `snake_case` naming
@@ -43,7 +43,7 @@ use crate::rules::pep8_naming::settings::IgnoreNames;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#package-and-module-names
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.248", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.248", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidModuleName {
     name: String,
 }
@@ -63,39 +63,83 @@ pub(crate) fn invalid_module_name(
     ignore_names: &IgnoreNames,
     context: &LintContext,
 ) {
-    if !PySourceType::try_from_path(path).is_some_and(PySourceType::is_py_file_or_stub) {
+    // A Cython implementation file (`.pyx`) and definition file (`.pxd`) name a module that Python
+    // and Cython code import and `cimport`, respectively.
+    if !PySourceType::try_from_path(path).is_some_and(|source_type| {
+        source_type.is_py_file_or_stub()
+            || matches!(
+                source_type,
+                PySourceType::Cython | PySourceType::CythonDefinition
+            )
+    }) {
         return;
     }
 
-    if let Some(package) = package {
-        let module_name = if is_module_file(path) {
+    let module_name = if let Some(package) = package {
+        if is_module_file(path) || is_cython_init_file(path) {
             package.path().file_name().unwrap().to_string_lossy()
         } else {
             path.file_stem().unwrap().to_string_lossy()
-        };
-
-        // As a special case, we allow files in `versions` and `migrations` directories to start
-        // with a digit (e.g., `0001_initial.py`), to support common conventions used by Django
-        // and other frameworks.
-        let is_valid_module_name = if is_migration_file(path) {
-            is_migration_name(&module_name)
-        } else {
-            is_module_name(&module_name)
-        };
-
-        if !is_valid_module_name {
-            // Ignore any explicitly-allowed names.
-            if ignore_names.matches(&module_name) {
-                return;
-            }
-            context.report_diagnostic(
-                InvalidModuleName {
-                    name: module_name.to_string(),
-                },
-                TextRange::default(),
-            );
         }
+    } else if let Some(directory) = cython_only_package_path(path) {
+        // Package discovery only recognizes `__init__.py`, so a package that only Cython
+        // initializes has no `package`.
+        let name = if is_cython_init_file(path) {
+            directory.file_name()
+        } else {
+            path.file_stem()
+        };
+        let Some(name) = name else {
+            return;
+        };
+        name.to_string_lossy()
+    } else {
+        return;
+    };
+
+    // As a special case, we allow files in `versions` and `migrations` directories to start
+    // with a digit (e.g., `0001_initial.py`), to support common conventions used by Django
+    // and other frameworks.
+    let is_valid_module_name = if is_migration_file(path) {
+        is_migration_name(&module_name)
+    } else {
+        is_module_name(&module_name)
+    };
+
+    if !is_valid_module_name {
+        // Ignore any explicitly-allowed names.
+        if ignore_names.matches(&module_name) {
+            return;
+        }
+        context.report_diagnostic(
+            InvalidModuleName {
+                name: module_name.to_string(),
+            },
+            TextRange::default(),
+        );
     }
+}
+
+/// Returns the directory of the package that contains the Cython file `path`, if `path` is a
+/// `.pyx` or `.pxd` file whose directory has an `__init__.pyx` or `__init__.pxd`.
+fn cython_only_package_path(path: &Path) -> Option<&Path> {
+    if !matches!(
+        PySourceType::try_from_path(path),
+        Some(PySourceType::Cython | PySourceType::CythonDefinition)
+    ) {
+        return None;
+    }
+    let directory = path.parent()?;
+    ["__init__.pyx", "__init__.pxd"]
+        .iter()
+        .any(|initializer| directory.join(initializer).is_file())
+        .then_some(directory)
+}
+
+/// Returns `true` if `path` is the `__init__.pyx` or `__init__.pxd` of a package.
+fn is_cython_init_file(path: &Path) -> bool {
+    path.file_name()
+        .is_some_and(|file_name| file_name == "__init__.pyx" || file_name == "__init__.pxd")
 }
 
 /// Return `true` if a [`Path`] refers to a migration file.

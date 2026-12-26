@@ -1,5 +1,6 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::codes::Category;
 
@@ -14,7 +15,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `__future__`](https://docs.python.org/3/library/__future__.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.34", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.34",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct FutureFeatureNotDefined {
     pub name: String,
 }

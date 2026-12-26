@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0302 The special method `__bool__` expects 1 parameter, 2 were given
+ --> unexpected_special_method_signature.pyx:6:9
+  |
+4 | # Module-level Python: should fire
+5 | class PyClass:
+6 |     def __bool__(self, x):  # PLE0302
+  |         ^^^^^^^^
+7 |         return True
+  |
+
+PLE0302 The special method `__bool__` expects 1 parameter, 2 were given
+  --> unexpected_special_method_signature.pyx:13:13
+   |
+11 | cdef void cdef_case():
+12 |     class DefClass:
+13 |         def __bool__(self, x):  # PLE0302
+   |             ^^^^^^^^
+14 |             return True
+   |
+
+PLE0302 The special method `__bool__` expects 1 parameter, 2 were given
+  --> unexpected_special_method_signature.pyx:23:9
+   |
+21 | # Cython: fire in cdef class method
+22 | cdef class CythonClass:
+23 |     def __bool__(self, x):  # PLE0302
+   |         ^^^^^^^^
+24 |         return True
+   |

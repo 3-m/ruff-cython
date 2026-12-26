@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S402 `ftplib` and related modules are considered insecure. Use SSH, SFTP, SCP, or another encrypted protocol.
+ --> S402.pyx:5:12
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     import ftplib  # S402
+  |            ^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S402 `ftplib` and related modules are considered insecure. Use SSH, SFTP, SCP, or another encrypted protocol.
+  --> S402.pyx:9:12
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     import ftplib  # S402
+   |            ^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S402 `ftplib` and related modules are considered insecure. Use SSH, SFTP, SCP, or another encrypted protocol.
+  --> S402.pyx:13:12
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     import ftplib  # S402
+   |            ^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S402 `ftplib` and related modules are considered insecure. Use SSH, SFTP, SCP, or another encrypted protocol.
+  --> S402.pyx:18:16
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         import ftplib  # S402
+   |                ^^^^^^
+19 |
+20 | # Negative
+   |

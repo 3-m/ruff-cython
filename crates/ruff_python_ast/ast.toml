@@ -41,6 +41,10 @@
 # A boolean that specifies if this node has a custom source order visitor implementation.
 # generation of visit_source_order will be skipped for this node.
 #
+# many_bools:
+# A boolean that specifies if this node has many independent bool fields (>3). When true,
+# the node generates a #[expect(clippy::struct_excessive_bools)] attribute.
+#
 # fields:
 # List of fields in the syntax node struct. Each field is a table with the
 # following keys:
@@ -62,6 +66,13 @@
 # variant:
 #   The name of the enum variant for this syntax node.  Defaults to the node
 #   name with the group prefix removed.  (That is, `StmtIf` becomes `If`.)
+#
+# Cython nodes are named after the Cython construct they represent:
+#  * Nodes outside the Python groups start with `C`: `CType`, `CDeclarator`, `CParameter`.
+#  * Nodes in a Python group put a qualifier after the group prefix: `C` for C-level
+#    constructs (`StmtCDecl`, `ExprCNew`), `Cpp` for C++ (`StmtCppClass`) and `CompileTime`
+#    for compile-time constructs (`StmtCompileTimeDef`).
+
 
 [Mod]
 anynode_is_label = "module"
@@ -226,6 +237,314 @@ fields = [
   { name = "names", type = "Alias*" },
   { name = "level", type = "u32" },
   { name = "is_lazy", type = "bool" },
+]
+
+[Stmt.nodes.StmtCImport]
+doc = "A Cython `cimport` statement."
+fields = [{ name = "names", type = "Alias*" }]
+
+[Stmt.nodes.StmtCImportFrom]
+doc = "A Cython `from ... cimport` statement."
+fields = [
+  { name = "module", type = "Identifier?" },
+  { name = "names", type = "Alias*" },
+  { name = "level", type = "u32" },
+]
+
+[Stmt.nodes.StmtCDecl]
+doc = """A C variable or function declaration without a body.
+
+```cython
+cdef int x, *p, buf[10]
+cdef readonly double ratio
+cdef extern from "x.h":
+    int printf(const char *fmt, ...)
+```
+
+See [cdef statement](https://docs.cython.org/en/stable/userguide/language_basics.html#the-cdef-statement)"""
+fields = [{ name = "payload", type = "Box<crate::CDeclPayload>" }]
+custom_source_order = true
+
+[Stmt.nodes.StmtCFunctionDef]
+doc = """A `cdef` or `cpdef` function definition with a body.
+
+```cython
+cdef inline int clamp(int v, int lo, int hi) except? -1 nogil:
+    return v
+cpdef double area(double r):
+    return 3.14 * r * r
+```
+
+See [cdef statement](https://docs.cython.org/en/stable/userguide/language_basics.html#the-cdef-statement)"""
+fields = [
+  { name = "payload", type = "Box<crate::CFunctionDefPayload>" },
+  { name = "body", type = "ThinVec<Stmt>" },
+]
+custom_source_order = true
+
+[Stmt.nodes.StmtCDefBlock]
+doc = """A `cdef` block that applies modifiers to every declaration in its suite.
+
+```cython
+cdef:
+    int a
+    double b
+
+cdef nogil:
+    void helper()
+```
+
+See [cdef statement](https://docs.cython.org/en/stable/userguide/language_basics.html#the-cdef-statement)"""
+fields = [
+  { name = "decorator_list", type = "ThinVec<Decorator>" },
+  { name = "visibility", type = "CVisibility", skip_visit = true },
+  { name = "api", type = "bool" },
+  { name = "nogil", type = "bool" },
+  { name = "body", type = "ThinVec<Stmt>" },
+]
+
+[Stmt.nodes.StmtCExtern]
+doc = """A block of declarations taken from a C or C++ header.
+
+```cython
+cdef extern from "stdlib.h" nogil:
+    void *malloc(size_t)
+
+cdef extern from "<vector>" namespace "std":
+    cdef cppclass vector[T]:
+        pass
+```
+
+See [cdef extern](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "payload", type = "Box<crate::CExternPayload>" },
+  { name = "body", type = "ThinVec<Stmt>" },
+]
+custom_source_order = true
+
+[Stmt.nodes.StmtCTypedef]
+doc = """A `ctypedef` that gives a new name to an existing type.
+
+```cython
+ctypedef unsigned long ulong
+ctypedef int (*callback)(void *, int) except -1 nogil
+ctypedef public api double real_t
+```
+
+See [ctypedef](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "decorator_list", type = "ThinVec<Decorator>" },
+  { name = "base_type", type = "CType" },
+  { name = "declarators", type = "ThinVec<CDeclarator>" },
+  { name = "visibility", type = "CVisibility", skip_visit = true },
+  { name = "api", type = "bool" },
+]
+
+[Stmt.nodes.StmtCStruct]
+doc = """A C `struct` or `union`, including packed and forward-declaration forms.
+
+```cython
+cdef struct Point:
+    int x
+    int y
+
+cdef packed struct Header:
+    char tag
+    int len
+
+cdef union Value "value_t":
+    int i
+    double d
+```
+
+See [struct](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "payload", type = "Box<crate::CStructPayload>" },
+  { name = "body", type = "ThinVec<Stmt>" },
+]
+custom_source_order = true
+
+[Stmt.nodes.StmtCEnum]
+doc = """A C or C++ enum.
+
+```cython
+cdef enum Color:
+    RED
+    GREEN = 2
+
+cdef enum: ANON_A, ANON_B          # anonymous, and written on one line
+
+cpdef enum class Flavour(unsigned int):
+    \"\"\"Exposed to Python as an IntEnum.\"\"\"
+    SWEET = 1
+```
+
+See [enum](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [{ name = "payload", type = "Box<crate::CEnumPayload>" }]
+custom_source_order = true
+
+[Stmt.nodes.StmtCFused]
+doc = """A fused type: a compile-time set of types that Cython specializes a function over.
+
+```cython
+ctypedef fused number:
+    int
+    double
+    float complex
+```
+
+See [fused types](https://docs.cython.org/en/stable/userguide/fusedtypes.html)"""
+fields = [
+  { name = "name", type = "Identifier" },
+  { name = "types", type = "ThinVec<CTypeId>" },
+  { name = "is_ctypedef", type = "bool" },
+]
+
+[Stmt.nodes.StmtCppClass]
+doc = """A C++ class declaration.
+
+```cython
+cdef extern from "<vector>" namespace "std":
+    cdef cppclass vector[T, Alloc=*](Base) nogil:
+        ctypedef T value_type
+        T& operator[](size_t)
+        void push_back(T&)
+```
+
+See [C++ classes](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "payload", type = "Box<crate::CppClassPayload>" },
+  { name = "body", type = "ThinVec<Stmt>" },
+]
+custom_source_order = true
+
+[Stmt.nodes.StmtCClassDef]
+doc = """An extension type: a class implemented as a C struct.
+
+```cython
+cdef class Vector:
+    cdef double x, y
+
+cdef class Sub(Vector):
+    pass
+```
+
+See [extension types](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "payload", type = "Box<crate::CClassDefPayload>" },
+  { name = "body", type = "ThinVec<Stmt>" },
+]
+custom_source_order = true
+
+[Stmt.nodes.StmtCProperty]
+doc = """A legacy property block inside an extension type.
+
+```cython
+cdef class Shape:
+    property area:
+        def __get__(self):
+            return self._area
+        def __set__(self, v):
+            self._area = v
+```
+
+See [properties](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "name", type = "Identifier" },
+  { name = "body", type = "ThinVec<Stmt>" },
+]
+
+[Stmt.nodes.StmtCInclude]
+doc = """`include` textually splices another file at parse time.
+
+```cython
+include "shared_declarations.pxi"
+```
+
+See [include](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [{ name = "path", type = "Box<crate::CPathLiteral>" }]
+
+[Stmt.nodes.StmtCompileTimeDef]
+doc = """A `DEF` constant, which Cython evaluates while parsing.
+
+```cython
+DEF BUFFER_SIZE = 1024
+```
+
+See [DEF statements](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "name", type = "Identifier" },
+  { name = "value", type = "Expr" },
+]
+
+[Stmt.nodes.StmtCompileTimeIf]
+doc = """A compile-time conditional, which selects one branch during parsing.
+
+```cython
+IF UNAME_SYSNAME == "Windows":
+    cdef extern from "windows.h":
+        pass
+ELIF HAVE_POSIX:
+    cdef extern from "unistd.h":
+        pass
+ELSE:
+    pass
+```
+
+See [IF statements](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "test", type = "Expr" },
+  { name = "body", type = "ThinVec<Stmt>" },
+  { name = "elif_else_clauses", type = "ThinVec<ElifElseClause>" },
+]
+
+[Stmt.nodes.StmtCForFrom]
+doc = """A Pyrex-era counted loop with explicit numeric bounds.
+
+```cython
+for i from 0 <= i < n:
+    work(i)
+for i from n > i >= 0 by 2:
+    work(i)
+for 0 <= i < n:
+    work(i)
+```
+
+See [for loops](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "payload", type = "Box<crate::CForFromPayload>" },
+  { name = "body", type = "ThinVec<Stmt>" },
+  { name = "orelse", type = "ThinVec<Stmt>" },
+]
+custom_source_order = true
+
+[Stmt.nodes.StmtCWithTemplate]
+doc = """A `with template` wrapper around a C declaration.
+
+```cython
+with template[T]:
+    cdef void swap(T&, T&)
+```
+
+See [templates](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "templates", type = "ThinVec<Identifier>" },
+  { name = "body", type = "ThinVec<Stmt>" },
+]
+
+[Stmt.nodes.StmtCOpaque]
+doc = """Python 2 syntax that Cython accepts at `language_level=2`, kept as its source text.
+
+```cython
+print "hello"
+```
+
+See [Cython language levels](https://cython.readthedocs.io/en/stable/src/userguide/source_files_and_compilation.html#compiler-directives)"""
+fields = [
+  { name = "value", type = "Box<str>" },
+  # The expressions of a Python 2 `raise type, value, traceback`, in source order; empty for every
+  # other form. They are not visited: the source text stays the node's formatted form.
+  { name = "operands", type = "ThinVec<Expr>", skip_visit = true },
 ]
 
 [Stmt.nodes.StmtGlobal]
@@ -478,7 +797,12 @@ fields = [{ name = "value", type = "BytesLiteralValue" }]
 custom_source_order = true
 
 [Expr.nodes.ExprNumberLiteral]
-fields = [{ name = "value", type = "Number" }]
+fields = [
+  { name = "value", type = "Number" },
+  # Cython's C integer suffixes, such as the `UL` of `0xFFUL`. Always
+  # `CIntSuffix::None` in Python source.
+  { name = "suffix", type = "CIntSuffix", skip_visit = true },
+]
 
 [Expr.nodes.ExprBooleanLiteral]
 fields = [{ name = "value", type = "bool" }]
@@ -563,6 +887,113 @@ fields = [
   { name = "value", type = "Box<str>" },
 ]
 
+[Expr.nodes.ExprCCast]
+doc = """A Cython cast expression.
+
+```cython
+x = <int>y
+p = <void*>obj
+s = <object?>ptr
+```
+
+See [casting](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base_type", type = "CType" },
+  { name = "declarator", type = "CDeclarator" },
+  { name = "value", type = "Expr" },
+  { name = "typecheck", type = "bool" },
+]
+
+[Expr.nodes.ExprCSizeof]
+doc = """`sizeof` applied to a type or expression.
+
+```cython
+n = sizeof(int)
+m = sizeof(x)
+k = sizeof(int*)
+```
+
+See [sizeof](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [{ name = "operand", type = "Box<crate::CSizeofOperand>" }]
+
+[Expr.nodes.ExprCAddressOf]
+doc = """The address-of operator `&`.
+
+```cython
+p = &x
+q = &arr[0]
+```
+
+See [operators](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [{ name = "operand", type = "Expr" }]
+
+[Expr.nodes.ExprCNew]
+doc = """C++ `new` allocation.
+
+```cython
+v = new vector[int]()
+p = new Point(1, 2)
+```
+
+See [C++ language](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base_type", type = "CType" },
+  { name = "arguments", type = "Box<crate::Arguments>" },
+]
+
+[Expr.nodes.ExprCNull]
+doc = """The C null pointer literal `NULL`.
+
+```cython
+cdef void *p = NULL
+```
+
+See [literals](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = []
+derives = ["Default"]
+
+[Expr.nodes.ExprCGil]
+doc = """`nogil` or `gil` as a context manager.
+
+```cython
+with nogil:
+    compute()
+with gil:
+    callback()
+with nogil(condition):
+    compute()
+```
+
+See [context managers](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "state", type = "CGilState", skip_visit = true },
+  { name = "condition", type = "Expr?" },
+]
+
+[Expr.nodes.ExprCForFromBounds]
+custom_source_order = true
+doc = """The bounds of a Cython counted comprehension.
+
+```cython
+[i for i from 0 <= i < n]
+[i for 0 <= i < n]
+```
+
+See [counted loops](https://docs.cython.org/en/stable/src/userguide/language_basics.html#loops)"""
+fields = [
+  { name = "payload", type = "Box<crate::CForFromBounds>", skip_visit = true },
+]
+
+[Expr.nodes.ExprCCharLiteral]
+doc = """A C character literal with `c` prefix.
+
+```cython
+cdef char newline = c'\\n'
+```
+
+See [literals](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [{ name = "value", type = "Box<str>" }]
+
 [InterpolatedStringElement.nodes]
 InterpolatedElement = { variant = "Interpolation" }
 InterpolatedStringLiteralElement = { variant = "Literal" }
@@ -610,9 +1041,272 @@ fields = [
 doc = "See also [MatchOr](https://docs.python.org/3/library/ast.html#ast.MatchOr)"
 fields = [{ name = "patterns", type = "Pattern*" }]
 
+[CType]
+add_suffix_to_is_methods = true
+anynode_is_label = "c_type"
+doc = """A Cython C base type: the part of a C declaration shared by every name it introduces.
+
+```cython
+cdef unsigned long *a, b[4]
+```
+
+See [type system](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+
+[CType.nodes.CTypeName]
+doc = """A named base type, optionally qualified by signedness and length keywords.
+
+```cython
+cdef unsigned long long n
+cdef np.ndarray arr
+cdef double complex z
+```
+
+See [type keywords](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  # The dotted prefix, such as the `np` of `np.ndarray`. Usually empty.
+  { name = "path", type = "Box<[Identifier]>" },
+  { name = "name", type = "Identifier?" },
+  { name = "signedness", type = "CSignedness", skip_visit = true },
+  { name = "longness", type = "crate::cython::CLongness", skip_visit = true },
+  # The trailing `complex` keyword, as in `double complex`.
+  { name = "is_complex", type = "bool" },
+  # True when the name is one of C's own type keywords rather than a user-defined name.
+  { name = "is_basic", type = "bool" },
+]
+
+[CType.nodes.CTypeQualified]
+doc = """`const` and/or `volatile` qualifiers applied to a base type.
+
+```cython
+cdef const char *s
+cdef volatile int v
+```
+
+See [type qualifiers](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base_type", type = "CType" },
+  { name = "is_const", type = "bool" },
+  { name = "is_volatile", type = "bool" },
+]
+
+[CType.nodes.CTypeGrouped]
+doc = """A parenthesised base type with abstract declarator.
+
+```cython
+cdef (int*) p
+ctypedef (double) real
+```
+
+See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base_type", type = "CType?" },
+  { name = "declarator", type = "CDeclarator" },
+]
+
+[CType.nodes.CTypeTuple]
+doc = """A C tuple type.
+
+```cython
+cdef (int, double) point = (1, 2.0)
+```
+
+See [tuple types](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [{ name = "components", type = "Box<[CTypeId]>" }]
+
+[CType.nodes.CTypeTemplated]
+doc = """C++ template type arguments.
+
+```cython
+cdef vector[int] v
+cdef map[string, vector[int]] m
+cdef np.ndarray[double, ndim=2] a
+```
+
+See [templates](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base_type", type = "CType" },
+  { name = "arguments", type = "Box<[CTypeArgument]>" },
+  { name = "keywords", type = "Box<[CTypeKeyword]>" },
+]
+
+[CType.nodes.CTypeMemoryView]
+doc = """A typed memoryview slice.
+
+```cython
+cdef int[:, ::1] view
+cdef double[::1] row
+```
+
+See [memoryviews](https://docs.cython.org/en/stable/userguide/memoryviews.html)"""
+fields = [
+  { name = "base_type", type = "CType" },
+  { name = "axes", type = "Box<[Expr]>" },
+]
+
+[CType.nodes.CTypeNested]
+doc = """A type named inside another type.
+
+```cython
+cdef vector[int].iterator it
+```
+
+See [nested types](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base_type", type = "CType" },
+  { name = "name", type = "Identifier" },
+]
+
+[CDeclarator]
+add_suffix_to_is_methods = true
+anynode_is_label = "c_declarator"
+doc = """The per-name part of a Cython C declaration that wraps a base type.
+
+```cython
+int (*f)(char)
+```
+
+See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+
+[CDeclarator.nodes.CDeclaratorName]
+doc = """The leaf of a declarator: a name with optional C name and default value.
+
+```cython
+cdef int x
+cdef int y "actual_c_name"
+cdef void f(int a=1)
+```
+
+See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "name", type = "Identifier?" },
+  { name = "cname", type = "Box<crate::StringLiteral>?" },
+  { name = "default", type = "Box<Expr>?" },
+  { name = "calling_convention", type = "CCallingConvention", skip_visit = true },
+]
+
+[CDeclarator.nodes.CDeclaratorOperator]
+doc = """A C++ operator overload name.
+
+```cython
+cdef extern from "<vector>" namespace "std":
+    cdef cppclass vector[T]:
+        bint operator==(vector[T]&)
+        T& operator[](size_t)
+        bint operator bool()
+```
+
+See [operators](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [{ name = "op", type = "Box<str>" }]
+
+[CDeclarator.nodes.CDeclaratorPointer]
+doc = """A pointer declarator.
+
+```cython
+cdef int *a
+cdef int* b
+cdef char **argv
+```
+
+See [pointers](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base", type = "CDeclarator" },
+  { name = "written_as_double", type = "bool" },
+  { name = "calling_convention", type = "CCallingConvention", skip_visit = true },
+]
+
+[CDeclarator.nodes.CDeclaratorQualified]
+doc = """`const` and/or `restrict` qualifiers on a pointer.
+
+```cython
+cdef int * const p
+cdef char * restrict buf
+```
+
+See [qualifiers](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base", type = "CDeclarator" },
+  { name = "is_const", type = "bool" },
+  { name = "is_restrict", type = "bool" },
+]
+
+[CDeclarator.nodes.CDeclaratorReference]
+doc = """A C++ lvalue or rvalue reference.
+
+```cython
+cdef extern from "x.h":
+    void take(int& x)
+    void consume(vector[int]&& v)
+```
+
+See [references](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base", type = "CDeclarator" },
+  { name = "is_rvalue", type = "bool" },
+  { name = "calling_convention", type = "CCallingConvention", skip_visit = true },
+]
+
+[CDeclarator.nodes.CDeclaratorArray]
+doc = """An array declarator.
+
+```cython
+cdef int buf[10]
+cdef int grid[N][M]
+cdef int unsized[]
+```
+
+See [arrays](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [
+  { name = "base", type = "CDeclarator" },
+  { name = "dimension", type = "Box<Expr>?" },
+]
+
+[CDeclarator.nodes.CDeclaratorFunction]
+doc = """A function declarator with parameter list and exception/GIL modifiers.
+
+```cython
+cdef int divide(int a, int b) except? -1 nogil
+ctypedef void (*callback)(void*) noexcept nogil
+cdef extern from "x.h":
+    int printf(const char *fmt, ...)
+```
+
+See [function declarations](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+many_bools = true
+fields = [
+  { name = "base", type = "CDeclarator" },
+  { name = "parameters", type = "Box<[CParameter]>" },
+  # The trailing `...` of a C varargs signature.
+  { name = "has_varargs", type = "bool" },
+  { name = "exception", type = "Box<crate::CExceptionSpec>?" },
+  { name = "nogil", type = "bool" },
+  # The trailing `with gil`, which may only follow the exception clause.
+  { name = "with_gil", type = "bool" },
+  # The trailing `const` of a C++ const member function, as in `size_t max_size() const`.
+  { name = "is_const_method", type = "bool" },
+]
+
+[CDeclarator.nodes.CDeclaratorGrouped]
+doc = """A parenthesised declarator.
+
+```cython
+cdef int (*fp)(int)      # pointer to a function returning int
+cdef int *fp2(int)       # function returning a pointer to int
+```
+
+See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
+fields = [{ name = "inner", type = "CDeclarator" }]
+
 [ungrouped.nodes]
 ExceptHandler = {}
 InterpolatedStringFormatSpec = {}
+CTypeId = {}
+CTypeKeyword = {}
+CParameter = {}
+CParameterType = {}
+CExceptionSpec = {}
+CEnumItem = {}
+CTemplateParam = {}
+CClassOptions = {}
 PatternArguments = {}
 PatternKeyword = {}
 Comprehension = {}

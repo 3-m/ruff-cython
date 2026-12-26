@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::cmp;
 
 use anyhow::Result;
@@ -49,7 +50,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons)
 /// - [Python documentation: Assignment statements](https://docs.python.org/3/reference/simple_stmts.html#assignment-statements)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.207", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.207", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct YodaConditions {
     suggestion: Option<SourceCodeSnippet>,
 }

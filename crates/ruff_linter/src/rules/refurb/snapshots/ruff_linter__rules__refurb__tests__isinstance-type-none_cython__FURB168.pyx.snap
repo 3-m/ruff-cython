@@ -1,0 +1,108 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB168 [*] Prefer `is` operator over `isinstance` to check if an object is `None`
+ --> FURB168.pyx:6:5
+  |
+4 | # Python baseline - should fire
+5 | obj = None
+6 | x = isinstance(obj, type(None))  # FURB168
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # cdef function
+  |
+help: Replace with `is` operator
+  |
+5 | obj = None
+  - x = isinstance(obj, type(None))  # FURB168
+6 + x = obj is None  # FURB168
+7 |
+  |
+
+FURB168 [*] Prefer `is` operator over `isinstance` to check if an object is `None`
+  --> FURB168.pyx:11:14
+   |
+ 9 | cdef void cdef_check():
+10 |     value = None
+11 |     result = isinstance(value, type(None))  # FURB168
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+help: Replace with `is` operator
+   |
+10 |     value = None
+   -     result = isinstance(value, type(None))  # FURB168
+11 +     result = value is None  # FURB168
+12 |
+   |
+
+FURB168 [*] Prefer `is` operator over `isinstance` to check if an object is `None`
+  --> FURB168.pyx:15:12
+   |
+13 | # cpdef function
+14 | cpdef bint cpdef_check(object value):
+15 |     return isinstance(value, type(None))  # FURB168
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with methods
+   |
+help: Replace with `is` operator
+   |
+14 | cpdef bint cpdef_check(object value):
+   -     return isinstance(value, type(None))  # FURB168
+15 +     return value is None  # FURB168
+16 |
+   |
+
+FURB168 [*] Prefer `is` operator over `isinstance` to check if an object is `None`
+  --> FURB168.pyx:20:16
+   |
+18 | cdef class TypeChecker:
+19 |     def def_method(self):
+20 |         return isinstance(obj, type(None))  # FURB168
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     
+22 |     cdef bint cdef_method(self, object val):
+   |
+help: Replace with `is` operator
+   |
+19 |     def def_method(self):
+   -         return isinstance(obj, type(None))  # FURB168
+20 +         return obj is None  # FURB168
+21 |     
+   |
+
+FURB168 [*] Prefer `is` operator over `isinstance` to check if an object is `None`
+  --> FURB168.pyx:23:16
+   |
+22 |     cdef bint cdef_method(self, object val):
+23 |         return isinstance(val, type(None))  # FURB168
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     
+25 |     cpdef bint cpdef_method(self, object val):
+   |
+help: Replace with `is` operator
+   |
+22 |     cdef bint cdef_method(self, object val):
+   -         return isinstance(val, type(None))  # FURB168
+23 +         return val is None  # FURB168
+24 |     
+   |
+
+FURB168 [*] Prefer `is` operator over `isinstance` to check if an object is `None`
+  --> FURB168.pyx:26:16
+   |
+25 |     cpdef bint cpdef_method(self, object val):
+26 |         return isinstance(val, type(None))  # FURB168
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+27 |
+28 | # Negative case - should not fire
+   |
+help: Replace with `is` operator
+   |
+25 |     cpdef bint cpdef_method(self, object val):
+   -         return isinstance(val, type(None))  # FURB168
+26 +         return val is None  # FURB168
+27 |
+   |

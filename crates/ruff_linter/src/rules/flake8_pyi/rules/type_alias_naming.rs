@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Expr};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -27,7 +28,7 @@ use crate::codes::Category;
 /// TypeAliasName: TypeAlias = int
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.265", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.265", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct SnakeCaseTypeAlias {
     name: String,
 }
@@ -67,7 +68,7 @@ impl Violation for SnakeCaseTypeAlias {
 /// ## References
 /// - [PEP 484: Type Aliases](https://peps.python.org/pep-0484/#type-aliases)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.265", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.265", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct TSuffixedTypeAlias {
     name: String,
 }

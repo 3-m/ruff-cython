@@ -141,6 +141,25 @@ pub enum Stmt {
     Assert(crate::StmtAssert),
     Import(crate::StmtImport),
     ImportFrom(crate::StmtImportFrom),
+    CImport(crate::StmtCImport),
+    CImportFrom(crate::StmtCImportFrom),
+    CDecl(crate::StmtCDecl),
+    CFunctionDef(crate::StmtCFunctionDef),
+    CDefBlock(crate::StmtCDefBlock),
+    CExtern(crate::StmtCExtern),
+    CTypedef(crate::StmtCTypedef),
+    CStruct(crate::StmtCStruct),
+    CEnum(crate::StmtCEnum),
+    CFused(crate::StmtCFused),
+    CppClass(crate::StmtCppClass),
+    CClassDef(crate::StmtCClassDef),
+    CProperty(crate::StmtCProperty),
+    CInclude(crate::StmtCInclude),
+    CompileTimeDef(crate::StmtCompileTimeDef),
+    CompileTimeIf(crate::StmtCompileTimeIf),
+    CForFrom(crate::StmtCForFrom),
+    CWithTemplate(crate::StmtCWithTemplate),
+    COpaque(crate::StmtCOpaque),
     Global(crate::StmtGlobal),
     Nonlocal(crate::StmtNonlocal),
     Expr(crate::StmtExpr),
@@ -258,6 +277,120 @@ impl From<crate::StmtImportFrom> for Stmt {
     }
 }
 
+impl From<crate::StmtCImport> for Stmt {
+    fn from(node: crate::StmtCImport) -> Self {
+        Self::CImport(node)
+    }
+}
+
+impl From<crate::StmtCImportFrom> for Stmt {
+    fn from(node: crate::StmtCImportFrom) -> Self {
+        Self::CImportFrom(node)
+    }
+}
+
+impl From<crate::StmtCDecl> for Stmt {
+    fn from(node: crate::StmtCDecl) -> Self {
+        Self::CDecl(node)
+    }
+}
+
+impl From<crate::StmtCFunctionDef> for Stmt {
+    fn from(node: crate::StmtCFunctionDef) -> Self {
+        Self::CFunctionDef(node)
+    }
+}
+
+impl From<crate::StmtCDefBlock> for Stmt {
+    fn from(node: crate::StmtCDefBlock) -> Self {
+        Self::CDefBlock(node)
+    }
+}
+
+impl From<crate::StmtCExtern> for Stmt {
+    fn from(node: crate::StmtCExtern) -> Self {
+        Self::CExtern(node)
+    }
+}
+
+impl From<crate::StmtCTypedef> for Stmt {
+    fn from(node: crate::StmtCTypedef) -> Self {
+        Self::CTypedef(node)
+    }
+}
+
+impl From<crate::StmtCStruct> for Stmt {
+    fn from(node: crate::StmtCStruct) -> Self {
+        Self::CStruct(node)
+    }
+}
+
+impl From<crate::StmtCEnum> for Stmt {
+    fn from(node: crate::StmtCEnum) -> Self {
+        Self::CEnum(node)
+    }
+}
+
+impl From<crate::StmtCFused> for Stmt {
+    fn from(node: crate::StmtCFused) -> Self {
+        Self::CFused(node)
+    }
+}
+
+impl From<crate::StmtCppClass> for Stmt {
+    fn from(node: crate::StmtCppClass) -> Self {
+        Self::CppClass(node)
+    }
+}
+
+impl From<crate::StmtCClassDef> for Stmt {
+    fn from(node: crate::StmtCClassDef) -> Self {
+        Self::CClassDef(node)
+    }
+}
+
+impl From<crate::StmtCProperty> for Stmt {
+    fn from(node: crate::StmtCProperty) -> Self {
+        Self::CProperty(node)
+    }
+}
+
+impl From<crate::StmtCInclude> for Stmt {
+    fn from(node: crate::StmtCInclude) -> Self {
+        Self::CInclude(node)
+    }
+}
+
+impl From<crate::StmtCompileTimeDef> for Stmt {
+    fn from(node: crate::StmtCompileTimeDef) -> Self {
+        Self::CompileTimeDef(node)
+    }
+}
+
+impl From<crate::StmtCompileTimeIf> for Stmt {
+    fn from(node: crate::StmtCompileTimeIf) -> Self {
+        Self::CompileTimeIf(node)
+    }
+}
+
+impl From<crate::StmtCForFrom> for Stmt {
+    fn from(node: crate::StmtCForFrom) -> Self {
+        Self::CForFrom(node)
+    }
+}
+
+impl From<crate::StmtCWithTemplate> for Stmt {
+    fn from(node: crate::StmtCWithTemplate) -> Self {
+        Self::CWithTemplate(node)
+    }
+}
+
+impl From<crate::StmtCOpaque> for Stmt {
+    fn from(node: crate::StmtCOpaque) -> Self {
+        Self::COpaque(node)
+    }
+}
+
 impl From<crate::StmtGlobal> for Stmt {
     fn from(node: crate::StmtGlobal) -> Self {
         Self::Global(node)
@@ -321,6 +454,25 @@ impl ruff_text_size::Ranged for Stmt {
             Self::Assert(node) => node.range(),
             Self::Import(node) => node.range(),
             Self::ImportFrom(node) => node.range(),
+            Self::CImport(node) => node.range(),
+            Self::CImportFrom(node) => node.range(),
+            Self::CDecl(node) => node.range(),
+            Self::CFunctionDef(node) => node.range(),
+            Self::CDefBlock(node) => node.range(),
+            Self::CExtern(node) => node.range(),
+            Self::CTypedef(node) => node.range(),
+            Self::CStruct(node) => node.range(),
+            Self::CEnum(node) => node.range(),
+            Self::CFused(node) => node.range(),
+            Self::CppClass(node) => node.range(),
+            Self::CClassDef(node) => node.range(),
+            Self::CProperty(node) => node.range(),
+            Self::CInclude(node) => node.range(),
+            Self::CompileTimeDef(node) => node.range(),
+            Self::CompileTimeIf(node) => node.range(),
+            Self::CForFrom(node) => node.range(),
+            Self::CWithTemplate(node) => node.range(),
+            Self::COpaque(node) => node.range(),
             Self::Global(node) => node.range(),
             Self::Nonlocal(node) => node.range(),
             Self::Expr(node) => node.range(),
@@ -353,6 +505,25 @@ impl crate::HasNodeIndex for Stmt {
             Self::Assert(node) => node.node_index(),
             Self::Import(node) => node.node_index(),
             Self::ImportFrom(node) => node.node_index(),
+            Self::CImport(node) => node.node_index(),
+            Self::CImportFrom(node) => node.node_index(),
+            Self::CDecl(node) => node.node_index(),
+            Self::CFunctionDef(node) => node.node_index(),
+            Self::CDefBlock(node) => node.node_index(),
+            Self::CExtern(node) => node.node_index(),
+            Self::CTypedef(node) => node.node_index(),
+            Self::CStruct(node) => node.node_index(),
+            Self::CEnum(node) => node.node_index(),
+            Self::CFused(node) => node.node_index(),
+            Self::CppClass(node) => node.node_index(),
+            Self::CClassDef(node) => node.node_index(),
+            Self::CProperty(node) => node.node_index(),
+            Self::CInclude(node) => node.node_index(),
+            Self::CompileTimeDef(node) => node.node_index(),
+            Self::CompileTimeIf(node) => node.node_index(),
+            Self::CForFrom(node) => node.node_index(),
+            Self::CWithTemplate(node) => node.node_index(),
+            Self::COpaque(node) => node.node_index(),
             Self::Global(node) => node.node_index(),
             Self::Nonlocal(node) => node.node_index(),
             Self::Expr(node) => node.node_index(),
@@ -1033,6 +1204,709 @@ impl Stmt {
     }
 
     #[inline]
+    pub const fn is_c_import_stmt(&self) -> bool {
+        matches!(self, Self::CImport(_))
+    }
+
+    #[inline]
+    pub fn c_import_stmt(self) -> Option<crate::StmtCImport> {
+        match self {
+            Self::CImport(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_import_stmt(self) -> crate::StmtCImport {
+        match self {
+            Self::CImport(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_import_stmt_mut(&mut self) -> Option<&mut crate::StmtCImport> {
+        match self {
+            Self::CImport(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_import_stmt(&self) -> Option<&crate::StmtCImport> {
+        match self {
+            Self::CImport(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_import_from_stmt(&self) -> bool {
+        matches!(self, Self::CImportFrom(_))
+    }
+
+    #[inline]
+    pub fn c_import_from_stmt(self) -> Option<crate::StmtCImportFrom> {
+        match self {
+            Self::CImportFrom(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_import_from_stmt(self) -> crate::StmtCImportFrom {
+        match self {
+            Self::CImportFrom(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_import_from_stmt_mut(&mut self) -> Option<&mut crate::StmtCImportFrom> {
+        match self {
+            Self::CImportFrom(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_import_from_stmt(&self) -> Option<&crate::StmtCImportFrom> {
+        match self {
+            Self::CImportFrom(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_decl_stmt(&self) -> bool {
+        matches!(self, Self::CDecl(_))
+    }
+
+    #[inline]
+    pub fn c_decl_stmt(self) -> Option<crate::StmtCDecl> {
+        match self {
+            Self::CDecl(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_decl_stmt(self) -> crate::StmtCDecl {
+        match self {
+            Self::CDecl(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_decl_stmt_mut(&mut self) -> Option<&mut crate::StmtCDecl> {
+        match self {
+            Self::CDecl(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_decl_stmt(&self) -> Option<&crate::StmtCDecl> {
+        match self {
+            Self::CDecl(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_function_def_stmt(&self) -> bool {
+        matches!(self, Self::CFunctionDef(_))
+    }
+
+    #[inline]
+    pub fn c_function_def_stmt(self) -> Option<crate::StmtCFunctionDef> {
+        match self {
+            Self::CFunctionDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_function_def_stmt(self) -> crate::StmtCFunctionDef {
+        match self {
+            Self::CFunctionDef(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_function_def_stmt_mut(&mut self) -> Option<&mut crate::StmtCFunctionDef> {
+        match self {
+            Self::CFunctionDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_function_def_stmt(&self) -> Option<&crate::StmtCFunctionDef> {
+        match self {
+            Self::CFunctionDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_def_block_stmt(&self) -> bool {
+        matches!(self, Self::CDefBlock(_))
+    }
+
+    #[inline]
+    pub fn c_def_block_stmt(self) -> Option<crate::StmtCDefBlock> {
+        match self {
+            Self::CDefBlock(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_def_block_stmt(self) -> crate::StmtCDefBlock {
+        match self {
+            Self::CDefBlock(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_def_block_stmt_mut(&mut self) -> Option<&mut crate::StmtCDefBlock> {
+        match self {
+            Self::CDefBlock(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_def_block_stmt(&self) -> Option<&crate::StmtCDefBlock> {
+        match self {
+            Self::CDefBlock(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_extern_stmt(&self) -> bool {
+        matches!(self, Self::CExtern(_))
+    }
+
+    #[inline]
+    pub fn c_extern_stmt(self) -> Option<crate::StmtCExtern> {
+        match self {
+            Self::CExtern(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_extern_stmt(self) -> crate::StmtCExtern {
+        match self {
+            Self::CExtern(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_extern_stmt_mut(&mut self) -> Option<&mut crate::StmtCExtern> {
+        match self {
+            Self::CExtern(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_extern_stmt(&self) -> Option<&crate::StmtCExtern> {
+        match self {
+            Self::CExtern(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_typedef_stmt(&self) -> bool {
+        matches!(self, Self::CTypedef(_))
+    }
+
+    #[inline]
+    pub fn c_typedef_stmt(self) -> Option<crate::StmtCTypedef> {
+        match self {
+            Self::CTypedef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_typedef_stmt(self) -> crate::StmtCTypedef {
+        match self {
+            Self::CTypedef(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_typedef_stmt_mut(&mut self) -> Option<&mut crate::StmtCTypedef> {
+        match self {
+            Self::CTypedef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_typedef_stmt(&self) -> Option<&crate::StmtCTypedef> {
+        match self {
+            Self::CTypedef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_struct_stmt(&self) -> bool {
+        matches!(self, Self::CStruct(_))
+    }
+
+    #[inline]
+    pub fn c_struct_stmt(self) -> Option<crate::StmtCStruct> {
+        match self {
+            Self::CStruct(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_struct_stmt(self) -> crate::StmtCStruct {
+        match self {
+            Self::CStruct(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_struct_stmt_mut(&mut self) -> Option<&mut crate::StmtCStruct> {
+        match self {
+            Self::CStruct(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_struct_stmt(&self) -> Option<&crate::StmtCStruct> {
+        match self {
+            Self::CStruct(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_enum_stmt(&self) -> bool {
+        matches!(self, Self::CEnum(_))
+    }
+
+    #[inline]
+    pub fn c_enum_stmt(self) -> Option<crate::StmtCEnum> {
+        match self {
+            Self::CEnum(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_enum_stmt(self) -> crate::StmtCEnum {
+        match self {
+            Self::CEnum(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_enum_stmt_mut(&mut self) -> Option<&mut crate::StmtCEnum> {
+        match self {
+            Self::CEnum(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_enum_stmt(&self) -> Option<&crate::StmtCEnum> {
+        match self {
+            Self::CEnum(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_fused_stmt(&self) -> bool {
+        matches!(self, Self::CFused(_))
+    }
+
+    #[inline]
+    pub fn c_fused_stmt(self) -> Option<crate::StmtCFused> {
+        match self {
+            Self::CFused(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_fused_stmt(self) -> crate::StmtCFused {
+        match self {
+            Self::CFused(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_fused_stmt_mut(&mut self) -> Option<&mut crate::StmtCFused> {
+        match self {
+            Self::CFused(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_fused_stmt(&self) -> Option<&crate::StmtCFused> {
+        match self {
+            Self::CFused(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_cpp_class_stmt(&self) -> bool {
+        matches!(self, Self::CppClass(_))
+    }
+
+    #[inline]
+    pub fn cpp_class_stmt(self) -> Option<crate::StmtCppClass> {
+        match self {
+            Self::CppClass(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_cpp_class_stmt(self) -> crate::StmtCppClass {
+        match self {
+            Self::CppClass(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_cpp_class_stmt_mut(&mut self) -> Option<&mut crate::StmtCppClass> {
+        match self {
+            Self::CppClass(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_cpp_class_stmt(&self) -> Option<&crate::StmtCppClass> {
+        match self {
+            Self::CppClass(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_class_def_stmt(&self) -> bool {
+        matches!(self, Self::CClassDef(_))
+    }
+
+    #[inline]
+    pub fn c_class_def_stmt(self) -> Option<crate::StmtCClassDef> {
+        match self {
+            Self::CClassDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_class_def_stmt(self) -> crate::StmtCClassDef {
+        match self {
+            Self::CClassDef(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_class_def_stmt_mut(&mut self) -> Option<&mut crate::StmtCClassDef> {
+        match self {
+            Self::CClassDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_class_def_stmt(&self) -> Option<&crate::StmtCClassDef> {
+        match self {
+            Self::CClassDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_property_stmt(&self) -> bool {
+        matches!(self, Self::CProperty(_))
+    }
+
+    #[inline]
+    pub fn c_property_stmt(self) -> Option<crate::StmtCProperty> {
+        match self {
+            Self::CProperty(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_property_stmt(self) -> crate::StmtCProperty {
+        match self {
+            Self::CProperty(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_property_stmt_mut(&mut self) -> Option<&mut crate::StmtCProperty> {
+        match self {
+            Self::CProperty(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_property_stmt(&self) -> Option<&crate::StmtCProperty> {
+        match self {
+            Self::CProperty(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_include_stmt(&self) -> bool {
+        matches!(self, Self::CInclude(_))
+    }
+
+    #[inline]
+    pub fn c_include_stmt(self) -> Option<crate::StmtCInclude> {
+        match self {
+            Self::CInclude(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_include_stmt(self) -> crate::StmtCInclude {
+        match self {
+            Self::CInclude(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_include_stmt_mut(&mut self) -> Option<&mut crate::StmtCInclude> {
+        match self {
+            Self::CInclude(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_include_stmt(&self) -> Option<&crate::StmtCInclude> {
+        match self {
+            Self::CInclude(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_compile_time_def_stmt(&self) -> bool {
+        matches!(self, Self::CompileTimeDef(_))
+    }
+
+    #[inline]
+    pub fn compile_time_def_stmt(self) -> Option<crate::StmtCompileTimeDef> {
+        match self {
+            Self::CompileTimeDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_compile_time_def_stmt(self) -> crate::StmtCompileTimeDef {
+        match self {
+            Self::CompileTimeDef(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_compile_time_def_stmt_mut(&mut self) -> Option<&mut crate::StmtCompileTimeDef> {
+        match self {
+            Self::CompileTimeDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_compile_time_def_stmt(&self) -> Option<&crate::StmtCompileTimeDef> {
+        match self {
+            Self::CompileTimeDef(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_compile_time_if_stmt(&self) -> bool {
+        matches!(self, Self::CompileTimeIf(_))
+    }
+
+    #[inline]
+    pub fn compile_time_if_stmt(self) -> Option<crate::StmtCompileTimeIf> {
+        match self {
+            Self::CompileTimeIf(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_compile_time_if_stmt(self) -> crate::StmtCompileTimeIf {
+        match self {
+            Self::CompileTimeIf(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_compile_time_if_stmt_mut(&mut self) -> Option<&mut crate::StmtCompileTimeIf> {
+        match self {
+            Self::CompileTimeIf(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_compile_time_if_stmt(&self) -> Option<&crate::StmtCompileTimeIf> {
+        match self {
+            Self::CompileTimeIf(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_for_from_stmt(&self) -> bool {
+        matches!(self, Self::CForFrom(_))
+    }
+
+    #[inline]
+    pub fn c_for_from_stmt(self) -> Option<crate::StmtCForFrom> {
+        match self {
+            Self::CForFrom(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_for_from_stmt(self) -> crate::StmtCForFrom {
+        match self {
+            Self::CForFrom(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_for_from_stmt_mut(&mut self) -> Option<&mut crate::StmtCForFrom> {
+        match self {
+            Self::CForFrom(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_for_from_stmt(&self) -> Option<&crate::StmtCForFrom> {
+        match self {
+            Self::CForFrom(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_with_template_stmt(&self) -> bool {
+        matches!(self, Self::CWithTemplate(_))
+    }
+
+    #[inline]
+    pub fn c_with_template_stmt(self) -> Option<crate::StmtCWithTemplate> {
+        match self {
+            Self::CWithTemplate(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_with_template_stmt(self) -> crate::StmtCWithTemplate {
+        match self {
+            Self::CWithTemplate(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_with_template_stmt_mut(&mut self) -> Option<&mut crate::StmtCWithTemplate> {
+        match self {
+            Self::CWithTemplate(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_with_template_stmt(&self) -> Option<&crate::StmtCWithTemplate> {
+        match self {
+            Self::CWithTemplate(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_opaque_stmt(&self) -> bool {
+        matches!(self, Self::COpaque(_))
+    }
+
+    #[inline]
+    pub fn c_opaque_stmt(self) -> Option<crate::StmtCOpaque> {
+        match self {
+            Self::COpaque(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_opaque_stmt(self) -> crate::StmtCOpaque {
+        match self {
+            Self::COpaque(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_opaque_stmt_mut(&mut self) -> Option<&mut crate::StmtCOpaque> {
+        match self {
+            Self::COpaque(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_opaque_stmt(&self) -> Option<&crate::StmtCOpaque> {
+        match self {
+            Self::COpaque(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
     pub const fn is_global_stmt(&self) -> bool {
         matches!(self, Self::Global(_))
     }
@@ -1329,6 +2203,14 @@ pub enum Expr {
     Tuple(crate::ExprTuple),
     Slice(crate::ExprSlice),
     IpyEscapeCommand(crate::ExprIpyEscapeCommand),
+    CCast(crate::ExprCCast),
+    CSizeof(crate::ExprCSizeof),
+    CAddressOf(crate::ExprCAddressOf),
+    CNew(crate::ExprCNew),
+    CNull(crate::ExprCNull),
+    CGil(crate::ExprCGil),
+    CForFromBounds(crate::ExprCForFromBounds),
+    CCharLiteral(crate::ExprCCharLiteral),
 }
 
 impl From<crate::ExprBoolOp> for Expr {
@@ -1529,6 +2411,54 @@ impl From<crate::ExprIpyEscapeCommand> for Expr {
     }
 }
 
+impl From<crate::ExprCCast> for Expr {
+    fn from(node: crate::ExprCCast) -> Self {
+        Self::CCast(node)
+    }
+}
+
+impl From<crate::ExprCSizeof> for Expr {
+    fn from(node: crate::ExprCSizeof) -> Self {
+        Self::CSizeof(node)
+    }
+}
+
+impl From<crate::ExprCAddressOf> for Expr {
+    fn from(node: crate::ExprCAddressOf) -> Self {
+        Self::CAddressOf(node)
+    }
+}
+
+impl From<crate::ExprCNew> for Expr {
+    fn from(node: crate::ExprCNew) -> Self {
+        Self::CNew(node)
+    }
+}
+
+impl From<crate::ExprCNull> for Expr {
+    fn from(node: crate::ExprCNull) -> Self {
+        Self::CNull(node)
+    }
+}
+
+impl From<crate::ExprCGil> for Expr {
+    fn from(node: crate::ExprCGil) -> Self {
+        Self::CGil(node)
+    }
+}
+
+impl From<crate::ExprCForFromBounds> for Expr {
+    fn from(node: crate::ExprCForFromBounds) -> Self {
+        Self::CForFromBounds(node)
+    }
+}
+
+impl From<crate::ExprCCharLiteral> for Expr {
+    fn from(node: crate::ExprCCharLiteral) -> Self {
+        Self::CCharLiteral(node)
+    }
+}
+
 impl ruff_text_size::Ranged for Expr {
     fn range(&self) -> ruff_text_size::TextRange {
         match self {
@@ -1565,6 +2495,14 @@ impl ruff_text_size::Ranged for Expr {
             Self::Tuple(node) => node.range(),
             Self::Slice(node) => node.range(),
             Self::IpyEscapeCommand(node) => node.range(),
+            Self::CCast(node) => node.range(),
+            Self::CSizeof(node) => node.range(),
+            Self::CAddressOf(node) => node.range(),
+            Self::CNew(node) => node.range(),
+            Self::CNull(node) => node.range(),
+            Self::CGil(node) => node.range(),
+            Self::CForFromBounds(node) => node.range(),
+            Self::CCharLiteral(node) => node.range(),
         }
     }
 }
@@ -1605,6 +2543,14 @@ impl crate::HasNodeIndex for Expr {
             Self::Tuple(node) => node.node_index(),
             Self::Slice(node) => node.node_index(),
             Self::IpyEscapeCommand(node) => node.node_index(),
+            Self::CCast(node) => node.node_index(),
+            Self::CSizeof(node) => node.node_index(),
+            Self::CAddressOf(node) => node.node_index(),
+            Self::CNew(node) => node.node_index(),
+            Self::CNull(node) => node.node_index(),
+            Self::CGil(node) => node.node_index(),
+            Self::CForFromBounds(node) => node.node_index(),
+            Self::CCharLiteral(node) => node.node_index(),
         }
     }
 }
@@ -2831,6 +3777,302 @@ impl Expr {
             _ => None,
         }
     }
+
+    #[inline]
+    pub const fn is_c_cast_expr(&self) -> bool {
+        matches!(self, Self::CCast(_))
+    }
+
+    #[inline]
+    pub fn c_cast_expr(self) -> Option<crate::ExprCCast> {
+        match self {
+            Self::CCast(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_cast_expr(self) -> crate::ExprCCast {
+        match self {
+            Self::CCast(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_cast_expr_mut(&mut self) -> Option<&mut crate::ExprCCast> {
+        match self {
+            Self::CCast(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_cast_expr(&self) -> Option<&crate::ExprCCast> {
+        match self {
+            Self::CCast(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_sizeof_expr(&self) -> bool {
+        matches!(self, Self::CSizeof(_))
+    }
+
+    #[inline]
+    pub fn c_sizeof_expr(self) -> Option<crate::ExprCSizeof> {
+        match self {
+            Self::CSizeof(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_sizeof_expr(self) -> crate::ExprCSizeof {
+        match self {
+            Self::CSizeof(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_sizeof_expr_mut(&mut self) -> Option<&mut crate::ExprCSizeof> {
+        match self {
+            Self::CSizeof(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_sizeof_expr(&self) -> Option<&crate::ExprCSizeof> {
+        match self {
+            Self::CSizeof(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_address_of_expr(&self) -> bool {
+        matches!(self, Self::CAddressOf(_))
+    }
+
+    #[inline]
+    pub fn c_address_of_expr(self) -> Option<crate::ExprCAddressOf> {
+        match self {
+            Self::CAddressOf(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_address_of_expr(self) -> crate::ExprCAddressOf {
+        match self {
+            Self::CAddressOf(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_address_of_expr_mut(&mut self) -> Option<&mut crate::ExprCAddressOf> {
+        match self {
+            Self::CAddressOf(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_address_of_expr(&self) -> Option<&crate::ExprCAddressOf> {
+        match self {
+            Self::CAddressOf(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_new_expr(&self) -> bool {
+        matches!(self, Self::CNew(_))
+    }
+
+    #[inline]
+    pub fn c_new_expr(self) -> Option<crate::ExprCNew> {
+        match self {
+            Self::CNew(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_new_expr(self) -> crate::ExprCNew {
+        match self {
+            Self::CNew(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_new_expr_mut(&mut self) -> Option<&mut crate::ExprCNew> {
+        match self {
+            Self::CNew(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_new_expr(&self) -> Option<&crate::ExprCNew> {
+        match self {
+            Self::CNew(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_null_expr(&self) -> bool {
+        matches!(self, Self::CNull(_))
+    }
+
+    #[inline]
+    pub fn c_null_expr(self) -> Option<crate::ExprCNull> {
+        match self {
+            Self::CNull(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_null_expr(self) -> crate::ExprCNull {
+        match self {
+            Self::CNull(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_null_expr_mut(&mut self) -> Option<&mut crate::ExprCNull> {
+        match self {
+            Self::CNull(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_null_expr(&self) -> Option<&crate::ExprCNull> {
+        match self {
+            Self::CNull(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_gil_expr(&self) -> bool {
+        matches!(self, Self::CGil(_))
+    }
+
+    #[inline]
+    pub fn c_gil_expr(self) -> Option<crate::ExprCGil> {
+        match self {
+            Self::CGil(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_gil_expr(self) -> crate::ExprCGil {
+        match self {
+            Self::CGil(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_gil_expr_mut(&mut self) -> Option<&mut crate::ExprCGil> {
+        match self {
+            Self::CGil(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_gil_expr(&self) -> Option<&crate::ExprCGil> {
+        match self {
+            Self::CGil(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_for_from_bounds_expr(&self) -> bool {
+        matches!(self, Self::CForFromBounds(_))
+    }
+
+    #[inline]
+    pub fn c_for_from_bounds_expr(self) -> Option<crate::ExprCForFromBounds> {
+        match self {
+            Self::CForFromBounds(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_for_from_bounds_expr(self) -> crate::ExprCForFromBounds {
+        match self {
+            Self::CForFromBounds(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_for_from_bounds_expr_mut(&mut self) -> Option<&mut crate::ExprCForFromBounds> {
+        match self {
+            Self::CForFromBounds(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_for_from_bounds_expr(&self) -> Option<&crate::ExprCForFromBounds> {
+        match self {
+            Self::CForFromBounds(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_char_literal_expr(&self) -> bool {
+        matches!(self, Self::CCharLiteral(_))
+    }
+
+    #[inline]
+    pub fn c_char_literal_expr(self) -> Option<crate::ExprCCharLiteral> {
+        match self {
+            Self::CCharLiteral(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_char_literal_expr(self) -> crate::ExprCCharLiteral {
+        match self {
+            Self::CCharLiteral(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_char_literal_expr_mut(&mut self) -> Option<&mut crate::ExprCCharLiteral> {
+        match self {
+            Self::CCharLiteral(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_char_literal_expr(&self) -> Option<&crate::ExprCCharLiteral> {
+        match self {
+            Self::CCharLiteral(val) => Some(val),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -3338,6 +4580,754 @@ impl Pattern {
     }
 }
 
+/// A Cython C base type: the part of a C declaration shared by every name it introduces.
+///
+/// ```cython
+/// cdef unsigned long *a, b[4]
+/// ```
+///
+/// See [type system](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub enum CType {
+    Name(crate::CTypeName),
+    Qualified(crate::CTypeQualified),
+    Grouped(crate::CTypeGrouped),
+    Tuple(crate::CTypeTuple),
+    Templated(crate::CTypeTemplated),
+    MemoryView(crate::CTypeMemoryView),
+    Nested(crate::CTypeNested),
+}
+
+impl From<crate::CTypeName> for CType {
+    fn from(node: crate::CTypeName) -> Self {
+        Self::Name(node)
+    }
+}
+
+impl From<crate::CTypeQualified> for CType {
+    fn from(node: crate::CTypeQualified) -> Self {
+        Self::Qualified(node)
+    }
+}
+
+impl From<crate::CTypeGrouped> for CType {
+    fn from(node: crate::CTypeGrouped) -> Self {
+        Self::Grouped(node)
+    }
+}
+
+impl From<crate::CTypeTuple> for CType {
+    fn from(node: crate::CTypeTuple) -> Self {
+        Self::Tuple(node)
+    }
+}
+
+impl From<crate::CTypeTemplated> for CType {
+    fn from(node: crate::CTypeTemplated) -> Self {
+        Self::Templated(node)
+    }
+}
+
+impl From<crate::CTypeMemoryView> for CType {
+    fn from(node: crate::CTypeMemoryView) -> Self {
+        Self::MemoryView(node)
+    }
+}
+
+impl From<crate::CTypeNested> for CType {
+    fn from(node: crate::CTypeNested) -> Self {
+        Self::Nested(node)
+    }
+}
+
+impl ruff_text_size::Ranged for CType {
+    fn range(&self) -> ruff_text_size::TextRange {
+        match self {
+            Self::Name(node) => node.range(),
+            Self::Qualified(node) => node.range(),
+            Self::Grouped(node) => node.range(),
+            Self::Tuple(node) => node.range(),
+            Self::Templated(node) => node.range(),
+            Self::MemoryView(node) => node.range(),
+            Self::Nested(node) => node.range(),
+        }
+    }
+}
+
+impl crate::HasNodeIndex for CType {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        match self {
+            Self::Name(node) => node.node_index(),
+            Self::Qualified(node) => node.node_index(),
+            Self::Grouped(node) => node.node_index(),
+            Self::Tuple(node) => node.node_index(),
+            Self::Templated(node) => node.node_index(),
+            Self::MemoryView(node) => node.node_index(),
+            Self::Nested(node) => node.node_index(),
+        }
+    }
+}
+
+#[allow(dead_code, clippy::match_wildcard_for_single_variants)]
+impl CType {
+    #[inline]
+    pub const fn is_name_c_type(&self) -> bool {
+        matches!(self, Self::Name(_))
+    }
+
+    #[inline]
+    pub fn name_c_type(self) -> Option<crate::CTypeName> {
+        match self {
+            Self::Name(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_name_c_type(self) -> crate::CTypeName {
+        match self {
+            Self::Name(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_name_c_type_mut(&mut self) -> Option<&mut crate::CTypeName> {
+        match self {
+            Self::Name(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_name_c_type(&self) -> Option<&crate::CTypeName> {
+        match self {
+            Self::Name(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_qualified_c_type(&self) -> bool {
+        matches!(self, Self::Qualified(_))
+    }
+
+    #[inline]
+    pub fn qualified_c_type(self) -> Option<crate::CTypeQualified> {
+        match self {
+            Self::Qualified(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_qualified_c_type(self) -> crate::CTypeQualified {
+        match self {
+            Self::Qualified(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_qualified_c_type_mut(&mut self) -> Option<&mut crate::CTypeQualified> {
+        match self {
+            Self::Qualified(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_qualified_c_type(&self) -> Option<&crate::CTypeQualified> {
+        match self {
+            Self::Qualified(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_grouped_c_type(&self) -> bool {
+        matches!(self, Self::Grouped(_))
+    }
+
+    #[inline]
+    pub fn grouped_c_type(self) -> Option<crate::CTypeGrouped> {
+        match self {
+            Self::Grouped(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_grouped_c_type(self) -> crate::CTypeGrouped {
+        match self {
+            Self::Grouped(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_grouped_c_type_mut(&mut self) -> Option<&mut crate::CTypeGrouped> {
+        match self {
+            Self::Grouped(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_grouped_c_type(&self) -> Option<&crate::CTypeGrouped> {
+        match self {
+            Self::Grouped(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_tuple_c_type(&self) -> bool {
+        matches!(self, Self::Tuple(_))
+    }
+
+    #[inline]
+    pub fn tuple_c_type(self) -> Option<crate::CTypeTuple> {
+        match self {
+            Self::Tuple(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_tuple_c_type(self) -> crate::CTypeTuple {
+        match self {
+            Self::Tuple(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_tuple_c_type_mut(&mut self) -> Option<&mut crate::CTypeTuple> {
+        match self {
+            Self::Tuple(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_tuple_c_type(&self) -> Option<&crate::CTypeTuple> {
+        match self {
+            Self::Tuple(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_templated_c_type(&self) -> bool {
+        matches!(self, Self::Templated(_))
+    }
+
+    #[inline]
+    pub fn templated_c_type(self) -> Option<crate::CTypeTemplated> {
+        match self {
+            Self::Templated(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_templated_c_type(self) -> crate::CTypeTemplated {
+        match self {
+            Self::Templated(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_templated_c_type_mut(&mut self) -> Option<&mut crate::CTypeTemplated> {
+        match self {
+            Self::Templated(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_templated_c_type(&self) -> Option<&crate::CTypeTemplated> {
+        match self {
+            Self::Templated(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_memory_view_c_type(&self) -> bool {
+        matches!(self, Self::MemoryView(_))
+    }
+
+    #[inline]
+    pub fn memory_view_c_type(self) -> Option<crate::CTypeMemoryView> {
+        match self {
+            Self::MemoryView(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_memory_view_c_type(self) -> crate::CTypeMemoryView {
+        match self {
+            Self::MemoryView(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_memory_view_c_type_mut(&mut self) -> Option<&mut crate::CTypeMemoryView> {
+        match self {
+            Self::MemoryView(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_memory_view_c_type(&self) -> Option<&crate::CTypeMemoryView> {
+        match self {
+            Self::MemoryView(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_nested_c_type(&self) -> bool {
+        matches!(self, Self::Nested(_))
+    }
+
+    #[inline]
+    pub fn nested_c_type(self) -> Option<crate::CTypeNested> {
+        match self {
+            Self::Nested(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_nested_c_type(self) -> crate::CTypeNested {
+        match self {
+            Self::Nested(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_nested_c_type_mut(&mut self) -> Option<&mut crate::CTypeNested> {
+        match self {
+            Self::Nested(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_nested_c_type(&self) -> Option<&crate::CTypeNested> {
+        match self {
+            Self::Nested(val) => Some(val),
+            _ => None,
+        }
+    }
+}
+
+/// The per-name part of a Cython C declaration that wraps a base type.
+///
+/// ```cython
+/// int (*f)(char)
+/// ```
+///
+/// See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub enum CDeclarator {
+    Name(crate::CDeclaratorName),
+    Operator(crate::CDeclaratorOperator),
+    Pointer(crate::CDeclaratorPointer),
+    Qualified(crate::CDeclaratorQualified),
+    Reference(crate::CDeclaratorReference),
+    Array(crate::CDeclaratorArray),
+    Function(crate::CDeclaratorFunction),
+    Grouped(crate::CDeclaratorGrouped),
+}
+
+impl From<crate::CDeclaratorName> for CDeclarator {
+    fn from(node: crate::CDeclaratorName) -> Self {
+        Self::Name(node)
+    }
+}
+
+impl From<crate::CDeclaratorOperator> for CDeclarator {
+    fn from(node: crate::CDeclaratorOperator) -> Self {
+        Self::Operator(node)
+    }
+}
+
+impl From<crate::CDeclaratorPointer> for CDeclarator {
+    fn from(node: crate::CDeclaratorPointer) -> Self {
+        Self::Pointer(node)
+    }
+}
+
+impl From<crate::CDeclaratorQualified> for CDeclarator {
+    fn from(node: crate::CDeclaratorQualified) -> Self {
+        Self::Qualified(node)
+    }
+}
+
+impl From<crate::CDeclaratorReference> for CDeclarator {
+    fn from(node: crate::CDeclaratorReference) -> Self {
+        Self::Reference(node)
+    }
+}
+
+impl From<crate::CDeclaratorArray> for CDeclarator {
+    fn from(node: crate::CDeclaratorArray) -> Self {
+        Self::Array(node)
+    }
+}
+
+impl From<crate::CDeclaratorFunction> for CDeclarator {
+    fn from(node: crate::CDeclaratorFunction) -> Self {
+        Self::Function(node)
+    }
+}
+
+impl From<crate::CDeclaratorGrouped> for CDeclarator {
+    fn from(node: crate::CDeclaratorGrouped) -> Self {
+        Self::Grouped(node)
+    }
+}
+
+impl ruff_text_size::Ranged for CDeclarator {
+    fn range(&self) -> ruff_text_size::TextRange {
+        match self {
+            Self::Name(node) => node.range(),
+            Self::Operator(node) => node.range(),
+            Self::Pointer(node) => node.range(),
+            Self::Qualified(node) => node.range(),
+            Self::Reference(node) => node.range(),
+            Self::Array(node) => node.range(),
+            Self::Function(node) => node.range(),
+            Self::Grouped(node) => node.range(),
+        }
+    }
+}
+
+impl crate::HasNodeIndex for CDeclarator {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        match self {
+            Self::Name(node) => node.node_index(),
+            Self::Operator(node) => node.node_index(),
+            Self::Pointer(node) => node.node_index(),
+            Self::Qualified(node) => node.node_index(),
+            Self::Reference(node) => node.node_index(),
+            Self::Array(node) => node.node_index(),
+            Self::Function(node) => node.node_index(),
+            Self::Grouped(node) => node.node_index(),
+        }
+    }
+}
+
+#[allow(dead_code, clippy::match_wildcard_for_single_variants)]
+impl CDeclarator {
+    #[inline]
+    pub const fn is_name_c_declarator(&self) -> bool {
+        matches!(self, Self::Name(_))
+    }
+
+    #[inline]
+    pub fn name_c_declarator(self) -> Option<crate::CDeclaratorName> {
+        match self {
+            Self::Name(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_name_c_declarator(self) -> crate::CDeclaratorName {
+        match self {
+            Self::Name(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_name_c_declarator_mut(&mut self) -> Option<&mut crate::CDeclaratorName> {
+        match self {
+            Self::Name(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_name_c_declarator(&self) -> Option<&crate::CDeclaratorName> {
+        match self {
+            Self::Name(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_operator_c_declarator(&self) -> bool {
+        matches!(self, Self::Operator(_))
+    }
+
+    #[inline]
+    pub fn operator_c_declarator(self) -> Option<crate::CDeclaratorOperator> {
+        match self {
+            Self::Operator(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_operator_c_declarator(self) -> crate::CDeclaratorOperator {
+        match self {
+            Self::Operator(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_operator_c_declarator_mut(&mut self) -> Option<&mut crate::CDeclaratorOperator> {
+        match self {
+            Self::Operator(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_operator_c_declarator(&self) -> Option<&crate::CDeclaratorOperator> {
+        match self {
+            Self::Operator(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_pointer_c_declarator(&self) -> bool {
+        matches!(self, Self::Pointer(_))
+    }
+
+    #[inline]
+    pub fn pointer_c_declarator(self) -> Option<crate::CDeclaratorPointer> {
+        match self {
+            Self::Pointer(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_pointer_c_declarator(self) -> crate::CDeclaratorPointer {
+        match self {
+            Self::Pointer(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_pointer_c_declarator_mut(&mut self) -> Option<&mut crate::CDeclaratorPointer> {
+        match self {
+            Self::Pointer(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_pointer_c_declarator(&self) -> Option<&crate::CDeclaratorPointer> {
+        match self {
+            Self::Pointer(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_qualified_c_declarator(&self) -> bool {
+        matches!(self, Self::Qualified(_))
+    }
+
+    #[inline]
+    pub fn qualified_c_declarator(self) -> Option<crate::CDeclaratorQualified> {
+        match self {
+            Self::Qualified(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_qualified_c_declarator(self) -> crate::CDeclaratorQualified {
+        match self {
+            Self::Qualified(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_qualified_c_declarator_mut(&mut self) -> Option<&mut crate::CDeclaratorQualified> {
+        match self {
+            Self::Qualified(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_qualified_c_declarator(&self) -> Option<&crate::CDeclaratorQualified> {
+        match self {
+            Self::Qualified(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_reference_c_declarator(&self) -> bool {
+        matches!(self, Self::Reference(_))
+    }
+
+    #[inline]
+    pub fn reference_c_declarator(self) -> Option<crate::CDeclaratorReference> {
+        match self {
+            Self::Reference(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_reference_c_declarator(self) -> crate::CDeclaratorReference {
+        match self {
+            Self::Reference(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_reference_c_declarator_mut(&mut self) -> Option<&mut crate::CDeclaratorReference> {
+        match self {
+            Self::Reference(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_reference_c_declarator(&self) -> Option<&crate::CDeclaratorReference> {
+        match self {
+            Self::Reference(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_array_c_declarator(&self) -> bool {
+        matches!(self, Self::Array(_))
+    }
+
+    #[inline]
+    pub fn array_c_declarator(self) -> Option<crate::CDeclaratorArray> {
+        match self {
+            Self::Array(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_array_c_declarator(self) -> crate::CDeclaratorArray {
+        match self {
+            Self::Array(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_array_c_declarator_mut(&mut self) -> Option<&mut crate::CDeclaratorArray> {
+        match self {
+            Self::Array(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_array_c_declarator(&self) -> Option<&crate::CDeclaratorArray> {
+        match self {
+            Self::Array(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_function_c_declarator(&self) -> bool {
+        matches!(self, Self::Function(_))
+    }
+
+    #[inline]
+    pub fn function_c_declarator(self) -> Option<crate::CDeclaratorFunction> {
+        match self {
+            Self::Function(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_function_c_declarator(self) -> crate::CDeclaratorFunction {
+        match self {
+            Self::Function(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_function_c_declarator_mut(&mut self) -> Option<&mut crate::CDeclaratorFunction> {
+        match self {
+            Self::Function(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_function_c_declarator(&self) -> Option<&crate::CDeclaratorFunction> {
+        match self {
+            Self::Function(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_grouped_c_declarator(&self) -> bool {
+        matches!(self, Self::Grouped(_))
+    }
+
+    #[inline]
+    pub fn grouped_c_declarator(self) -> Option<crate::CDeclaratorGrouped> {
+        match self {
+            Self::Grouped(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_grouped_c_declarator(self) -> crate::CDeclaratorGrouped {
+        match self {
+            Self::Grouped(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_grouped_c_declarator_mut(&mut self) -> Option<&mut crate::CDeclaratorGrouped> {
+        match self {
+            Self::Grouped(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_grouped_c_declarator(&self) -> Option<&crate::CDeclaratorGrouped> {
+        match self {
+            Self::Grouped(val) => Some(val),
+            _ => None,
+        }
+    }
+}
+
 impl ruff_text_size::Ranged for crate::ModModule {
     fn range(&self) -> ruff_text_size::TextRange {
         self.range
@@ -3453,6 +5443,120 @@ impl ruff_text_size::Ranged for crate::StmtImport {
 }
 
 impl ruff_text_size::Ranged for crate::StmtImportFrom {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCImport {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCImportFrom {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCDecl {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCFunctionDef {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCDefBlock {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCExtern {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCTypedef {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCStruct {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCEnum {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCFused {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCppClass {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCClassDef {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCProperty {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCInclude {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCompileTimeDef {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCompileTimeIf {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCForFrom {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCWithTemplate {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::StmtCOpaque {
     fn range(&self) -> ruff_text_size::TextRange {
         self.range
     }
@@ -3692,6 +5796,54 @@ impl ruff_text_size::Ranged for crate::ExprIpyEscapeCommand {
     }
 }
 
+impl ruff_text_size::Ranged for crate::ExprCCast {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::ExprCSizeof {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::ExprCAddressOf {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::ExprCNew {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::ExprCNull {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::ExprCGil {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::ExprCForFromBounds {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::ExprCCharLiteral {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
 impl ruff_text_size::Ranged for crate::InterpolatedElement {
     fn range(&self) -> ruff_text_size::TextRange {
         self.range
@@ -3752,6 +5904,96 @@ impl ruff_text_size::Ranged for crate::PatternMatchOr {
     }
 }
 
+impl ruff_text_size::Ranged for crate::CTypeName {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTypeQualified {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTypeGrouped {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTypeTuple {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTypeTemplated {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTypeMemoryView {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTypeNested {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CDeclaratorName {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CDeclaratorOperator {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CDeclaratorPointer {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CDeclaratorQualified {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CDeclaratorReference {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CDeclaratorArray {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CDeclaratorFunction {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CDeclaratorGrouped {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
 impl ruff_text_size::Ranged for crate::ExceptHandler {
     fn range(&self) -> ruff_text_size::TextRange {
         self.range
@@ -3759,6 +6001,54 @@ impl ruff_text_size::Ranged for crate::ExceptHandler {
 }
 
 impl ruff_text_size::Ranged for crate::InterpolatedStringFormatSpec {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTypeId {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTypeKeyword {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CParameter {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CParameterType {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CExceptionSpec {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CEnumItem {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CTemplateParam {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
+impl ruff_text_size::Ranged for crate::CClassOptions {
     fn range(&self) -> ruff_text_size::TextRange {
         self.range
     }
@@ -3993,6 +6283,120 @@ impl crate::HasNodeIndex for crate::StmtImport {
 }
 
 impl crate::HasNodeIndex for crate::StmtImportFrom {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCImport {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCImportFrom {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCDecl {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCFunctionDef {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCDefBlock {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCExtern {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCTypedef {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCStruct {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCEnum {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCFused {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCppClass {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCClassDef {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCProperty {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCInclude {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCompileTimeDef {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCompileTimeIf {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCForFrom {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCWithTemplate {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::StmtCOpaque {
     fn node_index(&self) -> &crate::AtomicNodeIndex {
         &self.node_index
     }
@@ -4238,6 +6642,54 @@ impl crate::HasNodeIndex for crate::ExprIpyEscapeCommand {
     }
 }
 
+impl crate::HasNodeIndex for crate::ExprCCast {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::ExprCSizeof {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::ExprCAddressOf {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::ExprCNew {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::ExprCNull {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::ExprCGil {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::ExprCForFromBounds {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::ExprCCharLiteral {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
 impl crate::HasNodeIndex for crate::InterpolatedElement {
     fn node_index(&self) -> &crate::AtomicNodeIndex {
         &self.node_index
@@ -4298,6 +6750,96 @@ impl crate::HasNodeIndex for crate::PatternMatchOr {
     }
 }
 
+impl crate::HasNodeIndex for crate::CTypeName {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTypeQualified {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTypeGrouped {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTypeTuple {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTypeTemplated {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTypeMemoryView {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTypeNested {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CDeclaratorName {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CDeclaratorOperator {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CDeclaratorPointer {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CDeclaratorQualified {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CDeclaratorReference {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CDeclaratorArray {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CDeclaratorFunction {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CDeclaratorGrouped {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
 impl crate::HasNodeIndex for crate::ExceptHandler {
     fn node_index(&self) -> &crate::AtomicNodeIndex {
         &self.node_index
@@ -4305,6 +6847,54 @@ impl crate::HasNodeIndex for crate::ExceptHandler {
 }
 
 impl crate::HasNodeIndex for crate::InterpolatedStringFormatSpec {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTypeId {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTypeKeyword {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CParameter {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CParameterType {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CExceptionSpec {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CEnumItem {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CTemplateParam {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
+impl crate::HasNodeIndex for crate::CClassOptions {
     fn node_index(&self) -> &crate::AtomicNodeIndex {
         &self.node_index
     }
@@ -4462,6 +7052,25 @@ impl Stmt {
             Stmt::Assert(node) => node.visit_source_order(visitor),
             Stmt::Import(node) => node.visit_source_order(visitor),
             Stmt::ImportFrom(node) => node.visit_source_order(visitor),
+            Stmt::CImport(node) => node.visit_source_order(visitor),
+            Stmt::CImportFrom(node) => node.visit_source_order(visitor),
+            Stmt::CDecl(node) => node.visit_source_order(visitor),
+            Stmt::CFunctionDef(node) => node.visit_source_order(visitor),
+            Stmt::CDefBlock(node) => node.visit_source_order(visitor),
+            Stmt::CExtern(node) => node.visit_source_order(visitor),
+            Stmt::CTypedef(node) => node.visit_source_order(visitor),
+            Stmt::CStruct(node) => node.visit_source_order(visitor),
+            Stmt::CEnum(node) => node.visit_source_order(visitor),
+            Stmt::CFused(node) => node.visit_source_order(visitor),
+            Stmt::CppClass(node) => node.visit_source_order(visitor),
+            Stmt::CClassDef(node) => node.visit_source_order(visitor),
+            Stmt::CProperty(node) => node.visit_source_order(visitor),
+            Stmt::CInclude(node) => node.visit_source_order(visitor),
+            Stmt::CompileTimeDef(node) => node.visit_source_order(visitor),
+            Stmt::CompileTimeIf(node) => node.visit_source_order(visitor),
+            Stmt::CForFrom(node) => node.visit_source_order(visitor),
+            Stmt::CWithTemplate(node) => node.visit_source_order(visitor),
+            Stmt::COpaque(node) => node.visit_source_order(visitor),
             Stmt::Global(node) => node.visit_source_order(visitor),
             Stmt::Nonlocal(node) => node.visit_source_order(visitor),
             Stmt::Expr(node) => node.visit_source_order(visitor),
@@ -4513,6 +7122,14 @@ impl Expr {
             Expr::Tuple(node) => node.visit_source_order(visitor),
             Expr::Slice(node) => node.visit_source_order(visitor),
             Expr::IpyEscapeCommand(node) => node.visit_source_order(visitor),
+            Expr::CCast(node) => node.visit_source_order(visitor),
+            Expr::CSizeof(node) => node.visit_source_order(visitor),
+            Expr::CAddressOf(node) => node.visit_source_order(visitor),
+            Expr::CNew(node) => node.visit_source_order(visitor),
+            Expr::CNull(node) => node.visit_source_order(visitor),
+            Expr::CGil(node) => node.visit_source_order(visitor),
+            Expr::CForFromBounds(node) => node.visit_source_order(visitor),
+            Expr::CCharLiteral(node) => node.visit_source_order(visitor),
         }
     }
 }
@@ -4545,6 +7162,43 @@ impl Pattern {
             Pattern::MatchStar(node) => node.visit_source_order(visitor),
             Pattern::MatchAs(node) => node.visit_source_order(visitor),
             Pattern::MatchOr(node) => node.visit_source_order(visitor),
+        }
+    }
+}
+
+impl CType {
+    #[allow(unused)]
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: crate::visitor::source_order::SourceOrderVisitor<'a> + ?Sized,
+    {
+        match self {
+            CType::Name(node) => node.visit_source_order(visitor),
+            CType::Qualified(node) => node.visit_source_order(visitor),
+            CType::Grouped(node) => node.visit_source_order(visitor),
+            CType::Tuple(node) => node.visit_source_order(visitor),
+            CType::Templated(node) => node.visit_source_order(visitor),
+            CType::MemoryView(node) => node.visit_source_order(visitor),
+            CType::Nested(node) => node.visit_source_order(visitor),
+        }
+    }
+}
+
+impl CDeclarator {
+    #[allow(unused)]
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: crate::visitor::source_order::SourceOrderVisitor<'a> + ?Sized,
+    {
+        match self {
+            CDeclarator::Name(node) => node.visit_source_order(visitor),
+            CDeclarator::Operator(node) => node.visit_source_order(visitor),
+            CDeclarator::Pointer(node) => node.visit_source_order(visitor),
+            CDeclarator::Qualified(node) => node.visit_source_order(visitor),
+            CDeclarator::Reference(node) => node.visit_source_order(visitor),
+            CDeclarator::Array(node) => node.visit_source_order(visitor),
+            CDeclarator::Function(node) => node.visit_source_order(visitor),
+            CDeclarator::Grouped(node) => node.visit_source_order(visitor),
         }
     }
 }
@@ -4636,6 +7290,44 @@ pub enum StmtRef<'a> {
     Import(&'a crate::StmtImport),
     #[is(name = "import_from_stmt")]
     ImportFrom(&'a crate::StmtImportFrom),
+    #[is(name = "c_import_stmt")]
+    CImport(&'a crate::StmtCImport),
+    #[is(name = "c_import_from_stmt")]
+    CImportFrom(&'a crate::StmtCImportFrom),
+    #[is(name = "c_decl_stmt")]
+    CDecl(&'a crate::StmtCDecl),
+    #[is(name = "c_function_def_stmt")]
+    CFunctionDef(&'a crate::StmtCFunctionDef),
+    #[is(name = "c_def_block_stmt")]
+    CDefBlock(&'a crate::StmtCDefBlock),
+    #[is(name = "c_extern_stmt")]
+    CExtern(&'a crate::StmtCExtern),
+    #[is(name = "c_typedef_stmt")]
+    CTypedef(&'a crate::StmtCTypedef),
+    #[is(name = "c_struct_stmt")]
+    CStruct(&'a crate::StmtCStruct),
+    #[is(name = "c_enum_stmt")]
+    CEnum(&'a crate::StmtCEnum),
+    #[is(name = "c_fused_stmt")]
+    CFused(&'a crate::StmtCFused),
+    #[is(name = "cpp_class_stmt")]
+    CppClass(&'a crate::StmtCppClass),
+    #[is(name = "c_class_def_stmt")]
+    CClassDef(&'a crate::StmtCClassDef),
+    #[is(name = "c_property_stmt")]
+    CProperty(&'a crate::StmtCProperty),
+    #[is(name = "c_include_stmt")]
+    CInclude(&'a crate::StmtCInclude),
+    #[is(name = "compile_time_def_stmt")]
+    CompileTimeDef(&'a crate::StmtCompileTimeDef),
+    #[is(name = "compile_time_if_stmt")]
+    CompileTimeIf(&'a crate::StmtCompileTimeIf),
+    #[is(name = "c_for_from_stmt")]
+    CForFrom(&'a crate::StmtCForFrom),
+    #[is(name = "c_with_template_stmt")]
+    CWithTemplate(&'a crate::StmtCWithTemplate),
+    #[is(name = "c_opaque_stmt")]
+    COpaque(&'a crate::StmtCOpaque),
     #[is(name = "global_stmt")]
     Global(&'a crate::StmtGlobal),
     #[is(name = "nonlocal_stmt")]
@@ -4673,6 +7365,25 @@ impl<'a> From<&'a Stmt> for StmtRef<'a> {
             Stmt::Assert(node) => StmtRef::Assert(node),
             Stmt::Import(node) => StmtRef::Import(node),
             Stmt::ImportFrom(node) => StmtRef::ImportFrom(node),
+            Stmt::CImport(node) => StmtRef::CImport(node),
+            Stmt::CImportFrom(node) => StmtRef::CImportFrom(node),
+            Stmt::CDecl(node) => StmtRef::CDecl(node),
+            Stmt::CFunctionDef(node) => StmtRef::CFunctionDef(node),
+            Stmt::CDefBlock(node) => StmtRef::CDefBlock(node),
+            Stmt::CExtern(node) => StmtRef::CExtern(node),
+            Stmt::CTypedef(node) => StmtRef::CTypedef(node),
+            Stmt::CStruct(node) => StmtRef::CStruct(node),
+            Stmt::CEnum(node) => StmtRef::CEnum(node),
+            Stmt::CFused(node) => StmtRef::CFused(node),
+            Stmt::CppClass(node) => StmtRef::CppClass(node),
+            Stmt::CClassDef(node) => StmtRef::CClassDef(node),
+            Stmt::CProperty(node) => StmtRef::CProperty(node),
+            Stmt::CInclude(node) => StmtRef::CInclude(node),
+            Stmt::CompileTimeDef(node) => StmtRef::CompileTimeDef(node),
+            Stmt::CompileTimeIf(node) => StmtRef::CompileTimeIf(node),
+            Stmt::CForFrom(node) => StmtRef::CForFrom(node),
+            Stmt::CWithTemplate(node) => StmtRef::CWithTemplate(node),
+            Stmt::COpaque(node) => StmtRef::COpaque(node),
             Stmt::Global(node) => StmtRef::Global(node),
             Stmt::Nonlocal(node) => StmtRef::Nonlocal(node),
             Stmt::Expr(node) => StmtRef::Expr(node),
@@ -4792,6 +7503,120 @@ impl<'a> From<&'a crate::StmtImportFrom> for StmtRef<'a> {
     }
 }
 
+impl<'a> From<&'a crate::StmtCImport> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCImport) -> Self {
+        Self::CImport(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCImportFrom> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCImportFrom) -> Self {
+        Self::CImportFrom(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCDecl> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCDecl) -> Self {
+        Self::CDecl(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCFunctionDef> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCFunctionDef) -> Self {
+        Self::CFunctionDef(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCDefBlock> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCDefBlock) -> Self {
+        Self::CDefBlock(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCExtern> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCExtern) -> Self {
+        Self::CExtern(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCTypedef> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCTypedef) -> Self {
+        Self::CTypedef(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCStruct> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCStruct) -> Self {
+        Self::CStruct(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCEnum> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCEnum) -> Self {
+        Self::CEnum(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCFused> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCFused) -> Self {
+        Self::CFused(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCppClass> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCppClass) -> Self {
+        Self::CppClass(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCClassDef> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCClassDef) -> Self {
+        Self::CClassDef(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCProperty> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCProperty) -> Self {
+        Self::CProperty(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCInclude> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCInclude) -> Self {
+        Self::CInclude(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCompileTimeDef> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCompileTimeDef) -> Self {
+        Self::CompileTimeDef(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCompileTimeIf> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCompileTimeIf) -> Self {
+        Self::CompileTimeIf(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCForFrom> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCForFrom) -> Self {
+        Self::CForFrom(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCWithTemplate> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCWithTemplate) -> Self {
+        Self::CWithTemplate(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCOpaque> for StmtRef<'a> {
+    fn from(node: &'a crate::StmtCOpaque) -> Self {
+        Self::COpaque(node)
+    }
+}
+
 impl<'a> From<&'a crate::StmtGlobal> for StmtRef<'a> {
     fn from(node: &'a crate::StmtGlobal) -> Self {
         Self::Global(node)
@@ -4855,6 +7680,25 @@ impl ruff_text_size::Ranged for StmtRef<'_> {
             Self::Assert(node) => node.range(),
             Self::Import(node) => node.range(),
             Self::ImportFrom(node) => node.range(),
+            Self::CImport(node) => node.range(),
+            Self::CImportFrom(node) => node.range(),
+            Self::CDecl(node) => node.range(),
+            Self::CFunctionDef(node) => node.range(),
+            Self::CDefBlock(node) => node.range(),
+            Self::CExtern(node) => node.range(),
+            Self::CTypedef(node) => node.range(),
+            Self::CStruct(node) => node.range(),
+            Self::CEnum(node) => node.range(),
+            Self::CFused(node) => node.range(),
+            Self::CppClass(node) => node.range(),
+            Self::CClassDef(node) => node.range(),
+            Self::CProperty(node) => node.range(),
+            Self::CInclude(node) => node.range(),
+            Self::CompileTimeDef(node) => node.range(),
+            Self::CompileTimeIf(node) => node.range(),
+            Self::CForFrom(node) => node.range(),
+            Self::CWithTemplate(node) => node.range(),
+            Self::COpaque(node) => node.range(),
             Self::Global(node) => node.range(),
             Self::Nonlocal(node) => node.range(),
             Self::Expr(node) => node.range(),
@@ -4887,6 +7731,25 @@ impl crate::HasNodeIndex for StmtRef<'_> {
             Self::Assert(node) => node.node_index(),
             Self::Import(node) => node.node_index(),
             Self::ImportFrom(node) => node.node_index(),
+            Self::CImport(node) => node.node_index(),
+            Self::CImportFrom(node) => node.node_index(),
+            Self::CDecl(node) => node.node_index(),
+            Self::CFunctionDef(node) => node.node_index(),
+            Self::CDefBlock(node) => node.node_index(),
+            Self::CExtern(node) => node.node_index(),
+            Self::CTypedef(node) => node.node_index(),
+            Self::CStruct(node) => node.node_index(),
+            Self::CEnum(node) => node.node_index(),
+            Self::CFused(node) => node.node_index(),
+            Self::CppClass(node) => node.node_index(),
+            Self::CClassDef(node) => node.node_index(),
+            Self::CProperty(node) => node.node_index(),
+            Self::CInclude(node) => node.node_index(),
+            Self::CompileTimeDef(node) => node.node_index(),
+            Self::CompileTimeIf(node) => node.node_index(),
+            Self::CForFrom(node) => node.node_index(),
+            Self::CWithTemplate(node) => node.node_index(),
+            Self::COpaque(node) => node.node_index(),
             Self::Global(node) => node.node_index(),
             Self::Nonlocal(node) => node.node_index(),
             Self::Expr(node) => node.node_index(),
@@ -4968,6 +7831,22 @@ pub enum ExprRef<'a> {
     Slice(&'a crate::ExprSlice),
     #[is(name = "ipy_escape_command_expr")]
     IpyEscapeCommand(&'a crate::ExprIpyEscapeCommand),
+    #[is(name = "c_cast_expr")]
+    CCast(&'a crate::ExprCCast),
+    #[is(name = "c_sizeof_expr")]
+    CSizeof(&'a crate::ExprCSizeof),
+    #[is(name = "c_address_of_expr")]
+    CAddressOf(&'a crate::ExprCAddressOf),
+    #[is(name = "c_new_expr")]
+    CNew(&'a crate::ExprCNew),
+    #[is(name = "c_null_expr")]
+    CNull(&'a crate::ExprCNull),
+    #[is(name = "c_gil_expr")]
+    CGil(&'a crate::ExprCGil),
+    #[is(name = "c_for_from_bounds_expr")]
+    CForFromBounds(&'a crate::ExprCForFromBounds),
+    #[is(name = "c_char_literal_expr")]
+    CCharLiteral(&'a crate::ExprCCharLiteral),
 }
 
 impl<'a> From<&'a Expr> for ExprRef<'a> {
@@ -5006,6 +7885,14 @@ impl<'a> From<&'a Expr> for ExprRef<'a> {
             Expr::Tuple(node) => ExprRef::Tuple(node),
             Expr::Slice(node) => ExprRef::Slice(node),
             Expr::IpyEscapeCommand(node) => ExprRef::IpyEscapeCommand(node),
+            Expr::CCast(node) => ExprRef::CCast(node),
+            Expr::CSizeof(node) => ExprRef::CSizeof(node),
+            Expr::CAddressOf(node) => ExprRef::CAddressOf(node),
+            Expr::CNew(node) => ExprRef::CNew(node),
+            Expr::CNull(node) => ExprRef::CNull(node),
+            Expr::CGil(node) => ExprRef::CGil(node),
+            Expr::CForFromBounds(node) => ExprRef::CForFromBounds(node),
+            Expr::CCharLiteral(node) => ExprRef::CCharLiteral(node),
         }
     }
 }
@@ -5208,6 +8095,54 @@ impl<'a> From<&'a crate::ExprIpyEscapeCommand> for ExprRef<'a> {
     }
 }
 
+impl<'a> From<&'a crate::ExprCCast> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCCast) -> Self {
+        Self::CCast(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCSizeof> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCSizeof) -> Self {
+        Self::CSizeof(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCAddressOf> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCAddressOf) -> Self {
+        Self::CAddressOf(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCNew> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCNew) -> Self {
+        Self::CNew(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCNull> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCNull) -> Self {
+        Self::CNull(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCGil> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCGil) -> Self {
+        Self::CGil(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCForFromBounds> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCForFromBounds) -> Self {
+        Self::CForFromBounds(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCCharLiteral> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCCharLiteral) -> Self {
+        Self::CCharLiteral(node)
+    }
+}
+
 impl ruff_text_size::Ranged for ExprRef<'_> {
     fn range(&self) -> ruff_text_size::TextRange {
         match self {
@@ -5244,6 +8179,14 @@ impl ruff_text_size::Ranged for ExprRef<'_> {
             Self::Tuple(node) => node.range(),
             Self::Slice(node) => node.range(),
             Self::IpyEscapeCommand(node) => node.range(),
+            Self::CCast(node) => node.range(),
+            Self::CSizeof(node) => node.range(),
+            Self::CAddressOf(node) => node.range(),
+            Self::CNew(node) => node.range(),
+            Self::CNull(node) => node.range(),
+            Self::CGil(node) => node.range(),
+            Self::CForFromBounds(node) => node.range(),
+            Self::CCharLiteral(node) => node.range(),
         }
     }
 }
@@ -5284,6 +8227,14 @@ impl crate::HasNodeIndex for ExprRef<'_> {
             Self::Tuple(node) => node.node_index(),
             Self::Slice(node) => node.node_index(),
             Self::IpyEscapeCommand(node) => node.node_index(),
+            Self::CCast(node) => node.node_index(),
+            Self::CSizeof(node) => node.node_index(),
+            Self::CAddressOf(node) => node.node_index(),
+            Self::CNew(node) => node.node_index(),
+            Self::CNull(node) => node.node_index(),
+            Self::CGil(node) => node.node_index(),
+            Self::CForFromBounds(node) => node.node_index(),
+            Self::CCharLiteral(node) => node.node_index(),
         }
     }
 }
@@ -5443,6 +8394,237 @@ impl crate::HasNodeIndex for PatternRef<'_> {
     }
 }
 
+/// A Cython C base type: the part of a C declaration shared by every name it introduces.
+///
+/// ```cython
+/// cdef unsigned long *a, b[4]
+/// ```
+///
+/// See [type system](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Copy, Debug, PartialEq, is_macro::Is)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub enum CTypeRef<'a> {
+    #[is(name = "name_c_type")]
+    Name(&'a crate::CTypeName),
+    #[is(name = "qualified_c_type")]
+    Qualified(&'a crate::CTypeQualified),
+    #[is(name = "grouped_c_type")]
+    Grouped(&'a crate::CTypeGrouped),
+    #[is(name = "tuple_c_type")]
+    Tuple(&'a crate::CTypeTuple),
+    #[is(name = "templated_c_type")]
+    Templated(&'a crate::CTypeTemplated),
+    #[is(name = "memory_view_c_type")]
+    MemoryView(&'a crate::CTypeMemoryView),
+    #[is(name = "nested_c_type")]
+    Nested(&'a crate::CTypeNested),
+}
+
+impl<'a> From<&'a CType> for CTypeRef<'a> {
+    fn from(node: &'a CType) -> Self {
+        match node {
+            CType::Name(node) => CTypeRef::Name(node),
+            CType::Qualified(node) => CTypeRef::Qualified(node),
+            CType::Grouped(node) => CTypeRef::Grouped(node),
+            CType::Tuple(node) => CTypeRef::Tuple(node),
+            CType::Templated(node) => CTypeRef::Templated(node),
+            CType::MemoryView(node) => CTypeRef::MemoryView(node),
+            CType::Nested(node) => CTypeRef::Nested(node),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CTypeName> for CTypeRef<'a> {
+    fn from(node: &'a crate::CTypeName) -> Self {
+        Self::Name(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeQualified> for CTypeRef<'a> {
+    fn from(node: &'a crate::CTypeQualified) -> Self {
+        Self::Qualified(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeGrouped> for CTypeRef<'a> {
+    fn from(node: &'a crate::CTypeGrouped) -> Self {
+        Self::Grouped(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeTuple> for CTypeRef<'a> {
+    fn from(node: &'a crate::CTypeTuple) -> Self {
+        Self::Tuple(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeTemplated> for CTypeRef<'a> {
+    fn from(node: &'a crate::CTypeTemplated) -> Self {
+        Self::Templated(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeMemoryView> for CTypeRef<'a> {
+    fn from(node: &'a crate::CTypeMemoryView) -> Self {
+        Self::MemoryView(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeNested> for CTypeRef<'a> {
+    fn from(node: &'a crate::CTypeNested) -> Self {
+        Self::Nested(node)
+    }
+}
+
+impl ruff_text_size::Ranged for CTypeRef<'_> {
+    fn range(&self) -> ruff_text_size::TextRange {
+        match self {
+            Self::Name(node) => node.range(),
+            Self::Qualified(node) => node.range(),
+            Self::Grouped(node) => node.range(),
+            Self::Tuple(node) => node.range(),
+            Self::Templated(node) => node.range(),
+            Self::MemoryView(node) => node.range(),
+            Self::Nested(node) => node.range(),
+        }
+    }
+}
+
+impl crate::HasNodeIndex for CTypeRef<'_> {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        match self {
+            Self::Name(node) => node.node_index(),
+            Self::Qualified(node) => node.node_index(),
+            Self::Grouped(node) => node.node_index(),
+            Self::Tuple(node) => node.node_index(),
+            Self::Templated(node) => node.node_index(),
+            Self::MemoryView(node) => node.node_index(),
+            Self::Nested(node) => node.node_index(),
+        }
+    }
+}
+
+/// The per-name part of a Cython C declaration that wraps a base type.
+///
+/// ```cython
+/// int (*f)(char)
+/// ```
+///
+/// See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Copy, Debug, PartialEq, is_macro::Is)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub enum CDeclaratorRef<'a> {
+    #[is(name = "name_c_declarator")]
+    Name(&'a crate::CDeclaratorName),
+    #[is(name = "operator_c_declarator")]
+    Operator(&'a crate::CDeclaratorOperator),
+    #[is(name = "pointer_c_declarator")]
+    Pointer(&'a crate::CDeclaratorPointer),
+    #[is(name = "qualified_c_declarator")]
+    Qualified(&'a crate::CDeclaratorQualified),
+    #[is(name = "reference_c_declarator")]
+    Reference(&'a crate::CDeclaratorReference),
+    #[is(name = "array_c_declarator")]
+    Array(&'a crate::CDeclaratorArray),
+    #[is(name = "function_c_declarator")]
+    Function(&'a crate::CDeclaratorFunction),
+    #[is(name = "grouped_c_declarator")]
+    Grouped(&'a crate::CDeclaratorGrouped),
+}
+
+impl<'a> From<&'a CDeclarator> for CDeclaratorRef<'a> {
+    fn from(node: &'a CDeclarator) -> Self {
+        match node {
+            CDeclarator::Name(node) => CDeclaratorRef::Name(node),
+            CDeclarator::Operator(node) => CDeclaratorRef::Operator(node),
+            CDeclarator::Pointer(node) => CDeclaratorRef::Pointer(node),
+            CDeclarator::Qualified(node) => CDeclaratorRef::Qualified(node),
+            CDeclarator::Reference(node) => CDeclaratorRef::Reference(node),
+            CDeclarator::Array(node) => CDeclaratorRef::Array(node),
+            CDeclarator::Function(node) => CDeclaratorRef::Function(node),
+            CDeclarator::Grouped(node) => CDeclaratorRef::Grouped(node),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorName> for CDeclaratorRef<'a> {
+    fn from(node: &'a crate::CDeclaratorName) -> Self {
+        Self::Name(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorOperator> for CDeclaratorRef<'a> {
+    fn from(node: &'a crate::CDeclaratorOperator) -> Self {
+        Self::Operator(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorPointer> for CDeclaratorRef<'a> {
+    fn from(node: &'a crate::CDeclaratorPointer) -> Self {
+        Self::Pointer(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorQualified> for CDeclaratorRef<'a> {
+    fn from(node: &'a crate::CDeclaratorQualified) -> Self {
+        Self::Qualified(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorReference> for CDeclaratorRef<'a> {
+    fn from(node: &'a crate::CDeclaratorReference) -> Self {
+        Self::Reference(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorArray> for CDeclaratorRef<'a> {
+    fn from(node: &'a crate::CDeclaratorArray) -> Self {
+        Self::Array(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorFunction> for CDeclaratorRef<'a> {
+    fn from(node: &'a crate::CDeclaratorFunction) -> Self {
+        Self::Function(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorGrouped> for CDeclaratorRef<'a> {
+    fn from(node: &'a crate::CDeclaratorGrouped) -> Self {
+        Self::Grouped(node)
+    }
+}
+
+impl ruff_text_size::Ranged for CDeclaratorRef<'_> {
+    fn range(&self) -> ruff_text_size::TextRange {
+        match self {
+            Self::Name(node) => node.range(),
+            Self::Operator(node) => node.range(),
+            Self::Pointer(node) => node.range(),
+            Self::Qualified(node) => node.range(),
+            Self::Reference(node) => node.range(),
+            Self::Array(node) => node.range(),
+            Self::Function(node) => node.range(),
+            Self::Grouped(node) => node.range(),
+        }
+    }
+}
+
+impl crate::HasNodeIndex for CDeclaratorRef<'_> {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        match self {
+            Self::Name(node) => node.node_index(),
+            Self::Operator(node) => node.node_index(),
+            Self::Pointer(node) => node.node_index(),
+            Self::Qualified(node) => node.node_index(),
+            Self::Reference(node) => node.node_index(),
+            Self::Array(node) => node.node_index(),
+            Self::Function(node) => node.node_index(),
+            Self::Grouped(node) => node.node_index(),
+        }
+    }
+}
+
 /// A flattened enumeration of all AST nodes.
 #[derive(Copy, Clone, Debug, is_macro::Is, PartialEq)]
 #[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
@@ -5467,6 +8649,25 @@ pub enum AnyNodeRef<'a> {
     StmtAssert(&'a crate::StmtAssert),
     StmtImport(&'a crate::StmtImport),
     StmtImportFrom(&'a crate::StmtImportFrom),
+    StmtCImport(&'a crate::StmtCImport),
+    StmtCImportFrom(&'a crate::StmtCImportFrom),
+    StmtCDecl(&'a crate::StmtCDecl),
+    StmtCFunctionDef(&'a crate::StmtCFunctionDef),
+    StmtCDefBlock(&'a crate::StmtCDefBlock),
+    StmtCExtern(&'a crate::StmtCExtern),
+    StmtCTypedef(&'a crate::StmtCTypedef),
+    StmtCStruct(&'a crate::StmtCStruct),
+    StmtCEnum(&'a crate::StmtCEnum),
+    StmtCFused(&'a crate::StmtCFused),
+    StmtCppClass(&'a crate::StmtCppClass),
+    StmtCClassDef(&'a crate::StmtCClassDef),
+    StmtCProperty(&'a crate::StmtCProperty),
+    StmtCInclude(&'a crate::StmtCInclude),
+    StmtCompileTimeDef(&'a crate::StmtCompileTimeDef),
+    StmtCompileTimeIf(&'a crate::StmtCompileTimeIf),
+    StmtCForFrom(&'a crate::StmtCForFrom),
+    StmtCWithTemplate(&'a crate::StmtCWithTemplate),
+    StmtCOpaque(&'a crate::StmtCOpaque),
     StmtGlobal(&'a crate::StmtGlobal),
     StmtNonlocal(&'a crate::StmtNonlocal),
     StmtExpr(&'a crate::StmtExpr),
@@ -5507,6 +8708,14 @@ pub enum AnyNodeRef<'a> {
     ExprTuple(&'a crate::ExprTuple),
     ExprSlice(&'a crate::ExprSlice),
     ExprIpyEscapeCommand(&'a crate::ExprIpyEscapeCommand),
+    ExprCCast(&'a crate::ExprCCast),
+    ExprCSizeof(&'a crate::ExprCSizeof),
+    ExprCAddressOf(&'a crate::ExprCAddressOf),
+    ExprCNew(&'a crate::ExprCNew),
+    ExprCNull(&'a crate::ExprCNull),
+    ExprCGil(&'a crate::ExprCGil),
+    ExprCForFromBounds(&'a crate::ExprCForFromBounds),
+    ExprCCharLiteral(&'a crate::ExprCCharLiteral),
     InterpolatedElement(&'a crate::InterpolatedElement),
     InterpolatedStringLiteralElement(&'a crate::InterpolatedStringLiteralElement),
     PatternMatchValue(&'a crate::PatternMatchValue),
@@ -5517,8 +8726,31 @@ pub enum AnyNodeRef<'a> {
     PatternMatchStar(&'a crate::PatternMatchStar),
     PatternMatchAs(&'a crate::PatternMatchAs),
     PatternMatchOr(&'a crate::PatternMatchOr),
+    CTypeName(&'a crate::CTypeName),
+    CTypeQualified(&'a crate::CTypeQualified),
+    CTypeGrouped(&'a crate::CTypeGrouped),
+    CTypeTuple(&'a crate::CTypeTuple),
+    CTypeTemplated(&'a crate::CTypeTemplated),
+    CTypeMemoryView(&'a crate::CTypeMemoryView),
+    CTypeNested(&'a crate::CTypeNested),
+    CDeclaratorName(&'a crate::CDeclaratorName),
+    CDeclaratorOperator(&'a crate::CDeclaratorOperator),
+    CDeclaratorPointer(&'a crate::CDeclaratorPointer),
+    CDeclaratorQualified(&'a crate::CDeclaratorQualified),
+    CDeclaratorReference(&'a crate::CDeclaratorReference),
+    CDeclaratorArray(&'a crate::CDeclaratorArray),
+    CDeclaratorFunction(&'a crate::CDeclaratorFunction),
+    CDeclaratorGrouped(&'a crate::CDeclaratorGrouped),
     ExceptHandler(&'a crate::ExceptHandler),
     InterpolatedStringFormatSpec(&'a crate::InterpolatedStringFormatSpec),
+    CTypeId(&'a crate::CTypeId),
+    CTypeKeyword(&'a crate::CTypeKeyword),
+    CParameter(&'a crate::CParameter),
+    CParameterType(&'a crate::CParameterType),
+    CExceptionSpec(&'a crate::CExceptionSpec),
+    CEnumItem(&'a crate::CEnumItem),
+    CTemplateParam(&'a crate::CTemplateParam),
+    CClassOptions(&'a crate::CClassOptions),
     PatternArguments(&'a crate::PatternArguments),
     PatternKeyword(&'a crate::PatternKeyword),
     Comprehension(&'a crate::Comprehension),
@@ -5590,6 +8822,25 @@ impl<'a> From<&'a Stmt> for AnyNodeRef<'a> {
             Stmt::Assert(node) => AnyNodeRef::StmtAssert(node),
             Stmt::Import(node) => AnyNodeRef::StmtImport(node),
             Stmt::ImportFrom(node) => AnyNodeRef::StmtImportFrom(node),
+            Stmt::CImport(node) => AnyNodeRef::StmtCImport(node),
+            Stmt::CImportFrom(node) => AnyNodeRef::StmtCImportFrom(node),
+            Stmt::CDecl(node) => AnyNodeRef::StmtCDecl(node),
+            Stmt::CFunctionDef(node) => AnyNodeRef::StmtCFunctionDef(node),
+            Stmt::CDefBlock(node) => AnyNodeRef::StmtCDefBlock(node),
+            Stmt::CExtern(node) => AnyNodeRef::StmtCExtern(node),
+            Stmt::CTypedef(node) => AnyNodeRef::StmtCTypedef(node),
+            Stmt::CStruct(node) => AnyNodeRef::StmtCStruct(node),
+            Stmt::CEnum(node) => AnyNodeRef::StmtCEnum(node),
+            Stmt::CFused(node) => AnyNodeRef::StmtCFused(node),
+            Stmt::CppClass(node) => AnyNodeRef::StmtCppClass(node),
+            Stmt::CClassDef(node) => AnyNodeRef::StmtCClassDef(node),
+            Stmt::CProperty(node) => AnyNodeRef::StmtCProperty(node),
+            Stmt::CInclude(node) => AnyNodeRef::StmtCInclude(node),
+            Stmt::CompileTimeDef(node) => AnyNodeRef::StmtCompileTimeDef(node),
+            Stmt::CompileTimeIf(node) => AnyNodeRef::StmtCompileTimeIf(node),
+            Stmt::CForFrom(node) => AnyNodeRef::StmtCForFrom(node),
+            Stmt::CWithTemplate(node) => AnyNodeRef::StmtCWithTemplate(node),
+            Stmt::COpaque(node) => AnyNodeRef::StmtCOpaque(node),
             Stmt::Global(node) => AnyNodeRef::StmtGlobal(node),
             Stmt::Nonlocal(node) => AnyNodeRef::StmtNonlocal(node),
             Stmt::Expr(node) => AnyNodeRef::StmtExpr(node),
@@ -5622,6 +8873,25 @@ impl<'a> From<StmtRef<'a>> for AnyNodeRef<'a> {
             StmtRef::Assert(node) => AnyNodeRef::StmtAssert(node),
             StmtRef::Import(node) => AnyNodeRef::StmtImport(node),
             StmtRef::ImportFrom(node) => AnyNodeRef::StmtImportFrom(node),
+            StmtRef::CImport(node) => AnyNodeRef::StmtCImport(node),
+            StmtRef::CImportFrom(node) => AnyNodeRef::StmtCImportFrom(node),
+            StmtRef::CDecl(node) => AnyNodeRef::StmtCDecl(node),
+            StmtRef::CFunctionDef(node) => AnyNodeRef::StmtCFunctionDef(node),
+            StmtRef::CDefBlock(node) => AnyNodeRef::StmtCDefBlock(node),
+            StmtRef::CExtern(node) => AnyNodeRef::StmtCExtern(node),
+            StmtRef::CTypedef(node) => AnyNodeRef::StmtCTypedef(node),
+            StmtRef::CStruct(node) => AnyNodeRef::StmtCStruct(node),
+            StmtRef::CEnum(node) => AnyNodeRef::StmtCEnum(node),
+            StmtRef::CFused(node) => AnyNodeRef::StmtCFused(node),
+            StmtRef::CppClass(node) => AnyNodeRef::StmtCppClass(node),
+            StmtRef::CClassDef(node) => AnyNodeRef::StmtCClassDef(node),
+            StmtRef::CProperty(node) => AnyNodeRef::StmtCProperty(node),
+            StmtRef::CInclude(node) => AnyNodeRef::StmtCInclude(node),
+            StmtRef::CompileTimeDef(node) => AnyNodeRef::StmtCompileTimeDef(node),
+            StmtRef::CompileTimeIf(node) => AnyNodeRef::StmtCompileTimeIf(node),
+            StmtRef::CForFrom(node) => AnyNodeRef::StmtCForFrom(node),
+            StmtRef::CWithTemplate(node) => AnyNodeRef::StmtCWithTemplate(node),
+            StmtRef::COpaque(node) => AnyNodeRef::StmtCOpaque(node),
             StmtRef::Global(node) => AnyNodeRef::StmtGlobal(node),
             StmtRef::Nonlocal(node) => AnyNodeRef::StmtNonlocal(node),
             StmtRef::Expr(node) => AnyNodeRef::StmtExpr(node),
@@ -5654,6 +8924,25 @@ impl<'a> AnyNodeRef<'a> {
             Self::StmtAssert(node) => Some(StmtRef::Assert(node)),
             Self::StmtImport(node) => Some(StmtRef::Import(node)),
             Self::StmtImportFrom(node) => Some(StmtRef::ImportFrom(node)),
+            Self::StmtCImport(node) => Some(StmtRef::CImport(node)),
+            Self::StmtCImportFrom(node) => Some(StmtRef::CImportFrom(node)),
+            Self::StmtCDecl(node) => Some(StmtRef::CDecl(node)),
+            Self::StmtCFunctionDef(node) => Some(StmtRef::CFunctionDef(node)),
+            Self::StmtCDefBlock(node) => Some(StmtRef::CDefBlock(node)),
+            Self::StmtCExtern(node) => Some(StmtRef::CExtern(node)),
+            Self::StmtCTypedef(node) => Some(StmtRef::CTypedef(node)),
+            Self::StmtCStruct(node) => Some(StmtRef::CStruct(node)),
+            Self::StmtCEnum(node) => Some(StmtRef::CEnum(node)),
+            Self::StmtCFused(node) => Some(StmtRef::CFused(node)),
+            Self::StmtCppClass(node) => Some(StmtRef::CppClass(node)),
+            Self::StmtCClassDef(node) => Some(StmtRef::CClassDef(node)),
+            Self::StmtCProperty(node) => Some(StmtRef::CProperty(node)),
+            Self::StmtCInclude(node) => Some(StmtRef::CInclude(node)),
+            Self::StmtCompileTimeDef(node) => Some(StmtRef::CompileTimeDef(node)),
+            Self::StmtCompileTimeIf(node) => Some(StmtRef::CompileTimeIf(node)),
+            Self::StmtCForFrom(node) => Some(StmtRef::CForFrom(node)),
+            Self::StmtCWithTemplate(node) => Some(StmtRef::CWithTemplate(node)),
+            Self::StmtCOpaque(node) => Some(StmtRef::COpaque(node)),
             Self::StmtGlobal(node) => Some(StmtRef::Global(node)),
             Self::StmtNonlocal(node) => Some(StmtRef::Nonlocal(node)),
             Self::StmtExpr(node) => Some(StmtRef::Expr(node)),
@@ -5703,6 +8992,14 @@ impl<'a> From<&'a Expr> for AnyNodeRef<'a> {
             Expr::Tuple(node) => AnyNodeRef::ExprTuple(node),
             Expr::Slice(node) => AnyNodeRef::ExprSlice(node),
             Expr::IpyEscapeCommand(node) => AnyNodeRef::ExprIpyEscapeCommand(node),
+            Expr::CCast(node) => AnyNodeRef::ExprCCast(node),
+            Expr::CSizeof(node) => AnyNodeRef::ExprCSizeof(node),
+            Expr::CAddressOf(node) => AnyNodeRef::ExprCAddressOf(node),
+            Expr::CNew(node) => AnyNodeRef::ExprCNew(node),
+            Expr::CNull(node) => AnyNodeRef::ExprCNull(node),
+            Expr::CGil(node) => AnyNodeRef::ExprCGil(node),
+            Expr::CForFromBounds(node) => AnyNodeRef::ExprCForFromBounds(node),
+            Expr::CCharLiteral(node) => AnyNodeRef::ExprCCharLiteral(node),
         }
     }
 }
@@ -5743,6 +9040,14 @@ impl<'a> From<ExprRef<'a>> for AnyNodeRef<'a> {
             ExprRef::Tuple(node) => AnyNodeRef::ExprTuple(node),
             ExprRef::Slice(node) => AnyNodeRef::ExprSlice(node),
             ExprRef::IpyEscapeCommand(node) => AnyNodeRef::ExprIpyEscapeCommand(node),
+            ExprRef::CCast(node) => AnyNodeRef::ExprCCast(node),
+            ExprRef::CSizeof(node) => AnyNodeRef::ExprCSizeof(node),
+            ExprRef::CAddressOf(node) => AnyNodeRef::ExprCAddressOf(node),
+            ExprRef::CNew(node) => AnyNodeRef::ExprCNew(node),
+            ExprRef::CNull(node) => AnyNodeRef::ExprCNull(node),
+            ExprRef::CGil(node) => AnyNodeRef::ExprCGil(node),
+            ExprRef::CForFromBounds(node) => AnyNodeRef::ExprCForFromBounds(node),
+            ExprRef::CCharLiteral(node) => AnyNodeRef::ExprCCharLiteral(node),
         }
     }
 }
@@ -5783,6 +9088,14 @@ impl<'a> AnyNodeRef<'a> {
             Self::ExprTuple(node) => Some(ExprRef::Tuple(node)),
             Self::ExprSlice(node) => Some(ExprRef::Slice(node)),
             Self::ExprIpyEscapeCommand(node) => Some(ExprRef::IpyEscapeCommand(node)),
+            Self::ExprCCast(node) => Some(ExprRef::CCast(node)),
+            Self::ExprCSizeof(node) => Some(ExprRef::CSizeof(node)),
+            Self::ExprCAddressOf(node) => Some(ExprRef::CAddressOf(node)),
+            Self::ExprCNew(node) => Some(ExprRef::CNew(node)),
+            Self::ExprCNull(node) => Some(ExprRef::CNull(node)),
+            Self::ExprCGil(node) => Some(ExprRef::CGil(node)),
+            Self::ExprCForFromBounds(node) => Some(ExprRef::CForFromBounds(node)),
+            Self::ExprCCharLiteral(node) => Some(ExprRef::CCharLiteral(node)),
 
             _ => None,
         }
@@ -5869,6 +9182,97 @@ impl<'a> AnyNodeRef<'a> {
             Self::PatternMatchStar(node) => Some(PatternRef::MatchStar(node)),
             Self::PatternMatchAs(node) => Some(PatternRef::MatchAs(node)),
             Self::PatternMatchOr(node) => Some(PatternRef::MatchOr(node)),
+
+            _ => None,
+        }
+    }
+}
+
+impl<'a> From<&'a CType> for AnyNodeRef<'a> {
+    fn from(node: &'a CType) -> AnyNodeRef<'a> {
+        match node {
+            CType::Name(node) => AnyNodeRef::CTypeName(node),
+            CType::Qualified(node) => AnyNodeRef::CTypeQualified(node),
+            CType::Grouped(node) => AnyNodeRef::CTypeGrouped(node),
+            CType::Tuple(node) => AnyNodeRef::CTypeTuple(node),
+            CType::Templated(node) => AnyNodeRef::CTypeTemplated(node),
+            CType::MemoryView(node) => AnyNodeRef::CTypeMemoryView(node),
+            CType::Nested(node) => AnyNodeRef::CTypeNested(node),
+        }
+    }
+}
+
+impl<'a> From<CTypeRef<'a>> for AnyNodeRef<'a> {
+    fn from(node: CTypeRef<'a>) -> AnyNodeRef<'a> {
+        match node {
+            CTypeRef::Name(node) => AnyNodeRef::CTypeName(node),
+            CTypeRef::Qualified(node) => AnyNodeRef::CTypeQualified(node),
+            CTypeRef::Grouped(node) => AnyNodeRef::CTypeGrouped(node),
+            CTypeRef::Tuple(node) => AnyNodeRef::CTypeTuple(node),
+            CTypeRef::Templated(node) => AnyNodeRef::CTypeTemplated(node),
+            CTypeRef::MemoryView(node) => AnyNodeRef::CTypeMemoryView(node),
+            CTypeRef::Nested(node) => AnyNodeRef::CTypeNested(node),
+        }
+    }
+}
+
+impl<'a> AnyNodeRef<'a> {
+    pub fn as_c_type_ref(self) -> Option<CTypeRef<'a>> {
+        match self {
+            Self::CTypeName(node) => Some(CTypeRef::Name(node)),
+            Self::CTypeQualified(node) => Some(CTypeRef::Qualified(node)),
+            Self::CTypeGrouped(node) => Some(CTypeRef::Grouped(node)),
+            Self::CTypeTuple(node) => Some(CTypeRef::Tuple(node)),
+            Self::CTypeTemplated(node) => Some(CTypeRef::Templated(node)),
+            Self::CTypeMemoryView(node) => Some(CTypeRef::MemoryView(node)),
+            Self::CTypeNested(node) => Some(CTypeRef::Nested(node)),
+
+            _ => None,
+        }
+    }
+}
+
+impl<'a> From<&'a CDeclarator> for AnyNodeRef<'a> {
+    fn from(node: &'a CDeclarator) -> AnyNodeRef<'a> {
+        match node {
+            CDeclarator::Name(node) => AnyNodeRef::CDeclaratorName(node),
+            CDeclarator::Operator(node) => AnyNodeRef::CDeclaratorOperator(node),
+            CDeclarator::Pointer(node) => AnyNodeRef::CDeclaratorPointer(node),
+            CDeclarator::Qualified(node) => AnyNodeRef::CDeclaratorQualified(node),
+            CDeclarator::Reference(node) => AnyNodeRef::CDeclaratorReference(node),
+            CDeclarator::Array(node) => AnyNodeRef::CDeclaratorArray(node),
+            CDeclarator::Function(node) => AnyNodeRef::CDeclaratorFunction(node),
+            CDeclarator::Grouped(node) => AnyNodeRef::CDeclaratorGrouped(node),
+        }
+    }
+}
+
+impl<'a> From<CDeclaratorRef<'a>> for AnyNodeRef<'a> {
+    fn from(node: CDeclaratorRef<'a>) -> AnyNodeRef<'a> {
+        match node {
+            CDeclaratorRef::Name(node) => AnyNodeRef::CDeclaratorName(node),
+            CDeclaratorRef::Operator(node) => AnyNodeRef::CDeclaratorOperator(node),
+            CDeclaratorRef::Pointer(node) => AnyNodeRef::CDeclaratorPointer(node),
+            CDeclaratorRef::Qualified(node) => AnyNodeRef::CDeclaratorQualified(node),
+            CDeclaratorRef::Reference(node) => AnyNodeRef::CDeclaratorReference(node),
+            CDeclaratorRef::Array(node) => AnyNodeRef::CDeclaratorArray(node),
+            CDeclaratorRef::Function(node) => AnyNodeRef::CDeclaratorFunction(node),
+            CDeclaratorRef::Grouped(node) => AnyNodeRef::CDeclaratorGrouped(node),
+        }
+    }
+}
+
+impl<'a> AnyNodeRef<'a> {
+    pub fn as_c_declarator_ref(self) -> Option<CDeclaratorRef<'a>> {
+        match self {
+            Self::CDeclaratorName(node) => Some(CDeclaratorRef::Name(node)),
+            Self::CDeclaratorOperator(node) => Some(CDeclaratorRef::Operator(node)),
+            Self::CDeclaratorPointer(node) => Some(CDeclaratorRef::Pointer(node)),
+            Self::CDeclaratorQualified(node) => Some(CDeclaratorRef::Qualified(node)),
+            Self::CDeclaratorReference(node) => Some(CDeclaratorRef::Reference(node)),
+            Self::CDeclaratorArray(node) => Some(CDeclaratorRef::Array(node)),
+            Self::CDeclaratorFunction(node) => Some(CDeclaratorRef::Function(node)),
+            Self::CDeclaratorGrouped(node) => Some(CDeclaratorRef::Grouped(node)),
 
             _ => None,
         }
@@ -5992,6 +9396,120 @@ impl<'a> From<&'a crate::StmtImport> for AnyNodeRef<'a> {
 impl<'a> From<&'a crate::StmtImportFrom> for AnyNodeRef<'a> {
     fn from(node: &'a crate::StmtImportFrom) -> AnyNodeRef<'a> {
         AnyNodeRef::StmtImportFrom(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCImport> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCImport) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCImport(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCImportFrom> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCImportFrom) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCImportFrom(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCDecl> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCDecl) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCDecl(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCFunctionDef> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCFunctionDef) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCFunctionDef(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCDefBlock> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCDefBlock) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCDefBlock(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCExtern> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCExtern) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCExtern(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCTypedef> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCTypedef) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCTypedef(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCStruct> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCStruct) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCStruct(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCEnum> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCEnum) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCEnum(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCFused> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCFused) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCFused(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCppClass> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCppClass) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCppClass(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCClassDef> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCClassDef) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCClassDef(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCProperty> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCProperty) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCProperty(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCInclude> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCInclude) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCInclude(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCompileTimeDef> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCompileTimeDef) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCompileTimeDef(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCompileTimeIf> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCompileTimeIf) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCompileTimeIf(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCForFrom> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCForFrom) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCForFrom(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCWithTemplate> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCWithTemplate) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCWithTemplate(node)
+    }
+}
+
+impl<'a> From<&'a crate::StmtCOpaque> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::StmtCOpaque) -> AnyNodeRef<'a> {
+        AnyNodeRef::StmtCOpaque(node)
     }
 }
 
@@ -6235,6 +9753,54 @@ impl<'a> From<&'a crate::ExprIpyEscapeCommand> for AnyNodeRef<'a> {
     }
 }
 
+impl<'a> From<&'a crate::ExprCCast> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCCast) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCCast(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCSizeof> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCSizeof) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCSizeof(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCAddressOf> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCAddressOf) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCAddressOf(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCNew> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCNew) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCNew(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCNull> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCNull) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCNull(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCGil> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCGil) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCGil(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCForFromBounds> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCForFromBounds) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCForFromBounds(node)
+    }
+}
+
+impl<'a> From<&'a crate::ExprCCharLiteral> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCCharLiteral) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCCharLiteral(node)
+    }
+}
+
 impl<'a> From<&'a crate::InterpolatedElement> for AnyNodeRef<'a> {
     fn from(node: &'a crate::InterpolatedElement) -> AnyNodeRef<'a> {
         AnyNodeRef::InterpolatedElement(node)
@@ -6295,6 +9861,96 @@ impl<'a> From<&'a crate::PatternMatchOr> for AnyNodeRef<'a> {
     }
 }
 
+impl<'a> From<&'a crate::CTypeName> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeName) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeName(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeQualified> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeQualified) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeQualified(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeGrouped> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeGrouped) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeGrouped(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeTuple> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeTuple) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeTuple(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeTemplated> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeTemplated) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeTemplated(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeMemoryView> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeMemoryView) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeMemoryView(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeNested> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeNested) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeNested(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorName> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CDeclaratorName) -> AnyNodeRef<'a> {
+        AnyNodeRef::CDeclaratorName(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorOperator> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CDeclaratorOperator) -> AnyNodeRef<'a> {
+        AnyNodeRef::CDeclaratorOperator(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorPointer> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CDeclaratorPointer) -> AnyNodeRef<'a> {
+        AnyNodeRef::CDeclaratorPointer(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorQualified> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CDeclaratorQualified) -> AnyNodeRef<'a> {
+        AnyNodeRef::CDeclaratorQualified(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorReference> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CDeclaratorReference) -> AnyNodeRef<'a> {
+        AnyNodeRef::CDeclaratorReference(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorArray> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CDeclaratorArray) -> AnyNodeRef<'a> {
+        AnyNodeRef::CDeclaratorArray(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorFunction> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CDeclaratorFunction) -> AnyNodeRef<'a> {
+        AnyNodeRef::CDeclaratorFunction(node)
+    }
+}
+
+impl<'a> From<&'a crate::CDeclaratorGrouped> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CDeclaratorGrouped) -> AnyNodeRef<'a> {
+        AnyNodeRef::CDeclaratorGrouped(node)
+    }
+}
+
 impl<'a> From<&'a crate::ExceptHandler> for AnyNodeRef<'a> {
     fn from(node: &'a crate::ExceptHandler) -> AnyNodeRef<'a> {
         AnyNodeRef::ExceptHandler(node)
@@ -6304,6 +9960,54 @@ impl<'a> From<&'a crate::ExceptHandler> for AnyNodeRef<'a> {
 impl<'a> From<&'a crate::InterpolatedStringFormatSpec> for AnyNodeRef<'a> {
     fn from(node: &'a crate::InterpolatedStringFormatSpec) -> AnyNodeRef<'a> {
         AnyNodeRef::InterpolatedStringFormatSpec(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeId> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeId) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeId(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTypeKeyword> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTypeKeyword) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTypeKeyword(node)
+    }
+}
+
+impl<'a> From<&'a crate::CParameter> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CParameter) -> AnyNodeRef<'a> {
+        AnyNodeRef::CParameter(node)
+    }
+}
+
+impl<'a> From<&'a crate::CParameterType> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CParameterType) -> AnyNodeRef<'a> {
+        AnyNodeRef::CParameterType(node)
+    }
+}
+
+impl<'a> From<&'a crate::CExceptionSpec> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CExceptionSpec) -> AnyNodeRef<'a> {
+        AnyNodeRef::CExceptionSpec(node)
+    }
+}
+
+impl<'a> From<&'a crate::CEnumItem> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CEnumItem) -> AnyNodeRef<'a> {
+        AnyNodeRef::CEnumItem(node)
+    }
+}
+
+impl<'a> From<&'a crate::CTemplateParam> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CTemplateParam) -> AnyNodeRef<'a> {
+        AnyNodeRef::CTemplateParam(node)
+    }
+}
+
+impl<'a> From<&'a crate::CClassOptions> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::CClassOptions) -> AnyNodeRef<'a> {
+        AnyNodeRef::CClassOptions(node)
     }
 }
 
@@ -6444,6 +10148,25 @@ impl ruff_text_size::Ranged for AnyNodeRef<'_> {
             AnyNodeRef::StmtAssert(node) => node.range(),
             AnyNodeRef::StmtImport(node) => node.range(),
             AnyNodeRef::StmtImportFrom(node) => node.range(),
+            AnyNodeRef::StmtCImport(node) => node.range(),
+            AnyNodeRef::StmtCImportFrom(node) => node.range(),
+            AnyNodeRef::StmtCDecl(node) => node.range(),
+            AnyNodeRef::StmtCFunctionDef(node) => node.range(),
+            AnyNodeRef::StmtCDefBlock(node) => node.range(),
+            AnyNodeRef::StmtCExtern(node) => node.range(),
+            AnyNodeRef::StmtCTypedef(node) => node.range(),
+            AnyNodeRef::StmtCStruct(node) => node.range(),
+            AnyNodeRef::StmtCEnum(node) => node.range(),
+            AnyNodeRef::StmtCFused(node) => node.range(),
+            AnyNodeRef::StmtCppClass(node) => node.range(),
+            AnyNodeRef::StmtCClassDef(node) => node.range(),
+            AnyNodeRef::StmtCProperty(node) => node.range(),
+            AnyNodeRef::StmtCInclude(node) => node.range(),
+            AnyNodeRef::StmtCompileTimeDef(node) => node.range(),
+            AnyNodeRef::StmtCompileTimeIf(node) => node.range(),
+            AnyNodeRef::StmtCForFrom(node) => node.range(),
+            AnyNodeRef::StmtCWithTemplate(node) => node.range(),
+            AnyNodeRef::StmtCOpaque(node) => node.range(),
             AnyNodeRef::StmtGlobal(node) => node.range(),
             AnyNodeRef::StmtNonlocal(node) => node.range(),
             AnyNodeRef::StmtExpr(node) => node.range(),
@@ -6484,6 +10207,14 @@ impl ruff_text_size::Ranged for AnyNodeRef<'_> {
             AnyNodeRef::ExprTuple(node) => node.range(),
             AnyNodeRef::ExprSlice(node) => node.range(),
             AnyNodeRef::ExprIpyEscapeCommand(node) => node.range(),
+            AnyNodeRef::ExprCCast(node) => node.range(),
+            AnyNodeRef::ExprCSizeof(node) => node.range(),
+            AnyNodeRef::ExprCAddressOf(node) => node.range(),
+            AnyNodeRef::ExprCNew(node) => node.range(),
+            AnyNodeRef::ExprCNull(node) => node.range(),
+            AnyNodeRef::ExprCGil(node) => node.range(),
+            AnyNodeRef::ExprCForFromBounds(node) => node.range(),
+            AnyNodeRef::ExprCCharLiteral(node) => node.range(),
             AnyNodeRef::InterpolatedElement(node) => node.range(),
             AnyNodeRef::InterpolatedStringLiteralElement(node) => node.range(),
             AnyNodeRef::PatternMatchValue(node) => node.range(),
@@ -6494,8 +10225,31 @@ impl ruff_text_size::Ranged for AnyNodeRef<'_> {
             AnyNodeRef::PatternMatchStar(node) => node.range(),
             AnyNodeRef::PatternMatchAs(node) => node.range(),
             AnyNodeRef::PatternMatchOr(node) => node.range(),
+            AnyNodeRef::CTypeName(node) => node.range(),
+            AnyNodeRef::CTypeQualified(node) => node.range(),
+            AnyNodeRef::CTypeGrouped(node) => node.range(),
+            AnyNodeRef::CTypeTuple(node) => node.range(),
+            AnyNodeRef::CTypeTemplated(node) => node.range(),
+            AnyNodeRef::CTypeMemoryView(node) => node.range(),
+            AnyNodeRef::CTypeNested(node) => node.range(),
+            AnyNodeRef::CDeclaratorName(node) => node.range(),
+            AnyNodeRef::CDeclaratorOperator(node) => node.range(),
+            AnyNodeRef::CDeclaratorPointer(node) => node.range(),
+            AnyNodeRef::CDeclaratorQualified(node) => node.range(),
+            AnyNodeRef::CDeclaratorReference(node) => node.range(),
+            AnyNodeRef::CDeclaratorArray(node) => node.range(),
+            AnyNodeRef::CDeclaratorFunction(node) => node.range(),
+            AnyNodeRef::CDeclaratorGrouped(node) => node.range(),
             AnyNodeRef::ExceptHandler(node) => node.range(),
             AnyNodeRef::InterpolatedStringFormatSpec(node) => node.range(),
+            AnyNodeRef::CTypeId(node) => node.range(),
+            AnyNodeRef::CTypeKeyword(node) => node.range(),
+            AnyNodeRef::CParameter(node) => node.range(),
+            AnyNodeRef::CParameterType(node) => node.range(),
+            AnyNodeRef::CExceptionSpec(node) => node.range(),
+            AnyNodeRef::CEnumItem(node) => node.range(),
+            AnyNodeRef::CTemplateParam(node) => node.range(),
+            AnyNodeRef::CClassOptions(node) => node.range(),
             AnyNodeRef::PatternArguments(node) => node.range(),
             AnyNodeRef::PatternKeyword(node) => node.range(),
             AnyNodeRef::Comprehension(node) => node.range(),
@@ -6542,6 +10296,25 @@ impl crate::HasNodeIndex for AnyNodeRef<'_> {
             AnyNodeRef::StmtAssert(node) => node.node_index(),
             AnyNodeRef::StmtImport(node) => node.node_index(),
             AnyNodeRef::StmtImportFrom(node) => node.node_index(),
+            AnyNodeRef::StmtCImport(node) => node.node_index(),
+            AnyNodeRef::StmtCImportFrom(node) => node.node_index(),
+            AnyNodeRef::StmtCDecl(node) => node.node_index(),
+            AnyNodeRef::StmtCFunctionDef(node) => node.node_index(),
+            AnyNodeRef::StmtCDefBlock(node) => node.node_index(),
+            AnyNodeRef::StmtCExtern(node) => node.node_index(),
+            AnyNodeRef::StmtCTypedef(node) => node.node_index(),
+            AnyNodeRef::StmtCStruct(node) => node.node_index(),
+            AnyNodeRef::StmtCEnum(node) => node.node_index(),
+            AnyNodeRef::StmtCFused(node) => node.node_index(),
+            AnyNodeRef::StmtCppClass(node) => node.node_index(),
+            AnyNodeRef::StmtCClassDef(node) => node.node_index(),
+            AnyNodeRef::StmtCProperty(node) => node.node_index(),
+            AnyNodeRef::StmtCInclude(node) => node.node_index(),
+            AnyNodeRef::StmtCompileTimeDef(node) => node.node_index(),
+            AnyNodeRef::StmtCompileTimeIf(node) => node.node_index(),
+            AnyNodeRef::StmtCForFrom(node) => node.node_index(),
+            AnyNodeRef::StmtCWithTemplate(node) => node.node_index(),
+            AnyNodeRef::StmtCOpaque(node) => node.node_index(),
             AnyNodeRef::StmtGlobal(node) => node.node_index(),
             AnyNodeRef::StmtNonlocal(node) => node.node_index(),
             AnyNodeRef::StmtExpr(node) => node.node_index(),
@@ -6582,6 +10355,14 @@ impl crate::HasNodeIndex for AnyNodeRef<'_> {
             AnyNodeRef::ExprTuple(node) => node.node_index(),
             AnyNodeRef::ExprSlice(node) => node.node_index(),
             AnyNodeRef::ExprIpyEscapeCommand(node) => node.node_index(),
+            AnyNodeRef::ExprCCast(node) => node.node_index(),
+            AnyNodeRef::ExprCSizeof(node) => node.node_index(),
+            AnyNodeRef::ExprCAddressOf(node) => node.node_index(),
+            AnyNodeRef::ExprCNew(node) => node.node_index(),
+            AnyNodeRef::ExprCNull(node) => node.node_index(),
+            AnyNodeRef::ExprCGil(node) => node.node_index(),
+            AnyNodeRef::ExprCForFromBounds(node) => node.node_index(),
+            AnyNodeRef::ExprCCharLiteral(node) => node.node_index(),
             AnyNodeRef::InterpolatedElement(node) => node.node_index(),
             AnyNodeRef::InterpolatedStringLiteralElement(node) => node.node_index(),
             AnyNodeRef::PatternMatchValue(node) => node.node_index(),
@@ -6592,8 +10373,31 @@ impl crate::HasNodeIndex for AnyNodeRef<'_> {
             AnyNodeRef::PatternMatchStar(node) => node.node_index(),
             AnyNodeRef::PatternMatchAs(node) => node.node_index(),
             AnyNodeRef::PatternMatchOr(node) => node.node_index(),
+            AnyNodeRef::CTypeName(node) => node.node_index(),
+            AnyNodeRef::CTypeQualified(node) => node.node_index(),
+            AnyNodeRef::CTypeGrouped(node) => node.node_index(),
+            AnyNodeRef::CTypeTuple(node) => node.node_index(),
+            AnyNodeRef::CTypeTemplated(node) => node.node_index(),
+            AnyNodeRef::CTypeMemoryView(node) => node.node_index(),
+            AnyNodeRef::CTypeNested(node) => node.node_index(),
+            AnyNodeRef::CDeclaratorName(node) => node.node_index(),
+            AnyNodeRef::CDeclaratorOperator(node) => node.node_index(),
+            AnyNodeRef::CDeclaratorPointer(node) => node.node_index(),
+            AnyNodeRef::CDeclaratorQualified(node) => node.node_index(),
+            AnyNodeRef::CDeclaratorReference(node) => node.node_index(),
+            AnyNodeRef::CDeclaratorArray(node) => node.node_index(),
+            AnyNodeRef::CDeclaratorFunction(node) => node.node_index(),
+            AnyNodeRef::CDeclaratorGrouped(node) => node.node_index(),
             AnyNodeRef::ExceptHandler(node) => node.node_index(),
             AnyNodeRef::InterpolatedStringFormatSpec(node) => node.node_index(),
+            AnyNodeRef::CTypeId(node) => node.node_index(),
+            AnyNodeRef::CTypeKeyword(node) => node.node_index(),
+            AnyNodeRef::CParameter(node) => node.node_index(),
+            AnyNodeRef::CParameterType(node) => node.node_index(),
+            AnyNodeRef::CExceptionSpec(node) => node.node_index(),
+            AnyNodeRef::CEnumItem(node) => node.node_index(),
+            AnyNodeRef::CTemplateParam(node) => node.node_index(),
+            AnyNodeRef::CClassOptions(node) => node.node_index(),
             AnyNodeRef::PatternArguments(node) => node.node_index(),
             AnyNodeRef::PatternKeyword(node) => node.node_index(),
             AnyNodeRef::Comprehension(node) => node.node_index(),
@@ -6640,6 +10444,25 @@ impl AnyNodeRef<'_> {
             AnyNodeRef::StmtAssert(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::StmtImport(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::StmtImportFrom(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCImport(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCImportFrom(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCDecl(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCFunctionDef(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCDefBlock(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCExtern(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCTypedef(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCStruct(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCEnum(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCFused(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCppClass(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCClassDef(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCProperty(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCInclude(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCompileTimeDef(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCompileTimeIf(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCForFrom(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCWithTemplate(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::StmtCOpaque(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::StmtGlobal(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::StmtNonlocal(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::StmtExpr(node) => std::ptr::NonNull::from(*node).cast(),
@@ -6680,6 +10503,14 @@ impl AnyNodeRef<'_> {
             AnyNodeRef::ExprTuple(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::ExprSlice(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::ExprIpyEscapeCommand(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCCast(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCSizeof(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCAddressOf(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCNew(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCNull(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCGil(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCForFromBounds(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCCharLiteral(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::InterpolatedElement(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::InterpolatedStringLiteralElement(node) => {
                 std::ptr::NonNull::from(*node).cast()
@@ -6692,8 +10523,31 @@ impl AnyNodeRef<'_> {
             AnyNodeRef::PatternMatchStar(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::PatternMatchAs(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::PatternMatchOr(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeName(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeQualified(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeGrouped(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeTuple(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeTemplated(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeMemoryView(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeNested(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CDeclaratorName(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CDeclaratorOperator(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CDeclaratorPointer(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CDeclaratorQualified(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CDeclaratorReference(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CDeclaratorArray(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CDeclaratorFunction(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CDeclaratorGrouped(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::ExceptHandler(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::InterpolatedStringFormatSpec(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeId(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTypeKeyword(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CParameter(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CParameterType(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CExceptionSpec(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CEnumItem(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CTemplateParam(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::CClassOptions(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::PatternArguments(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::PatternKeyword(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::Comprehension(node) => std::ptr::NonNull::from(*node).cast(),
@@ -6744,6 +10598,25 @@ impl<'a> AnyNodeRef<'a> {
             AnyNodeRef::StmtAssert(node) => node.visit_source_order(visitor),
             AnyNodeRef::StmtImport(node) => node.visit_source_order(visitor),
             AnyNodeRef::StmtImportFrom(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCImport(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCImportFrom(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCDecl(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCFunctionDef(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCDefBlock(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCExtern(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCTypedef(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCStruct(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCEnum(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCFused(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCppClass(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCClassDef(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCProperty(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCInclude(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCompileTimeDef(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCompileTimeIf(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCForFrom(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCWithTemplate(node) => node.visit_source_order(visitor),
+            AnyNodeRef::StmtCOpaque(node) => node.visit_source_order(visitor),
             AnyNodeRef::StmtGlobal(node) => node.visit_source_order(visitor),
             AnyNodeRef::StmtNonlocal(node) => node.visit_source_order(visitor),
             AnyNodeRef::StmtExpr(node) => node.visit_source_order(visitor),
@@ -6784,6 +10657,14 @@ impl<'a> AnyNodeRef<'a> {
             AnyNodeRef::ExprTuple(node) => node.visit_source_order(visitor),
             AnyNodeRef::ExprSlice(node) => node.visit_source_order(visitor),
             AnyNodeRef::ExprIpyEscapeCommand(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCCast(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCSizeof(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCAddressOf(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCNew(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCNull(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCGil(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCForFromBounds(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCCharLiteral(node) => node.visit_source_order(visitor),
             AnyNodeRef::InterpolatedElement(node) => node.visit_source_order(visitor),
             AnyNodeRef::InterpolatedStringLiteralElement(node) => node.visit_source_order(visitor),
             AnyNodeRef::PatternMatchValue(node) => node.visit_source_order(visitor),
@@ -6794,8 +10675,31 @@ impl<'a> AnyNodeRef<'a> {
             AnyNodeRef::PatternMatchStar(node) => node.visit_source_order(visitor),
             AnyNodeRef::PatternMatchAs(node) => node.visit_source_order(visitor),
             AnyNodeRef::PatternMatchOr(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeName(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeQualified(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeGrouped(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeTuple(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeTemplated(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeMemoryView(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeNested(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CDeclaratorName(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CDeclaratorOperator(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CDeclaratorPointer(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CDeclaratorQualified(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CDeclaratorReference(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CDeclaratorArray(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CDeclaratorFunction(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CDeclaratorGrouped(node) => node.visit_source_order(visitor),
             AnyNodeRef::ExceptHandler(node) => node.visit_source_order(visitor),
             AnyNodeRef::InterpolatedStringFormatSpec(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeId(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTypeKeyword(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CParameter(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CParameterType(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CExceptionSpec(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CEnumItem(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CTemplateParam(node) => node.visit_source_order(visitor),
+            AnyNodeRef::CClassOptions(node) => node.visit_source_order(visitor),
             AnyNodeRef::PatternArguments(node) => node.visit_source_order(visitor),
             AnyNodeRef::PatternKeyword(node) => node.visit_source_order(visitor),
             AnyNodeRef::Comprehension(node) => node.visit_source_order(visitor),
@@ -6850,6 +10754,25 @@ impl AnyNodeRef<'_> {
                 | AnyNodeRef::StmtAssert(_)
                 | AnyNodeRef::StmtImport(_)
                 | AnyNodeRef::StmtImportFrom(_)
+                | AnyNodeRef::StmtCImport(_)
+                | AnyNodeRef::StmtCImportFrom(_)
+                | AnyNodeRef::StmtCDecl(_)
+                | AnyNodeRef::StmtCFunctionDef(_)
+                | AnyNodeRef::StmtCDefBlock(_)
+                | AnyNodeRef::StmtCExtern(_)
+                | AnyNodeRef::StmtCTypedef(_)
+                | AnyNodeRef::StmtCStruct(_)
+                | AnyNodeRef::StmtCEnum(_)
+                | AnyNodeRef::StmtCFused(_)
+                | AnyNodeRef::StmtCppClass(_)
+                | AnyNodeRef::StmtCClassDef(_)
+                | AnyNodeRef::StmtCProperty(_)
+                | AnyNodeRef::StmtCInclude(_)
+                | AnyNodeRef::StmtCompileTimeDef(_)
+                | AnyNodeRef::StmtCompileTimeIf(_)
+                | AnyNodeRef::StmtCForFrom(_)
+                | AnyNodeRef::StmtCWithTemplate(_)
+                | AnyNodeRef::StmtCOpaque(_)
                 | AnyNodeRef::StmtGlobal(_)
                 | AnyNodeRef::StmtNonlocal(_)
                 | AnyNodeRef::StmtExpr(_)
@@ -6898,6 +10821,14 @@ impl AnyNodeRef<'_> {
                 | AnyNodeRef::ExprTuple(_)
                 | AnyNodeRef::ExprSlice(_)
                 | AnyNodeRef::ExprIpyEscapeCommand(_)
+                | AnyNodeRef::ExprCCast(_)
+                | AnyNodeRef::ExprCSizeof(_)
+                | AnyNodeRef::ExprCAddressOf(_)
+                | AnyNodeRef::ExprCNew(_)
+                | AnyNodeRef::ExprCNull(_)
+                | AnyNodeRef::ExprCGil(_)
+                | AnyNodeRef::ExprCForFromBounds(_)
+                | AnyNodeRef::ExprCCharLiteral(_)
         )
     }
 }
@@ -6927,6 +10858,37 @@ impl AnyNodeRef<'_> {
     }
 }
 
+impl AnyNodeRef<'_> {
+    pub const fn is_c_type(self) -> bool {
+        matches!(
+            self,
+            AnyNodeRef::CTypeName(_)
+                | AnyNodeRef::CTypeQualified(_)
+                | AnyNodeRef::CTypeGrouped(_)
+                | AnyNodeRef::CTypeTuple(_)
+                | AnyNodeRef::CTypeTemplated(_)
+                | AnyNodeRef::CTypeMemoryView(_)
+                | AnyNodeRef::CTypeNested(_)
+        )
+    }
+}
+
+impl AnyNodeRef<'_> {
+    pub const fn is_c_declarator(self) -> bool {
+        matches!(
+            self,
+            AnyNodeRef::CDeclaratorName(_)
+                | AnyNodeRef::CDeclaratorOperator(_)
+                | AnyNodeRef::CDeclaratorPointer(_)
+                | AnyNodeRef::CDeclaratorQualified(_)
+                | AnyNodeRef::CDeclaratorReference(_)
+                | AnyNodeRef::CDeclaratorArray(_)
+                | AnyNodeRef::CDeclaratorFunction(_)
+                | AnyNodeRef::CDeclaratorGrouped(_)
+        )
+    }
+}
+
 /// An enumeration of all AST nodes.
 ///
 /// Unlike `AnyNodeRef`, this type does not flatten nested enums, so its variants only
@@ -6944,8 +10906,18 @@ pub enum AnyRootNodeRef<'a> {
     Expr(&'a Expr),
     InterpolatedStringElement(&'a InterpolatedStringElement),
     Pattern(&'a Pattern),
+    CType(&'a CType),
+    CDeclarator(&'a CDeclarator),
     ExceptHandler(&'a crate::ExceptHandler),
     InterpolatedStringFormatSpec(&'a crate::InterpolatedStringFormatSpec),
+    CTypeId(&'a crate::CTypeId),
+    CTypeKeyword(&'a crate::CTypeKeyword),
+    CParameter(&'a crate::CParameter),
+    CParameterType(&'a crate::CParameterType),
+    CExceptionSpec(&'a crate::CExceptionSpec),
+    CEnumItem(&'a crate::CEnumItem),
+    CTemplateParam(&'a crate::CTemplateParam),
+    CClassOptions(&'a crate::CClassOptions),
     PatternArguments(&'a crate::PatternArguments),
     PatternKeyword(&'a crate::PatternKeyword),
     Comprehension(&'a crate::Comprehension),
@@ -6980,8 +10952,18 @@ pub enum RootNodeKind {
     Expr,
     InterpolatedStringElement,
     Pattern,
+    CType,
+    CDeclarator,
     ExceptHandler,
     InterpolatedStringFormatSpec,
+    CTypeId,
+    CTypeKeyword,
+    CParameter,
+    CParameterType,
+    CExceptionSpec,
+    CEnumItem,
+    CTemplateParam,
+    CClassOptions,
     PatternArguments,
     PatternKeyword,
     Comprehension,
@@ -7011,8 +10993,18 @@ impl RootNodeKind {
         Self::Expr,
         Self::InterpolatedStringElement,
         Self::Pattern,
+        Self::CType,
+        Self::CDeclarator,
         Self::ExceptHandler,
         Self::InterpolatedStringFormatSpec,
+        Self::CTypeId,
+        Self::CTypeKeyword,
+        Self::CParameter,
+        Self::CParameterType,
+        Self::CExceptionSpec,
+        Self::CEnumItem,
+        Self::CTemplateParam,
+        Self::CClassOptions,
         Self::PatternArguments,
         Self::PatternKeyword,
         Self::Comprehension,
@@ -7043,27 +11035,37 @@ impl RootNodeKind {
             2 => Some(Self::Expr),
             3 => Some(Self::InterpolatedStringElement),
             4 => Some(Self::Pattern),
-            5 => Some(Self::ExceptHandler),
-            6 => Some(Self::InterpolatedStringFormatSpec),
-            7 => Some(Self::PatternArguments),
-            8 => Some(Self::PatternKeyword),
-            9 => Some(Self::Comprehension),
-            10 => Some(Self::Arguments),
-            11 => Some(Self::Parameters),
-            12 => Some(Self::Parameter),
-            13 => Some(Self::Keyword),
-            14 => Some(Self::Alias),
-            15 => Some(Self::WithItem),
-            16 => Some(Self::MatchCase),
-            17 => Some(Self::Decorator),
-            18 => Some(Self::ElifElseClause),
-            19 => Some(Self::TypeParams),
-            20 => Some(Self::TypeParam),
-            21 => Some(Self::FString),
-            22 => Some(Self::TString),
-            23 => Some(Self::StringLiteral),
-            24 => Some(Self::BytesLiteral),
-            25 => Some(Self::Identifier),
+            5 => Some(Self::CType),
+            6 => Some(Self::CDeclarator),
+            7 => Some(Self::ExceptHandler),
+            8 => Some(Self::InterpolatedStringFormatSpec),
+            9 => Some(Self::CTypeId),
+            10 => Some(Self::CTypeKeyword),
+            11 => Some(Self::CParameter),
+            12 => Some(Self::CParameterType),
+            13 => Some(Self::CExceptionSpec),
+            14 => Some(Self::CEnumItem),
+            15 => Some(Self::CTemplateParam),
+            16 => Some(Self::CClassOptions),
+            17 => Some(Self::PatternArguments),
+            18 => Some(Self::PatternKeyword),
+            19 => Some(Self::Comprehension),
+            20 => Some(Self::Arguments),
+            21 => Some(Self::Parameters),
+            22 => Some(Self::Parameter),
+            23 => Some(Self::Keyword),
+            24 => Some(Self::Alias),
+            25 => Some(Self::WithItem),
+            26 => Some(Self::MatchCase),
+            27 => Some(Self::Decorator),
+            28 => Some(Self::ElifElseClause),
+            29 => Some(Self::TypeParams),
+            30 => Some(Self::TypeParam),
+            31 => Some(Self::FString),
+            32 => Some(Self::TString),
+            33 => Some(Self::StringLiteral),
+            34 => Some(Self::BytesLiteral),
+            35 => Some(Self::Identifier),
 
             _ => None,
         }
@@ -7299,6 +11301,196 @@ impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtImportFrom {
     fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtImportFrom, ()> {
         match node {
             AnyRootNodeRef::Stmt(Stmt::ImportFrom(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCImport {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCImport, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CImport(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCImportFrom {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCImportFrom, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CImportFrom(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCDecl {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCDecl, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CDecl(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCFunctionDef {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCFunctionDef, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CFunctionDef(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCDefBlock {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCDefBlock, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CDefBlock(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCExtern {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCExtern, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CExtern(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCTypedef {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCTypedef, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CTypedef(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCStruct {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCStruct, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CStruct(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCEnum {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCEnum, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CEnum(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCFused {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCFused, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CFused(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCppClass {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCppClass, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CppClass(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCClassDef {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCClassDef, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CClassDef(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCProperty {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCProperty, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CProperty(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCInclude {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCInclude, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CInclude(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCompileTimeDef {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCompileTimeDef, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CompileTimeDef(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCompileTimeIf {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCompileTimeIf, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CompileTimeIf(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCForFrom {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCForFrom, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CForFrom(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCWithTemplate {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCWithTemplate, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::CWithTemplate(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::StmtCOpaque {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::StmtCOpaque, ()> {
+        match node {
+            AnyRootNodeRef::Stmt(Stmt::COpaque(node)) => Ok(node),
             _ => Err(()),
         }
     }
@@ -7721,6 +11913,86 @@ impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprIpyEscapeCommand {
     }
 }
 
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCCast {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCCast, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CCast(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCSizeof {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCSizeof, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CSizeof(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCAddressOf {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCAddressOf, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CAddressOf(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCNew {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCNew, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CNew(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCNull {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCNull, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CNull(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCGil {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCGil, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CGil(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCForFromBounds {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCForFromBounds, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CForFromBounds(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCCharLiteral {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCCharLiteral, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CCharLiteral(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
 impl<'a> From<&'a InterpolatedStringElement> for AnyRootNodeRef<'a> {
     #[inline]
     fn from(node: &'a InterpolatedStringElement) -> AnyRootNodeRef<'a> {
@@ -7861,6 +12133,190 @@ impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::PatternMatchOr {
     }
 }
 
+impl<'a> From<&'a CType> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a CType) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CType(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a CType {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a CType, ()> {
+        match node {
+            AnyRootNodeRef::CType(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeName {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeName, ()> {
+        match node {
+            AnyRootNodeRef::CType(CType::Name(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeQualified {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeQualified, ()> {
+        match node {
+            AnyRootNodeRef::CType(CType::Qualified(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeGrouped {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeGrouped, ()> {
+        match node {
+            AnyRootNodeRef::CType(CType::Grouped(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeTuple {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeTuple, ()> {
+        match node {
+            AnyRootNodeRef::CType(CType::Tuple(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeTemplated {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeTemplated, ()> {
+        match node {
+            AnyRootNodeRef::CType(CType::Templated(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeMemoryView {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeMemoryView, ()> {
+        match node {
+            AnyRootNodeRef::CType(CType::MemoryView(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeNested {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeNested, ()> {
+        match node {
+            AnyRootNodeRef::CType(CType::Nested(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a CDeclarator> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a CDeclarator) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CDeclarator(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a CDeclarator {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a CDeclarator, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CDeclaratorName {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CDeclaratorName, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(CDeclarator::Name(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CDeclaratorOperator {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CDeclaratorOperator, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(CDeclarator::Operator(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CDeclaratorPointer {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CDeclaratorPointer, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(CDeclarator::Pointer(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CDeclaratorQualified {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CDeclaratorQualified, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(CDeclarator::Qualified(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CDeclaratorReference {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CDeclaratorReference, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(CDeclarator::Reference(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CDeclaratorArray {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CDeclaratorArray, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(CDeclarator::Array(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CDeclaratorFunction {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CDeclaratorFunction, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(CDeclarator::Function(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CDeclaratorGrouped {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CDeclaratorGrouped, ()> {
+        match node {
+            AnyRootNodeRef::CDeclarator(CDeclarator::Grouped(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
 impl<'a> From<&'a crate::ExceptHandler> for AnyRootNodeRef<'a> {
     #[inline]
     fn from(node: &'a crate::ExceptHandler) -> AnyRootNodeRef<'a> {
@@ -7890,6 +12346,142 @@ impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::InterpolatedStringFormatSpec
     fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::InterpolatedStringFormatSpec, ()> {
         match node {
             AnyRootNodeRef::InterpolatedStringFormatSpec(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CTypeId> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a crate::CTypeId) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CTypeId(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeId {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeId, ()> {
+        match node {
+            AnyRootNodeRef::CTypeId(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CTypeKeyword> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a crate::CTypeKeyword) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CTypeKeyword(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTypeKeyword {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTypeKeyword, ()> {
+        match node {
+            AnyRootNodeRef::CTypeKeyword(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CParameter> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a crate::CParameter) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CParameter(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CParameter {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CParameter, ()> {
+        match node {
+            AnyRootNodeRef::CParameter(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CParameterType> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a crate::CParameterType) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CParameterType(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CParameterType {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CParameterType, ()> {
+        match node {
+            AnyRootNodeRef::CParameterType(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CExceptionSpec> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a crate::CExceptionSpec) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CExceptionSpec(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CExceptionSpec {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CExceptionSpec, ()> {
+        match node {
+            AnyRootNodeRef::CExceptionSpec(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CEnumItem> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a crate::CEnumItem) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CEnumItem(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CEnumItem {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CEnumItem, ()> {
+        match node {
+            AnyRootNodeRef::CEnumItem(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CTemplateParam> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a crate::CTemplateParam) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CTemplateParam(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CTemplateParam {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CTemplateParam, ()> {
+        match node {
+            AnyRootNodeRef::CTemplateParam(node) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<&'a crate::CClassOptions> for AnyRootNodeRef<'a> {
+    #[inline]
+    fn from(node: &'a crate::CClassOptions) -> AnyRootNodeRef<'a> {
+        AnyRootNodeRef::CClassOptions(node)
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::CClassOptions {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::CClassOptions, ()> {
+        match node {
+            AnyRootNodeRef::CClassOptions(node) => Ok(node),
             _ => Err(()),
         }
     }
@@ -8226,8 +12818,18 @@ impl ruff_text_size::Ranged for AnyRootNodeRef<'_> {
             AnyRootNodeRef::Expr(node) => node.range(),
             AnyRootNodeRef::InterpolatedStringElement(node) => node.range(),
             AnyRootNodeRef::Pattern(node) => node.range(),
+            AnyRootNodeRef::CType(node) => node.range(),
+            AnyRootNodeRef::CDeclarator(node) => node.range(),
             AnyRootNodeRef::ExceptHandler(node) => node.range(),
             AnyRootNodeRef::InterpolatedStringFormatSpec(node) => node.range(),
+            AnyRootNodeRef::CTypeId(node) => node.range(),
+            AnyRootNodeRef::CTypeKeyword(node) => node.range(),
+            AnyRootNodeRef::CParameter(node) => node.range(),
+            AnyRootNodeRef::CParameterType(node) => node.range(),
+            AnyRootNodeRef::CExceptionSpec(node) => node.range(),
+            AnyRootNodeRef::CEnumItem(node) => node.range(),
+            AnyRootNodeRef::CTemplateParam(node) => node.range(),
+            AnyRootNodeRef::CClassOptions(node) => node.range(),
             AnyRootNodeRef::PatternArguments(node) => node.range(),
             AnyRootNodeRef::PatternKeyword(node) => node.range(),
             AnyRootNodeRef::Comprehension(node) => node.range(),
@@ -8259,8 +12861,18 @@ impl crate::HasNodeIndex for AnyRootNodeRef<'_> {
             AnyRootNodeRef::Expr(node) => node.node_index(),
             AnyRootNodeRef::InterpolatedStringElement(node) => node.node_index(),
             AnyRootNodeRef::Pattern(node) => node.node_index(),
+            AnyRootNodeRef::CType(node) => node.node_index(),
+            AnyRootNodeRef::CDeclarator(node) => node.node_index(),
             AnyRootNodeRef::ExceptHandler(node) => node.node_index(),
             AnyRootNodeRef::InterpolatedStringFormatSpec(node) => node.node_index(),
+            AnyRootNodeRef::CTypeId(node) => node.node_index(),
+            AnyRootNodeRef::CTypeKeyword(node) => node.node_index(),
+            AnyRootNodeRef::CParameter(node) => node.node_index(),
+            AnyRootNodeRef::CParameterType(node) => node.node_index(),
+            AnyRootNodeRef::CExceptionSpec(node) => node.node_index(),
+            AnyRootNodeRef::CEnumItem(node) => node.node_index(),
+            AnyRootNodeRef::CTemplateParam(node) => node.node_index(),
+            AnyRootNodeRef::CClassOptions(node) => node.node_index(),
             AnyRootNodeRef::PatternArguments(node) => node.node_index(),
             AnyRootNodeRef::PatternKeyword(node) => node.node_index(),
             AnyRootNodeRef::Comprehension(node) => node.node_index(),
@@ -8307,12 +12919,50 @@ impl<'a> AnyRootNodeRef<'a> {
             AnyRootNodeRef::Pattern(node) => {
                 (RootNodeKind::Pattern, std::ptr::NonNull::from(node).cast())
             }
+            AnyRootNodeRef::CType(node) => {
+                (RootNodeKind::CType, std::ptr::NonNull::from(node).cast())
+            }
+            AnyRootNodeRef::CDeclarator(node) => (
+                RootNodeKind::CDeclarator,
+                std::ptr::NonNull::from(node).cast(),
+            ),
             AnyRootNodeRef::ExceptHandler(node) => (
                 RootNodeKind::ExceptHandler,
                 std::ptr::NonNull::from(node).cast(),
             ),
             AnyRootNodeRef::InterpolatedStringFormatSpec(node) => (
                 RootNodeKind::InterpolatedStringFormatSpec,
+                std::ptr::NonNull::from(node).cast(),
+            ),
+            AnyRootNodeRef::CTypeId(node) => {
+                (RootNodeKind::CTypeId, std::ptr::NonNull::from(node).cast())
+            }
+            AnyRootNodeRef::CTypeKeyword(node) => (
+                RootNodeKind::CTypeKeyword,
+                std::ptr::NonNull::from(node).cast(),
+            ),
+            AnyRootNodeRef::CParameter(node) => (
+                RootNodeKind::CParameter,
+                std::ptr::NonNull::from(node).cast(),
+            ),
+            AnyRootNodeRef::CParameterType(node) => (
+                RootNodeKind::CParameterType,
+                std::ptr::NonNull::from(node).cast(),
+            ),
+            AnyRootNodeRef::CExceptionSpec(node) => (
+                RootNodeKind::CExceptionSpec,
+                std::ptr::NonNull::from(node).cast(),
+            ),
+            AnyRootNodeRef::CEnumItem(node) => (
+                RootNodeKind::CEnumItem,
+                std::ptr::NonNull::from(node).cast(),
+            ),
+            AnyRootNodeRef::CTemplateParam(node) => (
+                RootNodeKind::CTemplateParam,
+                std::ptr::NonNull::from(node).cast(),
+            ),
+            AnyRootNodeRef::CClassOptions(node) => (
+                RootNodeKind::CClassOptions,
                 std::ptr::NonNull::from(node).cast(),
             ),
             AnyRootNodeRef::PatternArguments(node) => (
@@ -8417,6 +13067,10 @@ impl<'a> AnyRootNodeRef<'a> {
                     )
                 }
                 RootNodeKind::Pattern => AnyRootNodeRef::Pattern(&*pointer.cast::<Pattern>()),
+                RootNodeKind::CType => AnyRootNodeRef::CType(&*pointer.cast::<CType>()),
+                RootNodeKind::CDeclarator => {
+                    AnyRootNodeRef::CDeclarator(&*pointer.cast::<CDeclarator>())
+                }
                 RootNodeKind::ExceptHandler => {
                     AnyRootNodeRef::ExceptHandler(&*pointer.cast::<crate::ExceptHandler>())
                 }
@@ -8424,6 +13078,30 @@ impl<'a> AnyRootNodeRef<'a> {
                     AnyRootNodeRef::InterpolatedStringFormatSpec(
                         &*pointer.cast::<crate::InterpolatedStringFormatSpec>(),
                     )
+                }
+                RootNodeKind::CTypeId => {
+                    AnyRootNodeRef::CTypeId(&*pointer.cast::<crate::CTypeId>())
+                }
+                RootNodeKind::CTypeKeyword => {
+                    AnyRootNodeRef::CTypeKeyword(&*pointer.cast::<crate::CTypeKeyword>())
+                }
+                RootNodeKind::CParameter => {
+                    AnyRootNodeRef::CParameter(&*pointer.cast::<crate::CParameter>())
+                }
+                RootNodeKind::CParameterType => {
+                    AnyRootNodeRef::CParameterType(&*pointer.cast::<crate::CParameterType>())
+                }
+                RootNodeKind::CExceptionSpec => {
+                    AnyRootNodeRef::CExceptionSpec(&*pointer.cast::<crate::CExceptionSpec>())
+                }
+                RootNodeKind::CEnumItem => {
+                    AnyRootNodeRef::CEnumItem(&*pointer.cast::<crate::CEnumItem>())
+                }
+                RootNodeKind::CTemplateParam => {
+                    AnyRootNodeRef::CTemplateParam(&*pointer.cast::<crate::CTemplateParam>())
+                }
+                RootNodeKind::CClassOptions => {
+                    AnyRootNodeRef::CClassOptions(&*pointer.cast::<crate::CClassOptions>())
                 }
                 RootNodeKind::PatternArguments => {
                     AnyRootNodeRef::PatternArguments(&*pointer.cast::<crate::PatternArguments>())
@@ -8495,8 +13173,18 @@ impl<'a> AnyRootNodeRef<'a> {
             AnyRootNodeRef::Expr(node) => node.visit_source_order(visitor),
             AnyRootNodeRef::InterpolatedStringElement(node) => node.visit_source_order(visitor),
             AnyRootNodeRef::Pattern(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CType(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CDeclarator(node) => node.visit_source_order(visitor),
             AnyRootNodeRef::ExceptHandler(node) => node.visit_source_order(visitor),
             AnyRootNodeRef::InterpolatedStringFormatSpec(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CTypeId(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CTypeKeyword(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CParameter(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CParameterType(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CExceptionSpec(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CEnumItem(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CTemplateParam(node) => node.visit_source_order(visitor),
+            AnyRootNodeRef::CClassOptions(node) => node.visit_source_order(visitor),
             AnyRootNodeRef::PatternArguments(node) => node.visit_source_order(visitor),
             AnyRootNodeRef::PatternKeyword(node) => node.visit_source_order(visitor),
             AnyRootNodeRef::Comprehension(node) => node.visit_source_order(visitor),
@@ -8542,6 +13230,25 @@ pub enum NodeKind {
     StmtAssert,
     StmtImport,
     StmtImportFrom,
+    StmtCImport,
+    StmtCImportFrom,
+    StmtCDecl,
+    StmtCFunctionDef,
+    StmtCDefBlock,
+    StmtCExtern,
+    StmtCTypedef,
+    StmtCStruct,
+    StmtCEnum,
+    StmtCFused,
+    StmtCppClass,
+    StmtCClassDef,
+    StmtCProperty,
+    StmtCInclude,
+    StmtCompileTimeDef,
+    StmtCompileTimeIf,
+    StmtCForFrom,
+    StmtCWithTemplate,
+    StmtCOpaque,
     StmtGlobal,
     StmtNonlocal,
     StmtExpr,
@@ -8582,6 +13289,14 @@ pub enum NodeKind {
     ExprTuple,
     ExprSlice,
     ExprIpyEscapeCommand,
+    ExprCCast,
+    ExprCSizeof,
+    ExprCAddressOf,
+    ExprCNew,
+    ExprCNull,
+    ExprCGil,
+    ExprCForFromBounds,
+    ExprCCharLiteral,
     InterpolatedElement,
     InterpolatedStringLiteralElement,
     PatternMatchValue,
@@ -8592,8 +13307,31 @@ pub enum NodeKind {
     PatternMatchStar,
     PatternMatchAs,
     PatternMatchOr,
+    CTypeName,
+    CTypeQualified,
+    CTypeGrouped,
+    CTypeTuple,
+    CTypeTemplated,
+    CTypeMemoryView,
+    CTypeNested,
+    CDeclaratorName,
+    CDeclaratorOperator,
+    CDeclaratorPointer,
+    CDeclaratorQualified,
+    CDeclaratorReference,
+    CDeclaratorArray,
+    CDeclaratorFunction,
+    CDeclaratorGrouped,
     ExceptHandler,
     InterpolatedStringFormatSpec,
+    CTypeId,
+    CTypeKeyword,
+    CParameter,
+    CParameterType,
+    CExceptionSpec,
+    CEnumItem,
+    CTemplateParam,
+    CClassOptions,
     PatternArguments,
     PatternKeyword,
     Comprehension,
@@ -8638,6 +13376,25 @@ impl AnyNodeRef<'_> {
             AnyNodeRef::StmtAssert(_) => NodeKind::StmtAssert,
             AnyNodeRef::StmtImport(_) => NodeKind::StmtImport,
             AnyNodeRef::StmtImportFrom(_) => NodeKind::StmtImportFrom,
+            AnyNodeRef::StmtCImport(_) => NodeKind::StmtCImport,
+            AnyNodeRef::StmtCImportFrom(_) => NodeKind::StmtCImportFrom,
+            AnyNodeRef::StmtCDecl(_) => NodeKind::StmtCDecl,
+            AnyNodeRef::StmtCFunctionDef(_) => NodeKind::StmtCFunctionDef,
+            AnyNodeRef::StmtCDefBlock(_) => NodeKind::StmtCDefBlock,
+            AnyNodeRef::StmtCExtern(_) => NodeKind::StmtCExtern,
+            AnyNodeRef::StmtCTypedef(_) => NodeKind::StmtCTypedef,
+            AnyNodeRef::StmtCStruct(_) => NodeKind::StmtCStruct,
+            AnyNodeRef::StmtCEnum(_) => NodeKind::StmtCEnum,
+            AnyNodeRef::StmtCFused(_) => NodeKind::StmtCFused,
+            AnyNodeRef::StmtCppClass(_) => NodeKind::StmtCppClass,
+            AnyNodeRef::StmtCClassDef(_) => NodeKind::StmtCClassDef,
+            AnyNodeRef::StmtCProperty(_) => NodeKind::StmtCProperty,
+            AnyNodeRef::StmtCInclude(_) => NodeKind::StmtCInclude,
+            AnyNodeRef::StmtCompileTimeDef(_) => NodeKind::StmtCompileTimeDef,
+            AnyNodeRef::StmtCompileTimeIf(_) => NodeKind::StmtCompileTimeIf,
+            AnyNodeRef::StmtCForFrom(_) => NodeKind::StmtCForFrom,
+            AnyNodeRef::StmtCWithTemplate(_) => NodeKind::StmtCWithTemplate,
+            AnyNodeRef::StmtCOpaque(_) => NodeKind::StmtCOpaque,
             AnyNodeRef::StmtGlobal(_) => NodeKind::StmtGlobal,
             AnyNodeRef::StmtNonlocal(_) => NodeKind::StmtNonlocal,
             AnyNodeRef::StmtExpr(_) => NodeKind::StmtExpr,
@@ -8678,6 +13435,14 @@ impl AnyNodeRef<'_> {
             AnyNodeRef::ExprTuple(_) => NodeKind::ExprTuple,
             AnyNodeRef::ExprSlice(_) => NodeKind::ExprSlice,
             AnyNodeRef::ExprIpyEscapeCommand(_) => NodeKind::ExprIpyEscapeCommand,
+            AnyNodeRef::ExprCCast(_) => NodeKind::ExprCCast,
+            AnyNodeRef::ExprCSizeof(_) => NodeKind::ExprCSizeof,
+            AnyNodeRef::ExprCAddressOf(_) => NodeKind::ExprCAddressOf,
+            AnyNodeRef::ExprCNew(_) => NodeKind::ExprCNew,
+            AnyNodeRef::ExprCNull(_) => NodeKind::ExprCNull,
+            AnyNodeRef::ExprCGil(_) => NodeKind::ExprCGil,
+            AnyNodeRef::ExprCForFromBounds(_) => NodeKind::ExprCForFromBounds,
+            AnyNodeRef::ExprCCharLiteral(_) => NodeKind::ExprCCharLiteral,
             AnyNodeRef::InterpolatedElement(_) => NodeKind::InterpolatedElement,
             AnyNodeRef::InterpolatedStringLiteralElement(_) => {
                 NodeKind::InterpolatedStringLiteralElement
@@ -8690,8 +13455,31 @@ impl AnyNodeRef<'_> {
             AnyNodeRef::PatternMatchStar(_) => NodeKind::PatternMatchStar,
             AnyNodeRef::PatternMatchAs(_) => NodeKind::PatternMatchAs,
             AnyNodeRef::PatternMatchOr(_) => NodeKind::PatternMatchOr,
+            AnyNodeRef::CTypeName(_) => NodeKind::CTypeName,
+            AnyNodeRef::CTypeQualified(_) => NodeKind::CTypeQualified,
+            AnyNodeRef::CTypeGrouped(_) => NodeKind::CTypeGrouped,
+            AnyNodeRef::CTypeTuple(_) => NodeKind::CTypeTuple,
+            AnyNodeRef::CTypeTemplated(_) => NodeKind::CTypeTemplated,
+            AnyNodeRef::CTypeMemoryView(_) => NodeKind::CTypeMemoryView,
+            AnyNodeRef::CTypeNested(_) => NodeKind::CTypeNested,
+            AnyNodeRef::CDeclaratorName(_) => NodeKind::CDeclaratorName,
+            AnyNodeRef::CDeclaratorOperator(_) => NodeKind::CDeclaratorOperator,
+            AnyNodeRef::CDeclaratorPointer(_) => NodeKind::CDeclaratorPointer,
+            AnyNodeRef::CDeclaratorQualified(_) => NodeKind::CDeclaratorQualified,
+            AnyNodeRef::CDeclaratorReference(_) => NodeKind::CDeclaratorReference,
+            AnyNodeRef::CDeclaratorArray(_) => NodeKind::CDeclaratorArray,
+            AnyNodeRef::CDeclaratorFunction(_) => NodeKind::CDeclaratorFunction,
+            AnyNodeRef::CDeclaratorGrouped(_) => NodeKind::CDeclaratorGrouped,
             AnyNodeRef::ExceptHandler(_) => NodeKind::ExceptHandler,
             AnyNodeRef::InterpolatedStringFormatSpec(_) => NodeKind::InterpolatedStringFormatSpec,
+            AnyNodeRef::CTypeId(_) => NodeKind::CTypeId,
+            AnyNodeRef::CTypeKeyword(_) => NodeKind::CTypeKeyword,
+            AnyNodeRef::CParameter(_) => NodeKind::CParameter,
+            AnyNodeRef::CParameterType(_) => NodeKind::CParameterType,
+            AnyNodeRef::CExceptionSpec(_) => NodeKind::CExceptionSpec,
+            AnyNodeRef::CEnumItem(_) => NodeKind::CEnumItem,
+            AnyNodeRef::CTemplateParam(_) => NodeKind::CTemplateParam,
+            AnyNodeRef::CClassOptions(_) => NodeKind::CClassOptions,
             AnyNodeRef::PatternArguments(_) => NodeKind::PatternArguments,
             AnyNodeRef::PatternKeyword(_) => NodeKind::PatternKeyword,
             AnyNodeRef::Comprehension(_) => NodeKind::Comprehension,
@@ -8942,6 +13730,369 @@ pub struct StmtImportFrom {
     pub names: Vec<crate::Alias>,
     pub level: u32,
     pub is_lazy: bool,
+}
+
+/// A Cython `cimport` statement.
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCImport {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub names: Vec<crate::Alias>,
+}
+
+/// A Cython `from ... cimport` statement.
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCImportFrom {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub module: Option<crate::Identifier>,
+    pub names: Vec<crate::Alias>,
+    pub level: u32,
+}
+
+/// A C variable or function declaration without a body.
+///
+/// ```cython
+/// cdef int x, *p, buf[10]
+/// cdef readonly double ratio
+/// cdef extern from "x.h":
+///     int printf(const char *fmt, ...)
+/// ```
+///
+/// See [cdef statement](https://docs.cython.org/en/stable/userguide/language_basics.html#the-cdef-statement)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCDecl {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CDeclPayload>,
+}
+
+/// A `cdef` or `cpdef` function definition with a body.
+///
+/// ```cython
+/// cdef inline int clamp(int v, int lo, int hi) except? -1 nogil:
+///     return v
+/// cpdef double area(double r):
+///     return 3.14 * r * r
+/// ```
+///
+/// See [cdef statement](https://docs.cython.org/en/stable/userguide/language_basics.html#the-cdef-statement)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCFunctionDef {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CFunctionDefPayload>,
+    pub body: thin_vec::ThinVec<Stmt>,
+}
+
+/// A `cdef` block that applies modifiers to every declaration in its suite.
+///
+/// ```cython
+/// cdef:
+///     int a
+///     double b
+///
+/// cdef nogil:
+///     void helper()
+/// ```
+///
+/// See [cdef statement](https://docs.cython.org/en/stable/userguide/language_basics.html#the-cdef-statement)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCDefBlock {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub decorator_list: thin_vec::ThinVec<crate::Decorator>,
+    pub visibility: crate::CVisibility,
+    pub api: bool,
+    pub nogil: bool,
+    pub body: thin_vec::ThinVec<Stmt>,
+}
+
+/// A block of declarations taken from a C or C++ header.
+///
+/// ```cython
+/// cdef extern from "stdlib.h" nogil:
+///     void *malloc(size_t)
+///
+/// cdef extern from "<vector>" namespace "std":
+///     cdef cppclass vector[T]:
+///         pass
+/// ```
+///
+/// See [cdef extern](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCExtern {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CExternPayload>,
+    pub body: thin_vec::ThinVec<Stmt>,
+}
+
+/// A `ctypedef` that gives a new name to an existing type.
+///
+/// ```cython
+/// ctypedef unsigned long ulong
+/// ctypedef int (*callback)(void *, int) except -1 nogil
+/// ctypedef public api double real_t
+/// ```
+///
+/// See [ctypedef](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCTypedef {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub decorator_list: thin_vec::ThinVec<crate::Decorator>,
+    pub base_type: Box<CType>,
+    pub declarators: thin_vec::ThinVec<CDeclarator>,
+    pub visibility: crate::CVisibility,
+    pub api: bool,
+}
+
+/// A C `struct` or `union`, including packed and forward-declaration forms.
+///
+/// ```cython
+/// cdef struct Point:
+///     int x
+///     int y
+///
+/// cdef packed struct Header:
+///     char tag
+///     int len
+///
+/// cdef union Value "value_t":
+///     int i
+///     double d
+/// ```
+///
+/// See [struct](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCStruct {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CStructPayload>,
+    pub body: thin_vec::ThinVec<Stmt>,
+}
+
+/// A C or C++ enum.
+///
+/// ```cython
+/// cdef enum Color:
+///     RED
+///     GREEN = 2
+///
+/// cdef enum: ANON_A, ANON_B          # anonymous, and written on one line
+///
+/// cpdef enum class Flavour(unsigned int):
+///     """Exposed to Python as an IntEnum."""
+///     SWEET = 1
+/// ```
+///
+/// See [enum](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCEnum {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CEnumPayload>,
+}
+
+/// A fused type: a compile-time set of types that Cython specializes a function over.
+///
+/// ```cython
+/// ctypedef fused number:
+///     int
+///     double
+///     float complex
+/// ```
+///
+/// See [fused types](https://docs.cython.org/en/stable/userguide/fusedtypes.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCFused {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub name: crate::Identifier,
+    pub types: thin_vec::ThinVec<crate::CTypeId>,
+    pub is_ctypedef: bool,
+}
+
+/// A C++ class declaration.
+///
+/// ```cython
+/// cdef extern from "<vector>" namespace "std":
+///     cdef cppclass vector[T, Alloc=*](Base) nogil:
+///         ctypedef T value_type
+///         T& operator[](size_t)
+///         void push_back(T&)
+/// ```
+///
+/// See [C++ classes](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCppClass {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CppClassPayload>,
+    pub body: thin_vec::ThinVec<Stmt>,
+}
+
+/// An extension type: a class implemented as a C struct.
+///
+/// ```cython
+/// cdef class Vector:
+///     cdef double x, y
+///
+/// cdef class Sub(Vector):
+///     pass
+/// ```
+///
+/// See [extension types](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCClassDef {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CClassDefPayload>,
+    pub body: thin_vec::ThinVec<Stmt>,
+}
+
+/// A legacy property block inside an extension type.
+///
+/// ```cython
+/// cdef class Shape:
+///     property area:
+///         def __get__(self):
+///             return self._area
+///         def __set__(self, v):
+///             self._area = v
+/// ```
+///
+/// See [properties](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCProperty {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub name: crate::Identifier,
+    pub body: thin_vec::ThinVec<Stmt>,
+}
+
+/// `include` textually splices another file at parse time.
+///
+/// ```cython
+/// include "shared_declarations.pxi"
+/// ```
+///
+/// See [include](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCInclude {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub path: Box<crate::CPathLiteral>,
+}
+
+/// A `DEF` constant, which Cython evaluates while parsing.
+///
+/// ```cython
+/// DEF BUFFER_SIZE = 1024
+/// ```
+///
+/// See [DEF statements](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCompileTimeDef {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub name: crate::Identifier,
+    pub value: Box<Expr>,
+}
+
+/// A compile-time conditional, which selects one branch during parsing.
+///
+/// ```cython
+/// IF UNAME_SYSNAME == "Windows":
+///     cdef extern from "windows.h":
+///         pass
+/// ELIF HAVE_POSIX:
+///     cdef extern from "unistd.h":
+///         pass
+/// ELSE:
+///     pass
+/// ```
+///
+/// See [IF statements](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCompileTimeIf {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub test: Box<Expr>,
+    pub body: thin_vec::ThinVec<Stmt>,
+    pub elif_else_clauses: thin_vec::ThinVec<crate::ElifElseClause>,
+}
+
+/// A Pyrex-era counted loop with explicit numeric bounds.
+///
+/// ```cython
+/// for i from 0 <= i < n:
+///     work(i)
+/// for i from n > i >= 0 by 2:
+///     work(i)
+/// for 0 <= i < n:
+///     work(i)
+/// ```
+///
+/// See [for loops](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCForFrom {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CForFromPayload>,
+    pub body: thin_vec::ThinVec<Stmt>,
+    pub orelse: thin_vec::ThinVec<Stmt>,
+}
+
+/// A `with template` wrapper around a C declaration.
+///
+/// ```cython
+/// with template[T]:
+///     cdef void swap(T&, T&)
+/// ```
+///
+/// See [templates](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCWithTemplate {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub templates: thin_vec::ThinVec<crate::Identifier>,
+    pub body: thin_vec::ThinVec<Stmt>,
+}
+
+/// Python 2 syntax that Cython accepts at `language_level=2`, kept as its source text.
+///
+/// ```cython
+/// print "hello"
+/// ```
+///
+/// See [Cython language levels](https://cython.readthedocs.io/en/stable/src/userguide/source_files_and_compilation.html#compiler-directives)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct StmtCOpaque {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub value: Box<str>,
+    pub operands: thin_vec::ThinVec<Expr>,
 }
 
 /// See also [Global](https://docs.python.org/3/library/ast.html#ast.Global)
@@ -9296,6 +14447,7 @@ pub struct ExprNumberLiteral {
     pub node_index: crate::AtomicNodeIndex,
     pub range: ruff_text_size::TextRange,
     pub value: crate::Number,
+    pub suffix: crate::CIntSuffix,
 }
 
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -9414,6 +14566,142 @@ pub struct ExprIpyEscapeCommand {
     pub value: Box<str>,
 }
 
+/// A Cython cast expression.
+///
+/// ```cython
+/// x = <int>y
+/// p = <void*>obj
+/// s = <object?>ptr
+/// ```
+///
+/// See [casting](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCCast {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base_type: Box<CType>,
+    pub declarator: Box<CDeclarator>,
+    pub value: Box<Expr>,
+    pub typecheck: bool,
+}
+
+/// `sizeof` applied to a type or expression.
+///
+/// ```cython
+/// n = sizeof(int)
+/// m = sizeof(x)
+/// k = sizeof(int*)
+/// ```
+///
+/// See [sizeof](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCSizeof {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub operand: Box<crate::CSizeofOperand>,
+}
+
+/// The address-of operator `&`.
+///
+/// ```cython
+/// p = &x
+/// q = &arr[0]
+/// ```
+///
+/// See [operators](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCAddressOf {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub operand: Box<Expr>,
+}
+
+/// C++ `new` allocation.
+///
+/// ```cython
+/// v = new vector[int]()
+/// p = new Point(1, 2)
+/// ```
+///
+/// See [C++ language](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCNew {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base_type: Box<CType>,
+    pub arguments: Box<crate::Arguments>,
+}
+
+/// The C null pointer literal `NULL`.
+///
+/// ```cython
+/// cdef void *p = NULL
+/// ```
+///
+/// See [literals](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq, Default)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCNull {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+}
+
+/// `nogil` or `gil` as a context manager.
+///
+/// ```cython
+/// with nogil:
+///     compute()
+/// with gil:
+///     callback()
+/// with nogil(condition):
+///     compute()
+/// ```
+///
+/// See [context managers](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCGil {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub state: crate::CGilState,
+    pub condition: Option<Box<Expr>>,
+}
+
+/// The bounds of a Cython counted comprehension.
+///
+/// ```cython
+/// [i for i from 0 <= i < n]
+/// [i for 0 <= i < n]
+/// ```
+///
+/// See [counted loops](https://docs.cython.org/en/stable/src/userguide/language_basics.html#loops)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCForFromBounds {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub payload: Box<crate::CForFromBounds>,
+}
+
+/// A C character literal with `c` prefix.
+///
+/// ```cython
+/// cdef char newline = c'\n'
+/// ```
+///
+/// See [literals](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCCharLiteral {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub value: Box<str>,
+}
+
 /// See also [MatchValue](https://docs.python.org/3/library/ast.html#ast.MatchValue)
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
@@ -9486,6 +14774,287 @@ pub struct PatternMatchOr {
     pub node_index: crate::AtomicNodeIndex,
     pub range: ruff_text_size::TextRange,
     pub patterns: Vec<Pattern>,
+}
+
+/// A named base type, optionally qualified by signedness and length keywords.
+///
+/// ```cython
+/// cdef unsigned long long n
+/// cdef np.ndarray arr
+/// cdef double complex z
+/// ```
+///
+/// See [type keywords](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CTypeName {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub path: Box<[crate::Identifier]>,
+    pub name: Option<crate::Identifier>,
+    pub signedness: crate::CSignedness,
+    pub longness: crate::cython::CLongness,
+    pub is_complex: bool,
+    pub is_basic: bool,
+}
+
+/// `const` and/or `volatile` qualifiers applied to a base type.
+///
+/// ```cython
+/// cdef const char *s
+/// cdef volatile int v
+/// ```
+///
+/// See [type qualifiers](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CTypeQualified {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base_type: Box<CType>,
+    pub is_const: bool,
+    pub is_volatile: bool,
+}
+
+/// A parenthesised base type with abstract declarator.
+///
+/// ```cython
+/// cdef (int*) p
+/// ctypedef (double) real
+/// ```
+///
+/// See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CTypeGrouped {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base_type: Option<Box<CType>>,
+    pub declarator: Box<CDeclarator>,
+}
+
+/// A C tuple type.
+///
+/// ```cython
+/// cdef (int, double) point = (1, 2.0)
+/// ```
+///
+/// See [tuple types](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CTypeTuple {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub components: Box<[crate::CTypeId]>,
+}
+
+/// C++ template type arguments.
+///
+/// ```cython
+/// cdef vector[int] v
+/// cdef map[string, vector[int]] m
+/// cdef np.ndarray[double, ndim=2] a
+/// ```
+///
+/// See [templates](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CTypeTemplated {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base_type: Box<CType>,
+    pub arguments: Box<[crate::CTypeArgument]>,
+    pub keywords: Box<[crate::CTypeKeyword]>,
+}
+
+/// A typed memoryview slice.
+///
+/// ```cython
+/// cdef int[:, ::1] view
+/// cdef double[::1] row
+/// ```
+///
+/// See [memoryviews](https://docs.cython.org/en/stable/userguide/memoryviews.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CTypeMemoryView {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base_type: Box<CType>,
+    pub axes: Box<[Expr]>,
+}
+
+/// A type named inside another type.
+///
+/// ```cython
+/// cdef vector[int].iterator it
+/// ```
+///
+/// See [nested types](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CTypeNested {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base_type: Box<CType>,
+    pub name: crate::Identifier,
+}
+
+/// The leaf of a declarator: a name with optional C name and default value.
+///
+/// ```cython
+/// cdef int x
+/// cdef int y "actual_c_name"
+/// cdef void f(int a=1)
+/// ```
+///
+/// See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CDeclaratorName {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub name: Option<crate::Identifier>,
+    pub cname: Option<Box<crate::StringLiteral>>,
+    pub default: Option<Box<Expr>>,
+    pub calling_convention: crate::CCallingConvention,
+}
+
+/// A C++ operator overload name.
+///
+/// ```cython
+/// cdef extern from "<vector>" namespace "std":
+///     cdef cppclass vector[T]:
+///         bint operator==(vector[T]&)
+///         T& operator[](size_t)
+///         bint operator bool()
+/// ```
+///
+/// See [operators](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CDeclaratorOperator {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub op: Box<str>,
+}
+
+/// A pointer declarator.
+///
+/// ```cython
+/// cdef int *a
+/// cdef int* b
+/// cdef char **argv
+/// ```
+///
+/// See [pointers](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CDeclaratorPointer {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base: Box<CDeclarator>,
+    pub written_as_double: bool,
+    pub calling_convention: crate::CCallingConvention,
+}
+
+/// `const` and/or `restrict` qualifiers on a pointer.
+///
+/// ```cython
+/// cdef int * const p
+/// cdef char * restrict buf
+/// ```
+///
+/// See [qualifiers](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CDeclaratorQualified {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base: Box<CDeclarator>,
+    pub is_const: bool,
+    pub is_restrict: bool,
+}
+
+/// A C++ lvalue or rvalue reference.
+///
+/// ```cython
+/// cdef extern from "x.h":
+///     void take(int& x)
+///     void consume(vector[int]&& v)
+/// ```
+///
+/// See [references](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CDeclaratorReference {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base: Box<CDeclarator>,
+    pub is_rvalue: bool,
+    pub calling_convention: crate::CCallingConvention,
+}
+
+/// An array declarator.
+///
+/// ```cython
+/// cdef int buf[10]
+/// cdef int grid[N][M]
+/// cdef int unsized[]
+/// ```
+///
+/// See [arrays](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CDeclaratorArray {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base: Box<CDeclarator>,
+    pub dimension: Option<Box<Expr>>,
+}
+
+/// A function declarator with parameter list and exception/GIL modifiers.
+///
+/// ```cython
+/// cdef int divide(int a, int b) except? -1 nogil
+/// ctypedef void (*callback)(void*) noexcept nogil
+/// cdef extern from "x.h":
+///     int printf(const char *fmt, ...)
+/// ```
+///
+/// See [function declarations](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "these flags are independent pieces of syntax"
+)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CDeclaratorFunction {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub base: Box<CDeclarator>,
+    pub parameters: Box<[crate::CParameter]>,
+    pub has_varargs: bool,
+    pub exception: Option<Box<crate::CExceptionSpec>>,
+    pub nogil: bool,
+    pub with_gil: bool,
+    pub is_const_method: bool,
+}
+
+/// A parenthesised declarator.
+///
+/// ```cython
+/// cdef int (*fp)(int)      # pointer to a function returning int
+/// cdef int *fp2(int)       # function returning a pointer to int
+/// ```
+///
+/// See [declarators](https://docs.cython.org/en/stable/userguide/language_basics.html)
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct CDeclaratorGrouped {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub inner: Box<CDeclarator>,
 }
 
 impl ModModule {
@@ -9904,6 +15473,214 @@ impl StmtImportFrom {
     }
 }
 
+impl StmtCImport {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCImport {
+            names,
+            range: _,
+            node_index: _,
+        } = self;
+
+        for elm in names {
+            visitor.visit_alias(elm);
+        }
+    }
+}
+
+impl StmtCImportFrom {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCImportFrom {
+            module,
+            names,
+            level: _,
+            range: _,
+            node_index: _,
+        } = self;
+
+        if let Some(module) = module {
+            visitor.visit_identifier(module);
+        }
+
+        for elm in names {
+            visitor.visit_alias(elm);
+        }
+    }
+}
+
+impl StmtCDefBlock {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCDefBlock {
+            decorator_list,
+            visibility: _,
+            api: _,
+            nogil: _,
+            body,
+            range: _,
+            node_index: _,
+        } = self;
+
+        for elm in decorator_list {
+            visitor.visit_decorator(elm);
+        }
+        visitor.visit_body(body);
+    }
+}
+
+impl StmtCTypedef {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCTypedef {
+            decorator_list,
+            base_type,
+            declarators,
+            visibility: _,
+            api: _,
+            range: _,
+            node_index: _,
+        } = self;
+
+        for elm in decorator_list {
+            visitor.visit_decorator(elm);
+        }
+        visitor.visit_c_type(base_type);
+
+        for elm in declarators {
+            visitor.visit_c_declarator(elm);
+        }
+    }
+}
+
+impl StmtCFused {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCFused {
+            name,
+            types,
+            is_ctypedef: _,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_identifier(name);
+
+        for elm in types {
+            visitor.visit_c_type_id(elm);
+        }
+    }
+}
+
+impl StmtCProperty {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCProperty {
+            name,
+            body,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_identifier(name);
+        visitor.visit_body(body);
+    }
+}
+
+impl StmtCInclude {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCInclude {
+            path,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_path_literal(path);
+    }
+}
+
+impl StmtCompileTimeDef {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCompileTimeDef {
+            name,
+            value,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_identifier(name);
+        visitor.visit_expr(value);
+    }
+}
+
+impl StmtCompileTimeIf {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCompileTimeIf {
+            test,
+            body,
+            elif_else_clauses,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_expr(test);
+        visitor.visit_body(body);
+
+        for elm in elif_else_clauses {
+            visitor.visit_elif_else_clause(elm);
+        }
+    }
+}
+
+impl StmtCWithTemplate {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCWithTemplate {
+            templates,
+            body,
+            range: _,
+            node_index: _,
+        } = self;
+
+        for elm in templates {
+            visitor.visit_identifier(elm);
+        }
+        visitor.visit_body(body);
+    }
+}
+
+impl StmtCOpaque {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, _: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let StmtCOpaque {
+            value: _,
+            operands: _,
+            range: _,
+            node_index: _,
+        } = self;
+    }
+}
+
 impl StmtGlobal {
     pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
     where
@@ -10258,6 +16035,7 @@ impl ExprNumberLiteral {
     {
         let ExprNumberLiteral {
             value: _,
+            suffix: _,
             range: _,
             node_index: _,
         } = self;
@@ -10442,6 +16220,112 @@ impl ExprIpyEscapeCommand {
     }
 }
 
+impl ExprCCast {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ExprCCast {
+            base_type,
+            declarator,
+            value,
+            typecheck: _,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_type(base_type);
+        visitor.visit_c_declarator(declarator);
+        visitor.visit_expr(value);
+    }
+}
+
+impl ExprCSizeof {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ExprCSizeof {
+            operand,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_sizeof_operand(operand);
+    }
+}
+
+impl ExprCAddressOf {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ExprCAddressOf {
+            operand,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_expr(operand);
+    }
+}
+
+impl ExprCNew {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ExprCNew {
+            base_type,
+            arguments,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_type(base_type);
+        visitor.visit_arguments(arguments);
+    }
+}
+
+impl ExprCNull {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, _: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ExprCNull {
+            range: _,
+            node_index: _,
+        } = self;
+    }
+}
+
+impl ExprCGil {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ExprCGil {
+            state: _,
+            condition,
+            range: _,
+            node_index: _,
+        } = self;
+
+        if let Some(condition) = condition {
+            visitor.visit_expr(condition);
+        }
+    }
+}
+
+impl ExprCCharLiteral {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, _: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ExprCCharLiteral {
+            value: _,
+            range: _,
+            node_index: _,
+        } = self;
+    }
+}
+
 impl PatternMatchValue {
     pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
     where
@@ -10556,5 +16440,293 @@ impl PatternMatchOr {
         for elm in patterns {
             visitor.visit_pattern(elm);
         }
+    }
+}
+
+impl CTypeName {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CTypeName {
+            path,
+            name,
+            signedness: _,
+            longness: _,
+            is_complex: _,
+            is_basic: _,
+            range: _,
+            node_index: _,
+        } = self;
+
+        for elm in path {
+            visitor.visit_identifier(elm);
+        }
+
+        if let Some(name) = name {
+            visitor.visit_identifier(name);
+        }
+    }
+}
+
+impl CTypeQualified {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CTypeQualified {
+            base_type,
+            is_const: _,
+            is_volatile: _,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_type(base_type);
+    }
+}
+
+impl CTypeGrouped {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CTypeGrouped {
+            base_type,
+            declarator,
+            range: _,
+            node_index: _,
+        } = self;
+
+        if let Some(base_type) = base_type {
+            visitor.visit_c_type(base_type);
+        }
+
+        visitor.visit_c_declarator(declarator);
+    }
+}
+
+impl CTypeTuple {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CTypeTuple {
+            components,
+            range: _,
+            node_index: _,
+        } = self;
+
+        for elm in components {
+            visitor.visit_c_type_id(elm);
+        }
+    }
+}
+
+impl CTypeTemplated {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CTypeTemplated {
+            base_type,
+            arguments,
+            keywords,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_type(base_type);
+
+        for elm in arguments {
+            visitor.visit_c_type_argument(elm);
+        }
+
+        for elm in keywords {
+            visitor.visit_c_type_keyword(elm);
+        }
+    }
+}
+
+impl CTypeMemoryView {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CTypeMemoryView {
+            base_type,
+            axes,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_type(base_type);
+
+        for elm in axes {
+            visitor.visit_expr(elm);
+        }
+    }
+}
+
+impl CTypeNested {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CTypeNested {
+            base_type,
+            name,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_type(base_type);
+        visitor.visit_identifier(name);
+    }
+}
+
+impl CDeclaratorName {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CDeclaratorName {
+            name,
+            cname,
+            default,
+            calling_convention: _,
+            range: _,
+            node_index: _,
+        } = self;
+
+        if let Some(name) = name {
+            visitor.visit_identifier(name);
+        }
+
+        if let Some(cname) = cname {
+            visitor.visit_string_literal(cname);
+        }
+
+        if let Some(default) = default {
+            visitor.visit_expr(default);
+        }
+    }
+}
+
+impl CDeclaratorOperator {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, _: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CDeclaratorOperator {
+            op: _,
+            range: _,
+            node_index: _,
+        } = self;
+    }
+}
+
+impl CDeclaratorPointer {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CDeclaratorPointer {
+            base,
+            written_as_double: _,
+            calling_convention: _,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_declarator(base);
+    }
+}
+
+impl CDeclaratorQualified {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CDeclaratorQualified {
+            base,
+            is_const: _,
+            is_restrict: _,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_declarator(base);
+    }
+}
+
+impl CDeclaratorReference {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CDeclaratorReference {
+            base,
+            is_rvalue: _,
+            calling_convention: _,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_declarator(base);
+    }
+}
+
+impl CDeclaratorArray {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CDeclaratorArray {
+            base,
+            dimension,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_declarator(base);
+
+        if let Some(dimension) = dimension {
+            visitor.visit_expr(dimension);
+        }
+    }
+}
+
+impl CDeclaratorFunction {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CDeclaratorFunction {
+            base,
+            parameters,
+            has_varargs: _,
+            exception,
+            nogil: _,
+            with_gil: _,
+            is_const_method: _,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_declarator(base);
+
+        for elm in parameters {
+            visitor.visit_c_parameter(elm);
+        }
+
+        if let Some(exception) = exception {
+            visitor.visit_c_exception_spec(exception);
+        }
+    }
+}
+
+impl CDeclaratorGrouped {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let CDeclaratorGrouped {
+            inner,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_c_declarator(inner);
     }
 }

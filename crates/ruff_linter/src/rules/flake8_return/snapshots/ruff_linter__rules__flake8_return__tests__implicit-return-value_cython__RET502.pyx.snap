@@ -1,0 +1,123 @@
+---
+source: crates/ruff_linter/src/rules/flake8_return/mod.rs
+---
+RET502 [*] Do not implicitly `return None` in function able to return non-`None` value
+ --> RET502.pyx:7:9
+  |
+5 |     y = 1
+6 |     if not y:
+7 |         return  # RET502
+  |         ^^^^^^
+8 |     return 1
+  |
+help: Add explicit `None` return value
+  |
+6 |     if not y:
+  -         return  # RET502
+7 +         return None  # RET502
+8 |     return 1
+  |
+
+RET502 [*] Do not implicitly `return None` in function able to return non-`None` value
+  --> RET502.pyx:20:5
+   |
+18 |     if flag:
+19 |         return 1
+20 |     return  # RET502
+   |     ^^^^^^
+21 |
+22 | # cpdef function with return type
+   |
+help: Add explicit `None` return value
+   |
+19 |         return 1
+   -     return  # RET502
+20 +     return None  # RET502
+21 |
+   |
+
+RET502 [*] Do not implicitly `return None` in function able to return non-`None` value
+  --> RET502.pyx:26:5
+   |
+24 |     if flag:
+25 |         return 2
+26 |     return  # RET502
+   |     ^^^^^^
+27 |
+28 | # Cython rejects a bare `return` in a non-object C return type:
+   |
+help: Add explicit `None` return value
+   |
+25 |         return 2
+   -     return  # RET502
+26 +     return None  # RET502
+27 |
+   |
+
+RET502 [*] Do not implicitly `return None` in function able to return non-`None` value
+  --> RET502.pyx:42:5
+   |
+40 |     if flag:
+41 |         return [1]
+42 |     return  # RET502
+   |     ^^^^^^
+43 |
+44 | # cdef class method
+   |
+help: Add explicit `None` return value
+   |
+41 |         return [1]
+   -     return  # RET502
+42 +     return None  # RET502
+43 |
+   |
+
+RET502 [*] Do not implicitly `return None` in function able to return non-`None` value
+  --> RET502.pyx:50:9
+   |
+48 |         if x:
+49 |             return 1
+50 |         return  # RET502
+   |         ^^^^^^
+51 |
+52 | # An untyped `cdef` function returns a Python object, so the bare `return` is implicit.
+   |
+help: Add explicit `None` return value
+   |
+49 |             return 1
+   -         return  # RET502
+50 +         return None  # RET502
+51 |
+   |
+
+RET502 [*] Do not implicitly `return None` in function able to return non-`None` value
+  --> RET502.pyx:56:5
+   |
+54 |     if flag:
+55 |         return 1
+56 |     return  # RET502
+   |     ^^^^^^
+57 |
+58 | # A function returning an extension type returns a Python object, so `return None` is valid.
+   |
+help: Add explicit `None` return value
+   |
+55 |         return 1
+   -     return  # RET502
+56 +     return None  # RET502
+57 |
+   |
+
+RET502 [*] Do not implicitly `return None` in function able to return non-`None` value
+  --> RET502.pyx:62:5
+   |
+60 |     if flag:
+61 |         return CythonClass()
+62 |     return  # RET502
+   |     ^^^^^^
+help: Add explicit `None` return value
+   |
+61 |         return CythonClass()
+   -     return  # RET502
+62 +     return None  # RET502
+   |

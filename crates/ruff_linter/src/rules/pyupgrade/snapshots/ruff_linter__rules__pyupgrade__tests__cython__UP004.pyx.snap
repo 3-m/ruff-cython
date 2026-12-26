@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP004 [*] Class `A` inherits from `object`
+ --> UP004.pyx:3:9
+  |
+1 | # UP004: useless-object-inheritance
+2 | # Python baseline
+3 | class A(object):  # UP004
+  |         ^^^^^^
+4 |     pass
+  |
+help: Remove `object` inheritance
+  |
+2 | # Python baseline
+  - class A(object):  # UP004
+3 + class A:  # UP004
+4 |     pass
+  |
+
+UP004 [*] Class `InnerA` inherits from `object`
+  --> UP004.pyx:11:18
+   |
+ 9 | # cdef function with inner class definition
+10 | cdef void cdef_outer():
+11 |     class InnerA(object):  # UP004
+   |                  ^^^^^^
+12 |         pass
+   |
+help: Remove `object` inheritance
+   |
+10 | cdef void cdef_outer():
+   -     class InnerA(object):  # UP004
+11 +     class InnerA:  # UP004
+12 |         pass
+   |
+
+UP004 [*] Class `CyA` inherits from `object`
+  --> UP004.pyx:18:16
+   |
+17 | # cdef class: object is still redundant in Cython as in Python
+18 | cdef class CyA(object):  # UP004
+   |                ^^^^^^
+19 |     pass
+   |
+help: Remove `object` inheritance
+   |
+17 | # cdef class: object is still redundant in Cython as in Python
+   - cdef class CyA(object):  # UP004
+18 + cdef class CyA:  # UP004
+19 |     pass
+   |
+
+UP004 [*] Class `CyC` inherits from `object`
+  --> UP004.pyx:26:16
+   |
+25 | # def in cdef class
+26 | cdef class CyC(object):  # UP004
+   |                ^^^^^^
+27 |     def method(self):
+28 |         pass
+   |
+help: Remove `object` inheritance
+   |
+25 | # def in cdef class
+   - cdef class CyC(object):  # UP004
+26 + cdef class CyC:  # UP004
+27 |     def method(self):
+   |

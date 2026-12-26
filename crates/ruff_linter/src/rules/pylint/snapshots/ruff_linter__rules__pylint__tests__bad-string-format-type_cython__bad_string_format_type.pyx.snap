@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1307 Format type does not match argument type
+ --> bad_string_format_type.pyx:4:7
+  |
+3 | # Should fire: format type mismatch
+4 | print("%d" % "1")  # PLE1307
+  |       ^^^^^^^^^^
+5 |
+6 | # Should not fire: format type matches
+  |
+
+PLE1307 Format type does not match argument type
+  --> bad_string_format_type.pyx:11:11
+   |
+ 9 | # Cython: cdef function case
+10 | cdef void cdef_func():
+11 |     print("%d" % "1")  # PLE1307
+   |           ^^^^^^^^^^
+12 |     cdef int x = 42
+13 |     print("%d" % x)
+   |
+
+PLE1307 Format type does not match argument type
+  --> bad_string_format_type.pyx:17:11
+   |
+15 | # Cython: cpdef function case
+16 | cpdef void cpdef_func():
+17 |     print("%d" % "1")  # PLE1307
+   |           ^^^^^^^^^^
+18 |
+19 | # Cython: cdef class case
+   |
+
+PLE1307 Format type does not match argument type
+  --> bad_string_format_type.pyx:22:15
+   |
+20 | cdef class CythonClass:
+21 |     def method(self):
+22 |         print("%d" % "1")  # PLE1307
+   |               ^^^^^^^^^^

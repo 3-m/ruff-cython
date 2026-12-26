@@ -1,0 +1,10 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0117 Nonlocal name `x` found without binding
+  --> nonlocal_without_binding.pyx:10:14
+   |
+ 8 | # Python baseline - this is a syntax error but Ruff reports it before parsing fails
+ 9 | def f():
+10 |     nonlocal x  # PLE0117
+   |              ^

@@ -5,6 +5,7 @@ use ruff_python_trivia::CommentRanges;
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -30,7 +31,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///
 /// [PEP 3120]: https://peps.python.org/pep-3120/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.155", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.155",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UTF8EncodingDeclaration;
 
 impl AlwaysFixableViolation for UTF8EncodingDeclaration {
@@ -61,6 +66,42 @@ pub(crate) fn declared_encoding(line: &str) -> Option<&str> {
     })
 }
 
+/// Returns `true` if `line` is a Cython compiler or distutils directive comment.
+///
+/// These look like comments to Python but are configuration to Cython, and they are written in
+/// exactly the place a PEP 263 encoding declaration goes, the first lines of the file:
+///
+/// ```cython
+/// # cython: language_level=3, c_string_encoding=utf-8
+/// # distutils: language=c++
+/// ```
+///
+/// The first of those lines is also accepted by [`declared_encoding`], because `c_string_encoding`
+/// ends in `coding` and the PEP 263 grammar searches the whole comment for that word. Cython
+/// itself refuses to read such a line as a file encoding (`detect_opened_file_encoding` in
+/// `Cython/Utils.py` matches `c_string_encoding` and warns that it is a directive rather than an
+/// encoding), so Ruff must not read it as one either. Deleting the line would drop every
+/// directive on it, including `language_level`, which decides whether `print` is a statement and
+/// whether `/` is true division.
+///
+/// The pattern follows Cython's own: `_match_compiler_directive_comment` in
+/// `Cython/Compiler/Parsing.py` for `cython:`, and the `distutils:` prefix scan in
+/// `Cython/Build/Dependencies.py`.
+fn is_cython_directive_comment(line: &str) -> bool {
+    let Some(comment) = line
+        .trim_start_matches([' ', '\t', '\x0c'])
+        .strip_prefix('#')
+    else {
+        return false;
+    };
+    let comment = comment.trim_start_matches([' ', '\t']);
+    ["cython", "distutils"].into_iter().any(|prefix| {
+        comment
+            .strip_prefix(prefix)
+            .is_some_and(|rest| rest.trim_start_matches([' ', '\t']).starts_with(':'))
+    })
+}
+
 #[derive(Debug)]
 enum CodingComment {
     /// A UTF-8 encoding declaration.
@@ -82,8 +123,9 @@ pub(crate) fn unnecessary_coding_comment(
     context: &LintContext,
     locator: &Locator,
     comment_ranges: &CommentRanges,
+    is_cython: bool,
 ) {
-    let mut iter = CodingCommentIterator::new(locator, comment_ranges)
+    let mut iter = CodingCommentIterator::new(locator, comment_ranges, is_cython)
         .skip_while(|comment| matches!(comment, CodingComment::NoEncoding));
 
     let Some(CodingComment::UTF8(range)) = iter.next() else {
@@ -132,14 +174,18 @@ struct CodingCommentIterator<'a> {
     last_trivia_end: Option<TextSize>,
     locator: &'a Locator<'a>,
     comments: std::slice::Iter<'a, TextRange>,
+    /// Whether to skip over Cython directive comments, which share the place and the spelling of
+    /// a PEP 263 declaration but mean something else entirely.
+    is_cython: bool,
 }
 
 impl<'a> CodingCommentIterator<'a> {
-    fn new(locator: &'a Locator<'a>, comments: &'a CommentRanges) -> Self {
+    fn new(locator: &'a Locator<'a>, comments: &'a CommentRanges, is_cython: bool) -> Self {
         Self {
             last_trivia_end: Some(locator.bom_start_offset()),
             locator,
             comments: comments.iter(),
+            is_cython,
         }
     }
 }
@@ -171,7 +217,15 @@ impl Iterator for CodingCommentIterator<'_> {
 
         self.last_trivia_end = Some(comment.end());
 
-        let result = match declared_encoding(self.locator.slice(line_range)) {
+        let line = self.locator.slice(line_range);
+
+        // A Cython directive comment is an ordinary comment as far as the file's encoding goes,
+        // even when it happens to contain `c_string_encoding=utf-8`.
+        if self.is_cython && is_cython_directive_comment(line) {
+            return Some(CodingComment::NoEncoding);
+        }
+
+        let result = match declared_encoding(line) {
             Some("utf8" | "utf-8") => CodingComment::UTF8(CodingCommentRange {
                 comment: comment.range(),
                 line: line_range,

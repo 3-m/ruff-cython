@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF002 Docstring contains ambiguous `）` (FULLWIDTH RIGHT PARENTHESIS). Did you mean `)` (RIGHT PARENTHESIS)?
+ --> RUF002.pyx:2:51
+  |
+1 | # Test: RUF002 - ambiguous-unicode-character-docstring
+2 | """A lovely docstring (with a `U+FF09` parenthesis）."""  # RUF002
+  |                                                   ^^
+3 |
+4 | # Cython docstring with ambiguous unicode
+  |
+
+RUF002 Docstring contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+ --> RUF002.pyx:6:8
+  |
+4 | # Cython docstring with ambiguous unicode
+5 | cdef str cdef_get_greeting():
+6 |     """Ηello, world!"""  # RUF002
+  |        ^
+7 |     return "hello"
+  |
+
+RUF002 Docstring contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF002.pyx:10:8
+   |
+ 9 | cpdef str cpdef_get_greeting():
+10 |     """Ηello from cpdef!"""  # RUF002
+   |        ^
+11 |     return "hello"
+   |
+
+RUF002 Docstring contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF002.pyx:15:12
+   |
+13 | cdef class GreetingProvider:
+14 |     def get_greeting(self):
+15 |         """Ηello from cdef class!"""  # RUF002
+   |            ^
+16 |         return "hello"
+   |

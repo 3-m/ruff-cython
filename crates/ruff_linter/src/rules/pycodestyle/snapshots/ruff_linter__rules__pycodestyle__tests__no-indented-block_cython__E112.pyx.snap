@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+invalid-syntax: Expected an indented block after `if` statement
+  --> E112.pyx:8:1
+   |
+ 6 | # Python baseline
+ 7 | if True:
+ 8 | x = 1  # E112
+   | ^
+ 9 |
+10 | # cdef function
+   |
+
+E112 Expected an indented block
+  --> E112.pyx:8:1
+   |
+ 6 | # Python baseline
+ 7 | if True:
+ 8 | x = 1  # E112
+   | ^
+ 9 |
+10 | # cdef function
+   |
+
+E112 Expected an indented block
+  --> E112.pyx:13:1
+   |
+11 | cdef int cdef_func():
+12 |     if True:
+13 |     y = 1  # E112
+   | ^^^^
+14 |     return 0
+   |
+
+invalid-syntax: Expected an indented block after `if` statement
+  --> E112.pyx:13:5
+   |
+11 | cdef int cdef_func():
+12 |     if True:
+13 |     y = 1  # E112
+   |     ^
+14 |     return 0
+   |
+
+E112 Expected an indented block
+  --> E112.pyx:19:1
+   |
+17 | cpdef int cpdef_func():
+18 |     if True:
+19 |     z = 1  # E112
+   | ^^^^
+20 |     return 0
+   |
+
+invalid-syntax: Expected an indented block after `if` statement
+  --> E112.pyx:19:5
+   |
+17 | cpdef int cpdef_func():
+18 |     if True:
+19 |     z = 1  # E112
+   |     ^
+20 |     return 0
+   |
+
+E112 Expected an indented block
+  --> E112.pyx:26:1
+   |
+24 |     cdef int cdef_method(self):
+25 |         if True:
+26 |         a = 1  # E112
+   | ^^^^^^^^
+27 |         return 0
+   |
+
+invalid-syntax: Expected an indented block after `if` statement
+  --> E112.pyx:26:9
+   |
+24 |     cdef int cdef_method(self):
+25 |         if True:
+26 |         a = 1  # E112
+   |         ^
+27 |         return 0
+   |
+
+E112 Expected an indented block
+  --> E112.pyx:31:1
+   |
+29 |     cpdef int cpdef_method(self):
+30 |         if True:
+31 |         b = 1  # E112
+   | ^^^^^^^^
+32 |         return 0
+   |
+
+invalid-syntax: Expected an indented block after `if` statement
+  --> E112.pyx:31:9
+   |
+29 |     cpdef int cpdef_method(self):
+30 |         if True:
+31 |         b = 1  # E112
+   |         ^
+32 |         return 0
+   |

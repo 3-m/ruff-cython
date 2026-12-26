@@ -1,0 +1,424 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_with_template_body.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..136,
+        body: [
+            CWithTemplate(
+                StmtCWithTemplate {
+                    node_index: NodeIndex(None),
+                    range: 36..80,
+                    templates: [
+                        Identifier {
+                            id: Name("T"),
+                            range: 50..51,
+                            node_index: NodeIndex(None),
+                        },
+                    ],
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 58..80,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 63..67,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("void"),
+                                                        range: 63..67,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Function(
+                                            CDeclaratorFunction {
+                                                node_index: NodeIndex(None),
+                                                range: 68..80,
+                                                base: Name(
+                                                    CDeclaratorName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 68..72,
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("swap"),
+                                                                range: 68..72,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        cname: None,
+                                                        default: None,
+                                                        calling_convention: Unspecified,
+                                                    },
+                                                ),
+                                                parameters: [
+                                                    CParameter {
+                                                        range: 73..75,
+                                                        node_index: NodeIndex(None),
+                                                        base_type: Some(
+                                                            Name(
+                                                                CTypeName {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 73..74,
+                                                                    path: [],
+                                                                    name: Some(
+                                                                        Identifier {
+                                                                            id: Name("T"),
+                                                                            range: 73..74,
+                                                                            node_index: NodeIndex(None),
+                                                                        },
+                                                                    ),
+                                                                    signedness: Unspecified,
+                                                                    longness: Unspecified,
+                                                                    is_complex: false,
+                                                                    is_basic: false,
+                                                                },
+                                                            ),
+                                                        ),
+                                                        declarator: Reference(
+                                                            CDeclaratorReference {
+                                                                node_index: NodeIndex(None),
+                                                                range: 74..75,
+                                                                base: Name(
+                                                                    CDeclaratorName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 75..75,
+                                                                        name: None,
+                                                                        cname: None,
+                                                                        default: None,
+                                                                        calling_convention: Unspecified,
+                                                                    },
+                                                                ),
+                                                                is_rvalue: false,
+                                                                calling_convention: Unspecified,
+                                                            },
+                                                        ),
+                                                        annotation: None,
+                                                        default: None,
+                                                        pxd_default: Unspecified,
+                                                        none_check: Unspecified,
+                                                        kw_only: false,
+                                                        pos_only: false,
+                                                    },
+                                                    CParameter {
+                                                        range: 77..79,
+                                                        node_index: NodeIndex(None),
+                                                        base_type: Some(
+                                                            Name(
+                                                                CTypeName {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 77..78,
+                                                                    path: [],
+                                                                    name: Some(
+                                                                        Identifier {
+                                                                            id: Name("T"),
+                                                                            range: 77..78,
+                                                                            node_index: NodeIndex(None),
+                                                                        },
+                                                                    ),
+                                                                    signedness: Unspecified,
+                                                                    longness: Unspecified,
+                                                                    is_complex: false,
+                                                                    is_basic: false,
+                                                                },
+                                                            ),
+                                                        ),
+                                                        declarator: Reference(
+                                                            CDeclaratorReference {
+                                                                node_index: NodeIndex(None),
+                                                                range: 78..79,
+                                                                base: Name(
+                                                                    CDeclaratorName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 79..79,
+                                                                        name: None,
+                                                                        cname: None,
+                                                                        default: None,
+                                                                        calling_convention: Unspecified,
+                                                                    },
+                                                                ),
+                                                                is_rvalue: false,
+                                                                calling_convention: Unspecified,
+                                                            },
+                                                        ),
+                                                        annotation: None,
+                                                        default: None,
+                                                        pxd_default: Unspecified,
+                                                        none_check: Unspecified,
+                                                        kw_only: false,
+                                                        pos_only: false,
+                                                    },
+                                                ],
+                                                has_varargs: false,
+                                                exception: None,
+                                                nogil: false,
+                                                with_gil: false,
+                                                is_const_method: false,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Cdef,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CWithTemplate(
+                StmtCWithTemplate {
+                    node_index: NodeIndex(None),
+                    range: 81..135,
+                    templates: [
+                        Identifier {
+                            id: Name("T"),
+                            range: 95..96,
+                            node_index: NodeIndex(None),
+                        },
+                    ],
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 103..116,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 103..107,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("void"),
+                                                        range: 103..107,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Function(
+                                            CDeclaratorFunction {
+                                                node_index: NodeIndex(None),
+                                                range: 108..116,
+                                                base: Name(
+                                                    CDeclaratorName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 108..113,
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("first"),
+                                                                range: 108..113,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        cname: None,
+                                                        default: None,
+                                                        calling_convention: Unspecified,
+                                                    },
+                                                ),
+                                                parameters: [
+                                                    CParameter {
+                                                        range: 114..115,
+                                                        node_index: NodeIndex(None),
+                                                        base_type: Some(
+                                                            Name(
+                                                                CTypeName {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 114..115,
+                                                                    path: [],
+                                                                    name: Some(
+                                                                        Identifier {
+                                                                            id: Name("T"),
+                                                                            range: 114..115,
+                                                                            node_index: NodeIndex(None),
+                                                                        },
+                                                                    ),
+                                                                    signedness: Unspecified,
+                                                                    longness: Unspecified,
+                                                                    is_complex: false,
+                                                                    is_basic: false,
+                                                                },
+                                                            ),
+                                                        ),
+                                                        declarator: Name(
+                                                            CDeclaratorName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 115..115,
+                                                                name: None,
+                                                                cname: None,
+                                                                default: None,
+                                                                calling_convention: Unspecified,
+                                                            },
+                                                        ),
+                                                        annotation: None,
+                                                        default: None,
+                                                        pxd_default: Unspecified,
+                                                        none_check: Unspecified,
+                                                        kw_only: false,
+                                                        pos_only: false,
+                                                    },
+                                                ],
+                                                has_varargs: false,
+                                                exception: None,
+                                                nogil: false,
+                                                with_gil: false,
+                                                is_const_method: false,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 121..135,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 121..125,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("void"),
+                                                        range: 121..125,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Function(
+                                            CDeclaratorFunction {
+                                                node_index: NodeIndex(None),
+                                                range: 126..135,
+                                                base: Name(
+                                                    CDeclaratorName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 126..132,
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("second"),
+                                                                range: 126..132,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        cname: None,
+                                                        default: None,
+                                                        calling_convention: Unspecified,
+                                                    },
+                                                ),
+                                                parameters: [
+                                                    CParameter {
+                                                        range: 133..134,
+                                                        node_index: NodeIndex(None),
+                                                        base_type: Some(
+                                                            Name(
+                                                                CTypeName {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 133..134,
+                                                                    path: [],
+                                                                    name: Some(
+                                                                        Identifier {
+                                                                            id: Name("T"),
+                                                                            range: 133..134,
+                                                                            node_index: NodeIndex(None),
+                                                                        },
+                                                                    ),
+                                                                    signedness: Unspecified,
+                                                                    longness: Unspecified,
+                                                                    is_complex: false,
+                                                                    is_basic: false,
+                                                                },
+                                                            ),
+                                                        ),
+                                                        declarator: Name(
+                                                            CDeclaratorName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 134..134,
+                                                                name: None,
+                                                                cname: None,
+                                                                default: None,
+                                                                calling_convention: Unspecified,
+                                                            },
+                                                        ),
+                                                        annotation: None,
+                                                        default: None,
+                                                        pxd_default: Unspecified,
+                                                        none_check: Unspecified,
+                                                        kw_only: false,
+                                                        pos_only: false,
+                                                    },
+                                                ],
+                                                has_varargs: false,
+                                                exception: None,
+                                                nogil: false,
+                                                with_gil: false,
+                                                is_const_method: false,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+3 |     cdef void swap(T&, T&)
+  |     ^^^^ Syntax Error: A declaration in a `with template` block is written without `cdef`
+
+
+  |
+6 |     void second(T)
+  |     ^^^^ Syntax Error: A `with template` block takes exactly one declaration

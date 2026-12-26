@@ -1,0 +1,101 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E713 [*] Test for membership should be `not in`
+ --> E713.pyx:5:8
+  |
+3 | # Python baseline
+4 | x, y = 1, [1]
+5 | if not x in y:  # E713
+  |        ^^^^^^
+6 |     pass
+  |
+help: Convert to `not in`
+  |
+4 | x, y = 1, [1]
+  - if not x in y:  # E713
+5 + if x not in y:  # E713
+6 |     pass
+  |
+
+E713 [*] Test for membership should be `not in`
+  --> E713.pyx:16:12
+   |
+14 |     cdef int a = 1
+15 |     cdef list b = [1]
+16 |     if not a in b:  # E713
+   |            ^^^^^^
+17 |         pass
+   |
+help: Convert to `not in`
+   |
+15 |     cdef list b = [1]
+   -     if not a in b:  # E713
+16 +     if a not in b:  # E713
+17 |         pass
+   |
+
+E713 [*] Test for membership should be `not in`
+  --> E713.pyx:23:12
+   |
+21 |     cdef int a = 1
+22 |     cdef list b = [1]
+23 |     if not a in b:  # E713
+   |            ^^^^^^
+24 |         pass
+   |
+help: Convert to `not in`
+   |
+22 |     cdef list b = [1]
+   -     if not a in b:  # E713
+23 +     if a not in b:  # E713
+24 |         pass
+   |
+
+E713 [*] Test for membership should be `not in`
+  --> E713.pyx:31:16
+   |
+30 |     cdef c_method(self):
+31 |         if not self.x in [1, 2, 3]:  # E713
+   |                ^^^^^^^^^^^^^^^^^^^
+32 |             pass
+   |
+help: Convert to `not in`
+   |
+30 |     cdef c_method(self):
+   -         if not self.x in [1, 2, 3]:  # E713
+31 +         if self.x not in [1, 2, 3]:  # E713
+32 |             pass
+   |
+
+E713 [*] Test for membership should be `not in`
+  --> E713.pyx:35:16
+   |
+34 |     cpdef cp_method(self):
+35 |         if not self.x in [1, 2, 3]:  # E713
+   |                ^^^^^^^^^^^^^^^^^^^
+36 |             pass
+   |
+help: Convert to `not in`
+   |
+34 |     cpdef cp_method(self):
+   -         if not self.x in [1, 2, 3]:  # E713
+35 +         if self.x not in [1, 2, 3]:  # E713
+36 |             pass
+   |
+
+E713 [*] Test for membership should be `not in`
+  --> E713.pyx:39:16
+   |
+38 |     def py_method(self):
+39 |         if not self.x in [1, 2, 3]:  # E713
+   |                ^^^^^^^^^^^^^^^^^^^
+40 |             pass
+   |
+help: Convert to `not in`
+   |
+38 |     def py_method(self):
+   -         if not self.x in [1, 2, 3]:  # E713
+39 +         if self.x not in [1, 2, 3]:  # E713
+40 |             pass
+   |

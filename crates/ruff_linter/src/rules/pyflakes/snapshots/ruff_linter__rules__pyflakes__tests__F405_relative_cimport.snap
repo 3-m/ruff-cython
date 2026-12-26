@@ -1,0 +1,9 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F405 `unknown_name` may be undefined, or defined from star imports
+ --> F405_relative_cimport.pyx:4:1
+  |
+3 | type  # no diagnostic
+4 | unknown_name  # F405
+  | ^^^^^^^^^^^^

@@ -1,0 +1,464 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_cdef_enum.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..424,
+        body: [
+            CEnum(
+                StmtCEnum {
+                    node_index: NodeIndex(None),
+                    range: 36..96,
+                    payload: CEnumPayload {
+                        decorator_list: [],
+                        name: Some(
+                            Identifier {
+                                id: Name("Color"),
+                                range: 46..51,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        cname: None,
+                        underlying_type: None,
+                        items: [
+                            CEnumItem {
+                                range: 57..60,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("RED"),
+                                    range: 57..60,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: None,
+                            },
+                            CEnumItem {
+                                range: 65..74,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("GREEN"),
+                                    range: 65..70,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: Some(
+                                    NumberLiteral(
+                                        ExprNumberLiteral {
+                                            node_index: NodeIndex(None),
+                                            range: 73..74,
+                                            value: Int(
+                                                2,
+                                            ),
+                                            suffix: None,
+                                        },
+                                    ),
+                                ),
+                            },
+                            CEnumItem {
+                                range: 79..96,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("BLUE"),
+                                    range: 79..83,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: Some(
+                                    StringLiteral {
+                                        range: 84..92,
+                                        node_index: NodeIndex(None),
+                                        value: "BLUE_C",
+                                        flags: StringLiteralFlags {
+                                            quote_style: Double,
+                                            prefix: Empty,
+                                            triple_quoted: false,
+                                            unclosed: false,
+                                        },
+                                    },
+                                ),
+                                value: Some(
+                                    NumberLiteral(
+                                        ExprNumberLiteral {
+                                            node_index: NodeIndex(None),
+                                            range: 95..96,
+                                            value: Int(
+                                                3,
+                                            ),
+                                            suffix: None,
+                                        },
+                                    ),
+                                ),
+                            },
+                        ],
+                        doc: None,
+                        scoped_kind: Unscoped,
+                        create_wrapper: false,
+                        single_line: false,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                    },
+                },
+            ),
+            CEnum(
+                StmtCEnum {
+                    node_index: NodeIndex(None),
+                    range: 97..122,
+                    payload: CEnumPayload {
+                        decorator_list: [],
+                        name: None,
+                        cname: None,
+                        underlying_type: None,
+                        items: [
+                            CEnumItem {
+                                range: 108..114,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("ANON_A"),
+                                    range: 108..114,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: None,
+                            },
+                            CEnumItem {
+                                range: 116..122,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("ANON_B"),
+                                    range: 116..122,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: None,
+                            },
+                        ],
+                        doc: None,
+                        scoped_kind: Unscoped,
+                        create_wrapper: false,
+                        single_line: true,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                    },
+                },
+            ),
+            CEnum(
+                StmtCEnum {
+                    node_index: NodeIndex(None),
+                    range: 123..148,
+                    payload: CEnumPayload {
+                        decorator_list: [],
+                        name: Some(
+                            Identifier {
+                                id: Name("Trailing"),
+                                range: 133..141,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        cname: None,
+                        underlying_type: None,
+                        items: [
+                            CEnumItem {
+                                range: 143..144,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("A"),
+                                    range: 143..144,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: None,
+                            },
+                            CEnumItem {
+                                range: 146..147,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("B"),
+                                    range: 146..147,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: None,
+                            },
+                        ],
+                        doc: None,
+                        scoped_kind: Unscoped,
+                        create_wrapper: false,
+                        single_line: true,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                    },
+                },
+            ),
+            CEnum(
+                StmtCEnum {
+                    node_index: NodeIndex(None),
+                    range: 149..258,
+                    payload: CEnumPayload {
+                        decorator_list: [],
+                        name: Some(
+                            Identifier {
+                                id: Name("Flavour"),
+                                range: 166..173,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        cname: None,
+                        underlying_type: Some(
+                            Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 174..186,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("int"),
+                                            range: 183..186,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unsigned,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: true,
+                                },
+                            ),
+                        ),
+                        items: [
+                            CEnumItem {
+                                range: 236..245,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("SWEET"),
+                                    range: 236..241,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: Some(
+                                    NumberLiteral(
+                                        ExprNumberLiteral {
+                                            node_index: NodeIndex(None),
+                                            range: 244..245,
+                                            value: Int(
+                                                1,
+                                            ),
+                                            suffix: None,
+                                        },
+                                    ),
+                                ),
+                            },
+                            CEnumItem {
+                                range: 250..258,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("SOUR"),
+                                    range: 250..254,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: Some(
+                                    NumberLiteral(
+                                        ExprNumberLiteral {
+                                            node_index: NodeIndex(None),
+                                            range: 257..258,
+                                            value: Int(
+                                                2,
+                                            ),
+                                            suffix: None,
+                                        },
+                                    ),
+                                ),
+                            },
+                        ],
+                        doc: Some(
+                            ExprStringLiteral {
+                                node_index: NodeIndex(None),
+                                range: 193..231,
+                                value: StringLiteralValue {
+                                    inner: Single(
+                                        StringLiteral {
+                                            range: 193..231,
+                                            node_index: NodeIndex(None),
+                                            value: "Exposed to Python as an IntEnum.",
+                                            flags: StringLiteralFlags {
+                                                quote_style: Double,
+                                                prefix: Empty,
+                                                triple_quoted: true,
+                                                unclosed: false,
+                                            },
+                                        },
+                                    ),
+                                },
+                            },
+                        ),
+                        scoped_kind: Class,
+                        create_wrapper: true,
+                        single_line: false,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                    },
+                },
+            ),
+            CEnum(
+                StmtCEnum {
+                    node_index: NodeIndex(None),
+                    range: 259..300,
+                    payload: CEnumPayload {
+                        decorator_list: [],
+                        name: Some(
+                            Identifier {
+                                id: Name("ParrotState"),
+                                range: 276..287,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        cname: None,
+                        underlying_type: None,
+                        items: [
+                            CEnumItem {
+                                range: 293..300,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("RESTING"),
+                                    range: 293..300,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: None,
+                            },
+                        ],
+                        doc: None,
+                        scoped_kind: Struct,
+                        create_wrapper: false,
+                        single_line: false,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                    },
+                },
+            ),
+            CEnum(
+                StmtCEnum {
+                    node_index: NodeIndex(None),
+                    range: 301..348,
+                    payload: CEnumPayload {
+                        decorator_list: [],
+                        name: Some(
+                            Identifier {
+                                id: Name("Renamed"),
+                                range: 317..324,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        cname: Some(
+                            StringLiteral {
+                                range: 325..333,
+                                node_index: NodeIndex(None),
+                                value: "sorted",
+                                flags: StringLiteralFlags {
+                                    quote_style: Double,
+                                    prefix: Empty,
+                                    triple_quoted: false,
+                                    unclosed: false,
+                                },
+                            },
+                        ),
+                        underlying_type: None,
+                        items: [
+                            CEnumItem {
+                                range: 339..348,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("ASCENDING"),
+                                    range: 339..348,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: None,
+                            },
+                        ],
+                        doc: None,
+                        scoped_kind: Class,
+                        create_wrapper: false,
+                        single_line: false,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                    },
+                },
+            ),
+            CEnum(
+                StmtCEnum {
+                    node_index: NodeIndex(None),
+                    range: 349..394,
+                    payload: CEnumPayload {
+                        decorator_list: [],
+                        name: Some(
+                            Identifier {
+                                id: Name("Exported"),
+                                range: 374..382,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        cname: None,
+                        underlying_type: None,
+                        items: [
+                            CEnumItem {
+                                range: 384..394,
+                                node_index: NodeIndex(None),
+                                name: Identifier {
+                                    id: Name("EXPORTED_A"),
+                                    range: 384..394,
+                                    node_index: NodeIndex(None),
+                                },
+                                cname: None,
+                                value: None,
+                            },
+                        ],
+                        doc: None,
+                        scoped_kind: Unscoped,
+                        create_wrapper: false,
+                        single_line: true,
+                        visibility: Public,
+                        api: true,
+                        is_ctypedef: true,
+                    },
+                },
+            ),
+            CEnum(
+                StmtCEnum {
+                    node_index: NodeIndex(None),
+                    range: 395..423,
+                    payload: CEnumPayload {
+                        decorator_list: [],
+                        name: Some(
+                            Identifier {
+                                id: Name("WithPass"),
+                                range: 405..413,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        cname: None,
+                        underlying_type: None,
+                        items: [],
+                        doc: None,
+                        scoped_kind: Unscoped,
+                        create_wrapper: false,
+                        single_line: false,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                    },
+                },
+            ),
+        ],
+    },
+)
+```

@@ -184,6 +184,12 @@ impl UnresolvedReference {
         self.annotation_binding_id
     }
 
+    /// Returns `true` if the unresolved reference is inside a string annotation.
+    pub const fn in_string_type_definition(&self) -> bool {
+        self.flags
+            .contains(UnresolvedReferenceFlags::STRING_TYPE_DEFINITION)
+    }
+
     /// Returns `true` if the unresolved reference may be resolved by a wildcard import.
     pub const fn is_wildcard_import(&self) -> bool {
         self.flags
@@ -204,6 +210,11 @@ bitflags! {
         /// print(x)
         /// ```
         const WILDCARD_IMPORT = 1 << 0;
+
+        /// The unresolved reference is inside a string annotation.
+        ///
+        /// For example, `Undefined` in `def f(x: "Undefined"): ...`.
+        const STRING_TYPE_DEFINITION = 1 << 1;
     }
 }
 

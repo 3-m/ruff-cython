@@ -4,6 +4,7 @@ use rustc_hash::FxHashSet;
 use ruff_python_ast::visitor;
 use ruff_python_ast::visitor::Visitor;
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::is_object_c_type;
 use ruff_text_size::{Ranged, TextRange};
 
 #[derive(Default)]
@@ -41,11 +42,21 @@ pub(super) struct Stack<'data> {
         &'data Stmt,
         Vec<TextRange>,
     )>,
+    /// The `cdef` declaration-to-`return` statement pairs in the current function, each paired
+    /// with the ranges of any enclosing `finally` suites that run after the `return`.
+    pub(super) c_declaration_return: Vec<(
+        &'data ast::StmtCDecl,
+        &'data ast::StmtReturn,
+        &'data Stmt,
+        Vec<TextRange>,
+    )>,
 }
 
 pub(super) struct ReturnVisitor<'semantic, 'data> {
     /// The semantic model of the current file.
     semantic: &'semantic SemanticModel<'data>,
+    /// Whether the file is a Cython source file, where an annotation also sets a C type.
+    is_cython: bool,
     /// The current stack of nodes.
     pub(super) stack: Stack<'data>,
     /// The preceding sibling of the current node.
@@ -55,9 +66,10 @@ pub(super) struct ReturnVisitor<'semantic, 'data> {
 }
 
 impl<'semantic, 'data> ReturnVisitor<'semantic, 'data> {
-    pub(super) fn new(semantic: &'semantic SemanticModel<'data>) -> Self {
+    pub(super) fn new(semantic: &'semantic SemanticModel<'data>, is_cython: bool) -> Self {
         Self {
             semantic,
+            is_cython,
             stack: Stack::default(),
             sibling: None,
             parents: Vec::new(),
@@ -115,6 +127,22 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
                 // But don't recurse into the body.
                 return;
             }
+            Stmt::CFunctionDef(ast::StmtCFunctionDef { payload, .. }) => {
+                // Visit the decorators, return type and declarator.
+                self.sibling = Some(stmt);
+                self.parents.push(stmt);
+                for decorator in &payload.decorator_list {
+                    visitor::walk_decorator(self, decorator);
+                }
+                if let Some(return_type) = payload.return_type.as_deref() {
+                    visitor::walk_c_type(self, return_type);
+                }
+                visitor::walk_c_declarator(self, &payload.declarator);
+                self.parents.pop();
+
+                // But don't recurse into the body.
+                return;
+            }
             Stmt::Global(ast::StmtGlobal {
                 names,
                 range: _,
@@ -130,10 +158,29 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
                     .extend(names.iter().map(Identifier::as_str));
             }
             // Ex) `x: int`
-            Stmt::AnnAssign(ast::StmtAnnAssign { target, value, .. }) if value.is_none() => {
+            //
+            // In a Cython source file, an annotation with an initializer, as in `x: float = 0`,
+            // also sets the C type, so a later `x = v` converts the value just like `cdef double x`.
+            Stmt::AnnAssign(ast::StmtAnnAssign { target, value, .. })
+                if value.is_none() || self.is_cython =>
+            {
                 if let Expr::Name(name) = target.as_ref() {
                     self.stack.annotations.insert(name.id.as_str());
                 }
+            }
+            // Ex) `cdef double x`
+            //
+            // Like an annotation, a C type converts (or checks) the value assigned to the
+            // variable, so `x = v; return x` can't become `return v`.
+            Stmt::CDecl(ast::StmtCDecl { payload, .. })
+                if !payload.base_type.as_deref().is_none_or(is_object_c_type) =>
+            {
+                self.stack.annotations.extend(
+                    payload
+                        .declarators
+                        .iter()
+                        .filter_map(|declarator| declarator.name().map(Identifier::as_str)),
+                );
             }
             Stmt::Return(stmt_return) => {
                 // If the `return` statement is preceded by an `assignment` statement, then the
@@ -150,6 +197,15 @@ impl<'a> Visitor<'a> for ReturnVisitor<'_, 'a> {
                             let enclosing_finally = self.enclosing_finally(stmt_return);
                             self.stack.assignment_return.push((
                                 stmt_assign,
+                                stmt_return,
+                                stmt,
+                                enclosing_finally,
+                            ));
+                        }
+                        Stmt::CDecl(stmt_c_decl) => {
+                            let enclosing_finally = self.enclosing_finally(stmt_return);
+                            self.stack.c_declaration_return.push((
+                                stmt_c_decl,
                                 stmt_return,
                                 stmt,
                                 enclosing_finally,

@@ -5,6 +5,7 @@ use ruff_python_ast::token::{TokenIterWithContext, TokenKind, Tokens};
 use ruff_python_index::Indexer;
 use ruff_text_size::{Ranged, TextSize};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -30,7 +31,11 @@ use crate::{Edit, Fix};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#other-recommendations
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.245", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.245",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultipleStatementsOnOneLineColon;
 
 impl Violation for MultipleStatementsOnOneLineColon {
@@ -61,7 +66,11 @@ impl Violation for MultipleStatementsOnOneLineColon {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#other-recommendations
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.245", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.245",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultipleStatementsOnOneLineSemicolon;
 
 impl Violation for MultipleStatementsOnOneLineSemicolon {
@@ -87,7 +96,11 @@ impl Violation for MultipleStatementsOnOneLineSemicolon {
 /// do_four()
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.245", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.245",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UselessSemicolon;
 
 impl AlwaysFixableViolation for UselessSemicolon {

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::{fmt, iter};
 
 use regex::Regex;
@@ -57,7 +58,11 @@ use crate::codes::Category;
 ///
 /// - `lint.dummy-variable-rgx`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.252", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.252",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RedefinedForOrWithTarget {
     name: String,
     outer_kind: OuterBindingKind,
@@ -239,7 +244,11 @@ impl<'b> StatementVisitor<'b> for InnerForWithAssignTargetsVisitor<'_, 'b> {
         // Decide whether to recurse.
         match stmt {
             // Don't recurse into blocks that create a new scope.
-            Stmt::ClassDef(_) | Stmt::FunctionDef(_) => {}
+            Stmt::ClassDef(_)
+            | Stmt::FunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CProperty(_) => {}
             // Otherwise, do recurse.
             _ => {
                 walk_stmt(self, stmt);

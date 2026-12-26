@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use rustc_hash::FxHashSet;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -33,8 +34,12 @@ use crate::{Violation, checkers::ast::Checker};
 ///
 /// ## Options
 /// - `lint.flake8-import-conventions.banned-from`
+///
+/// In Cython files, this check also applies to `from ... cimport` statements.
+/// The configured bans are project-specific choices, so they remain applicable
+/// to compile-time imports.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.263", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.263", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct BannedImportFrom {
     name: String,
 }

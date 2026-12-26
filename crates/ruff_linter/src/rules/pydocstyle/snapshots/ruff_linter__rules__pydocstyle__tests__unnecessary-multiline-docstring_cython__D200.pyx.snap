@@ -1,0 +1,122 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D200 [*] One-line docstring should fit on one line
+   --> D200.pyx:607:5
+    |
+605 |   def one_liner():
+606 |       # v1 D200
+607 | /     r"""Wrong.
+608 | |
+609 | |     """
+    | |_______^
+help: Reformat to one line
+    |
+606 |     # v1 D200
+    -     r"""Wrong.
+    -
+    -     """
+607 +     r"""Wrong."""
+608 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+D200 One-line docstring should fit on one line
+   --> D200.pyx:617:5
+    |
+615 |   def one_liner():
+616 |       # v1 D200
+617 | /     """Wrong."
+618 | |
+619 | |     """
+    | |_______^
+help: Reformat to one line
+
+D200 One-line docstring should fit on one line
+   --> D200.pyx:627:5
+    |
+625 |   def one_liner():
+626 |       # v1 D200
+627 | /     """
+628 | |
+629 | |     "Wrong."""
+    | |______________^
+help: Reformat to one line
+
+D200 One-line docstring should fit on one line
+   --> D200.pyx:649:5
+    |
+647 |   def single_line_docstring_with_an_escaped_backslash():
+648 |       # v1 D200
+649 | /     "\
+650 | |     "
+    | |_____^
+651 |
+652 |   class StatementOnSameLineAsDocstring:
+    |
+help: Reformat to one line
+
+D200 [*] One-line docstring should fit on one line
+   --> D200.pyx:741:5
+    |
+739 |   cdef void cdef_func():
+740 |       # v1 D200
+741 | /     """Wrong.
+742 | |
+743 | |     """
+    | |_______^
+744 |
+745 |   cpdef void cpdef_func():
+    |
+help: Reformat to one line
+    |
+740 |     # v1 D200
+    -     """Wrong.
+    -
+    -     """
+741 +     """Wrong."""
+742 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+D200 [*] One-line docstring should fit on one line
+   --> D200.pyx:747:5
+    |
+745 |   cpdef void cpdef_func():
+746 |       # v1 D200
+747 | /     """Wrong.
+748 | |
+749 | |     """
+    | |_______^
+750 |
+751 |   cdef class CdefClass:
+    |
+help: Reformat to one line
+    |
+746 |     # v1 D200
+    -     """Wrong.
+    -
+    -     """
+747 +     """Wrong."""
+748 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+D200 [*] One-line docstring should fit on one line
+   --> D200.pyx:753:5
+    |
+751 |   cdef class CdefClass:
+752 |       # v1 D200
+753 | /     """Wrong.
+754 | |
+755 | |     """
+    | |_______^
+help: Reformat to one line
+    |
+752 |     # v1 D200
+    -     """Wrong.
+    -
+    -     """
+753 +     """Wrong."""
+    |
+note: This is an unsafe fix and may change runtime behavior

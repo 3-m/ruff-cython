@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S610 Use of Django `extra` can lead to SQL injection vulnerabilities
+  --> S610.pyx:12:16
+   |
+10 | def py_fn():
+11 |     value = "unsafe"
+12 |     QUERY.extra(select={"test": value})  # S610
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef function
+   |
+
+S610 Use of Django `extra` can lead to SQL injection vulnerabilities
+  --> S610.pyx:17:16
+   |
+15 | cdef void c_fn():
+16 |     value = "unsafe"
+17 |     QUERY.extra(select={"test": value})  # S610
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 | # cpdef function
+   |
+
+S610 Use of Django `extra` can lead to SQL injection vulnerabilities
+  --> S610.pyx:22:16
+   |
+20 | cpdef void cp_fn():
+21 |     value = "unsafe"
+22 |     QUERY.extra(select={"test": value})  # S610
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^
+23 |
+24 | # cdef class with method
+   |
+
+S610 Use of Django `extra` can lead to SQL injection vulnerabilities
+  --> S610.pyx:28:20
+   |
+26 |     def method(self):
+27 |         value = "unsafe"
+28 |         QUERY.extra(select={"test": value})  # S610
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^
+29 |
+30 | # Negative
+   |

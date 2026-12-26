@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E251 [*] Unexpected spaces around keyword / parameter equals
+ --> E251.pyx:4:13
+  |
+3 | # Python baseline
+4 | print(1, end = "")  # E251
+  |             ^
+5 | print(1, end="")
+  |
+help: Remove whitespace
+  |
+3 | # Python baseline
+  - print(1, end = "")  # E251
+4 + print(1, end= "")  # E251
+5 | print(1, end="")
+  |
+
+E251 [*] Unexpected spaces around keyword / parameter equals
+ --> E251.pyx:4:15
+  |
+3 | # Python baseline
+4 | print(1, end = "")  # E251
+  |               ^
+5 | print(1, end="")
+  |
+help: Remove whitespace
+  |
+3 | # Python baseline
+  - print(1, end = "")  # E251
+4 + print(1, end ="")  # E251
+5 | print(1, end="")
+  |
+
+E251 [*] Unexpected spaces around keyword / parameter equals
+  --> E251.pyx:21:23
+   |
+19 |     cdef int x
+20 |     
+21 |     def method(self, a = 1):  # E251
+   |                       ^
+22 |         return a
+   |
+help: Remove whitespace
+   |
+20 |     
+   -     def method(self, a = 1):  # E251
+21 +     def method(self, a= 1):  # E251
+22 |         return a
+   |
+
+E251 [*] Unexpected spaces around keyword / parameter equals
+  --> E251.pyx:21:25
+   |
+19 |     cdef int x
+20 |     
+21 |     def method(self, a = 1):  # E251
+   |                         ^
+22 |         return a
+   |
+help: Remove whitespace
+   |
+20 |     
+   -     def method(self, a = 1):  # E251
+21 +     def method(self, a =1):  # E251
+22 |         return a
+   |

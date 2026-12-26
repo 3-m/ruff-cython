@@ -1,0 +1,81 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D201 [*] No blank lines allowed before function docstring (found 1)
+   --> D201.pyx:137:5
+    |
+135 | def leading_space():
+136 |
+137 |     """Leading space."""  # D201
+    |     ^^^^^^^^^^^^^^^^^^^^
+help: Remove blank line(s) before function docstring
+    |
+135 | def leading_space():
+    -
+136 |     """Leading space."""  # D201
+    |
+
+D201 [*] No blank lines allowed before function docstring (found 1)
+   --> D201.pyx:151:5
+    |
+149 | def trailing_and_leading_space():
+150 |
+151 |     """Trailing and leading space."""  # D201
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+152 |
+153 |     pass
+    |
+help: Remove blank line(s) before function docstring
+    |
+149 | def trailing_and_leading_space():
+    -
+150 |     """Trailing and leading space."""  # D201
+    |
+
+D201 [*] No blank lines allowed before function docstring (found 1)
+   --> D201.pyx:727:5
+    |
+725 | cdef void cdef_func():
+726 |
+727 |     """Docstring with blank line before it."""  # D201
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+728 |
+729 | cpdef void cpdef_func():
+    |
+help: Remove blank line(s) before function docstring
+    |
+725 | cdef void cdef_func():
+    -
+726 |     """Docstring with blank line before it."""  # D201
+    |
+
+D201 [*] No blank lines allowed before function docstring (found 1)
+   --> D201.pyx:731:5
+    |
+729 | cpdef void cpdef_func():
+730 |
+731 |     """Docstring with blank line before it."""  # D201
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+732 |
+733 | cdef class CdefClass:
+    |
+help: Remove blank line(s) before function docstring
+    |
+729 | cpdef void cpdef_func():
+    -
+730 |     """Docstring with blank line before it."""  # D201
+    |
+
+D201 [*] No blank lines allowed before function docstring (found 1)
+   --> D201.pyx:738:9
+    |
+736 |     def method_with_blank_line(self):
+737 |
+738 |         """Method docstring with blank line before it."""  # D201
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Remove blank line(s) before function docstring
+    |
+736 |     def method_with_blank_line(self):
+    -
+737 |         """Method docstring with blank line before it."""  # D201
+    |

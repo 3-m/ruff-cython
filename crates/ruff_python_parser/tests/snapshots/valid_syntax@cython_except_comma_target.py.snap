@@ -1,0 +1,421 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_except_comma_target.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..316,
+        body: [
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 36..315,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("f"),
+                        range: 40..41,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 41..55,
+                        node_index: NodeIndex(None),
+                        items: [
+                            Parameter {
+                                range: 42..43,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("a"),
+                                    range: 42..43,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                            Parameter {
+                                range: 45..46,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("b"),
+                                    range: 45..46,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                            Parameter {
+                                range: 48..49,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("c"),
+                                    range: 48..49,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                            Parameter {
+                                range: 51..54,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("obj"),
+                                    range: 51..54,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                        ],
+                    },
+                    returns: None,
+                    body: [
+                        Try(
+                            StmtTry {
+                                node_index: NodeIndex(None),
+                                range: 61..315,
+                                body: [
+                                    Raise(
+                                        StmtRaise {
+                                            node_index: NodeIndex(None),
+                                            range: 74..83,
+                                            exc: Some(
+                                                Call(
+                                                    ExprCall {
+                                                        node_index: NodeIndex(None),
+                                                        range: 80..83,
+                                                        func: Name(
+                                                            ExprName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 80..81,
+                                                                id: Name("a"),
+                                                                ctx: Load,
+                                                            },
+                                                        ),
+                                                        arguments: Arguments {
+                                                            range: 81..83,
+                                                            node_index: NodeIndex(None),
+                                                            args: [],
+                                                            keywords: [],
+                                                        },
+                                                    },
+                                                ),
+                                            ),
+                                            cause: None,
+                                        },
+                                    ),
+                                ],
+                                handlers: [
+                                    ExceptHandler {
+                                        is_star: false,
+                                        range: 88..125,
+                                        node_index: NodeIndex(None),
+                                        type_: Some(
+                                            Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 95..105,
+                                                    id: Name("ValueError"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                        ),
+                                        name: Some(
+                                            Identifier {
+                                                id: Name("name"),
+                                                range: 107..111,
+                                                node_index: NodeIndex(None),
+                                            },
+                                        ),
+                                        name_after_comma: true,
+                                        body: [
+                                            Pass(
+                                                StmtPass {
+                                                    node_index: NodeIndex(None),
+                                                    range: 121..125,
+                                                },
+                                            ),
+                                        ],
+                                    },
+                                    ExceptHandler {
+                                        is_star: false,
+                                        range: 130..163,
+                                        node_index: NodeIndex(None),
+                                        type_: Some(
+                                            Tuple(
+                                                ExprTuple {
+                                                    node_index: NodeIndex(None),
+                                                    range: 137..143,
+                                                    elts: [
+                                                        Name(
+                                                            ExprName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 138..139,
+                                                                id: Name("a"),
+                                                                ctx: Load,
+                                                            },
+                                                        ),
+                                                        Name(
+                                                            ExprName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 141..142,
+                                                                id: Name("b"),
+                                                                ctx: Load,
+                                                            },
+                                                        ),
+                                                    ],
+                                                    ctx: Load,
+                                                    parenthesized: true,
+                                                },
+                                            ),
+                                        ),
+                                        name: None,
+                                        name_after_comma: true,
+                                        cython_target: Some(
+                                            Subscript(
+                                                ExprSubscript {
+                                                    node_index: NodeIndex(None),
+                                                    range: 145..149,
+                                                    value: Name(
+                                                        ExprName {
+                                                            node_index: NodeIndex(None),
+                                                            range: 145..146,
+                                                            id: Name("c"),
+                                                            ctx: Load,
+                                                        },
+                                                    ),
+                                                    slice: NumberLiteral(
+                                                        ExprNumberLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 147..148,
+                                                            value: Int(
+                                                                1,
+                                                            ),
+                                                            suffix: None,
+                                                        },
+                                                    ),
+                                                    ctx: Store,
+                                                },
+                                            ),
+                                        ),
+                                        body: [
+                                            Pass(
+                                                StmtPass {
+                                                    node_index: NodeIndex(None),
+                                                    range: 159..163,
+                                                },
+                                            ),
+                                        ],
+                                    },
+                                    ExceptHandler {
+                                        is_star: false,
+                                        range: 168..209,
+                                        node_index: NodeIndex(None),
+                                        type_: Some(
+                                            Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 175..185,
+                                                    id: Name("ValueError"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                        ),
+                                        name: None,
+                                        name_after_comma: true,
+                                        cython_target: Some(
+                                            Attribute(
+                                                ExprAttribute {
+                                                    node_index: NodeIndex(None),
+                                                    range: 187..195,
+                                                    value: Name(
+                                                        ExprName {
+                                                            node_index: NodeIndex(None),
+                                                            range: 187..190,
+                                                            id: Name("obj"),
+                                                            ctx: Load,
+                                                        },
+                                                    ),
+                                                    attr: Identifier {
+                                                        id: Name("attr"),
+                                                        range: 191..195,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                    ctx: Store,
+                                                },
+                                            ),
+                                        ),
+                                        body: [
+                                            Pass(
+                                                StmtPass {
+                                                    node_index: NodeIndex(None),
+                                                    range: 205..209,
+                                                },
+                                            ),
+                                        ],
+                                    },
+                                    ExceptHandler {
+                                        is_star: false,
+                                        range: 214..263,
+                                        node_index: NodeIndex(None),
+                                        type_: Some(
+                                            Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 221..231,
+                                                    id: Name("ValueError"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                        ),
+                                        name: None,
+                                        name_after_comma: true,
+                                        cython_target: Some(
+                                            Tuple(
+                                                ExprTuple {
+                                                    node_index: NodeIndex(None),
+                                                    range: 233..249,
+                                                    elts: [
+                                                        Subscript(
+                                                            ExprSubscript {
+                                                                node_index: NodeIndex(None),
+                                                                range: 234..238,
+                                                                value: Name(
+                                                                    ExprName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 234..235,
+                                                                        id: Name("c"),
+                                                                        ctx: Load,
+                                                                    },
+                                                                ),
+                                                                slice: NumberLiteral(
+                                                                    ExprNumberLiteral {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 236..237,
+                                                                        value: Int(
+                                                                            0,
+                                                                        ),
+                                                                        suffix: None,
+                                                                    },
+                                                                ),
+                                                                ctx: Store,
+                                                            },
+                                                        ),
+                                                        Attribute(
+                                                            ExprAttribute {
+                                                                node_index: NodeIndex(None),
+                                                                range: 240..248,
+                                                                value: Name(
+                                                                    ExprName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 240..243,
+                                                                        id: Name("obj"),
+                                                                        ctx: Load,
+                                                                    },
+                                                                ),
+                                                                attr: Identifier {
+                                                                    id: Name("attr"),
+                                                                    range: 244..248,
+                                                                    node_index: NodeIndex(None),
+                                                                },
+                                                                ctx: Store,
+                                                            },
+                                                        ),
+                                                    ],
+                                                    ctx: Store,
+                                                    parenthesized: true,
+                                                },
+                                            ),
+                                        ),
+                                        body: [
+                                            Pass(
+                                                StmtPass {
+                                                    node_index: NodeIndex(None),
+                                                    range: 259..263,
+                                                },
+                                            ),
+                                        ],
+                                    },
+                                    ExceptHandler {
+                                        is_star: false,
+                                        range: 268..315,
+                                        node_index: NodeIndex(None),
+                                        type_: Some(
+                                            Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 275..285,
+                                                    id: Name("ValueError"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                        ),
+                                        name: None,
+                                        name_after_comma: true,
+                                        cython_target: Some(
+                                            List(
+                                                ExprList {
+                                                    node_index: NodeIndex(None),
+                                                    range: 287..301,
+                                                    elts: [
+                                                        Name(
+                                                            ExprName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 288..293,
+                                                                id: Name("first"),
+                                                                ctx: Store,
+                                                            },
+                                                        ),
+                                                        Starred(
+                                                            ExprStarred {
+                                                                node_index: NodeIndex(None),
+                                                                range: 295..300,
+                                                                value: Name(
+                                                                    ExprName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 296..300,
+                                                                        id: Name("rest"),
+                                                                        ctx: Store,
+                                                                    },
+                                                                ),
+                                                                ctx: Store,
+                                                            },
+                                                        ),
+                                                    ],
+                                                    ctx: Store,
+                                                },
+                                            ),
+                                        ),
+                                        body: [
+                                            Pass(
+                                                StmtPass {
+                                                    node_index: NodeIndex(None),
+                                                    range: 311..315,
+                                                },
+                                            ),
+                                        ],
+                                    },
+                                ],
+                                orelse: [],
+                                finalbody: [],
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

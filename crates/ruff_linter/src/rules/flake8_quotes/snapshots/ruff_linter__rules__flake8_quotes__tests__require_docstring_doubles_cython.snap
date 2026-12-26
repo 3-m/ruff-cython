@@ -1,0 +1,97 @@
+---
+source: crates/ruff_linter/src/rules/flake8_quotes/mod.rs
+---
+Q002 [*] Single quote docstring found but double quotes preferred
+ --> docstring_singles_cython.pyx:2:5
+  |
+1 | cdef int c_function():
+2 |     '''cdef docstring'''  # Q002
+  |     ^^^^^^^^^^^^^^^^^^^^
+3 |     '''not a docstring'''
+4 |     return 1
+  |
+help: Replace single quotes docstring with double quotes
+  |
+1 | cdef int c_function():
+  -     '''cdef docstring'''  # Q002
+2 +     """cdef docstring"""  # Q002
+3 |     '''not a docstring'''
+  |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> docstring_singles_cython.pyx:8:5
+   |
+ 7 | cpdef int cp_function():
+ 8 |     'cpdef docstring'  # Q002
+   |     ^^^^^^^^^^^^^^^^^
+ 9 |     'not a docstring'
+10 |     return 2
+   |
+help: Replace single quotes docstring with double quotes
+  |
+7 | cpdef int cp_function():
+  -     'cpdef docstring'  # Q002
+8 +     "cpdef docstring"  # Q002
+9 |     'not a docstring'
+  |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> docstring_singles_cython.pyx:14:5
+   |
+13 | cdef class Point:
+14 |     '''cdef class docstring'''  # Q002
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |     '''not a docstring'''
+   |
+help: Replace single quotes docstring with double quotes
+   |
+13 | cdef class Point:
+   -     '''cdef class docstring'''  # Q002
+14 +     """cdef class docstring"""  # Q002
+15 |     '''not a docstring'''
+   |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> docstring_singles_cython.pyx:18:9
+   |
+17 |     cdef int c_method(self):
+18 |         '''cdef method docstring'''  # Q002
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |         return 1
+   |
+help: Replace single quotes docstring with double quotes
+   |
+17 |     cdef int c_method(self):
+   -         '''cdef method docstring'''  # Q002
+18 +         """cdef method docstring"""  # Q002
+19 |         return 1
+   |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> docstring_singles_cython.pyx:22:9
+   |
+21 |     cpdef int cp_method(self):
+22 |         'cpdef method docstring'  # Q002
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+23 |         return 2
+   |
+help: Replace single quotes docstring with double quotes
+   |
+21 |     cpdef int cp_method(self):
+   -         'cpdef method docstring'  # Q002
+22 +         "cpdef method docstring"  # Q002
+23 |         return 2
+   |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> docstring_singles_cython.pyx:27:5
+   |
+26 | class PythonClass:
+27 |     '''class docstring'''  # Q002
+   |     ^^^^^^^^^^^^^^^^^^^^^
+help: Replace single quotes docstring with double quotes
+   |
+26 | class PythonClass:
+   -     '''class docstring'''  # Q002
+27 +     """class docstring"""  # Q002
+   |

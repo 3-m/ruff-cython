@@ -1,12 +1,14 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::StringLike;
+use ruff_python_ast::helpers::is_docstring_stmt;
+use ruff_python_semantic::ScopeKind;
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::Locator;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::registry::Rule;
-use crate::{AlwaysFixableViolation, Edit, Fix, FixAvailability, Violation};
+use crate::{AlwaysFixableViolation, CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 use crate::rules::flake8_quotes::settings::Quote;
 
@@ -38,7 +40,7 @@ use crate::rules::flake8_quotes::settings::Quote;
 ///
 /// [formatter]: https://docs.astral.sh/ruff/formatter
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.88", category = Category::Formatting)]
+#[violation_metadata(stable_since = "v0.0.88", category = Category::Formatting, cython = CythonSupport::Supported)]
 pub(crate) struct BadQuotesInlineString {
     preferred_quote: Quote,
 }
@@ -96,7 +98,7 @@ impl Violation for BadQuotesInlineString {
 ///
 /// [formatter]: https://docs.astral.sh/ruff/formatter
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.88", category = Category::Formatting)]
+#[violation_metadata(stable_since = "v0.0.88", category = Category::Formatting, cython = CythonSupport::Supported)]
 pub(crate) struct BadQuotesMultilineString {
     preferred_quote: Quote,
 }
@@ -152,7 +154,11 @@ impl AlwaysFixableViolation for BadQuotesMultilineString {
 ///
 /// [formatter]: https://docs.astral.sh/ruff/formatter
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.88", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.88",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BadQuotesDocstring {
     preferred_quote: Quote,
 }
@@ -459,7 +465,21 @@ pub(crate) fn check_string_quotes(checker: &Checker, string_like: StringLike) {
 
     let ranges: Vec<_> = string_like.parts().map(|part| part.range()).collect();
 
-    if checker.semantic().in_pep_257_docstring() {
+    let in_docstring = checker.semantic().in_pep_257_docstring() || {
+        let semantic = checker.semantic();
+        let statement = semantic.current_statement();
+        matches!(
+            semantic.current_scope().kind,
+            ScopeKind::CFunction(function)
+                if function
+                    .body
+                    .first()
+                    .is_some_and(|first| std::ptr::eq(first, statement))
+                    && is_docstring_stmt(statement)
+        )
+    };
+
+    if in_docstring {
         if checker.is_rule_enabled(Rule::BadQuotesDocstring) {
             for range in ranges {
                 docstring(checker, range);

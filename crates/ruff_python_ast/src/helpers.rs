@@ -12,8 +12,9 @@ use crate::statement_visitor::StatementVisitor;
 use crate::token::{Tokens, parenthesized_range};
 use crate::visitor::Visitor;
 use crate::{
-    self as ast, Arguments, AtomicNodeIndex, CmpOp, DictItem, ExceptHandler, Expr, ExprNoneLiteral,
-    InterpolatedStringElement, MatchCase, Operator, Pattern, Stmt, TypeParam,
+    self as ast, Arguments, AtomicNodeIndex, CDeclarator, CExceptionKind, CSizeofOperand, CType,
+    CmpOp, DictItem, ExceptHandler, Expr, ExprNoneLiteral, InterpolatedStringElement, MatchCase,
+    Operator, Pattern, Stmt, TypeParam,
 };
 use crate::{AnyNodeRef, ExprContext};
 
@@ -29,6 +30,18 @@ pub const fn is_compound_statement(stmt: &Stmt) -> bool {
             | Stmt::With(_)
             | Stmt::If(_)
             | Stmt::Try(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CDefBlock(_)
+            | Stmt::CExtern(_)
+            | Stmt::CStruct(_)
+            | Stmt::CEnum(_)
+            | Stmt::CFused(_)
+            | Stmt::CppClass(_)
+            | Stmt::CProperty(_)
+            | Stmt::CompileTimeIf(_)
+            | Stmt::CForFrom(_)
+            | Stmt::CWithTemplate(_)
     )
 }
 
@@ -145,6 +158,18 @@ impl SideEffect {
             | Expr::BooleanLiteral(_)
             | Expr::NoneLiteral(_)
             | Expr::EllipsisLiteral(_) => Self::Absent,
+
+            // Cython expressions are treated as having a side effect: `new` allocates, `nogil`
+            // changes the interpreter state, and a cast may invoke a conversion. Assuming the
+            // worst keeps rules that delete "pure" expressions from removing Cython code.
+            Expr::CCast(_)
+            | Expr::CSizeof(_)
+            | Expr::CAddressOf(_)
+            | Expr::CNew(_)
+            | Expr::CNull(_)
+            | Expr::CGil(_)
+            | Expr::CCharLiteral(_)
+            | Expr::CForFromBounds(_) => Self::Present,
         }
     }
 }
@@ -184,7 +209,15 @@ const fn is_known_safe_binop_operand(expr: &Expr) -> bool {
         | Expr::Name(_)
         | Expr::Slice(_)
         | Expr::IpyEscapeCommand(_)
-        | Expr::TString(_) => false,
+        | Expr::TString(_)
+        | Expr::CCast(_)
+        | Expr::CSizeof(_)
+        | Expr::CAddressOf(_)
+        | Expr::CNew(_)
+        | Expr::CNull(_)
+        | Expr::CGil(_)
+        | Expr::CCharLiteral(_)
+        | Expr::CForFromBounds(_) => false,
     }
 }
 
@@ -436,11 +469,185 @@ where
             | Expr::BooleanLiteral(_)
             | Expr::NoneLiteral(_)
             | Expr::EllipsisLiteral(_)
-            | Expr::IpyEscapeCommand(_) => false,
+            | Expr::IpyEscapeCommand(_)
+            | Expr::CNull(_)
+            | Expr::CCharLiteral(_) => false,
+            Expr::CCast(ast::ExprCCast {
+                base_type,
+                declarator,
+                value,
+                ..
+            }) => {
+                any_over_c_type(base_type, &mut *func)
+                    || any_over_c_declarator(declarator, &mut *func)
+                    || any_over_expr(value, &mut *func)
+            }
+            Expr::CSizeof(ast::ExprCSizeof { operand, .. }) => match &**operand {
+                CSizeofOperand::Type(type_id) => any_over_c_type_id(type_id, &mut *func),
+                CSizeofOperand::Value(value) => any_over_expr(value, &mut *func),
+            },
+            Expr::CAddressOf(ast::ExprCAddressOf { operand, .. }) => {
+                any_over_expr(operand, &mut *func)
+            }
+            Expr::CNew(ast::ExprCNew {
+                base_type,
+                arguments,
+                ..
+            }) => {
+                any_over_c_type(base_type, &mut *func)
+                    || arguments
+                        .args
+                        .iter()
+                        .any(|arg| any_over_expr(arg, &mut *func))
+                    || arguments
+                        .keywords
+                        .iter()
+                        .any(|keyword| any_over_expr(&keyword.value, &mut *func))
+            }
+            Expr::CGil(ast::ExprCGil { condition, .. }) => condition
+                .as_ref()
+                .is_some_and(|condition| any_over_expr(condition, &mut *func)),
+            Expr::CForFromBounds(ast::ExprCForFromBounds { payload, .. }) => {
+                any_over_expr(&payload.bound1, &mut *func)
+                    || any_over_expr(&payload.bound2, &mut *func)
+                    || payload
+                        .step
+                        .as_ref()
+                        .is_some_and(|step| any_over_expr(step, &mut *func))
+            }
         }
     }
 
     inner(expr, &mut func)
+}
+
+fn any_over_c_type_id(type_id: &ast::CTypeId, func: &mut dyn FnMut(&Expr) -> bool) -> bool {
+    type_id
+        .base_type
+        .as_ref()
+        .is_some_and(|base_type| any_over_c_type(base_type, &mut *func))
+        || any_over_c_declarator(&type_id.declarator, &mut *func)
+}
+
+fn any_over_c_type_argument(
+    argument: &ast::CTypeArgument,
+    func: &mut dyn FnMut(&Expr) -> bool,
+) -> bool {
+    match argument {
+        ast::CTypeArgument::Type(type_id) => any_over_c_type_id(type_id, &mut *func),
+        ast::CTypeArgument::Value(value) => any_over_expr(value, &mut *func),
+    }
+}
+
+/// Applies `func` to every expression embedded in a C base type, such as the `N` of
+/// `cdef int buf[N]`.
+fn any_over_c_type(c_type: &CType, func: &mut dyn FnMut(&Expr) -> bool) -> bool {
+    match c_type {
+        CType::Name(_) => false,
+        CType::Qualified(ast::CTypeQualified { base_type, .. })
+        | CType::Nested(ast::CTypeNested { base_type, .. }) => any_over_c_type(base_type, func),
+        CType::Grouped(ast::CTypeGrouped {
+            base_type,
+            declarator,
+            ..
+        }) => {
+            base_type
+                .as_ref()
+                .is_some_and(|bt| any_over_c_type(bt, &mut *func))
+                || any_over_c_declarator(declarator, &mut *func)
+        }
+        CType::Tuple(ast::CTypeTuple { components, .. }) => components
+            .iter()
+            .any(|component| any_over_c_type_id(component, &mut *func)),
+        CType::Templated(ast::CTypeTemplated {
+            base_type,
+            arguments,
+            keywords,
+            ..
+        }) => {
+            any_over_c_type(base_type, &mut *func)
+                || arguments
+                    .iter()
+                    .any(|argument| any_over_c_type_argument(argument, &mut *func))
+                || keywords
+                    .iter()
+                    .any(|keyword| any_over_c_type_argument(&keyword.value, &mut *func))
+        }
+        CType::MemoryView(ast::CTypeMemoryView {
+            base_type, axes, ..
+        }) => {
+            any_over_c_type(base_type, &mut *func)
+                || axes.iter().any(|axis| any_over_expr(axis, &mut *func))
+        }
+    }
+}
+
+/// Applies `func` to every expression embedded in a C declarator: array dimensions, parameter
+/// defaults and annotations, and the value of an exception specification.
+fn any_over_c_parameter_type(
+    c_type: &ast::CParameterType,
+    func: &mut dyn FnMut(&Expr) -> bool,
+) -> bool {
+    c_type
+        .base_type
+        .as_ref()
+        .is_some_and(|base_type| any_over_c_type(base_type, func))
+        || c_type
+            .declarator
+            .as_ref()
+            .is_some_and(|declarator| any_over_c_declarator(declarator, func))
+}
+
+fn any_over_c_declarator(declarator: &CDeclarator, func: &mut dyn FnMut(&Expr) -> bool) -> bool {
+    match declarator {
+        CDeclarator::Name(ast::CDeclaratorName { default, .. }) => default
+            .as_ref()
+            .is_some_and(|default| any_over_expr(default, &mut *func)),
+        CDeclarator::Operator(_) => false,
+        CDeclarator::Pointer(ast::CDeclaratorPointer { base, .. })
+        | CDeclarator::Qualified(ast::CDeclaratorQualified { base, .. })
+        | CDeclarator::Reference(ast::CDeclaratorReference { base, .. }) => {
+            any_over_c_declarator(base, func)
+        }
+        CDeclarator::Array(ast::CDeclaratorArray {
+            base, dimension, ..
+        }) => {
+            any_over_c_declarator(base, &mut *func)
+                || dimension
+                    .as_ref()
+                    .is_some_and(|dimension| any_over_expr(dimension, &mut *func))
+        }
+        CDeclarator::Function(ast::CDeclaratorFunction {
+            base,
+            parameters,
+            exception,
+            ..
+        }) => {
+            any_over_c_declarator(base, &mut *func)
+                || parameters.iter().any(|parameter| {
+                    parameter
+                        .base_type
+                        .as_ref()
+                        .is_some_and(|base_type| any_over_c_type(base_type, &mut *func))
+                        || any_over_c_declarator(&parameter.declarator, &mut *func)
+                        || parameter
+                            .annotation
+                            .as_ref()
+                            .is_some_and(|annotation| any_over_expr(annotation, &mut *func))
+                        || parameter
+                            .default
+                            .as_ref()
+                            .is_some_and(|default| any_over_expr(default, &mut *func))
+                })
+                || exception.as_ref().is_some_and(|exception| {
+                    matches!(&exception.kind, CExceptionKind::Value { value, .. }
+                        if any_over_expr(value, &mut *func))
+                })
+        }
+        CDeclarator::Grouped(ast::CDeclaratorGrouped { inner, .. }) => {
+            any_over_c_declarator(inner, func)
+        }
+    }
 }
 
 fn any_over_type_param(type_param: &TypeParam, func: &mut dyn FnMut(&Expr) -> bool) -> bool {
@@ -534,6 +741,10 @@ where
                         || param
                             .annotation()
                             .is_some_and(|annotation| any_over_expr(annotation, &mut *func))
+                        || param
+                            .cython
+                            .as_deref()
+                            .is_some_and(|c_type| any_over_c_parameter_type(c_type, &mut *func))
                 }) || type_params.as_ref().is_some_and(|type_params| {
                     type_params
                         .iter()
@@ -733,6 +944,9 @@ where
             }
             Stmt::Import(_) => false,
             Stmt::ImportFrom(_) => false,
+            Stmt::CImport(_) => false,
+            Stmt::CImportFrom(_) => false,
+            Stmt::COpaque(_) => false,
             Stmt::Global(_) => false,
             Stmt::Nonlocal(_) => false,
             Stmt::Expr(ast::StmtExpr {
@@ -742,6 +956,117 @@ where
             }) => any_over_expr(value, func),
             Stmt::Pass(_) | Stmt::Break(_) | Stmt::Continue(_) => false,
             Stmt::IpyEscapeCommand(_) => false,
+            Stmt::CInclude(_) => false,
+            Stmt::CDecl(ast::StmtCDecl { payload, .. }) => {
+                payload
+                    .base_type
+                    .as_ref()
+                    .is_some_and(|base_type| any_over_c_type(base_type, &mut *func))
+                    || payload
+                        .declarators
+                        .iter()
+                        .any(|declarator| any_over_c_declarator(declarator, &mut *func))
+                    || payload
+                        .decorator_list
+                        .iter()
+                        .any(|decorator| any_over_expr(&decorator.expression, &mut *func))
+            }
+            Stmt::CFunctionDef(ast::StmtCFunctionDef { payload, body, .. }) => {
+                payload
+                    .return_type
+                    .as_ref()
+                    .is_some_and(|return_type| any_over_c_type(return_type, &mut *func))
+                    || any_over_c_declarator(&payload.declarator, &mut *func)
+                    || payload
+                        .decorator_list
+                        .iter()
+                        .any(|decorator| any_over_expr(&decorator.expression, &mut *func))
+                    || any_over_body(body, &mut *func)
+            }
+            Stmt::CDefBlock(ast::StmtCDefBlock { body, .. })
+            | Stmt::CExtern(ast::StmtCExtern { body, .. })
+            | Stmt::CStruct(ast::StmtCStruct { body, .. })
+            | Stmt::CProperty(ast::StmtCProperty { body, .. })
+            | Stmt::CWithTemplate(ast::StmtCWithTemplate { body, .. }) => {
+                any_over_body(body, &mut *func)
+            }
+            Stmt::CTypedef(ast::StmtCTypedef {
+                base_type,
+                declarators,
+                ..
+            }) => {
+                any_over_c_type(base_type, &mut *func)
+                    || declarators
+                        .iter()
+                        .any(|declarator| any_over_c_declarator(declarator, &mut *func))
+            }
+            Stmt::CEnum(ast::StmtCEnum { payload, .. }) => {
+                payload
+                    .underlying_type
+                    .as_ref()
+                    .is_some_and(|underlying_type| any_over_c_type(underlying_type, &mut *func))
+                    || payload.items.iter().any(|item| {
+                        item.value
+                            .as_ref()
+                            .is_some_and(|value| any_over_expr(value, &mut *func))
+                    })
+            }
+            Stmt::CFused(ast::StmtCFused { types, .. }) => types
+                .iter()
+                .any(|type_id| any_over_c_type_id(type_id, &mut *func)),
+            Stmt::CppClass(ast::StmtCppClass { payload, body, .. }) => {
+                payload
+                    .bases
+                    .iter()
+                    .any(|base| any_over_c_type_id(base, &mut *func))
+                    || any_over_body(body, &mut *func)
+            }
+            Stmt::CClassDef(ast::StmtCClassDef { payload, body, .. }) => {
+                payload
+                    .bases
+                    .iter()
+                    .any(|base| any_over_c_type_id(base, &mut *func))
+                    || payload
+                        .decorator_list
+                        .iter()
+                        .any(|decorator| any_over_expr(&decorator.expression, &mut *func))
+                    || any_over_body(body, &mut *func)
+            }
+            Stmt::CompileTimeDef(ast::StmtCompileTimeDef { value, .. }) => {
+                any_over_expr(value, &mut *func)
+            }
+            Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
+                test,
+                body,
+                elif_else_clauses,
+                ..
+            }) => {
+                any_over_expr(test, &mut *func)
+                    || any_over_body(body, &mut *func)
+                    || elif_else_clauses.iter().any(|clause| {
+                        clause
+                            .test
+                            .as_ref()
+                            .is_some_and(|test| any_over_expr(test, &mut *func))
+                            || any_over_body(&clause.body, &mut *func)
+                    })
+            }
+            Stmt::CForFrom(ast::StmtCForFrom {
+                payload,
+                body,
+                orelse,
+                ..
+            }) => {
+                any_over_expr(&payload.target, &mut *func)
+                    || any_over_expr(&payload.bound1, &mut *func)
+                    || any_over_expr(&payload.bound2, &mut *func)
+                    || payload
+                        .step
+                        .as_ref()
+                        .is_some_and(|step| any_over_expr(step, &mut *func))
+                    || any_over_body(body, &mut *func)
+                    || any_over_body(orelse, &mut *func)
+            }
         }
     }
 
@@ -1336,6 +1661,14 @@ pub fn is_unpacking_assignment(parent: &Stmt, child: &Expr) -> bool {
 
             false
         }
+        // Cython's legacy `except ValueError, (a, b):` unpacks the exception into `a` and `b`.
+        Stmt::Try(ast::StmtTry { handlers, .. }) => handlers.iter().any(|handler| {
+            let Some(target) = &handler.cython_target else {
+                return false;
+            };
+            matches!(target.as_ref(), Expr::List(_) | Expr::Tuple(_))
+                && any_over_expr(target, |expr| expr == child)
+        }),
         _ => false,
     }
 }
@@ -1532,6 +1865,17 @@ fn is_non_empty_f_string(expr: &ast::ExprFString) -> bool {
             Expr::Name(_) => false,
             Expr::Slice(_) => false,
             Expr::IpyEscapeCommand(_) => false,
+
+            // Cython expressions have no defined `str()` rendering here, so we cannot promise
+            // they are non-empty.
+            Expr::CCast(_) => false,
+            Expr::CSizeof(_) => false,
+            Expr::CAddressOf(_) => false,
+            Expr::CNew(_) => false,
+            Expr::CNull(_) => false,
+            Expr::CGil(_) => false,
+            Expr::CCharLiteral(_) => false,
+            Expr::CForFromBounds(_) => false,
 
             // These literals may or may not be empty.
             Expr::FString(f_string) => is_non_empty_f_string(f_string),
@@ -1809,8 +2153,9 @@ mod tests {
 
     use crate::helpers::{any_over_stmt, any_over_type_param, resolve_imported_module_path};
     use crate::{
-        AtomicNodeIndex, Expr, ExprContext, ExprName, ExprNumberLiteral, Identifier, Int, Number,
-        Stmt, StmtTypeAlias, TypeParam, TypeParamKind, TypeParams,
+        AtomicNodeIndex, CIntSuffix, Expr, ExprContext, ExprName, ExprNumberLiteral, Identifier,
+        Int, Number, Parameter, ParameterKind, Parameters, Stmt, StmtFunctionDef, StmtTypeAlias,
+        TypeParam, TypeParamKind, TypeParams,
     };
 
     #[test]
@@ -1858,16 +2203,19 @@ mod tests {
         });
         let constant_one = Expr::NumberLiteral(ExprNumberLiteral {
             value: Number::Int(Int::from(1u8)),
+            suffix: CIntSuffix::None,
             range: TextRange::default(),
             node_index: AtomicNodeIndex::NONE,
         });
         let constant_two = Expr::NumberLiteral(ExprNumberLiteral {
             value: Number::Int(Int::from(2u8)),
+            suffix: CIntSuffix::None,
             range: TextRange::default(),
             node_index: AtomicNodeIndex::NONE,
         });
         let constant_three = Expr::NumberLiteral(ExprNumberLiteral {
             value: Number::Int(Int::from(3u8)),
+            suffix: CIntSuffix::None,
             range: TextRange::default(),
             node_index: AtomicNodeIndex::NONE,
         });
@@ -1909,6 +2257,52 @@ mod tests {
     }
 
     #[test]
+    fn any_over_stmt_variadic_parameter_annotations() {
+        let annotation = |id: &str| {
+            Expr::Name(ExprName {
+                id: id.into(),
+                range: TextRange::default(),
+                node_index: AtomicNodeIndex::NONE,
+                ctx: ExprContext::Load,
+            })
+        };
+        let parameter = |kind, name: &str, annotation_id: &str| Parameter {
+            kind,
+            default: None,
+            range: TextRange::default(),
+            node_index: AtomicNodeIndex::NONE,
+            name: Identifier::new(name, TextRange::default()),
+            annotation: Some(Box::new(annotation(annotation_id))),
+            cython: None,
+        };
+        // def f(*args: a, **kwargs: b): ...
+        let function = Stmt::FunctionDef(StmtFunctionDef {
+            node_index: AtomicNodeIndex::NONE,
+            range: TextRange::default(),
+            is_async: false,
+            decorator_list: thin_vec::ThinVec::new(),
+            name: Identifier::new("f", TextRange::default()),
+            type_params: None,
+            parameters: Box::new(Parameters {
+                range: TextRange::default(),
+                node_index: AtomicNodeIndex::NONE,
+                items: vec![
+                    parameter(ParameterKind::Vararg, "args", "a"),
+                    parameter(ParameterKind::Kwarg, "kwargs", "b"),
+                ],
+            }),
+            returns: None,
+            body: thin_vec::ThinVec::new(),
+        });
+        let seen = RefCell::new(Vec::new());
+        assert!(!any_over_stmt(&function, |expr| {
+            seen.borrow_mut().push(expr.clone());
+            false
+        }));
+        assert_eq!(seen.take(), vec![annotation("a"), annotation("b")]);
+    }
+
+    #[test]
     fn any_over_type_param_type_var() {
         let type_var_no_bound = TypeParam {
             kind: TypeParamKind::TypeVar,
@@ -1922,6 +2316,7 @@ mod tests {
 
         let constant = Expr::NumberLiteral(ExprNumberLiteral {
             value: Number::Int(Int::ONE),
+            suffix: CIntSuffix::None,
             range: TextRange::default(),
             node_index: AtomicNodeIndex::NONE,
         });
@@ -1982,6 +2377,7 @@ mod tests {
 
         let constant = Expr::NumberLiteral(ExprNumberLiteral {
             value: Number::Int(Int::ONE),
+            suffix: CIntSuffix::None,
             range: TextRange::default(),
             node_index: AtomicNodeIndex::NONE,
         });
@@ -2023,6 +2419,7 @@ mod tests {
 
         let constant = Expr::NumberLiteral(ExprNumberLiteral {
             value: Number::Int(Int::ONE),
+            suffix: CIntSuffix::None,
             range: TextRange::default(),
             node_index: AtomicNodeIndex::NONE,
         });

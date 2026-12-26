@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::borrow::Cow;
 
 use anyhow::Result;
@@ -103,7 +104,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [PEP 563: Runtime annotation resolution and `TYPE_CHECKING`](https://peps.python.org/pep-0563/#runtime-annotation-resolution-and-type-checking)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.8.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct TypingOnlyFirstPartyImport {
     qualified_name: String,
     fix_style: ImportFixStyle,
@@ -212,7 +213,7 @@ impl Violation for TypingOnlyFirstPartyImport {
 /// ## References
 /// - [PEP 563: Runtime annotation resolution and `TYPE_CHECKING`](https://peps.python.org/pep-0563/#runtime-annotation-resolution-and-type-checking)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.8.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct TypingOnlyThirdPartyImport {
     qualified_name: String,
     fix_style: ImportFixStyle,
@@ -321,7 +322,7 @@ impl Violation for TypingOnlyThirdPartyImport {
 /// ## References
 /// - [PEP 563: Runtime annotation resolution and `TYPE_CHECKING`](https://peps.python.org/pep-0563/#runtime-annotation-resolution-and-type-checking)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.8.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct TypingOnlyStandardLibraryImport {
     qualified_name: String,
     fix_style: ImportFixStyle,
@@ -726,7 +727,9 @@ enum ImportFixStyle {
 impl ImportFixStyle {
     fn for_import(checker: &Checker, scope: &Scope, node_id: NodeId) -> Self {
         let semantic = checker.semantic();
+        // Cython does not compile PEP 810 `lazy import` statements.
         if checker.target_version() < PythonVersion::PY315
+            || checker.source_type.is_cython()
             || !scope.kind.is_module()
             || semantic.statements(node_id).skip(1).any(Stmt::is_try_stmt)
         {

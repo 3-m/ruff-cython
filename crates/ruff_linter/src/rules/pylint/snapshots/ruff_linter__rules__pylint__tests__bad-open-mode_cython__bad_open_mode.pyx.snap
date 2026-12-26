@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW1501 `rwx` is not a valid mode for `open`
+ --> bad_open_mode.pyx:4:19
+  |
+3 | # Should fire: invalid mode "rwx"
+4 | with open("file", "rwx") as f:  # PLW1501
+  |                   ^^^^^
+5 |     content = f.read()
+  |
+
+PLW1501 `w+b+t` is not a valid mode for `open`
+ --> bad_open_mode.pyx:8:19
+  |
+7 | # Should fire: invalid mode "w+b+t"
+8 | with open("file", "w+b+t") as f:  # PLW1501
+  |                   ^^^^^^^
+9 |     pass
+  |
+
+PLW1501 `rwx` is not a valid mode for `open`
+  --> bad_open_mode.pyx:26:30
+   |
+24 | def cython_file_ops():
+25 |     # Should fire: invalid mode
+26 |     with open("cython_file", "rwx") as f:  # PLW1501
+   |                              ^^^^^
+27 |         pass
+   |
+
+PLW1501 `xyz` is not a valid mode for `open`
+  --> bad_open_mode.pyx:36:28
+   |
+34 | cdef void cython_cdef_file_ops():
+35 |     # Should fire: invalid mode in cdef context
+36 |     with open("cdef_file", "xyz") as f:  # PLW1501
+   |                            ^^^^^
+37 |         pass
+   |
+
+PLW1501 `abc` is not a valid mode for `open`
+  --> bad_open_mode.pyx:46:29
+   |
+44 | cpdef void cython_cpdef_file_ops():
+45 |     # Should fire: invalid mode in cpdef context
+46 |     with open("cpdef_file", "abc") as f:  # PLW1501
+   |                             ^^^^^
+47 |         pass
+   |
+
+PLW1501 `bad` is not a valid mode for `open`
+  --> bad_open_mode.pyx:56:28
+   |
+54 | cdef class FileHandler:
+55 |     def open_file_def(self):
+56 |         with open("file1", "bad") as f:  # PLW1501
+   |                            ^^^^^
+57 |             pass
+   |
+
+PLW1501 `invalid` is not a valid mode for `open`
+  --> bad_open_mode.pyx:60:28
+   |
+59 |     cpdef void open_file_cpdef(self):
+60 |         with open("file2", "invalid") as f:  # PLW1501
+   |                            ^^^^^^^^^
+61 |             pass
+   |

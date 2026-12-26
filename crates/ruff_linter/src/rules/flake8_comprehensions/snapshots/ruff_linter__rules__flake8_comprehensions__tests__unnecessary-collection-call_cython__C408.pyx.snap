@@ -1,0 +1,205 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C408 [*] Unnecessary `dict()` call (rewrite as a literal)
+ --> C408.pyx:4:11
+  |
+3 | # Python baseline
+4 | result1 = dict()  # C408
+  |           ^^^^^^
+5 | result2 = list()  # C408
+6 | result3 = tuple()  # C408
+  |
+help: Rewrite as a literal
+  |
+3 | # Python baseline
+  - result1 = dict()  # C408
+4 + result1 = {}  # C408
+5 | result2 = list()  # C408
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `list()` call (rewrite as a literal)
+ --> C408.pyx:5:11
+  |
+3 | # Python baseline
+4 | result1 = dict()  # C408
+5 | result2 = list()  # C408
+  |           ^^^^^^
+6 | result3 = tuple()  # C408
+  |
+help: Rewrite as a literal
+  |
+4 | result1 = dict()  # C408
+  - result2 = list()  # C408
+5 + result2 = []  # C408
+6 | result3 = tuple()  # C408
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `tuple()` call (rewrite as a literal)
+ --> C408.pyx:6:11
+  |
+4 | result1 = dict()  # C408
+5 | result2 = list()  # C408
+6 | result3 = tuple()  # C408
+  |           ^^^^^^^
+7 |
+8 | # cdef function
+  |
+help: Rewrite as a literal
+  |
+5 | result2 = list()  # C408
+  - result3 = tuple()  # C408
+6 + result3 = ()  # C408
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `dict()` call (rewrite as a literal)
+  --> C408.pyx:10:15
+   |
+ 8 | # cdef function
+ 9 | cdef void cdef_c408():
+10 |     result1 = dict()  # C408
+   |               ^^^^^^
+11 |     result2 = list()  # C408
+12 |     result3 = tuple()  # C408
+   |
+help: Rewrite as a literal
+   |
+9  | cdef void cdef_c408():
+   -     result1 = dict()  # C408
+10 +     result1 = {}  # C408
+11 |     result2 = list()  # C408
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `list()` call (rewrite as a literal)
+  --> C408.pyx:11:15
+   |
+ 9 | cdef void cdef_c408():
+10 |     result1 = dict()  # C408
+11 |     result2 = list()  # C408
+   |               ^^^^^^
+12 |     result3 = tuple()  # C408
+   |
+help: Rewrite as a literal
+   |
+10 |     result1 = dict()  # C408
+   -     result2 = list()  # C408
+11 +     result2 = []  # C408
+12 |     result3 = tuple()  # C408
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `tuple()` call (rewrite as a literal)
+  --> C408.pyx:12:15
+   |
+10 |     result1 = dict()  # C408
+11 |     result2 = list()  # C408
+12 |     result3 = tuple()  # C408
+   |               ^^^^^^^
+13 |
+14 | # cpdef function
+   |
+help: Rewrite as a literal
+   |
+11 |     result2 = list()  # C408
+   -     result3 = tuple()  # C408
+12 +     result3 = ()  # C408
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `dict()` call (rewrite as a literal)
+  --> C408.pyx:16:15
+   |
+14 | # cpdef function
+15 | cpdef void cpdef_c408():
+16 |     result1 = dict()  # C408
+   |               ^^^^^^
+17 |     result2 = list()  # C408
+   |
+help: Rewrite as a literal
+   |
+15 | cpdef void cpdef_c408():
+   -     result1 = dict()  # C408
+16 +     result1 = {}  # C408
+17 |     result2 = list()  # C408
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `list()` call (rewrite as a literal)
+  --> C408.pyx:17:15
+   |
+15 | cpdef void cpdef_c408():
+16 |     result1 = dict()  # C408
+17 |     result2 = list()  # C408
+   |               ^^^^^^
+18 |
+19 | # cdef class
+   |
+help: Rewrite as a literal
+   |
+16 |     result1 = dict()  # C408
+   -     result2 = list()  # C408
+17 +     result2 = []  # C408
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `dict()` call (rewrite as a literal)
+  --> C408.pyx:22:16
+   |
+20 | cdef class C408Class:
+21 |     def py_method(self):
+22 |         return dict()  # C408
+   |                ^^^^^^
+23 |     
+24 |     cdef cdef_method(self):
+   |
+help: Rewrite as a literal
+   |
+21 |     def py_method(self):
+   -         return dict()  # C408
+22 +         return {}  # C408
+23 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `list()` call (rewrite as a literal)
+  --> C408.pyx:25:16
+   |
+24 |     cdef cdef_method(self):
+25 |         return list()  # C408
+   |                ^^^^^^
+26 |     
+27 |     cpdef cpdef_method(self):
+   |
+help: Rewrite as a literal
+   |
+24 |     cdef cdef_method(self):
+   -         return list()  # C408
+25 +         return []  # C408
+26 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 [*] Unnecessary `tuple()` call (rewrite as a literal)
+  --> C408.pyx:28:16
+   |
+27 |     cpdef cpdef_method(self):
+28 |         return tuple()  # C408
+   |                ^^^^^^^
+29 |
+30 | # Negative case - should not report
+   |
+help: Rewrite as a literal
+   |
+27 |     cpdef cpdef_method(self):
+   -         return tuple()  # C408
+28 +         return ()  # C408
+29 |
+   |
+note: This is an unsafe fix and may change runtime behavior

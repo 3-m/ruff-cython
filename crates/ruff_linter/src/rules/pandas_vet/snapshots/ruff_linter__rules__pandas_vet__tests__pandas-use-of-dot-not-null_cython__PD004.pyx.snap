@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD004 `.notna` is preferred to `.notnull`; functionality is equivalent
+ --> PD004.pyx:5:10
+  |
+3 | # pandas .notnull() usage (should fire - prefer .notna())
+4 | df = pd.DataFrame()
+5 | result = df.notnull()  # PD004
+  |          ^^^^^^^^^^
+6 |
+7 | # Python baseline: good
+  |
+
+PD004 `.notna` is preferred to `.notnull`; functionality is equivalent
+  --> PD004.pyx:13:12
+   |
+11 | cdef void pandas_notna_test():
+12 |     df = pd.DataFrame()
+13 |     mask = df.notnull()  # PD004
+   |            ^^^^^^^^^^
+14 |
+15 | # In a cpdef function
+   |
+
+PD004 `.notna` is preferred to `.notnull`; functionality is equivalent
+  --> PD004.pyx:18:12
+   |
+16 | cpdef void pandas_notna_test_cpdef():
+17 |     df = pd.DataFrame()
+18 |     mask = df.notnull()  # PD004
+   |            ^^^^^^^^^^
+19 |
+20 | # In a cdef class
+   |
+
+PD004 `.notna` is preferred to `.notnull`; functionality is equivalent
+  --> PD004.pyx:24:25
+   |
+22 |     def check_not_null(self):
+23 |         df = pd.DataFrame()
+24 |         not_null_mask = df.notnull()  # PD004
+   |                         ^^^^^^^^^^
+25 |         return not_null_mask
+   |
+
+PD004 `.notna` is preferred to `.notnull`; functionality is equivalent
+  --> PD004.pyx:29:16
+   |
+27 |     cdef void cdef_method(self):
+28 |         df = pd.DataFrame()
+29 |         mask = df.notnull()  # PD004
+   |                ^^^^^^^^^^
+30 |
+31 | # With variables
+   |
+
+PD004 `.notna` is preferred to `.notnull`; functionality is equivalent
+  --> PD004.pyx:33:15
+   |
+31 | # With variables
+32 | series = pd.Series([1, None, 3])
+33 | is_not_null = series.notnull()  # PD004
+   |               ^^^^^^^^^^^^^^
+34 |
+35 | # Pandas function-level usage
+   |
+
+PD004 `.notna` is preferred to `.notnull`; functionality is equivalent
+  --> PD004.pyx:36:1
+   |
+35 | # Pandas function-level usage
+36 | pd.notnull(df)  # PD004
+   | ^^^^^^^^^^

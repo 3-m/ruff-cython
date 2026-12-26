@@ -21,6 +21,7 @@ Module(
                             value: Int(
                                 2,
                             ),
+                            suffix: None,
                         },
                     ),
                     cases: [
@@ -246,6 +247,7 @@ Module(
                                                     value: Int(
                                                         1,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             pattern: MatchAs(
@@ -271,6 +273,7 @@ Module(
                                                     value: Int(
                                                         2,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             pattern: MatchAs(
@@ -323,6 +326,7 @@ Module(
                                                     value: Int(
                                                         1,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             pattern: MatchAs(
@@ -569,6 +573,7 @@ Module(
                                                                 value: Int(
                                                                     1,
                                                                 ),
+                                                                suffix: None,
                                                             },
                                                         ),
                                                         pattern: MatchAs(

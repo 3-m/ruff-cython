@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B026 Star-arg unpacking after a keyword argument is strongly discouraged
+ --> B026.pyx:7:27
+  |
+5 | bar_baz = ["bar", "baz"]
+6 |
+7 | foo(baz="baz", bam="bam", *["bar"])  # B026
+  |                           ^^^^^^^^
+8 |
+9 | # Cython cdef function - call function with *args after keyword
+  |
+
+B026 Star-arg unpacking after a keyword argument is strongly discouraged
+  --> B026.pyx:11:31
+   |
+ 9 | # Cython cdef function - call function with *args after keyword
+10 | cdef void test_call():
+11 |     foo(baz="baz", bam="bam", *["bar"])  # B026
+   |                               ^^^^^^^^
+12 |
+13 | # Cython cpdef function - call with *args after keyword
+   |
+
+B026 Star-arg unpacking after a keyword argument is strongly discouraged
+  --> B026.pyx:15:31
+   |
+13 | # Cython cpdef function - call with *args after keyword
+14 | cpdef void cpdef_test_call():
+15 |     foo(baz="baz", bam="bam", *["bar"])  # B026
+   |                               ^^^^^^^^
+16 |
+17 | # Cython cdef class - call from def method (works)
+   |
+
+B026 Star-arg unpacking after a keyword argument is strongly discouraged
+  --> B026.pyx:21:35
+   |
+19 |     def unpack_args(self):
+20 |         # Can call python function from def method
+21 |         foo(baz="baz", bam="bam", *["bar"])  # B026
+   |                                   ^^^^^^^^
+22 |
+23 | # Negative case inside def (Python in cdef class)
+   |

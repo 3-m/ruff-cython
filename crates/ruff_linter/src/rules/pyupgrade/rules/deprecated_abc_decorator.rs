@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Decorator;
 use ruff_python_trivia::indentation_at_offset;
 use ruff_text_size::Ranged;
@@ -53,7 +54,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///     def prop(self): ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.21", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "0.15.21", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct DeprecatedAbcDecorator {
     from: &'static str,
     to: &'static str,

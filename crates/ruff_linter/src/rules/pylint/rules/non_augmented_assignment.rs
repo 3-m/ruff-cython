@@ -1,9 +1,11 @@
+use crate::CythonSupport;
 use ast::Expr;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::comparable::ComparableExpr;
 use ruff_python_ast::token::parenthesized_range;
 use ruff_python_ast::{ExprBinOp, ExprRef, Operator};
+use ruff_python_semantic::analyze::cython;
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::checkers::ast::Checker;
@@ -77,7 +79,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///
 /// The fix replaces the whole statement, so any comments inside it are lost.
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.3.7", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "v0.3.7", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct NonAugmentedAssignment {
     operator: AugmentedOperator,
 }
@@ -96,6 +98,12 @@ impl AlwaysFixableViolation for NonAugmentedAssignment {
 
 /// PLR6104
 pub(crate) fn non_augmented_assignment(checker: &Checker, assign: &ast::StmtAssign) {
+    // Inside a Cython `prange` body, an in-place operator turns the variable into a reduction, so
+    // rewriting `x = x + 1` would change which value each thread sees.
+    if cython::in_prange_body(checker.semantic()) {
+        return;
+    }
+
     // Ignore multiple assignment targets.
     let [target] = assign.targets.as_slice() else {
         return;

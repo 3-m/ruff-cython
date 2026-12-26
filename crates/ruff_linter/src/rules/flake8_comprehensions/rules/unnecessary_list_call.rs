@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{Arguments, Expr, ExprCall};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -31,7 +32,7 @@ use crate::rules::flake8_comprehensions::helpers;
 /// This rule's fix is marked as unsafe, as it may occasionally drop comments
 /// when rewriting the call. In most cases, though, comments will be preserved.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.73", category = Category::Performance)]
+#[violation_metadata(stable_since = "v0.0.73", category = Category::Performance, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryListCall;
 
 impl Violation for UnnecessaryListCall {

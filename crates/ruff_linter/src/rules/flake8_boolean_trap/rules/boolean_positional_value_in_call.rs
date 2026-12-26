@@ -2,10 +2,10 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::flake8_boolean_trap::helpers::allow_boolean_trap;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for boolean positional arguments in function calls.
@@ -43,7 +43,7 @@ use crate::rules::flake8_boolean_trap::helpers::allow_boolean_trap;
 /// - [Python documentation: Calls](https://docs.python.org/3/reference/expressions.html#calls)
 /// - [_How to Avoid “The Boolean Trap”_ by Adam Johnson](https://adamj.eu/tech/2021/07/10/python-type-hints-how-to-avoid-the-boolean-trap/)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.127", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.127", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct BooleanPositionalValueInCall;
 
 impl Violation for BooleanPositionalValueInCall {

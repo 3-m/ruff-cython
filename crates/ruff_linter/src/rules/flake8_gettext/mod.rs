@@ -75,8 +75,11 @@ mod tests {
     use crate::{assert_diagnostics, settings};
 
     #[test_case(Rule::FStringInGettextCall, Path::new("INT001.py"))]
+    #[test_case(Rule::FStringInGettextCall, Path::new("cython/INT001.pyx"))]
     #[test_case(Rule::StrFormatInGettextCall, Path::new("INT002.py"))]
+    #[test_case(Rule::StrFormatInGettextCall, Path::new("cython/INT002.pyx"))]
     #[test_case(Rule::PrintfInGettextCall, Path::new("INT003.py"))]
+    #[test_case(Rule::PrintfInGettextCall, Path::new("cython/INT003.pyx"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(

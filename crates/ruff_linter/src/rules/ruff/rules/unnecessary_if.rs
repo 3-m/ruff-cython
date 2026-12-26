@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::cmp::Ordering;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -60,7 +61,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix, fix};
 /// - [`empty-type-checking-block (TC005)`]: Detects empty `if TYPE_CHECKING`
 ///   blocks specifically.
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.8", category = Category::Complexity)]
+#[violation_metadata(preview_since = "0.15.8", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryIf;
 
 impl AlwaysFixableViolation for UnnecessaryIf {

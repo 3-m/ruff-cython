@@ -105,6 +105,14 @@ pub(super) fn detect_invalid_pre_py39_decorator_node(
         Expr::Named(_) => "assignment expression",
         Expr::Subscript(_) => "subscript expression",
         Expr::IpyEscapeCommand(_) => "IPython escape command",
+        Expr::CCast(_) => "a C cast",
+        Expr::CSizeof(_) => "`sizeof` expression",
+        Expr::CAddressOf(_) => "address-of expression",
+        Expr::CNew(_) => "`new` expression",
+        Expr::CNull(_) => "`NULL`",
+        Expr::CGil(_) => "`gil` expression",
+        Expr::CCharLiteral(_) => "a C character literal",
+        Expr::CForFromBounds(_) => "Cython counted bounds",
     };
 
     Some((RelaxedDecoratorError::Other(description), expr.range()))

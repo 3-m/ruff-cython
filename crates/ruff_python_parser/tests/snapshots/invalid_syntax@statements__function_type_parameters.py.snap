@@ -307,6 +307,7 @@ Module(
                                         value: Int(
                                             100,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             },

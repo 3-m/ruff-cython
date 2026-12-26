@@ -6,6 +6,7 @@ use ruff_python_parser::Parsed;
 use ruff_python_semantic::{FutureImport, NameImport};
 use ruff_text_size::{TextRange, TextSize};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -40,7 +41,11 @@ use crate::{AlwaysFixableViolation, Fix};
 /// ## Options
 /// - `lint.isort.required-imports`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.218", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.218",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingRequiredImport(pub String);
 
 impl AlwaysFixableViolation for MissingRequiredImport {

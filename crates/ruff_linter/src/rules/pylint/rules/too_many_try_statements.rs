@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::StmtTry;
 use ruff_text_size::{Ranged, TextLen, TextRange};
@@ -70,7 +71,7 @@ use crate::rules::pylint::helpers::num_statements;
 /// uses a different default setting.
 /// To replicate it exactly, set `lint.pylint.max-statements-in-try` to 1.
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.14", category = Category::Restriction)]
+#[violation_metadata(preview_since = "0.15.14", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct TooManyStatementsInTryClause {
     statements: usize,
     max_statements: usize,

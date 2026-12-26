@@ -1,0 +1,60 @@
+---
+source: crates/ruff/tests/cli/lint.rs
+info:
+  program: ruff
+  args:
+    - check
+    - "--isolated"
+    - "--preview"
+    - "--select"
+    - "FBT001,FBT002,ARG001,ARG002,PLR6301,PLR0913,PLR0917"
+    - "--output-format"
+    - concise
+    - "--quiet"
+    - "."
+---
+success: false
+exit_code: 1
+----- stdout -----
+module.pyx:2:14: too-many-parameters: Too many parameters in function definition (8 > 5)
+module.pyx:2:14: too-many-positional-parameters: Too many positional parameters (8 > 5)
+module.pyx:2:14: unused-self: Method `method` could be a function, class method, or static method
+module.pyx:2:32: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:2:32: unused-method-parameter: Unused method parameter: `first`
+module.pyx:2:44: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:2:44: unused-method-parameter: Unused method parameter: `second`
+module.pyx:2:57: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:2:57: unused-method-parameter: Unused method parameter: `third`
+module.pyx:2:69: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:2:69: unused-method-parameter: Unused method parameter: `fourth`
+module.pyx:2:82: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:2:82: unused-method-parameter: Unused method parameter: `fifth`
+module.pyx:2:94: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:2:94: unused-method-parameter: Unused method parameter: `sixth`
+module.pyx:2:106: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:2:106: unused-method-parameter: Unused method parameter: `seventh`
+module.pyx:2:120: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:2:120: boolean-positional-parameter-default: Boolean default value for positional parameter
+module.pyx:2:120: unused-method-parameter: Unused method parameter: `eighth`
+module.pyx:10:14: too-many-parameters: Too many parameters in function definition (8 > 5)
+module.pyx:10:14: too-many-positional-parameters: Too many positional parameters (8 > 5)
+module.pyx:10:14: unused-self: Method `method` could be a function, class method, or static method
+module.pyx:10:32: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:10:32: unused-method-parameter: Unused method parameter: `first`
+module.pyx:10:44: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:10:44: unused-method-parameter: Unused method parameter: `second`
+module.pyx:10:57: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:10:57: unused-method-parameter: Unused method parameter: `third`
+module.pyx:10:69: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:10:69: unused-method-parameter: Unused method parameter: `fourth`
+module.pyx:10:82: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:10:82: unused-method-parameter: Unused method parameter: `fifth`
+module.pyx:10:94: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:10:94: unused-method-parameter: Unused method parameter: `sixth`
+module.pyx:10:106: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:10:106: unused-method-parameter: Unused method parameter: `seventh`
+module.pyx:10:120: boolean-annotated-positional-parameter: Boolean-annotated positional parameter in function definition
+module.pyx:10:120: boolean-positional-parameter-default: Boolean default value for positional parameter
+module.pyx:10:120: unused-method-parameter: Unused method parameter: `eighth`
+
+----- stderr -----

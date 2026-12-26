@@ -124,6 +124,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },
@@ -168,6 +169,7 @@ Module(
                                             },
                                             annotation: None,
                                             default: None,
+                                            cython: None,
                                         },
                                     ],
                                 },
@@ -179,6 +181,7 @@ Module(
                                     value: Int(
                                         0,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },

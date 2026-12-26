@@ -1,0 +1,63 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B018 Found useless expression. Either assign it to a variable or remove it.
+ --> B018.pyx:6:1
+  |
+4 | initialize
+5 |
+6 | sys  # B018
+  | ^^^
+7 |
+8 | cdef int value = 1
+  |
+
+B018 Found useless expression. Either assign it to a variable or remove it.
+  --> B018.pyx:9:1
+   |
+ 8 | cdef int value = 1
+ 9 | value  # B018
+   | ^^^^^
+10 |
+11 | # Naming a C function without parentheses calls it, as C API import macros do. A
+   |
+
+B018 Found useless expression. Either assign it to a variable or remove it.
+  --> B018.pyx:18:1
+   |
+17 | import_api
+18 | api_version  # B018
+   | ^^^^^^^^^^^
+19 |
+20 | # Test inside cdef function
+   |
+
+B018 Found useless expression. Either assign it to a variable or remove it.
+  --> B018.pyx:23:5
+   |
+21 | cdef void cdef_func():
+22 |     cdef int x = 1
+23 |     x  # B018
+   |     ^
+24 |
+25 | # Test inside cpdef function
+   |
+
+B018 Found useless expression. Either assign it to a variable or remove it.
+  --> B018.pyx:28:5
+   |
+26 | cpdef void cpdef_func():
+27 |     cdef int y = 2
+28 |     y  # B018
+   |     ^
+29 |
+30 | # Test inside cdef class
+   |
+
+B018 Found useless expression. Either assign it to a variable or remove it.
+  --> B018.pyx:34:9
+   |
+32 |     def method(self):
+33 |         z = 3
+34 |         z  # B018
+   |         ^

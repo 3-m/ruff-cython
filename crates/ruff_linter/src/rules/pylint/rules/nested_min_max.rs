@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Arguments, Expr, Keyword};
 use ruff_text_size::{Ranged, TextRange};
 
@@ -76,7 +77,7 @@ pub(crate) enum MinMax {
 /// - [Python documentation: `min`](https://docs.python.org/3/library/functions.html#min)
 /// - [Python documentation: `max`](https://docs.python.org/3/library/functions.html#max)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.266", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.266", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct NestedMinMax {
     func: MinMax,
 }

@@ -1,7 +1,8 @@
 use crate::{
-    self as ast, Alias, Arguments, BoolOp, BytesLiteral, CmpOp, Comprehension, Decorator,
-    ElifElseClause, ExceptHandler, Expr, ExprContext, FString, InterpolatedStringElement, Keyword,
-    MatchCase, Operator, Parameter, Parameters, Pattern, PatternArguments, PatternKeyword, Stmt,
+    self as ast, Alias, Arguments, BoolOp, BytesLiteral, CDeclarator, CExceptionKind,
+    CSizeofOperand, CType, CTypeArgument, CmpOp, Comprehension, Decorator, ElifElseClause,
+    ExceptHandler, Expr, ExprContext, FString, InterpolatedStringElement, Keyword, MatchCase,
+    Operator, Parameter, Parameters, Pattern, PatternArguments, PatternKeyword, Stmt,
     StringLiteral, TString, TypeParam, TypeParams, UnaryOp, WithItem,
 };
 
@@ -100,6 +101,12 @@ pub trait Transformer {
     }
     fn visit_bytes_literal(&self, bytes_literal: &mut BytesLiteral) {
         walk_bytes_literal(self, bytes_literal);
+    }
+    fn visit_c_type(&self, c_type: &mut CType) {
+        walk_c_type(self, c_type);
+    }
+    fn visit_c_declarator(&self, c_declarator: &mut CDeclarator) {
+        walk_c_declarator(self, c_declarator);
     }
 }
 
@@ -325,6 +332,121 @@ pub fn walk_stmt<V: Transformer + ?Sized>(visitor: &V, stmt: &mut Stmt) {
             for alias in names {
                 visitor.visit_alias(alias);
             }
+        }
+        Stmt::CImport(ast::StmtCImport { names, .. }) => {
+            for alias in names {
+                visitor.visit_alias(alias);
+            }
+        }
+        Stmt::CImportFrom(ast::StmtCImportFrom { names, .. }) => {
+            for alias in names {
+                visitor.visit_alias(alias);
+            }
+        }
+        Stmt::COpaque(_) => {}
+        Stmt::CDecl(ast::StmtCDecl { payload, .. }) => {
+            for decorator in &mut payload.decorator_list {
+                visitor.visit_decorator(decorator);
+            }
+            if let Some(base_type) = &mut payload.base_type {
+                visitor.visit_c_type(base_type);
+            }
+            for declarator in &mut payload.declarators {
+                visitor.visit_c_declarator(declarator);
+            }
+        }
+        Stmt::CFunctionDef(ast::StmtCFunctionDef { payload, body, .. }) => {
+            for decorator in &mut payload.decorator_list {
+                visitor.visit_decorator(decorator);
+            }
+            if let Some(return_type) = &mut payload.return_type {
+                visitor.visit_c_type(return_type);
+            }
+            visitor.visit_c_declarator(&mut payload.declarator);
+            visitor.visit_body(body);
+        }
+        Stmt::CDefBlock(ast::StmtCDefBlock { body, .. })
+        | Stmt::CExtern(ast::StmtCExtern { body, .. })
+        | Stmt::CStruct(ast::StmtCStruct { body, .. })
+        | Stmt::CProperty(ast::StmtCProperty { body, .. })
+        | Stmt::CWithTemplate(ast::StmtCWithTemplate { body, .. }) => visitor.visit_body(body),
+        Stmt::CTypedef(ast::StmtCTypedef {
+            base_type,
+            declarators,
+            ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            for declarator in declarators {
+                visitor.visit_c_declarator(declarator);
+            }
+        }
+        Stmt::CEnum(ast::StmtCEnum { payload, .. }) => {
+            if let Some(underlying_type) = &mut payload.underlying_type {
+                visitor.visit_c_type(underlying_type);
+            }
+            for item in &mut payload.items {
+                if let Some(value) = &mut item.value {
+                    visitor.visit_expr(value);
+                }
+            }
+        }
+        Stmt::CFused(ast::StmtCFused { types, .. }) => {
+            for type_id in types {
+                if let Some(base_type) = &mut type_id.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&mut type_id.declarator);
+            }
+        }
+        Stmt::CppClass(ast::StmtCppClass { payload, body, .. }) => {
+            for base in &mut payload.bases {
+                if let Some(base_type) = &mut base.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&mut base.declarator);
+            }
+            visitor.visit_body(body);
+        }
+        Stmt::CClassDef(ast::StmtCClassDef { payload, body, .. }) => {
+            for decorator in &mut payload.decorator_list {
+                visitor.visit_decorator(decorator);
+            }
+            for base in &mut payload.bases {
+                if let Some(base_type) = &mut base.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&mut base.declarator);
+            }
+            visitor.visit_body(body);
+        }
+        Stmt::CInclude(_) => {}
+        Stmt::CompileTimeDef(ast::StmtCompileTimeDef { value, .. }) => visitor.visit_expr(value),
+        Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
+            test,
+            body,
+            elif_else_clauses,
+            ..
+        }) => {
+            visitor.visit_expr(test);
+            visitor.visit_body(body);
+            for clause in elif_else_clauses {
+                visitor.visit_elif_else_clause(clause);
+            }
+        }
+        Stmt::CForFrom(ast::StmtCForFrom {
+            payload,
+            body,
+            orelse,
+            ..
+        }) => {
+            visitor.visit_expr(&mut payload.bound1);
+            visitor.visit_expr(&mut payload.bound2);
+            if let Some(step) = &mut payload.step {
+                visitor.visit_expr(step);
+            }
+            visitor.visit_expr(&mut payload.target);
+            visitor.visit_body(body);
+            visitor.visit_body(orelse);
         }
         Stmt::Global(_) => {}
         Stmt::Nonlocal(_) => {}
@@ -622,6 +744,47 @@ pub fn walk_expr<V: Transformer + ?Sized>(visitor: &V, expr: &mut Expr) {
             }
         }
         Expr::IpyEscapeCommand(_) => {}
+        Expr::CCast(ast::ExprCCast {
+            base_type,
+            declarator,
+            value,
+            ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            visitor.visit_c_declarator(declarator);
+            visitor.visit_expr(value);
+        }
+        Expr::CSizeof(ast::ExprCSizeof { operand, .. }) => match &mut **operand {
+            CSizeofOperand::Type(type_id) => {
+                if let Some(base_type) = &mut type_id.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&mut type_id.declarator);
+            }
+            CSizeofOperand::Value(value) => visitor.visit_expr(value),
+        },
+        Expr::CAddressOf(ast::ExprCAddressOf { operand, .. }) => visitor.visit_expr(operand),
+        Expr::CNew(ast::ExprCNew {
+            base_type,
+            arguments,
+            ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            visitor.visit_arguments(arguments);
+        }
+        Expr::CNull(_) | Expr::CCharLiteral(_) => {}
+        Expr::CGil(ast::ExprCGil { condition, .. }) => {
+            if let Some(condition) = condition {
+                visitor.visit_expr(condition);
+            }
+        }
+        Expr::CForFromBounds(ast::ExprCForFromBounds { payload, .. }) => {
+            visitor.visit_expr(&mut payload.bound1);
+            visitor.visit_expr(&mut payload.bound2);
+            if let Some(step) = &mut payload.step {
+                visitor.visit_expr(step);
+            }
+        }
     }
 }
 
@@ -639,6 +802,9 @@ pub fn walk_except_handler<V: Transformer + ?Sized>(
 ) {
     if let Some(expr) = &mut except_handler.type_ {
         visitor.visit_expr(expr);
+    }
+    if let Some(target) = &mut except_handler.cython_target {
+        visitor.visit_expr(target);
     }
     visitor.visit_body(&mut except_handler.body);
 }
@@ -669,6 +835,14 @@ pub fn walk_parameters<V: Transformer + ?Sized>(visitor: &V, parameters: &mut Pa
 }
 
 pub fn walk_parameter<V: Transformer + ?Sized>(visitor: &V, parameter: &mut Parameter) {
+    if let Some(cython) = &mut parameter.cython {
+        if let Some(base_type) = &mut cython.base_type {
+            visitor.visit_c_type(base_type);
+        }
+        if let Some(declarator) = &mut cython.declarator {
+            visitor.visit_c_declarator(declarator);
+        }
+    }
     if let Some(expr) = &mut parameter.annotation {
         visitor.visit_annotation(expr);
     }
@@ -830,4 +1004,119 @@ pub fn walk_bytes_literal<V: Transformer + ?Sized>(
     _visitor: &V,
     _bytes_literal: &mut BytesLiteral,
 ) {
+}
+
+/// Visits the expressions embedded in a C base type, such as the `N` of `cdef int buf[N]`.
+pub fn walk_c_type<V: Transformer + ?Sized>(visitor: &V, c_type: &mut CType) {
+    match c_type {
+        CType::Name(_) => {}
+        CType::Qualified(ast::CTypeQualified { base_type, .. })
+        | CType::Nested(ast::CTypeNested { base_type, .. }) => visitor.visit_c_type(base_type),
+        CType::Grouped(ast::CTypeGrouped {
+            base_type,
+            declarator,
+            ..
+        }) => {
+            if let Some(base_type) = base_type {
+                visitor.visit_c_type(base_type);
+            }
+            visitor.visit_c_declarator(declarator);
+        }
+        CType::Tuple(ast::CTypeTuple { components, .. }) => {
+            for component in components {
+                if let Some(base_type) = &mut component.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&mut component.declarator);
+            }
+        }
+        CType::Templated(ast::CTypeTemplated {
+            base_type,
+            arguments,
+            keywords,
+            ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            for argument in arguments {
+                walk_c_type_argument(visitor, argument);
+            }
+            for keyword in keywords {
+                walk_c_type_argument(visitor, &mut keyword.value);
+            }
+        }
+        CType::MemoryView(ast::CTypeMemoryView {
+            base_type, axes, ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            for axis in axes {
+                visitor.visit_expr(axis);
+            }
+        }
+    }
+}
+
+fn walk_c_type_argument<V: Transformer + ?Sized>(visitor: &V, argument: &mut CTypeArgument) {
+    match argument {
+        CTypeArgument::Type(type_id) => {
+            if let Some(base_type) = &mut type_id.base_type {
+                visitor.visit_c_type(base_type);
+            }
+            visitor.visit_c_declarator(&mut type_id.declarator);
+        }
+        CTypeArgument::Value(value) => visitor.visit_expr(value),
+    }
+}
+
+/// Visits the expressions embedded in a C declarator: array dimensions, parameter defaults and
+/// annotations, and the value of an exception specification.
+pub fn walk_c_declarator<V: Transformer + ?Sized>(visitor: &V, c_declarator: &mut CDeclarator) {
+    match c_declarator {
+        CDeclarator::Name(ast::CDeclaratorName { default, .. }) => {
+            if let Some(default) = default {
+                visitor.visit_expr(default);
+            }
+        }
+        CDeclarator::Operator(_) => {}
+        CDeclarator::Pointer(ast::CDeclaratorPointer { base, .. })
+        | CDeclarator::Qualified(ast::CDeclaratorQualified { base, .. })
+        | CDeclarator::Reference(ast::CDeclaratorReference { base, .. }) => {
+            visitor.visit_c_declarator(base);
+        }
+        CDeclarator::Array(ast::CDeclaratorArray {
+            base, dimension, ..
+        }) => {
+            visitor.visit_c_declarator(base);
+            if let Some(dimension) = dimension {
+                visitor.visit_expr(dimension);
+            }
+        }
+        CDeclarator::Function(ast::CDeclaratorFunction {
+            base,
+            parameters,
+            exception,
+            ..
+        }) => {
+            visitor.visit_c_declarator(base);
+            for parameter in parameters {
+                if let Some(base_type) = &mut parameter.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&mut parameter.declarator);
+                if let Some(annotation) = &mut parameter.annotation {
+                    visitor.visit_annotation(annotation);
+                }
+                if let Some(default) = &mut parameter.default {
+                    visitor.visit_expr(default);
+                }
+            }
+            if let Some(exception) = exception
+                && let CExceptionKind::Value { value, .. } = &mut exception.kind
+            {
+                visitor.visit_expr(value);
+            }
+        }
+        CDeclarator::Grouped(ast::CDeclaratorGrouped { inner, .. }) => {
+            visitor.visit_c_declarator(inner);
+        }
+    }
 }

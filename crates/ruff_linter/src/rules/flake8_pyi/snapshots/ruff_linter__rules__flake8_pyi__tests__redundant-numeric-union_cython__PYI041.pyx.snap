@@ -1,0 +1,149 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:11:16
+   |
+10 | # The simplified `float | bool` is still a union, which Cython keeps as a Python object.
+11 | def func1(arg: int | float | bool) -> None: ...  # PYI041
+   |                ^^^^^^^^^^^^^^^^^^
+12 |
+13 | # The default does not change the Cython typing semantics.
+   |
+help: Remove redundant type
+   |
+10 | # The simplified `float | bool` is still a union, which Cython keeps as a Python object.
+   - def func1(arg: int | float | bool) -> None: ...  # PYI041
+11 + def func1(arg: float | bool) -> None: ...  # PYI041
+12 |
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:28:31
+   |
+26 |         pass
+27 |
+28 |     def method_def(self, arg: Union[int, float, bool]) -> None:  # PYI041
+   |                               ^^^^^^^^^^^^^^^^^^^^^^^
+29 |         pass
+   |
+help: Remove redundant type
+   |
+27 |
+   -     def method_def(self, arg: Union[int, float, bool]) -> None:  # PYI041
+28 +     def method_def(self, arg: Union[float, bool]) -> None:  # PYI041
+29 |         pass
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:36:26
+   |
+35 | # Variadic parameters are always Python objects in Cython.
+36 | def variadic_args(*args: int | float) -> None: ...  # PYI041
+   |                          ^^^^^^^^^^^
+37 | def variadic_kwargs(**kwargs: int | float) -> None: ...  # PYI041
+   |
+help: Remove redundant type
+   |
+35 | # Variadic parameters are always Python objects in Cython.
+   - def variadic_args(*args: int | float) -> None: ...  # PYI041
+36 + def variadic_args(*args: float) -> None: ...  # PYI041
+37 | def variadic_kwargs(**kwargs: int | float) -> None: ...  # PYI041
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:37:31
+   |
+35 | # Variadic parameters are always Python objects in Cython.
+36 | def variadic_args(*args: int | float) -> None: ...  # PYI041
+37 | def variadic_kwargs(**kwargs: int | float) -> None: ...  # PYI041
+   |                               ^^^^^^^^^^^
+help: Remove redundant type
+   |
+36 | def variadic_args(*args: int | float) -> None: ...  # PYI041
+   - def variadic_kwargs(**kwargs: int | float) -> None: ...  # PYI041
+37 + def variadic_kwargs(**kwargs: float) -> None: ...  # PYI041
+38 |
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:41:26
+   |
+40 | # The simplified annotation stays a union, which Cython keeps as a Python object.
+41 | def still_a_union(value: int | float | str):  # PYI041
+   |                          ^^^^^^^^^^^^^^^^^
+42 |     return value
+   |
+help: Remove redundant type
+   |
+40 | # The simplified annotation stays a union, which Cython keeps as a Python object.
+   - def still_a_union(value: int | float | str):  # PYI041
+41 + def still_a_union(value: float | str):  # PYI041
+42 |     return value
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:45:33
+   |
+45 | def still_a_typing_union(value: Union[int, float, str]):  # PYI041
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^
+46 |     return value
+   |
+help: Remove redundant type
+   |
+44 |
+   - def still_a_typing_union(value: Union[int, float, str]):  # PYI041
+45 + def still_a_typing_union(value: Union[float, str]):  # PYI041
+46 |     return value
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:51:32
+   |
+49 | # Directive decorators also apply to C functions and extension types.
+50 | @cython.annotation_typing(False)
+51 | cdef void cdef_disabled(value: int | float):  # PYI041
+   |                                ^^^^^^^^^^^
+52 |     pass
+   |
+help: Remove redundant type
+   |
+50 | @cython.annotation_typing(False)
+   - cdef void cdef_disabled(value: int | float):  # PYI041
+51 + cdef void cdef_disabled(value: float):  # PYI041
+52 |     pass
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:57:29
+   |
+55 | @cython.annotation_typing(False)
+56 | cdef class ExtensionDisabled:
+57 |     def method(self, value: int | float):  # PYI041
+   |                             ^^^^^^^^^^^
+58 |         pass
+   |
+help: Remove redundant type
+   |
+56 | cdef class ExtensionDisabled:
+   -     def method(self, value: int | float):  # PYI041
+57 +     def method(self, value: float):  # PYI041
+58 |         pass
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041.pyx:60:37
+   |
+58 |         pass
+59 |
+60 |     cdef void c_method(self, value: int | float):  # PYI041
+   |                                     ^^^^^^^^^^^
+61 |         pass
+   |
+help: Remove redundant type
+   |
+59 |
+   -     cdef void c_method(self, value: int | float):  # PYI041
+60 +     cdef void c_method(self, value: float):  # PYI041
+61 |         pass
+   |

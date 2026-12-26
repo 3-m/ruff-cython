@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F632 [*] Use `==` to compare constant literals
+ --> F632.pyx:4:4
+  |
+2 | # Test in Python def
+3 | x = "abc"
+4 | if x is "abc":  # F632
+  |    ^^^^^^^^^^
+5 |     pass
+  |
+help: Replace `is` with `==`
+  |
+3 | x = "abc"
+  - if x is "abc":  # F632
+4 + if x == "abc":  # F632
+5 |     pass
+  |
+
+F632 [*] Use `==` to compare constant literals
+  --> F632.pyx:10:8
+   |
+ 8 | cdef void test_cdef():
+ 9 |     y = "xyz"
+10 |     if y is "xyz":  # F632
+   |        ^^^^^^^^^^
+11 |         pass
+   |
+help: Replace `is` with `==`
+   |
+9  |     y = "xyz"
+   -     if y is "xyz":  # F632
+10 +     if y == "xyz":  # F632
+11 |         pass
+   |
+
+F632 [*] Use `==` to compare constant literals
+  --> F632.pyx:16:8
+   |
+14 | cpdef test_cpdef():
+15 |     z = "def"
+16 |     if z is "def":  # F632
+   |        ^^^^^^^^^^
+17 |         pass
+   |
+help: Replace `is` with `==`
+   |
+15 |     z = "def"
+   -     if z is "def":  # F632
+16 +     if z == "def":  # F632
+17 |         pass
+   |
+
+F632 [*] Use `==` to compare constant literals
+  --> F632.pyx:23:12
+   |
+21 |     def method(self):
+22 |         w = "ghi"
+23 |         if w is "ghi":  # F632
+   |            ^^^^^^^^^^
+24 |             pass
+   |
+help: Replace `is` with `==`
+   |
+22 |         w = "ghi"
+   -         if w is "ghi":  # F632
+23 +         if w == "ghi":  # F632
+24 |             pass
+   |

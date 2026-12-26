@@ -660,6 +660,25 @@ impl Format<PyFormatContext<'_>> for FormatEnclosingNode<'_> {
             AnyNodeRef::StmtAssert(node) => node.format().fmt(f),
             AnyNodeRef::StmtImport(node) => node.format().fmt(f),
             AnyNodeRef::StmtImportFrom(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCImport(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCImportFrom(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCOpaque(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCDecl(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCFunctionDef(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCDefBlock(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCExtern(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCTypedef(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCStruct(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCEnum(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCFused(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCppClass(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCClassDef(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCProperty(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCInclude(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCompileTimeDef(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCompileTimeIf(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCForFrom(node) => node.format().fmt(f),
+            AnyNodeRef::StmtCWithTemplate(node) => node.format().fmt(f),
             AnyNodeRef::StmtGlobal(node) => node.format().fmt(f),
             AnyNodeRef::StmtNonlocal(node) => node.format().fmt(f),
             AnyNodeRef::StmtExpr(node) => node.format().fmt(f),
@@ -731,7 +750,38 @@ impl Format<PyFormatContext<'_>> for FormatEnclosingNode<'_> {
             | AnyNodeRef::TypeParams(_)
             | AnyNodeRef::TypeParam(_)
             | AnyNodeRef::Identifier(_)
-            | AnyNodeRef::BytesLiteral(_) => {
+            | AnyNodeRef::BytesLiteral(_)
+            | AnyNodeRef::ExprCCast(_)
+            | AnyNodeRef::ExprCSizeof(_)
+            | AnyNodeRef::ExprCAddressOf(_)
+            | AnyNodeRef::ExprCNew(_)
+            | AnyNodeRef::ExprCNull(_)
+            | AnyNodeRef::ExprCGil(_)
+            | AnyNodeRef::ExprCCharLiteral(_)
+            | AnyNodeRef::ExprCForFromBounds(_)
+            | AnyNodeRef::CTypeName(_)
+            | AnyNodeRef::CTypeQualified(_)
+            | AnyNodeRef::CTypeGrouped(_)
+            | AnyNodeRef::CTypeTuple(_)
+            | AnyNodeRef::CTypeTemplated(_)
+            | AnyNodeRef::CTypeMemoryView(_)
+            | AnyNodeRef::CTypeNested(_)
+            | AnyNodeRef::CDeclaratorName(_)
+            | AnyNodeRef::CDeclaratorOperator(_)
+            | AnyNodeRef::CDeclaratorPointer(_)
+            | AnyNodeRef::CDeclaratorQualified(_)
+            | AnyNodeRef::CDeclaratorReference(_)
+            | AnyNodeRef::CDeclaratorArray(_)
+            | AnyNodeRef::CDeclaratorFunction(_)
+            | AnyNodeRef::CDeclaratorGrouped(_)
+            | AnyNodeRef::CTypeId(_)
+            | AnyNodeRef::CTypeKeyword(_)
+            | AnyNodeRef::CParameter(_)
+            | AnyNodeRef::CParameterType(_)
+            | AnyNodeRef::CExceptionSpec(_)
+            | AnyNodeRef::CEnumItem(_)
+            | AnyNodeRef::CTemplateParam(_)
+            | AnyNodeRef::CClassOptions(_) => {
                 panic!("Range formatting only supports formatting logical lines")
             }
         }

@@ -4,6 +4,7 @@ use ruff_python_trivia::PythonWhitespace;
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -32,7 +33,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#comments
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TooFewSpacesBeforeInlineComment;
 
 impl AlwaysFixableViolation for TooFewSpacesBeforeInlineComment {
@@ -69,7 +74,11 @@ impl AlwaysFixableViolation for TooFewSpacesBeforeInlineComment {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#comments
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NoSpaceAfterInlineComment;
 
 impl AlwaysFixableViolation for NoSpaceAfterInlineComment {
@@ -107,7 +116,11 @@ impl AlwaysFixableViolation for NoSpaceAfterInlineComment {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#comments
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NoSpaceAfterBlockComment;
 
 impl AlwaysFixableViolation for NoSpaceAfterBlockComment {
@@ -154,7 +167,11 @@ impl AlwaysFixableViolation for NoSpaceAfterBlockComment {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#comments
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultipleLeadingHashesForBlockComment;
 
 impl AlwaysFixableViolation for MultipleLeadingHashesForBlockComment {
@@ -179,6 +196,10 @@ pub(crate) fn whitespace_before_comment(
         let kind = token.kind();
 
         if let TokenKind::Comment = kind {
+            if line.is_in_debug_text(token.range()) {
+                continue;
+            }
+
             let range = token.range();
 
             let line_text = locator.slice(TextRange::new(

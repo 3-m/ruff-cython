@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S306 Use of insecure and deprecated function (`mktemp`)
+ --> S306.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     tempfile.mktemp()  # S306
+  |     ^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S306 Use of insecure and deprecated function (`mktemp`)
+  --> S306.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     tempfile.mktemp()  # S306
+   |     ^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S306 Use of insecure and deprecated function (`mktemp`)
+  --> S306.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     tempfile.mktemp()  # S306
+   |     ^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S306 Use of insecure and deprecated function (`mktemp`)
+  --> S306.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         tempfile.mktemp()  # S306
+   |         ^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

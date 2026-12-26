@@ -18,9 +18,13 @@ mod tests {
     use ruff_python_ast::PythonVersion;
 
     #[test_case(Rule::BuiltinVariableShadowing, Path::new("A001.py"))]
+    #[test_case(Rule::BuiltinVariableShadowing, Path::new("cython/A001.pyx"))]
     #[test_case(Rule::BuiltinParameterShadowing, Path::new("A002.py"))]
+    #[test_case(Rule::BuiltinParameterShadowing, Path::new("cython/A002.pyx"))]
     #[test_case(Rule::BuiltinAttributeShadowing, Path::new("A003.py"))]
+    #[test_case(Rule::BuiltinAttributeShadowing, Path::new("cython/A003.pyx"))]
     #[test_case(Rule::BuiltinImportShadowing, Path::new("A004.py"))]
+    #[test_case(Rule::BuiltinImportShadowing, Path::new("cython/A004.pyx"))]
     #[test_case(
         Rule::StdlibModuleShadowing,
         Path::new("A005/modules/non_builtin/__init__.py")
@@ -46,7 +50,24 @@ mod tests {
         Path::new("A005/modules/_abc/__init__.py")
     )]
     #[test_case(Rule::StdlibModuleShadowing, Path::new("A005/modules/package/xml.py"))]
+    #[test_case(
+        Rule::StdlibModuleShadowing,
+        Path::new("cython/A005/logging/__init__.pyx")
+    )]
+    #[test_case(
+        Rule::StdlibModuleShadowing,
+        Path::new("cython/A005/non_builtin/__init__.pyx")
+    )]
+    #[test_case(
+        Rule::StdlibModuleShadowing,
+        Path::new("cython/A005/package/bisect.pyx")
+    )]
+    #[test_case(
+        Rule::StdlibModuleShadowing,
+        Path::new("cython/A005/package/string.pxd")
+    )]
     #[test_case(Rule::BuiltinLambdaParameterShadowing, Path::new("A006.py"))]
+    #[test_case(Rule::BuiltinLambdaParameterShadowing, Path::new("cython/A006.pyx"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(

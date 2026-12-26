@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::borrow::Cow;
 
 use itertools::Itertools;
@@ -53,7 +54,7 @@ use crate::rules::pylint::helpers::is_underscore_prefixed_public_member;
 /// [PEP 8]: https://peps.python.org/pep-0008/
 /// [PEP 420]: https://peps.python.org/pep-0420/
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.14", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "v0.1.14", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct ImportPrivateName {
     name: String,
     module: Option<String>,

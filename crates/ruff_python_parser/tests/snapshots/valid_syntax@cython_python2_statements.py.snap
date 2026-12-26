@@ -1,0 +1,249 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_python2_statements.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..153,
+        body: [
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 36..152,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("f"),
+                        range: 40..41,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 41..47,
+                        node_index: NodeIndex(None),
+                        items: [
+                            Parameter {
+                                range: 42..43,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("x"),
+                                    range: 42..43,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                            Parameter {
+                                range: 45..46,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("d"),
+                                    range: 45..46,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                        ],
+                    },
+                    returns: None,
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 53..75,
+                                value: Tuple(
+                                    ExprTuple {
+                                        node_index: NodeIndex(None),
+                                        range: 53..75,
+                                        elts: [
+                                            BinOp(
+                                                ExprBinOp {
+                                                    node_index: NodeIndex(None),
+                                                    range: 53..64,
+                                                    left: Name(
+                                                        ExprName {
+                                                            node_index: NodeIndex(None),
+                                                            range: 53..58,
+                                                            id: Name("print"),
+                                                            ctx: Load,
+                                                        },
+                                                    ),
+                                                    op: RShift,
+                                                    right: Name(
+                                                        ExprName {
+                                                            node_index: NodeIndex(None),
+                                                            range: 61..64,
+                                                            id: Name("out"),
+                                                            ctx: Load,
+                                                        },
+                                                    ),
+                                                },
+                                            ),
+                                            StringLiteral(
+                                                ExprStringLiteral {
+                                                    node_index: NodeIndex(None),
+                                                    range: 66..75,
+                                                    value: StringLiteralValue {
+                                                        inner: Single(
+                                                            StringLiteral {
+                                                                range: 66..75,
+                                                                node_index: NodeIndex(None),
+                                                                value: "message",
+                                                                flags: StringLiteralFlags {
+                                                                    quote_style: Double,
+                                                                    prefix: Empty,
+                                                                    triple_quoted: false,
+                                                                    unclosed: false,
+                                                                },
+                                                            },
+                                                        ),
+                                                    },
+                                                },
+                                            ),
+                                        ],
+                                        ctx: Load,
+                                        parenthesized: false,
+                                    },
+                                ),
+                            },
+                        ),
+                        COpaque(
+                            StmtCOpaque {
+                                node_index: NodeIndex(None),
+                                range: 80..107,
+                                value: "raise ValueError, \"message\"",
+                                operands: [
+                                    Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 86..96,
+                                            id: Name("ValueError"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                    StringLiteral(
+                                        ExprStringLiteral {
+                                            node_index: NodeIndex(None),
+                                            range: 98..107,
+                                            value: StringLiteralValue {
+                                                inner: Single(
+                                                    StringLiteral {
+                                                        range: 98..107,
+                                                        node_index: NodeIndex(None),
+                                                        value: "message",
+                                                        flags: StringLiteralFlags {
+                                                            quote_style: Double,
+                                                            prefix: Empty,
+                                                            triple_quoted: false,
+                                                            unclosed: false,
+                                                        },
+                                                    },
+                                                ),
+                                            },
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 112..120,
+                                value: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 112..120,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 112..117,
+                                                id: Name("print"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 117..120,
+                                            node_index: NodeIndex(None),
+                                            args: [
+                                                Name(
+                                                    ExprName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 118..119,
+                                                        id: Name("x"),
+                                                        ctx: Load,
+                                                    },
+                                                ),
+                                            ],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ),
+                        Raise(
+                            StmtRaise {
+                                node_index: NodeIndex(None),
+                                range: 125..152,
+                                exc: Some(
+                                    Call(
+                                        ExprCall {
+                                            node_index: NodeIndex(None),
+                                            range: 131..152,
+                                            func: Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 131..141,
+                                                    id: Name("ValueError"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                            arguments: Arguments {
+                                                range: 141..152,
+                                                node_index: NodeIndex(None),
+                                                args: [
+                                                    StringLiteral(
+                                                        ExprStringLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 142..151,
+                                                            value: StringLiteralValue {
+                                                                inner: Single(
+                                                                    StringLiteral {
+                                                                        range: 142..151,
+                                                                        node_index: NodeIndex(None),
+                                                                        value: "message",
+                                                                        flags: StringLiteralFlags {
+                                                                            quote_style: Double,
+                                                                            prefix: Empty,
+                                                                            triple_quoted: false,
+                                                                            unclosed: false,
+                                                                        },
+                                                                    },
+                                                                ),
+                                                            },
+                                                        },
+                                                    ),
+                                                ],
+                                                keywords: [],
+                                            },
+                                        },
+                                    ),
+                                ),
+                                cause: None,
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

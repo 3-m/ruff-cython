@@ -1,0 +1,121 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM300 [*] Yoda condition detected
+ --> SIM300.pyx:3:4
+  |
+1 | # SIM300: yoda-conditions
+2 | x = 5
+3 | if "constant" == x:  # SIM300
+  |    ^^^^^^^^^^^^^^^
+4 |     pass
+  |
+help: Rewrite as `x == "constant"`
+  |
+2 | x = 5
+  - if "constant" == x:  # SIM300
+3 + if x == "constant":  # SIM300
+4 |     pass
+  |
+
+SIM300 [*] Yoda condition detected
+ --> SIM300.pyx:6:4
+  |
+4 |     pass
+5 |
+6 | if 10 == x:  # SIM300
+  |    ^^^^^^^
+7 |     pass
+  |
+help: Rewrite as `x == 10`
+  |
+5 |
+  - if 10 == x:  # SIM300
+6 + if x == 10:  # SIM300
+7 |     pass
+  |
+
+SIM300 [*] Yoda condition detected
+  --> SIM300.pyx:12:8
+   |
+10 | cdef void cdef_func():
+11 |     cdef int value = 42
+12 |     if 42 == value:  # SIM300
+   |        ^^^^^^^^^^^
+13 |         pass
+   |
+help: Rewrite as `value == 42`
+   |
+11 |     cdef int value = 42
+   -     if 42 == value:  # SIM300
+12 +     if value == 42:  # SIM300
+13 |         pass
+   |
+
+SIM300 [*] Yoda condition detected
+  --> SIM300.pyx:17:8
+   |
+15 | # cpdef function
+16 | cpdef void cpdef_func(int n):
+17 |     if 0 == n:  # SIM300
+   |        ^^^^^^
+18 |         pass
+   |
+help: Rewrite as `n == 0`
+   |
+16 | cpdef void cpdef_func(int n):
+   -     if 0 == n:  # SIM300
+17 +     if n == 0:  # SIM300
+18 |         pass
+   |
+
+SIM300 [*] Yoda condition detected
+  --> SIM300.pyx:24:12
+   |
+22 |     def def_method(self):
+23 |         x = 5
+24 |         if "constant" == x:  # SIM300
+   |            ^^^^^^^^^^^^^^^
+25 |             pass
+   |
+help: Rewrite as `x == "constant"`
+   |
+23 |         x = 5
+   -         if "constant" == x:  # SIM300
+24 +         if x == "constant":  # SIM300
+25 |             pass
+   |
+
+SIM300 [*] Yoda condition detected
+  --> SIM300.pyx:29:12
+   |
+27 |     cdef void cdef_method(self):
+28 |         cdef int value = 42
+29 |         if 42 == value:  # SIM300
+   |            ^^^^^^^^^^^
+30 |             pass
+   |
+help: Rewrite as `value == 42`
+   |
+28 |         cdef int value = 42
+   -         if 42 == value:  # SIM300
+29 +         if value == 42:  # SIM300
+30 |             pass
+   |
+
+SIM300 [*] Yoda condition detected
+  --> SIM300.pyx:34:12
+   |
+32 |     cpdef void cpdef_method(self):
+33 |         x = 5
+34 |         if "constant" == x:  # SIM300
+   |            ^^^^^^^^^^^^^^^
+35 |             pass
+   |
+help: Rewrite as `x == "constant"`
+   |
+33 |         x = 5
+   -         if "constant" == x:  # SIM300
+34 +         if x == "constant":  # SIM300
+35 |             pass
+   |

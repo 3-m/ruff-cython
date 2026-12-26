@@ -94,6 +94,7 @@ Module(
                                         value: Int(
                                             42,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 Starred(
@@ -152,6 +153,7 @@ Module(
                                         value: Int(
                                             42,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 Starred(
@@ -225,6 +227,7 @@ Module(
                                                                 },
                                                                 annotation: None,
                                                                 default: None,
+                                                                cython: None,
                                                             },
                                                         ],
                                                     },
@@ -284,6 +287,7 @@ Module(
                             value: Int(
                                 1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },

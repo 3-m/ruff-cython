@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::ops::Range;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -41,7 +42,7 @@ use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
 /// ## References
 /// - [Python documentation: `Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.279", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.279", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct PathConstructorCurrentDirectory;
 
 impl AlwaysFixableViolation for PathConstructorCurrentDirectory {

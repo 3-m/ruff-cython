@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_python_ast::name::QualifiedName;
@@ -42,7 +43,11 @@ use crate::codes::Category;
 /// - [Python documentation: `re.subn`](https://docs.python.org/3/library/re.html#re.subn)
 /// - [Python documentation: `re.split`](https://docs.python.org/3/library/re.html#re.split)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.278", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.278",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ReSubPositionalArguments {
     method: Method,
 }

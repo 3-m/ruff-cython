@@ -1,0 +1,160 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> mixed.pyx:1:1
+  |
+1 | from local cimport Local  # I001
+  | ^^^^^^^^^^^^^^^^^^^^^^^^
+2 | import third_party  # I001
+3 | cimport local_defs  # I001
+  |
+help: Organize imports
+  |
+1 | from local cimport Local  # I001
+2 +
+3 | import third_party  # I001
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> mixed.pyx:2:1
+  |
+1 | from local cimport Local  # I001
+2 | import third_party  # I001
+  | ^^^^^^^^^^^^^^^^^^
+3 | cimport local_defs  # I001
+4 | import os  # I001
+  |
+help: Organize imports
+  |
+2 | import third_party  # I001
+3 +
+4 | cimport local_defs  # I001
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> mixed.pyx:3:1
+  |
+1 | from local cimport Local  # I001
+2 | import third_party  # I001
+3 | cimport local_defs  # I001
+  | ^^^^^^^^^^^^^^^^^^
+4 | import os  # I001
+5 | from libc.stdint cimport uint64_t  # I001
+  |
+help: Organize imports
+  |
+3 | cimport local_defs  # I001
+4 +
+5 | import os  # I001
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> mixed.pyx:4:1
+  |
+2 | import third_party  # I001
+3 | cimport local_defs  # I001
+4 | import os  # I001
+  | ^^^^^^^^^
+5 | from libc.stdint cimport uint64_t  # I001
+6 | from third_party cimport Thing
+  |
+help: Organize imports
+  |
+4 | import os  # I001
+5 +
+6 | from libc.stdint cimport uint64_t  # I001
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> mixed.pyx:5:1
+  |
+3 |   cimport local_defs  # I001
+4 |   import os  # I001
+5 | / from libc.stdint cimport uint64_t  # I001
+6 | | from third_party cimport Thing
+  | |______________________________^
+7 |   import local_module
+  |
+help: Organize imports
+  |
+6 | from third_party cimport Thing
+7 +
+8 | import local_module
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> mixed.pyx:11:5
+   |
+10 |   cdef void c_imports():
+11 | /     import sys  # I001
+12 | |     import os
+13 | |     from third_party import thing
+   | |_________________________________^
+help: Organize imports
+   |
+10 | cdef void c_imports():
+11 +     import os
+12 |     import sys  # I001
+   -     import os
+13 +
+14 |     from third_party import thing
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> mixed.pyx:17:5
+   |
+16 |   cpdef void cp_imports():
+17 | /     import sys  # I001
+18 | |     import os
+19 | |     from third_party import thing
+   | |_________________________________^
+help: Organize imports
+   |
+16 | cpdef void cp_imports():
+17 +     import os
+18 |     import sys  # I001
+   -     import os
+19 +
+20 |     from third_party import thing
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> mixed.pyx:24:9
+   |
+22 |   cdef class Holder:
+23 |       def method(self):
+24 | /         import sys  # I001
+25 | |         import os
+26 | |         from third_party import thing
+   | |_____________________________________^
+27 |
+28 |       cdef void c_method(self):
+   |
+help: Organize imports
+   |
+23 |     def method(self):
+24 +         import os
+25 |         import sys  # I001
+   -         import os
+26 +
+27 |         from third_party import thing
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> mixed.pyx:29:9
+   |
+28 |       cdef void c_method(self):
+29 | /         import sys  # I001
+30 | |         import os
+31 | |         from third_party import thing
+   | |_____________________________________^
+help: Organize imports
+   |
+28 |     cdef void c_method(self):
+29 +         import os
+30 |         import sys  # I001
+   -         import os
+31 +
+32 |         from third_party import thing
+   |

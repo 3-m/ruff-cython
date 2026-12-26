@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::Applicability;
 use ruff_python_ast::ExprCall;
 use ruff_python_ast::name::QualifiedName;
@@ -35,7 +36,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `io.open`](https://docs.python.org/3/library/io.html#io.open)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.196", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.196", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct OpenAlias;
 
 impl Violation for OpenAlias {

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr};
 use ruff_python_semantic::analyze::logging;
@@ -42,7 +43,11 @@ use crate::rules::pyflakes::cformat::CFormatSummary;
 ///
 /// - `lint.logger-objects`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.252", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.252",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LoggingTooFewArguments;
 
 impl Violation for LoggingTooFewArguments {
@@ -84,7 +89,11 @@ impl Violation for LoggingTooFewArguments {
 ///
 /// - `lint.logger-objects`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.252", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.252",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LoggingTooManyArguments;
 
 impl Violation for LoggingTooManyArguments {

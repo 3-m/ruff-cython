@@ -1,0 +1,73 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_for_from_invalid_relation.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..69,
+        body: [
+            CForFrom(
+                StmtCForFrom {
+                    node_index: NodeIndex(None),
+                    range: 36..68,
+                    payload: CForFromPayload {
+                        target: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 40..41,
+                                id: Name("i"),
+                                ctx: Store,
+                            },
+                        ),
+                        bound1: NumberLiteral(
+                            ExprNumberLiteral {
+                                node_index: NodeIndex(None),
+                                range: 47..48,
+                                value: Int(
+                                    0,
+                                ),
+                                suffix: None,
+                            },
+                        ),
+                        relation1: Eq,
+                        bound2: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 57..58,
+                                id: Name("n"),
+                                ctx: Load,
+                            },
+                        ),
+                        relation2: Eq,
+                        step: None,
+                        has_from: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 64..68,
+                            },
+                        ),
+                    ],
+                    orelse: [],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | for i from 0 == i == n:
+  |              ^^ Syntax Error: Expected one of `<`, `<=`, `>` or `>=` in a `for ... from ...` loop
+
+
+  |
+2 | for i from 0 == i == n:
+  |                   ^^ Syntax Error: Expected one of `<`, `<=`, `>` or `>=` in a `for ... from ...` loop

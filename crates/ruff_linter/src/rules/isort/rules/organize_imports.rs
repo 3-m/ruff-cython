@@ -10,6 +10,7 @@ use ruff_python_trivia::{PythonWhitespace, leading_indentation, textwrap::indent
 use ruff_source_file::{LineRanges, UniversalNewlines};
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -76,7 +77,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// [1]: https://docs.astral.sh/ruff/faq/#how-does-ruff-determine-which-of-my-imports-are-first-party-third-party-etc
 /// [2]: https://docs.astral.sh/ruff/faq/#how-does-ruffs-import-sorting-compare-to-isort
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.110", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "v0.0.110",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnsortedImports;
 
 impl Violation for UnsortedImports {

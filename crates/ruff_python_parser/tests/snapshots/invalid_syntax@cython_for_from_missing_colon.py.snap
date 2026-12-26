@@ -1,0 +1,68 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_for_from_missing_colon.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..67,
+        body: [
+            CForFrom(
+                StmtCForFrom {
+                    node_index: NodeIndex(None),
+                    range: 36..66,
+                    payload: CForFromPayload {
+                        target: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 40..41,
+                                id: Name("i"),
+                                ctx: Store,
+                            },
+                        ),
+                        bound1: NumberLiteral(
+                            ExprNumberLiteral {
+                                node_index: NodeIndex(None),
+                                range: 47..48,
+                                value: Int(
+                                    0,
+                                ),
+                                suffix: None,
+                            },
+                        ),
+                        relation1: LtE,
+                        bound2: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 56..57,
+                                id: Name("n"),
+                                ctx: Load,
+                            },
+                        ),
+                        relation2: Lt,
+                        step: None,
+                        has_from: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 62..66,
+                            },
+                        ),
+                    ],
+                    orelse: [],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | for i from 0 <= i < n
+  |                      ^ Syntax Error: Expected `:`, found newline

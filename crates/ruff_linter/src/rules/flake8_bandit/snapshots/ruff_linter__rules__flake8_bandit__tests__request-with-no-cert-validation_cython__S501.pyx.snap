@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S501 Probable use of `requests` call with `verify=False` disabling SSL certificate checks
+ --> S501.pyx:7:41
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     requests.get("https://example.com", verify=False)  # S501
+  |                                         ^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S501 Probable use of `requests` call with `verify=False` disabling SSL certificate checks
+  --> S501.pyx:11:41
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     requests.get("https://example.com", verify=False)  # S501
+   |                                         ^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S501 Probable use of `requests` call with `verify=False` disabling SSL certificate checks
+  --> S501.pyx:15:41
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     requests.get("https://example.com", verify=False)  # S501
+   |                                         ^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S501 Probable use of `requests` call with `verify=False` disabling SSL certificate checks
+  --> S501.pyx:20:45
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         requests.get("https://example.com", verify=False)  # S501
+   |                                             ^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

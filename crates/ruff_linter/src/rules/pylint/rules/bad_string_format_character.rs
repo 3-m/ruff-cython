@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_literal::{
     format::FormatPart,
@@ -24,7 +25,7 @@ use crate::codes::Category;
 /// print("{:z}".format("1"))
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.283", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.283", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct BadStringFormatCharacter {
     pub(crate) format_char: char,
 }

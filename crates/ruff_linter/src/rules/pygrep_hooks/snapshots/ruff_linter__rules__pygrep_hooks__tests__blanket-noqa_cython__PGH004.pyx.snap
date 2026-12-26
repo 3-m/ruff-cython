@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/pygrep_hooks/mod.rs
+---
+PGH004 Use specific rule codes when using `noqa`
+ --> PGH004.pyx:2:8
+  |
+1 | # Python baseline - blanket noqa
+2 | x = 1  # noqa
+  |        ^^^^^^
+3 | # ^ PGH004
+  |
+
+PGH004 Use specific rule codes when using `noqa`
+  --> PGH004.pyx:13:25
+   |
+11 | # Cython cdef function with blanket noqa
+12 | cdef int cdef_func():
+13 |     cdef int value = 1  # noqa
+   |                         ^^^^^^
+14 |     # ^ PGH004
+15 |     return value
+   |
+
+PGH004 Use specific rule codes when using `noqa`
+  --> PGH004.pyx:19:25
+   |
+17 | # Cython cpdef function with blanket noqa
+18 | cpdef int cpdef_func():
+19 |     cdef int value = 1  # noqa
+   |                         ^^^^^^
+20 |     # ^ PGH004
+21 |     return value
+   |
+
+PGH004 Use specific rule codes when using `noqa`
+  --> PGH004.pyx:28:25
+   |
+27 |     def __init__(self):
+28 |         self.field = 1  # noqa
+   |                         ^^^^^^
+29 |         # ^ PGH004
+   |
+
+PGH004 Use specific rule codes when using `noqa`
+  --> PGH004.pyx:32:25
+   |
+31 |     cdef cdef_method(self):
+32 |         cdef int x = 2  # noqa
+   |                         ^^^^^^
+33 |         # ^ PGH004
+34 |         return x
+   |
+
+PGH004 Use specific rule codes when using `noqa`
+  --> PGH004.pyx:37:25
+   |
+36 |     cpdef cpdef_method(self):
+37 |         cdef int y = 3  # noqa
+   |                         ^^^^^^
+38 |         # ^ PGH004
+39 |         return y
+   |

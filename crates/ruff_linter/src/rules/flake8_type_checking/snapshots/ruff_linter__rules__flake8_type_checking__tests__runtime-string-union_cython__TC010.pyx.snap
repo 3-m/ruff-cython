@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/flake8_type_checking/mod.rs
+---
+TC010 Invalid string member in `X | Y`-style union type
+  --> TC010.pyx:8:30
+   |
+ 7 | # Python baseline: TypeVar with string union (should fire)
+ 8 | OldS = TypeVar('OldS', int | 'str', str)  # TC010
+   |                              ^^^^^
+ 9 |
+10 | # Negative case: inside function body, should NOT fire
+   |
+help: Remove quotes
+
+TC010 Invalid string member in `X | Y`-style union type
+  --> TC010.pyx:16:38
+   |
+14 | # Local TypeVar in function (should fire)
+15 | def func_with_local_typevar():
+16 |     LocalT = TypeVar('LocalT', int | 'str', str)  # TC010
+   |                                      ^^^^^
+17 |
+18 | # Cdef variable with string union in annotation (module-level)
+   |
+help: Remove quotes
+
+TC010 Invalid string member in `X | Y`-style union type
+  --> TC010.pyx:26:36
+   |
+24 | # cdef function with local TypeVar (should fire)
+25 | cdef cdef_with_local_typevar():
+26 |     CdefT = TypeVar('CdefT', int | 'str', str)  # TC010
+   |                                    ^^^^^
+27 |     x: "int" | str
+28 |     pass
+   |
+help: Remove quotes
+
+TC010 Invalid string member in `X | Y`-style union type
+  --> TC010.pyx:32:38
+   |
+30 | # cpdef function with local TypeVar (should fire)
+31 | cpdef cpdef_with_local_typevar():
+32 |     CpdefT = TypeVar('CpdefT', int | 'str', str)  # TC010
+   |                                      ^^^^^
+33 |     y: 'str' | int
+34 |     pass
+   |
+help: Remove quotes
+
+TC010 Invalid string member in `X | Y`-style union type
+  --> TC010.pyx:42:38
+   |
+41 |     # TypeVar defined in cdef class body (should fire)
+42 |     ClassT = TypeVar('ClassT', int | 'str', str)  # TC010
+   |                                      ^^^^^
+43 |     
+44 |     # Regular def method with parameter annotation
+   |
+help: Remove quotes
+
+TC010 Invalid string member in `X | Y`-style union type
+  --> TC010.pyx:50:44
+   |
+48 |     # Method with local TypeVar (should fire)
+49 |     def method_with_local_typevar(self):
+50 |         MethodT = TypeVar('MethodT', int | 'str', str)  # TC010
+   |                                            ^^^^^
+51 |         local_var: "str" | int
+   |
+help: Remove quotes

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::collections::HashMap;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -34,7 +35,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///     def bar(cls): ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.7", category = Category::Complexity)]
+#[violation_metadata(
+    preview_since = "v0.1.7",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonDecoratorClassmethod;
 
 impl AlwaysFixableViolation for NonDecoratorClassmethod {
@@ -71,7 +76,11 @@ impl AlwaysFixableViolation for NonDecoratorClassmethod {
 ///     def bar(arg1, arg2): ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.7", category = Category::Complexity)]
+#[violation_metadata(
+    preview_since = "v0.1.7",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonDecoratorStaticmethod;
 
 impl AlwaysFixableViolation for NonDecoratorStaticmethod {
@@ -101,8 +110,12 @@ pub(crate) fn non_decorator_staticmethod(checker: &Checker, stmt: &Stmt) {
 }
 
 fn get_undecorated_methods(checker: &Checker, class_stmt: &Stmt, method_type: &MethodType) {
-    let Stmt::ClassDef(class_def) = class_stmt else {
-        return;
+    let body = match class_stmt {
+        Stmt::ClassDef(class_def) => &class_def.body,
+        Stmt::CClassDef(class_def) => &class_def.body,
+        _ => {
+            return;
+        }
     };
 
     let mut explicit_decorator_calls: HashMap<Name, &Stmt> = HashMap::default();
@@ -113,7 +126,7 @@ fn get_undecorated_methods(checker: &Checker, class_stmt: &Stmt, method_type: &M
     };
 
     // gather all explicit *method calls
-    for stmt in &class_def.body {
+    for stmt in body {
         if let Stmt::Assign(ast::StmtAssign { targets, value, .. }) = stmt {
             if let Expr::Call(ast::ExprCall {
                 func, arguments, ..
@@ -149,7 +162,7 @@ fn get_undecorated_methods(checker: &Checker, class_stmt: &Stmt, method_type: &M
         return;
     }
 
-    for stmt in &class_def.body {
+    for stmt in body {
         if let Stmt::FunctionDef(ast::StmtFunctionDef {
             name,
             decorator_list,

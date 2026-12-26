@@ -1,0 +1,76 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI016 Duplicate union member `int`
+ --> PYI016.pyx:7:22
+  |
+6 | # Python baseline - reported
+7 | def py_func(x: int | int):  # PYI016
+  |                      ^^^
+8 |     pass
+  |
+help: Remove duplicate union member `int`
+
+PYI016 Duplicate union member `str`
+  --> PYI016.pyx:10:40
+   |
+ 8 |     pass
+ 9 |
+10 | def py_func_typing_union(x: Union[str, str]):  # PYI016
+   |                                        ^^^
+11 |     pass
+   |
+help: Remove duplicate union member `str`
+
+PYI016 Duplicate union member `int`
+  --> PYI016.pyx:14:30
+   |
+13 | # Cdef function - reported
+14 | cdef void cdef_func(x: int | int):  # PYI016
+   |                              ^^^
+15 |     pass
+   |
+help: Remove duplicate union member `int`
+
+PYI016 Duplicate union member `float`
+  --> PYI016.pyx:18:39
+   |
+17 | # Cpdef function - reported
+18 | cpdef void cpdef_func(x: Union[float, float]):  # PYI016
+   |                                       ^^^^^
+19 |     pass
+   |
+help: Remove duplicate union member `float`
+
+PYI016 Duplicate union member `str`
+  --> PYI016.pyx:23:37
+   |
+21 | # Cdef class - reported
+22 | cdef class Holder:
+23 |     def method(self, x: str | int | str):  # PYI016
+   |                                     ^^^
+24 |         pass
+   |
+help: Remove duplicate union member `str`
+
+PYI016 Duplicate union member `int`
+  --> PYI016.pyx:26:39
+   |
+24 |         pass
+25 |
+26 |     cdef void c_method(self, x: int | int):  # PYI016
+   |                                       ^^^
+27 |         pass
+   |
+help: Remove duplicate union member `int`
+
+PYI016 Duplicate union member `str`
+  --> PYI016.pyx:30:14
+   |
+29 | # Module-level - reported
+30 | field: str | str  # PYI016
+   |              ^^^
+31 |
+32 | # Negative cases
+   |
+help: Remove duplicate union member `str`

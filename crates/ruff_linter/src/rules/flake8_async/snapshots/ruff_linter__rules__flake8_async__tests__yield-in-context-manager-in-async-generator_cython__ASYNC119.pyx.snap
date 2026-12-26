@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC119 Yield in context manager in async generator may not trigger cleanup
+ --> ASYNC119.pyx:9:9
+  |
+7 | async def python_baseline():
+8 |     with open(""):
+9 |         yield  # ASYNC119
+  |         ^^^^^
+help: Use `@asynccontextmanager` if appropriate, or refactor
+
+ASYNC119 Yield in context manager in async generator may not trigger cleanup
+  --> ASYNC119.pyx:16:9
+   |
+14 |     cdef int i = 0
+15 |     with open(""):
+16 |         yield i  # ASYNC119
+   |         ^^^^^^^
+help: Use `@asynccontextmanager` if appropriate, or refactor
+
+ASYNC119 Yield in context manager in async generator may not trigger cleanup
+  --> ASYNC119.pyx:44:13
+   |
+42 |     async def method(self):
+43 |         with open(""):
+44 |             yield  # ASYNC119
+   |             ^^^^^
+45 |
+46 |     # Negative case: the yield isn't inside a `with` block
+   |
+help: Use `@asynccontextmanager` if appropriate, or refactor

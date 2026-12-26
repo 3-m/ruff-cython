@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_semantic::SemanticModel;
@@ -36,7 +37,7 @@ use crate::codes::Category;
 ///
 /// [version-specifier]: https://packaging.python.org/en/latest/specifications/version-specifiers/#version-specifiers
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct MapIntVersionParsing;
 
 impl Violation for MapIntVersionParsing {

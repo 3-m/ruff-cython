@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D411 [*] Missing blank line before section ("Yields")
+  --> D411.pyx:10:5
+   |
+ 8 |     -------
+ 9 |     A value.
+10 |     Yields
+   |     ^^^^^^
+11 |     ------
+12 |     A generator value.
+   |
+help: Add blank line before "Yields"
+   |
+9  |     A value.
+10 +
+11 |     Yields
+   |
+
+D411 [*] Missing blank line before section ("Yields")
+  --> D411.pyx:24:5
+   |
+22 |     -------
+23 |     A value.
+24 |     Yields
+   |     ^^^^^^
+25 |     ------
+26 |     A generator value.
+   |
+help: Add blank line before "Yields"
+   |
+23 |     A value.
+24 +
+25 |     Yields
+   |
+
+D411 [*] Missing blank line before section ("Yields")
+  --> D411.pyx:38:5
+   |
+36 |     -------
+37 |     A value.
+38 |     Yields
+   |     ^^^^^^
+39 |     ------
+40 |     A generator value.
+   |
+help: Add blank line before "Yields"
+   |
+37 |     A value.
+38 +
+39 |     Yields
+   |
+
+D411 [*] Missing blank line before section ("Yields")
+  --> D411.pyx:53:9
+   |
+51 |         -------
+52 |         A value.
+53 |         Yields
+   |         ^^^^^^
+54 |         ------
+55 |         A generator value.
+   |
+help: Add blank line before "Yields"
+   |
+52 |         A value.
+53 +
+54 |         Yields
+   |

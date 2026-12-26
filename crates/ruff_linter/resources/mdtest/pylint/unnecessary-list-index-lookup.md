@@ -5,6 +5,46 @@ target-version = "py315"
 lint.select = ["PLR1736"]
 ```
 
+## Annotated loop values
+
+```py
+def annotated_float(items):
+    helper(value=42)
+    value: float
+    for index, value in enumerate(items):
+        # snapshot: unnecessary-list-index-lookup
+        print(items[index])
+    # snapshot: unnecessary-list-index-lookup
+    return [items[index] for index, value in enumerate(items)]
+```
+
+```snapshot
+error[PLR1736]: List index lookup in `enumerate()` loop
+ --> src/mdtest_snippet.py:6:15
+  |
+6 |         print(items[index])
+  |               ^^^^^^^^^^^^
+help: Use the loop variable directly
+  |
+5 |         # snapshot: unnecessary-list-index-lookup
+  -         print(items[index])
+6 +         print(value)
+7 |     # snapshot: unnecessary-list-index-lookup
+  |
+
+error[PLR1736]: List index lookup in `enumerate()` loop
+ --> src/mdtest_snippet.py:8:13
+  |
+8 |     return [items[index] for index, value in enumerate(items)]
+  |             ^^^^^^^^^^^^
+help: Use the loop variable directly
+  |
+7 |     # snapshot: unnecessary-list-index-lookup
+  -     return [items[index] for index, value in enumerate(items)]
+8 +     return [value for index, value in enumerate(items)]
+  |
+```
+
 ## Reusing the loop value
 
 The value yielded by `enumerate` can be used directly instead of indexing the same sequence again. Qualified `builtins.enumerate` calls are recognized too.

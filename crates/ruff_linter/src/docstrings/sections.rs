@@ -9,7 +9,7 @@ use strum_macros::EnumIter;
 use ruff_source_file::{Line, NewlineWithTrailingNewline, UniversalNewlines};
 
 use crate::docstrings::styles::SectionStyle;
-use crate::docstrings::{Docstring, DocstringBody};
+use crate::docstrings::{Docstring, DocstringBody, is_doctest_prompt_line};
 
 #[derive(EnumIter, PartialEq, Eq, Debug, Clone, Copy)]
 pub(crate) enum SectionKind {
@@ -163,6 +163,9 @@ impl<'a> SectionContexts<'a> {
 
         // Skip the first line, which is the summary.
         let mut previous_line = lines.next();
+        let mut in_doctest = previous_line
+            .as_ref()
+            .is_some_and(|line| is_doctest_prompt_line(line));
 
         // Track only the outermost RST directive. Nested directives remain in its body
         // until a non-blank line dedents to the outermost indentation.
@@ -170,6 +173,21 @@ impl<'a> SectionContexts<'a> {
         let mut directive_indent = None;
 
         while let Some(line) = lines.next() {
+            if in_doctest {
+                if line.trim().is_empty() {
+                    in_doctest = false;
+                } else {
+                    previous_line = Some(line);
+                    continue;
+                }
+            }
+
+            if is_doctest_prompt_line(&line) {
+                in_doctest = true;
+                previous_line = Some(line);
+                continue;
+            }
+
             let indent = leading_space(&line);
             let indent_size = indent.text_len();
 

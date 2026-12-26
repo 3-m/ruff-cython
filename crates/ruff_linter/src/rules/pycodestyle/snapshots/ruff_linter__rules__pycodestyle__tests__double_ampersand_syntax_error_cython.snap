@@ -1,0 +1,9 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+invalid-syntax: Cython does not allow `&&` here; use `and` or `& &`
+ --> E2_double_ampersand.pyx:5:14
+  |
+4 | def both(a, b):
+5 |     return a && b
+  |              ^

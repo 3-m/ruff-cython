@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::collections::VecDeque;
 
 use ruff_python_ast::{self as ast, ExceptHandler, Expr, Operator};
@@ -36,7 +37,7 @@ use crate::codes::Category;
 /// - [Python documentation: `except` clause](https://docs.python.org/3/reference/compound_stmts.html#except-clause)
 /// - [Python documentation: Built-in Exceptions](https://docs.python.org/3/library/exceptions.html#built-in-exceptions)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.255", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.255", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct ExceptWithNonExceptionClasses {
     is_star: bool,
 }

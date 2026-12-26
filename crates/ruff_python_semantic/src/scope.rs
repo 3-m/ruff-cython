@@ -42,6 +42,8 @@ pub struct Scope<'a> {
 
     /// Flags for the [`Scope`].
     flags: ScopeFlags,
+
+    cython_vtable_override_candidate: bool,
 }
 
 impl<'a> Scope<'a> {
@@ -54,6 +56,7 @@ impl<'a> Scope<'a> {
             shadowed_bindings: FxHashMap::default(),
             globals_id: None,
             flags: ScopeFlags::empty(),
+            cython_vtable_override_candidate: false,
         }
     }
 
@@ -66,7 +69,18 @@ impl<'a> Scope<'a> {
             shadowed_bindings: FxHashMap::default(),
             globals_id: None,
             flags: ScopeFlags::empty(),
+            cython_vtable_override_candidate: false,
         }
+    }
+
+    /// Mark this scope as a Cython method container whose methods may override a vtable slot.
+    pub fn set_cython_vtable_override_candidate(&mut self) {
+        self.cython_vtable_override_candidate = true;
+    }
+
+    /// Returns whether this scope may contain Cython vtable overrides.
+    pub fn is_cython_vtable_override_candidate(&self) -> bool {
+        self.cython_vtable_override_candidate
     }
 
     /// Returns the [id](BindingId) of the binding bound to the given name.
@@ -139,6 +153,15 @@ impl<'a> Scope<'a> {
     /// Returns `true` if this scope contains a star import (e.g., `from sys import *`).
     pub fn uses_star_imports(&self) -> bool {
         !self.star_imports.is_empty()
+    }
+
+    /// Returns `true` if this scope contains a Cython wildcard import.
+    pub fn uses_cython_star_imports(&self) -> bool {
+        self.star_imports.iter().any(|import| import.is_cython)
+    }
+
+    pub fn cython_star_imports(&self) -> impl Iterator<Item = &StarImport<'a>> {
+        self.star_imports.iter().filter(|import| import.is_cython)
     }
 
     /// Set the globals pointer for this scope.
@@ -223,6 +246,49 @@ pub enum ScopeKind<'a> {
     /// A Python 3.12+ [annotation scope](https://docs.python.org/3/reference/executionmodel.html#annotation-scopes)
     Type,
     Lambda(&'a ast::ExprLambda),
+
+    /// Cython `cdef`/`cpdef` function; behaves like `Function` for name resolution.
+    CFunction(&'a ast::StmtCFunctionDef),
+
+    /// Cython extension type (`cdef class`); behaves like `Class` for name resolution.
+    CClass(&'a ast::StmtCClassDef),
+
+    /// Cython `struct` or `union` body; members live in their own namespace.
+    CStruct(&'a ast::StmtCStruct),
+
+    /// C++ `cppclass` and its template parameters.
+    CppClass(&'a ast::StmtCppClass),
+
+    /// C++ scoped enum body (`enum class` or `enum struct`).
+    CScopedEnum(&'a ast::StmtCEnum),
+
+    /// Cython legacy `property` block inside an extension type.
+    CProperty(&'a ast::StmtCProperty),
+}
+
+impl ScopeKind<'_> {
+    /// Returns `true` if this scope is a class body, whether a Python `class` or a Cython
+    /// `cdef class`.
+    ///
+    /// Name resolution treats the two identically, because Cython's `CClassScope` derives from the
+    /// same `ClassScope` that backs a Python class.
+    pub const fn is_class_body(self) -> bool {
+        matches!(self, ScopeKind::Class(_) | ScopeKind::CClass(_))
+    }
+
+    /// Returns `true` if this scope contains methods, including a Cython legacy property body.
+    pub const fn is_method_container(self) -> bool {
+        matches!(
+            self,
+            ScopeKind::Class(_) | ScopeKind::CClass(_) | ScopeKind::CProperty(_)
+        )
+    }
+
+    /// Returns `true` if this scope is a function body, whether a Python `def` or a Cython `cdef`
+    /// or `cpdef` function.
+    pub const fn is_function_body(self) -> bool {
+        matches!(self, ScopeKind::Function(_) | ScopeKind::CFunction(_))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -267,6 +333,11 @@ impl<'a> Scopes<'a> {
     /// Returns a mutable reference to the global scope
     pub(crate) fn global_mut(&mut self) -> &mut Scope<'a> {
         &mut self[ScopeId::global()]
+    }
+
+    /// Returns the [`ScopeId`] that the next call to [`Scopes::push_scope`] will assign.
+    pub(crate) fn next_id(&self) -> ScopeId {
+        ScopeId::new(self.0.len())
     }
 
     /// Pushes a new scope and returns its unique id

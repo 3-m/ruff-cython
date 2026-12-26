@@ -5,6 +5,7 @@ use ruff_text_size::{TextLen, TextRange};
 
 use crate::Violation;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 use crate::checkers::ast::Checker;
 
@@ -37,7 +38,7 @@ use crate::checkers::ast::Checker;
 ///     raise ValueError("Expected positive value.")
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.116", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.116", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct Assert;
 
 impl Violation for Assert {

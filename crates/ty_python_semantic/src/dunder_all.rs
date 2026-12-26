@@ -412,13 +412,32 @@ impl<'db> StatementVisitor<'db> for DunderAllNamesCollector<'db> {
             | ast::Stmt::Raise(..)
             | ast::Stmt::Assert(..)
             | ast::Stmt::Import(..)
+            | ast::Stmt::CImport(..)
+            | ast::Stmt::CImportFrom(..)
             | ast::Stmt::Global(..)
             | ast::Stmt::Nonlocal(..)
             | ast::Stmt::TypeAlias(..)
             | ast::Stmt::Pass(..)
             | ast::Stmt::Break(..)
             | ast::Stmt::Continue(..)
-            | ast::Stmt::IpyEscapeCommand(..) => {}
+            | ast::Stmt::IpyEscapeCommand(..)
+            | ast::Stmt::COpaque(..)
+            | ast::Stmt::CDecl(..)
+            | ast::Stmt::CFunctionDef(..)
+            | ast::Stmt::CDefBlock(..)
+            | ast::Stmt::CExtern(..)
+            | ast::Stmt::CTypedef(..)
+            | ast::Stmt::CStruct(..)
+            | ast::Stmt::CEnum(..)
+            | ast::Stmt::CFused(..)
+            | ast::Stmt::CppClass(..)
+            | ast::Stmt::CClassDef(..)
+            | ast::Stmt::CProperty(..)
+            | ast::Stmt::CInclude(..)
+            | ast::Stmt::CompileTimeDef(..)
+            | ast::Stmt::CompileTimeIf(..)
+            | ast::Stmt::CForFrom(..)
+            | ast::Stmt::CWithTemplate(..) => {}
         }
     }
 }

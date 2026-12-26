@@ -1,0 +1,12 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F404 `from __future__` imports must occur at the beginning of the file
+  --> F404.pyx:11:1
+   |
+10 | import os  # This makes the next future import late
+11 | from __future__ import division  # F404
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cdef variable at module level
+   |

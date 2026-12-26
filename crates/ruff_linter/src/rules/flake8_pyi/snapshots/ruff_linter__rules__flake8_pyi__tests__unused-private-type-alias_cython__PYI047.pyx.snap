@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI047 Private TypeAlias `_PrivateType` is never used
+ --> PYI047.pyx:5:1
+  |
+4 | # Module-level - reported
+5 | _PrivateType: TypeAlias = int  # PYI047
+  | ^^^^^^^^^^^^
+6 |
+7 | _UsedType: TypeAlias = str
+  |
+
+PYI047 Private TypeAlias `_private_local` is never used
+  --> PYI047.pyx:16:5
+   |
+14 | # Python function - rule reports here
+15 | def python_func():
+16 |     _private_local: TypeAlias = int  # PYI047
+   |     ^^^^^^^^^^^^^^
+17 |
+18 | # Cdef function - rule doesn't run on CFunction scope in .pyx files
+   |
+
+PYI047 Private TypeAlias `_private_local` is never used
+  --> PYI047.pyx:20:5
+   |
+18 | # Cdef function - rule doesn't run on CFunction scope in .pyx files
+19 | cdef void cdef_func():
+20 |     _private_local: TypeAlias = int  # PYI047
+   |     ^^^^^^^^^^^^^^
+21 |
+22 | # Cpdef function - rule doesn't run on CFunction scope in .pyx files
+   |
+
+PYI047 Private TypeAlias `_private_local` is never used
+  --> PYI047.pyx:24:5
+   |
+22 | # Cpdef function - rule doesn't run on CFunction scope in .pyx files
+23 | cpdef void cpdef_func():
+24 |     _private_local: TypeAlias = int  # PYI047
+   |     ^^^^^^^^^^^^^^
+25 |
+26 | # Cdef class - the class body isn't checked, as in a Python class, but its methods are
+   |
+
+PYI047 Private TypeAlias `_private_method_local` is never used
+  --> PYI047.pyx:31:9
+   |
+30 |     def py_method(self):
+31 |         _private_method_local: TypeAlias = int  # PYI047
+   |         ^^^^^^^^^^^^^^^^^^^^^
+32 |
+33 |     cdef void c_method(self):
+   |
+
+PYI047 Private TypeAlias `_private_c_method_local` is never used
+  --> PYI047.pyx:34:9
+   |
+33 |     cdef void c_method(self):
+34 |         _private_c_method_local: TypeAlias = int  # PYI047
+   |         ^^^^^^^^^^^^^^^^^^^^^^^

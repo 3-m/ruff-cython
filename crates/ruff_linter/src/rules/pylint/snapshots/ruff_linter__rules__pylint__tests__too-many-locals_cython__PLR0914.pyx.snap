@@ -1,0 +1,65 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0914 Too many local variables (16 > 15)
+ --> PLR0914.pyx:4:5
+  |
+3 | # Python baseline
+4 | def many_locals():  # PLR0914
+  |     ^^^^^^^^^^^
+5 |     a = 1
+6 |     b = 2
+  |
+
+PLR0914 Too many local variables (16 > 15)
+  --> PLR0914.pyx:28:11
+   |
+27 | # cdef function
+28 | cdef void cdef_many_locals():  # PLR0914
+   |           ^^^^^^^^^^^^^^^^
+29 |     cdef int a = 1
+30 |     cdef int b = 2
+   |
+
+PLR0914 Too many local variables (16 > 15)
+  --> PLR0914.pyx:47:12
+   |
+46 | # cpdef function
+47 | cpdef void cpdef_many_locals():  # PLR0914
+   |            ^^^^^^^^^^^^^^^^^
+48 |     cdef int a = 1
+49 |     cdef int b = 2
+   |
+
+PLR0914 Too many local variables (16 > 15)
+  --> PLR0914.pyx:67:9
+   |
+65 | # cdef class
+66 | cdef class CythonClass:
+67 |     def python_method(self):  # PLR0914
+   |         ^^^^^^^^^^^^^
+68 |         a = 1
+69 |         b = 2
+   |
+
+PLR0914 Too many local variables (16 > 15)
+  --> PLR0914.pyx:85:15
+   |
+83 |         p = 16
+84 |     
+85 |     cdef void cdef_method(self):  # PLR0914
+   |               ^^^^^^^^^^^
+86 |         cdef int a = 1
+87 |         cdef int b = 2
+   |
+
+PLR0914 Too many local variables (16 > 15)
+   --> PLR0914.pyx:103:16
+    |
+101 |         cdef int p = 16
+102 |     
+103 |     cpdef void cpdef_method(self):  # PLR0914
+    |                ^^^^^^^^^^^^
+104 |         cdef int a = 1
+105 |         cdef int b = 2
+    |

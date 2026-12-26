@@ -28,6 +28,14 @@ pub(crate) mod expr_bin_op;
 pub(crate) mod expr_bool_op;
 pub(crate) mod expr_boolean_literal;
 pub(crate) mod expr_bytes_literal;
+pub(crate) mod expr_c_address_of;
+pub(crate) mod expr_c_cast;
+pub(crate) mod expr_c_char_literal;
+pub(crate) mod expr_c_for_from_bounds;
+pub(crate) mod expr_c_gil;
+pub(crate) mod expr_c_new;
+pub(crate) mod expr_c_null;
+pub(crate) mod expr_c_sizeof;
 pub(crate) mod expr_call;
 pub(crate) mod expr_compare;
 pub(crate) mod expr_dict;
@@ -110,6 +118,14 @@ impl FormatRule<Expr, PyFormatContext<'_>> for FormatExpr {
             Expr::Tuple(expr) => expr.format().fmt(f),
             Expr::Slice(expr) => expr.format().fmt(f),
             Expr::IpyEscapeCommand(expr) => expr.format().fmt(f),
+            Expr::CCast(expr) => expr.format().fmt(f),
+            Expr::CSizeof(expr) => expr.format().fmt(f),
+            Expr::CAddressOf(expr) => expr.format().fmt(f),
+            Expr::CNew(expr) => expr.format().fmt(f),
+            Expr::CNull(expr) => expr.format().fmt(f),
+            Expr::CGil(expr) => expr.format().fmt(f),
+            Expr::CCharLiteral(expr) => expr.format().fmt(f),
+            Expr::CForFromBounds(expr) => expr.format().fmt(f),
         });
         let parenthesize = match parentheses {
             Parentheses::Preserve => f.context().is_expression_parenthesized(expression.into()),
@@ -290,6 +306,14 @@ fn format_with_parentheses_comments(
         Expr::Tuple(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
         Expr::Slice(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
         Expr::IpyEscapeCommand(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CCast(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CSizeof(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CAddressOf(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CNew(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CNull(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CGil(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CCharLiteral(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CForFromBounds(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
     });
 
     leading_comments(leading_outer).fmt(f)?;
@@ -486,6 +510,14 @@ impl NeedsParentheses for Expr {
             Expr::Tuple(expr) => expr.needs_parentheses(parent, context),
             Expr::Slice(expr) => expr.needs_parentheses(parent, context),
             Expr::IpyEscapeCommand(expr) => expr.needs_parentheses(parent, context),
+            Expr::CCast(expr) => expr.needs_parentheses(parent, context),
+            Expr::CSizeof(expr) => expr.needs_parentheses(parent, context),
+            Expr::CAddressOf(expr) => expr.needs_parentheses(parent, context),
+            Expr::CNew(expr) => expr.needs_parentheses(parent, context),
+            Expr::CNull(expr) => expr.needs_parentheses(parent, context),
+            Expr::CGil(expr) => expr.needs_parentheses(parent, context),
+            Expr::CCharLiteral(expr) => expr.needs_parentheses(parent, context),
+            Expr::CForFromBounds(expr) => expr.needs_parentheses(parent, context),
         }
     }
 }
@@ -781,7 +813,15 @@ impl<'input> CanOmitOptionalParenthesesVisitor<'input> {
             | Expr::EllipsisLiteral(_)
             | Expr::Name(_)
             | Expr::Slice(_)
-            | Expr::IpyEscapeCommand(_) => {
+            | Expr::IpyEscapeCommand(_)
+            | Expr::CCast(_)
+            | Expr::CSizeof(_)
+            | Expr::CAddressOf(_)
+            | Expr::CNew(_)
+            | Expr::CNull(_)
+            | Expr::CGil(_)
+            | Expr::CCharLiteral(_)
+            | Expr::CForFromBounds(_) => {
                 return;
             }
         }
@@ -1293,6 +1333,14 @@ pub(crate) fn is_expression_huggable(expr: &Expr, context: &PyFormatContext) -> 
         | Expr::Name(_)
         | Expr::Slice(_)
         | Expr::IpyEscapeCommand(_)
+        | Expr::CCast(_)
+        | Expr::CSizeof(_)
+        | Expr::CAddressOf(_)
+        | Expr::CNew(_)
+        | Expr::CNull(_)
+        | Expr::CGil(_)
+        | Expr::CCharLiteral(_)
+        | Expr::CForFromBounds(_)
         | Expr::NumberLiteral(_)
         | Expr::BooleanLiteral(_)
         | Expr::NoneLiteral(_)
@@ -1358,7 +1406,15 @@ pub(crate) fn is_splittable_expression(expr: &Expr, context: &PyFormatContext) -
         | Expr::NoneLiteral(_)
         | Expr::EllipsisLiteral(_)
         | Expr::Slice(_)
-        | Expr::IpyEscapeCommand(_) => false,
+        | Expr::IpyEscapeCommand(_)
+        | Expr::CCast(_)
+        | Expr::CSizeof(_)
+        | Expr::CAddressOf(_)
+        | Expr::CNew(_)
+        | Expr::CNull(_)
+        | Expr::CGil(_)
+        | Expr::CCharLiteral(_)
+        | Expr::CForFromBounds(_) => false,
 
         // Expressions that insert split points when parenthesized.
         Expr::Compare(_)
@@ -1467,6 +1523,14 @@ pub(crate) fn left_most<'expr>(expression: &'expr Expr, trivia: &TriviaRanges) -
             | Expr::Lambda(_)
             | Expr::Named(_)
             | Expr::IpyEscapeCommand(_)
+            | Expr::CCast(_)
+            | Expr::CSizeof(_)
+            | Expr::CAddressOf(_)
+            | Expr::CNew(_)
+            | Expr::CNull(_)
+            | Expr::CGil(_)
+            | Expr::CCharLiteral(_)
+            | Expr::CForFromBounds(_)
             | Expr::Generator(_) => None,
         };
 

@@ -1,0 +1,66 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E301 [*] Expected 1 blank line, found 0
+ --> E301.pyx:7:5
+  |
+5 |     def a(self):
+6 |         pass
+7 |     def b(self):  # E301
+  |     ^^^
+8 |         pass
+  |
+help: Add missing blank line
+  |
+6 |         pass
+7 +
+8 |     def b(self):  # E301
+  |
+
+E301 [*] Expected 1 blank line, found 0
+  --> E301.pyx:19:5
+   |
+17 |     def a(self):
+18 |         pass
+19 |     def b(self):  # E301
+   |     ^^^
+20 |         pass
+   |
+help: Add missing blank line
+   |
+18 |         pass
+19 +
+20 |     def b(self):  # E301
+   |
+
+E301 [*] Expected 1 blank line, found 0
+  --> E301.pyx:24:5
+   |
+22 |     cdef int c(self):
+23 |         return 0
+24 |     cdef int d(self):  # E301
+   |     ^^^^
+25 |         return 1
+   |
+help: Add missing blank line
+   |
+23 |         return 0
+24 +
+25 |     cdef int d(self):  # E301
+   |
+
+E301 [*] Expected 1 blank line, found 0
+  --> E301.pyx:29:5
+   |
+27 |     cpdef int e(self):
+28 |         return 0
+29 |     cpdef int f(self):  # E301
+   |     ^^^^^
+30 |         return 1
+   |
+help: Add missing blank line
+   |
+28 |         return 0
+29 +
+30 |     cpdef int f(self):  # E301
+   |

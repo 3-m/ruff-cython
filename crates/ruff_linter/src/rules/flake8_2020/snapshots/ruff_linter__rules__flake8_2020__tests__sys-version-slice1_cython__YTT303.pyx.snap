@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_2020/mod.rs
+---
+YTT303 `sys.version[:1]` referenced (python10), use `sys.version_info`
+ --> YTT303.pyx:5:7
+  |
+4 | # Python baseline case
+5 | print(sys.version[:1])  # YTT303
+  |       ^^^^^^^^^^^
+6 | print(version[:1])  # YTT303
+  |
+
+YTT303 `sys.version[:1]` referenced (python10), use `sys.version_info`
+ --> YTT303.pyx:6:7
+  |
+4 | # Python baseline case
+5 | print(sys.version[:1])  # YTT303
+6 | print(version[:1])  # YTT303
+  |       ^^^^^^^
+7 |
+8 | # Cython context: cdef function
+  |
+
+YTT303 `sys.version[:1]` referenced (python10), use `sys.version_info`
+  --> YTT303.pyx:10:12
+   |
+ 8 | # Cython context: cdef function
+ 9 | cdef str get_version_cdef():
+10 |     return sys.version[:1]  # YTT303
+   |            ^^^^^^^^^^^
+11 |
+12 | # Cython context: cpdef function
+   |
+
+YTT303 `sys.version[:1]` referenced (python10), use `sys.version_info`
+  --> YTT303.pyx:14:12
+   |
+12 | # Cython context: cpdef function
+13 | cpdef str get_version_cpdef():
+14 |     return sys.version[:1]  # YTT303
+   |            ^^^^^^^^^^^
+15 |
+16 | # Cython context: cdef class with methods
+   |
+
+YTT303 `sys.version[:1]` referenced (python10), use `sys.version_info`
+  --> YTT303.pyx:20:16
+   |
+18 |     # cdef method
+19 |     cdef str extract_cdef(self):
+20 |         return sys.version[:1]  # YTT303
+   |                ^^^^^^^^^^^
+21 |     
+22 |     # cpdef method
+   |
+
+YTT303 `sys.version[:1]` referenced (python10), use `sys.version_info`
+  --> YTT303.pyx:24:16
+   |
+22 |     # cpdef method
+23 |     cpdef str extract_cpdef(self):
+24 |         return sys.version[:1]  # YTT303
+   |                ^^^^^^^^^^^
+25 |     
+26 |     # regular def method (Python context)
+   |
+
+YTT303 `sys.version[:1]` referenced (python10), use `sys.version_info`
+  --> YTT303.pyx:28:16
+   |
+26 |     # regular def method (Python context)
+27 |     def extract_def(self):
+28 |         return sys.version[:1]  # YTT303
+   |                ^^^^^^^^^^^
+29 |
+30 | # Negative case: no diagnostic on other patterns
+   |

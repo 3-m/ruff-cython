@@ -1,0 +1,118 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D400 [*] First line should end with a period
+ --> D400.pyx:1:1
+  |
+1 | """Module docstring"""  # D400
+  | ^^^^^^^^^^^^^^^^^^^^^^
+help: Add period
+  |
+  - """Module docstring"""  # D400
+1 + """Module docstring."""  # D400
+2 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+D400 [*] First line should end with a period
+ --> D400.pyx:5:5
+  |
+4 | def python_baseline():
+5 |     """Summary without period"""  # D400
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+help: Add period
+  |
+4 | def python_baseline():
+  -     """Summary without period"""  # D400
+5 +     """Summary without period."""  # D400
+6 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+D400 [*] First line should end with a period
+  --> D400.pyx:10:5
+   |
+ 9 | cdef void cdef_func():
+10 |     """Summary without period"""  # D400
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |     pass
+   |
+help: Add period
+   |
+9  | cdef void cdef_func():
+   -     """Summary without period"""  # D400
+10 +     """Summary without period."""  # D400
+11 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D400 [*] First line should end with a period
+  --> D400.pyx:15:5
+   |
+14 | cpdef void cpdef_func():
+15 |     """Summary without period"""  # D400
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |     pass
+   |
+help: Add period
+   |
+14 | cpdef void cpdef_func():
+   -     """Summary without period"""  # D400
+15 +     """Summary without period."""  # D400
+16 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D400 [*] First line should end with a period
+  --> D400.pyx:21:9
+   |
+19 | cdef class MyClass:
+20 |     cdef void cdef_method(self):
+21 |         """Summary without period"""  # D400
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |         pass
+   |
+help: Add period
+   |
+20 |     cdef void cdef_method(self):
+   -         """Summary without period"""  # D400
+21 +         """Summary without period."""  # D400
+22 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D400 [*] First line should end with a period
+  --> D400.pyx:25:9
+   |
+24 |     def def_method(self):
+25 |         """Summary without period"""  # D400
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         pass
+   |
+help: Add period
+   |
+24 |     def def_method(self):
+   -         """Summary without period"""  # D400
+25 +         """Summary without period."""  # D400
+26 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D400 [*] First line should end with a period
+  --> D400.pyx:29:9
+   |
+28 |     cpdef void cpdef_method(self):
+29 |         """Summary without period"""  # D400
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+   |
+help: Add period
+   |
+28 |     cpdef void cpdef_method(self):
+   -         """Summary without period"""  # D400
+29 +         """Summary without period."""  # D400
+30 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior

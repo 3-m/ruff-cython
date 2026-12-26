@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT027 [*] Use `pytest.raises` instead of unittest-style `assertRaises`
+ --> PT027.pyx:8:14
+  |
+6 |     def test_method(self):
+7 |         # Error: using unittest raises assertion instead of pytest.raises
+8 |         with self.assertRaises(ValueError):  # PT027
+  |              ^^^^^^^^^^^^^^^^^
+9 |             raise ValueError("error")
+  |
+help: Replace `assertRaises` with `pytest.raises`
+  |
+7 |         # Error: using unittest raises assertion instead of pytest.raises
+  -         with self.assertRaises(ValueError):  # PT027
+8 +         with pytest.raises(ValueError):  # PT027
+9 |             raise ValueError("error")
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PT027 [*] Use `pytest.raises` instead of unittest-style `assertRaises`
+  --> PT027.pyx:15:10
+   |
+13 |     test = None
+14 |     # Error
+15 |     with test.assertRaises(ValueError):  # PT027
+   |          ^^^^^^^^^^^^^^^^^
+16 |         raise ValueError("error")
+   |
+help: Replace `assertRaises` with `pytest.raises`
+   |
+14 |     # Error
+   -     with test.assertRaises(ValueError):  # PT027
+15 +     with pytest.raises(ValueError):  # PT027
+16 |         raise ValueError("error")
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT027 [*] Use `pytest.raises` instead of unittest-style `assertRaises`
+  --> PT027.pyx:22:10
+   |
+20 |     test = None
+21 |     # Error
+22 |     with test.assertRaises(TypeError):  # PT027
+   |          ^^^^^^^^^^^^^^^^^
+23 |         raise TypeError("error")
+   |
+help: Replace `assertRaises` with `pytest.raises`
+   |
+21 |     # Error
+   -     with test.assertRaises(TypeError):  # PT027
+22 +     with pytest.raises(TypeError):  # PT027
+23 |         raise TypeError("error")
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT027 [*] Use `pytest.raises` instead of unittest-style `assertRaises`
+  --> PT027.pyx:29:14
+   |
+27 |     def test_method(self):
+28 |         # Error: unittest raises assertion
+29 |         with self.assertRaises(TypeError):  # PT027
+   |              ^^^^^^^^^^^^^^^^^
+30 |             raise TypeError("error")
+   |
+help: Replace `assertRaises` with `pytest.raises`
+   |
+28 |         # Error: unittest raises assertion
+   -         with self.assertRaises(TypeError):  # PT027
+29 +         with pytest.raises(TypeError):  # PT027
+30 |             raise TypeError("error")
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT027 [*] Use `pytest.raises` instead of unittest-style `assertRaises`
+  --> PT027.pyx:35:14
+   |
+33 |     def test_method(self):
+34 |         # Error
+35 |         with self.assertRaises(RuntimeError):  # PT027
+   |              ^^^^^^^^^^^^^^^^^
+36 |             raise RuntimeError("error")
+   |
+help: Replace `assertRaises` with `pytest.raises`
+   |
+34 |         # Error
+   -         with self.assertRaises(RuntimeError):  # PT027
+35 +         with pytest.raises(RuntimeError):  # PT027
+36 |             raise RuntimeError("error")
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT027 [*] Use `pytest.raises` instead of unittest-style `assertRaises`
+  --> PT027.pyx:41:10
+   |
+39 |     test = None
+40 |     # Error
+41 |     with test.assertRaises(ValueError):  # PT027
+   |          ^^^^^^^^^^^^^^^^^
+42 |         raise ValueError("error")
+   |
+help: Replace `assertRaises` with `pytest.raises`
+   |
+40 |     # Error
+   -     with test.assertRaises(ValueError):  # PT027
+41 +     with pytest.raises(ValueError):  # PT027
+42 |         raise ValueError("error")
+   |
+note: This is an unsafe fix and may change runtime behavior

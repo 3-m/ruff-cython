@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::any_over_body;
 use ruff_python_ast::name::Name;
@@ -47,7 +48,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: `set`](https://docs.python.org/3/library/stdtypes.html#set)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.3.5", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "v0.3.5", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct ModifiedIteratingSet {
     name: Name,
 }

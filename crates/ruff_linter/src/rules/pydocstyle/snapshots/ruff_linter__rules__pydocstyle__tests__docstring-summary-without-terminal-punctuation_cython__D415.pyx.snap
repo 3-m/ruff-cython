@@ -1,0 +1,65 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D415 [*] First line should end with a period, question mark, or exclamation point
+ --> D415.pyx:4:5
+  |
+2 | # Python case
+3 | def python_func():
+4 |     """Toggle the gizmo"""  # D415
+  |     ^^^^^^^^^^^^^^^^^^^^^^
+help: Add closing punctuation
+  |
+3 | def python_func():
+  -     """Toggle the gizmo"""  # D415
+4 +     """Toggle the gizmo."""  # D415
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+D415 [*] First line should end with a period, question mark, or exclamation point
+ --> D415.pyx:9:5
+  |
+7 | # Cython cdef case
+8 | cdef int cdef_func():
+9 |     """Toggle the gizmo"""  # D415
+  |     ^^^^^^^^^^^^^^^^^^^^^^
+help: Add closing punctuation
+   |
+8  | cdef int cdef_func():
+   -     """Toggle the gizmo"""  # D415
+9  +     """Toggle the gizmo."""  # D415
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D415 [*] First line should end with a period, question mark, or exclamation point
+  --> D415.pyx:14:5
+   |
+12 | # Cython cpdef case
+13 | cpdef int cpdef_func():
+14 |     """Toggle the gizmo"""  # D415
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+help: Add closing punctuation
+   |
+13 | cpdef int cpdef_func():
+   -     """Toggle the gizmo"""  # D415
+14 +     """Toggle the gizmo."""  # D415
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D415 [*] First line should end with a period, question mark, or exclamation point
+  --> D415.pyx:20:9
+   |
+18 | cdef class CythonClass:
+19 |     def method(self):
+20 |         """Toggle the gizmo"""  # D415
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+help: Add closing punctuation
+   |
+19 |     def method(self):
+   -         """Toggle the gizmo"""  # D415
+20 +         """Toggle the gizmo."""  # D415
+   |
+note: This is an unsafe fix and may change runtime behavior

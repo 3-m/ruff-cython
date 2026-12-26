@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D204 [*] 1 blank line required after class docstring
+ --> D204.pyx:5:5
+  |
+4 | class NoBlank:
+5 |     """Docstring without blank line after."""  # D204
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+help: Insert 1 blank line after class docstring
+  |
+5 |     """Docstring without blank line after."""  # D204
+6 +
+7 |     pass
+  |
+
+D204 [*] 1 blank line required after class docstring
+  --> D204.pyx:14:5
+   |
+13 | cdef class CythonNoBlank:
+14 |     """Cython docstring without blank line."""  # D204
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |     pass
+   |
+help: Insert 1 blank line after class docstring
+   |
+14 |     """Cython docstring without blank line."""  # D204
+15 +
+16 |     pass
+   |

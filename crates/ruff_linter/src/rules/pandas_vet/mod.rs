@@ -50,6 +50,12 @@ mod tests {
     }
 
     #[test_case(Rule::PandasUseOfInplaceArgument, Path::new("PD002.py"))]
+    #[test_case(
+        Rule::PandasUseOfDotReadTable,
+        Path::new("cython/pandas_use_of_dot_read_table.pyx")
+    )]
+    #[test_case(Rule::PandasUseOfInplaceArgument, Path::new("cython/PD002.pyx"))]
+    #[test_case(Rule::PandasNuniqueConstantSeriesCheck, Path::new("cython/PD101.pyx"))]
     fn paths(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -72,6 +78,25 @@ mod tests {
             &settings::LinterSettings::for_rule(Rule::PandasUseOfInplaceArgument),
         )?;
 
+        Ok(())
+    }
+
+    #[test_case(Rule::PandasUseOfDotIsNull, Path::new("PD003.pyx"))]
+    #[test_case(Rule::PandasUseOfDotNotNull, Path::new("PD004.pyx"))]
+    #[test_case(Rule::PandasUseOfDotIx, Path::new("PD007.pyx"))]
+    #[test_case(Rule::PandasUseOfDotAt, Path::new("PD008.pyx"))]
+    #[test_case(Rule::PandasUseOfDotIat, Path::new("PD009.pyx"))]
+    #[test_case(Rule::PandasUseOfDotPivotOrUnstack, Path::new("PD010.pyx"))]
+    #[test_case(Rule::PandasUseOfDotValues, Path::new("PD011.pyx"))]
+    #[test_case(Rule::PandasUseOfDotStack, Path::new("PD013.pyx"))]
+    #[test_case(Rule::PandasUseOfPdMerge, Path::new("PD015.pyx"))]
+    fn cython(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_cython__{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("pandas_vet/cython").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule_code),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
         Ok(())
     }
 }

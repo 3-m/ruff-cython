@@ -1,0 +1,109 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW3201 Dunder method `__python_typo__` has no special meaning in Python 3
+ --> bad_dunder_method_name.pyx:2:9
+  |
+1 | cdef class Extension:
+2 |     def __python_typo__(self):  # PLW3201
+  |         ^^^^^^^^^^^^^^^
+3 |         pass
+  |
+
+PLW3201 Dunder method `__cython_typo__` has no special meaning in Python 3
+ --> bad_dunder_method_name.pyx:5:9
+  |
+3 |         pass
+4 |
+5 |     def __cython_typo__(self):  # PLW3201
+  |         ^^^^^^^^^^^^^^^
+6 |         pass
+  |
+
+PLW3201 Dunder method `__hello__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:23:9
+   |
+22 | class RegularClass:
+23 |     def __hello__(self):  # PLW3201
+   |         ^^^^^^^^^
+24 |         pass
+   |
+
+PLW3201 Dunder method `__bad_name__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:31:9
+   |
+30 | cdef class CdefClassDef:
+31 |     def __bad_name__(self):  # PLW3201
+   |         ^^^^^^^^^^^^
+32 |         pass
+   |
+
+PLW3201 Dunder method `__valid__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:34:9
+   |
+32 |         pass
+33 |     
+34 |     def __valid__(self):  # PLW3201
+   |         ^^^^^^^^^
+35 |         pass
+   |
+
+PLW3201 Dunder method `__cdef_typo__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:55:14
+   |
+53 |         return True
+54 |
+55 |     cdef int __cdef_typo__(self):  # PLW3201
+   |              ^^^^^^^^^^^^^
+56 |         return 0
+   |
+
+PLW3201 Dunder method `__cpdef_typo__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:58:15
+   |
+56 |         return 0
+57 |
+58 |     cpdef int __cpdef_typo__(self):  # PLW3201
+   |               ^^^^^^^^^^^^^^
+59 |         return 0
+   |
+
+PLW3201 Dunder method `__nonzero__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:64:9
+   |
+62 | # The special methods of Python 2 have no meaning in Cython 3.
+63 | cdef class Python2Methods:
+64 |     def __nonzero__(self):  # PLW3201
+   |         ^^^^^^^^^^^
+65 |         return True
+   |
+
+PLW3201 Dunder method `__div__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:67:9
+   |
+65 |         return True
+66 |
+67 |     def __div__(self, other):  # PLW3201
+   |         ^^^^^^^
+68 |         return self
+   |
+
+PLW3201 Dunder method `__cinit__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:73:9
+   |
+71 | # The special methods of an extension type have no meaning in a Python class.
+72 | class SpecialMethodsInPythonClass:
+73 |     def __cinit__(self):  # PLW3201
+   |         ^^^^^^^^^
+74 |         pass
+   |
+
+PLW3201 Dunder method `__dealloc__` has no special meaning in Python 3
+  --> bad_dunder_method_name.pyx:76:9
+   |
+74 |         pass
+75 |
+76 |     def __dealloc__(self):  # PLW3201
+   |         ^^^^^^^^^^^
+77 |         pass
+   |

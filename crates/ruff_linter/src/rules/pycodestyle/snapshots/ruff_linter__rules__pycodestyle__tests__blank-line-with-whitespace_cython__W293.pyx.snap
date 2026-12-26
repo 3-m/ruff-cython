@@ -1,0 +1,92 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+W293 [*] Blank line contains whitespace
+ --> W293.pyx:6:1
+  |
+4 | if True:
+5 |     x = 1
+6 |     
+  | ^^^^
+7 |     # ^ W293
+8 |     y = 1
+  |
+help: Remove whitespace from blank line
+  |
+5 |     x = 1
+  -     
+6 +
+7 |     # ^ W293
+  |
+
+W293 [*] Blank line contains whitespace
+  --> W293.pyx:19:1
+   |
+17 | cdef f_cdef():  # W293: cdef function
+18 |     cdef int a = 1
+19 |     
+   | ^^^^
+20 |     # ^ W293
+21 |     return a
+   |
+help: Remove whitespace from blank line
+   |
+18 |     cdef int a = 1
+   -     
+19 +
+20 |     # ^ W293
+   |
+
+W293 [*] Blank line contains whitespace
+  --> W293.pyx:26:1
+   |
+24 | cpdef f_cpdef():  # W293: cpdef function
+25 |     cdef int b = 2
+26 |     
+   | ^^^^
+27 |     # ^ W293
+28 |     return b
+   |
+help: Remove whitespace from blank line
+   |
+25 |     cdef int b = 2
+   -     
+26 +
+27 |     # ^ W293
+   |
+
+W293 [*] Blank line contains whitespace
+  --> W293.pyx:33:1
+   |
+31 | cdef class C:  # W293: cdef class
+32 |     cdef int x
+33 |     
+   | ^^^^
+34 |     # ^ W293
+35 |     def py_method(self):
+   |
+help: Remove whitespace from blank line
+   |
+32 |     cdef int x
+   -     
+33 +
+34 |     # ^ W293
+   |
+
+W293 [*] Blank line contains whitespace
+  --> W293.pyx:37:1
+   |
+35 |     def py_method(self):
+36 |         return self.x
+37 |     
+   | ^^^^
+38 |     # ^ W293
+39 |     cdef c_method(self):
+   |
+help: Remove whitespace from blank line
+   |
+36 |         return self.x
+   -     
+37 +
+38 |     # ^ W293
+   |

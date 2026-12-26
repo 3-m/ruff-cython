@@ -340,7 +340,15 @@ fn is_allowed_value(expr: &Expr) -> bool {
         | Expr::YieldFrom(_)
         | Expr::Starred(_)
         | Expr::Slice(_)
-        | Expr::IpyEscapeCommand(_) => false,
+        | Expr::IpyEscapeCommand(_)
+        | Expr::CCast(_)
+        | Expr::CSizeof(_)
+        | Expr::CAddressOf(_)
+        | Expr::CNew(_)
+        | Expr::CNull(_)
+        | Expr::CGil(_)
+        | Expr::CCharLiteral(_)
+        | Expr::CForFromBounds(_) => false,
     }
 }
 

@@ -1,0 +1,54 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF028 [*] This suppression comment is invalid because it cannot be on its own line
+ --> RUF028.pyx:2:5
+  |
+1 | cdef void cdef_func():
+2 |     # fmt: skip
+  |     ^^^^^^^^^^^
+3 |     # ^ RUF028
+4 |     pass
+  |
+help: Remove this comment
+  |
+1 | cdef void cdef_func():
+  -     # fmt: skip
+2 |     # ^ RUF028
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF028 [*] This suppression comment is invalid because it cannot be on its own line
+  --> RUF028.pyx:8:5
+   |
+ 7 | cpdef void cpdef_func():
+ 8 |     # fmt: skip
+   |     ^^^^^^^^^^^
+ 9 |     # ^ RUF028
+10 |     pass
+   |
+help: Remove this comment
+  |
+7 | cpdef void cpdef_func():
+  -     # fmt: skip
+8 |     # ^ RUF028
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF028 [*] This suppression comment is invalid because it cannot be on its own line
+  --> RUF028.pyx:15:9
+   |
+13 | cdef class CdefClass:
+14 |     def method(self):
+15 |         # fmt: skip
+   |         ^^^^^^^^^^^
+16 |         # ^ RUF028
+17 |         pass
+   |
+help: Remove this comment
+   |
+14 |     def method(self):
+   -         # fmt: skip
+15 |         # ^ RUF028
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -122,6 +122,7 @@ Module(
                                     ),
                                 ),
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },

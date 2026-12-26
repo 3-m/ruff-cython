@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB105 [*] Unnecessary empty string passed to `print`
+ --> FURB105.pyx:4:1
+  |
+3 | # Case 1: Print empty string (should fire)
+4 | print("")  # FURB105
+  | ^^^^^^^^^
+5 |
+6 | # Case 2: Print empty string with print() call in Cython
+  |
+help: Remove empty string
+  |
+3 | # Case 1: Print empty string (should fire)
+  - print("")  # FURB105
+4 + print()  # FURB105
+5 |
+  |
+
+FURB105 [*] Unnecessary empty string passed to `print`
+  --> FURB105.pyx:8:5
+   |
+ 6 | # Case 2: Print empty string with print() call in Cython
+ 7 | cdef void cython_print():
+ 8 |     print("")  # FURB105
+   |     ^^^^^^^^^
+ 9 |
+10 | # Case 3: Print in Cython cpdef function
+   |
+help: Remove empty string
+  |
+7 | cdef void cython_print():
+  -     print("")  # FURB105
+8 +     print()  # FURB105
+9 |
+  |
+
+FURB105 [*] Unnecessary empty string passed to `print`
+  --> FURB105.pyx:12:5
+   |
+10 | # Case 3: Print in Cython cpdef function
+11 | cpdef void cpdef_print():
+12 |     print("")  # FURB105
+   |     ^^^^^^^^^
+13 |
+14 | # Case 4: Print inside nogil block (should work)
+   |
+help: Remove empty string
+   |
+11 | cpdef void cpdef_print():
+   -     print("")  # FURB105
+12 +     print()  # FURB105
+13 |
+   |
+
+FURB105 [*] Unnecessary empty string passed to `print`
+  --> FURB105.pyx:27:1
+   |
+26 | # Case 7: Empty f-string (should fire)
+27 | print(f"")  # FURB105
+   | ^^^^^^^^^^
+28 |
+29 | # Case 8: Print in Cython class method
+   |
+help: Remove empty string
+   |
+26 | # Case 7: Empty f-string (should fire)
+   - print(f"")  # FURB105
+27 + print()  # FURB105
+28 |
+   |
+
+FURB105 [*] Unnecessary empty string passed to `print`
+  --> FURB105.pyx:32:9
+   |
+30 | cdef class PrintClass:
+31 |     def py_method(self):
+32 |         print("")  # FURB105
+   |         ^^^^^^^^^
+help: Remove empty string
+   |
+31 |     def py_method(self):
+   -         print("")  # FURB105
+32 +         print()  # FURB105
+   |

@@ -1,0 +1,286 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI034 [*] `__new__` methods in classes like `MyClass` usually return `self` at runtime
+ --> PYI034.pyx:6:9
+  |
+4 | # Python baseline
+5 | class MyClass:
+6 |     def __new__(cls, x: int) -> MyClass: ...  # PYI034
+  |         ^^^^^^^
+7 |     def __enter__(self) -> MyClass: ...  # PYI034
+8 |     def __iadd__(self, other: int) -> MyClass: ...  # PYI034
+  |
+help: Use `Self` as return type
+  |
+1 | # PYI034: non-self-return-type
+  - from typing import Any
+2 + from typing import Any, Self
+3 |
+4 | # Python baseline
+5 | class MyClass:
+  -     def __new__(cls, x: int) -> MyClass: ...  # PYI034
+6 +     def __new__(cls, x: int) -> Self: ...  # PYI034
+7 |     def __enter__(self) -> MyClass: ...  # PYI034
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__enter__` methods in classes like `MyClass` usually return `self` at runtime
+ --> PYI034.pyx:7:9
+  |
+5 | class MyClass:
+6 |     def __new__(cls, x: int) -> MyClass: ...  # PYI034
+7 |     def __enter__(self) -> MyClass: ...  # PYI034
+  |         ^^^^^^^^^
+8 |     def __iadd__(self, other: int) -> MyClass: ...  # PYI034
+  |
+help: Use `Self` as return type
+  |
+1 | # PYI034: non-self-return-type
+  - from typing import Any
+2 + from typing import Any, Self
+3 |
+4 | # Python baseline
+5 | class MyClass:
+6 |     def __new__(cls, x: int) -> MyClass: ...  # PYI034
+  -     def __enter__(self) -> MyClass: ...  # PYI034
+7 +     def __enter__(self) -> Self: ...  # PYI034
+8 |     def __iadd__(self, other: int) -> MyClass: ...  # PYI034
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__iadd__` methods in classes like `MyClass` usually return `self` at runtime
+  --> PYI034.pyx:8:9
+   |
+ 6 |     def __new__(cls, x: int) -> MyClass: ...  # PYI034
+ 7 |     def __enter__(self) -> MyClass: ...  # PYI034
+ 8 |     def __iadd__(self, other: int) -> MyClass: ...  # PYI034
+   |         ^^^^^^^^
+ 9 |
+10 | # Cdef function - reported (rule checks methods in classes inside functions)
+   |
+help: Use `Self` as return type
+  |
+1 | # PYI034: non-self-return-type
+  - from typing import Any
+2 + from typing import Any, Self
+3 |
+--------------------------------------------------------------------------------
+7 |     def __enter__(self) -> MyClass: ...  # PYI034
+  -     def __iadd__(self, other: int) -> MyClass: ...  # PYI034
+8 +     def __iadd__(self, other: int) -> Self: ...  # PYI034
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__new__` methods in classes like `LocalClass` usually return `self` at runtime
+  --> PYI034.pyx:13:13
+   |
+11 | cdef void cdef_func():
+12 |     class LocalClass:
+13 |         def __new__(cls, x: int) -> 'LocalClass': ...  # PYI034
+   |             ^^^^^^^
+14 |         def __enter__(self) -> 'LocalClass': ...  # PYI034
+15 |         def __iadd__(self, other: int) -> 'LocalClass': ...  # PYI034
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+12 |     class LocalClass:
+   -         def __new__(cls, x: int) -> 'LocalClass': ...  # PYI034
+13 +         def __new__(cls, x: int) -> Self: ...  # PYI034
+14 |         def __enter__(self) -> 'LocalClass': ...  # PYI034
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__enter__` methods in classes like `LocalClass` usually return `self` at runtime
+  --> PYI034.pyx:14:13
+   |
+12 |     class LocalClass:
+13 |         def __new__(cls, x: int) -> 'LocalClass': ...  # PYI034
+14 |         def __enter__(self) -> 'LocalClass': ...  # PYI034
+   |             ^^^^^^^^^
+15 |         def __iadd__(self, other: int) -> 'LocalClass': ...  # PYI034
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+13 |         def __new__(cls, x: int) -> 'LocalClass': ...  # PYI034
+   -         def __enter__(self) -> 'LocalClass': ...  # PYI034
+14 +         def __enter__(self) -> Self: ...  # PYI034
+15 |         def __iadd__(self, other: int) -> 'LocalClass': ...  # PYI034
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__iadd__` methods in classes like `LocalClass` usually return `self` at runtime
+  --> PYI034.pyx:15:13
+   |
+13 |         def __new__(cls, x: int) -> 'LocalClass': ...  # PYI034
+14 |         def __enter__(self) -> 'LocalClass': ...  # PYI034
+15 |         def __iadd__(self, other: int) -> 'LocalClass': ...  # PYI034
+   |             ^^^^^^^^
+16 |
+17 | # Cpdef function - not-applicable (closures inside cpdef functions not yet supported)
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+14 |         def __enter__(self) -> 'LocalClass': ...  # PYI034
+   -         def __iadd__(self, other: int) -> 'LocalClass': ...  # PYI034
+15 +         def __iadd__(self, other: int) -> Self: ...  # PYI034
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__enter__` methods in classes like `CdefClass` usually return `self` at runtime
+  --> PYI034.pyx:23:9
+   |
+21 | # Note: __new__ is not applicable to cdef classes (use __cinit__ instead)
+22 | cdef class CdefClass:
+23 |     def __enter__(self) -> CdefClass: ...  # PYI034
+   |         ^^^^^^^^^
+24 |     def __iadd__(self, other: int) -> CdefClass: ...  # PYI034
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+22 | cdef class CdefClass:
+   -     def __enter__(self) -> CdefClass: ...  # PYI034
+23 +     def __enter__(self) -> Self: ...  # PYI034
+24 |     def __iadd__(self, other: int) -> CdefClass: ...  # PYI034
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__iadd__` methods in classes like `CdefClass` usually return `self` at runtime
+  --> PYI034.pyx:24:9
+   |
+22 | cdef class CdefClass:
+23 |     def __enter__(self) -> CdefClass: ...  # PYI034
+24 |     def __iadd__(self, other: int) -> CdefClass: ...  # PYI034
+   |         ^^^^^^^^
+25 |
+26 | # A locally resolved extension base does not prevent using Self.
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+23 |     def __enter__(self) -> CdefClass: ...  # PYI034
+   -     def __iadd__(self, other: int) -> CdefClass: ...  # PYI034
+24 +     def __iadd__(self, other: int) -> Self: ...  # PYI034
+25 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__enter__` methods in classes like `DerivedClass` usually return `self` at runtime
+  --> PYI034.pyx:28:9
+   |
+26 | # A locally resolved extension base does not prevent using Self.
+27 | cdef class DerivedClass(CdefClass):
+28 |     def __enter__(self) -> DerivedClass: ...  # PYI034
+   |         ^^^^^^^^^
+29 |     def __iadd__(self, other: int) -> DerivedClass: ...  # PYI034
+30 |     async def __aenter__(self) -> DerivedClass: ...  # PYI034
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+27 | cdef class DerivedClass(CdefClass):
+   -     def __enter__(self) -> DerivedClass: ...  # PYI034
+28 +     def __enter__(self) -> Self: ...  # PYI034
+29 |     def __iadd__(self, other: int) -> DerivedClass: ...  # PYI034
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__iadd__` methods in classes like `DerivedClass` usually return `self` at runtime
+  --> PYI034.pyx:29:9
+   |
+27 | cdef class DerivedClass(CdefClass):
+28 |     def __enter__(self) -> DerivedClass: ...  # PYI034
+29 |     def __iadd__(self, other: int) -> DerivedClass: ...  # PYI034
+   |         ^^^^^^^^
+30 |     async def __aenter__(self) -> DerivedClass: ...  # PYI034
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+28 |     def __enter__(self) -> DerivedClass: ...  # PYI034
+   -     def __iadd__(self, other: int) -> DerivedClass: ...  # PYI034
+29 +     def __iadd__(self, other: int) -> Self: ...  # PYI034
+30 |     async def __aenter__(self) -> DerivedClass: ...  # PYI034
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__aenter__` methods in classes like `DerivedClass` usually return `self` at runtime
+  --> PYI034.pyx:30:15
+   |
+28 |     def __enter__(self) -> DerivedClass: ...  # PYI034
+29 |     def __iadd__(self, other: int) -> DerivedClass: ...  # PYI034
+30 |     async def __aenter__(self) -> DerivedClass: ...  # PYI034
+   |               ^^^^^^^^^^
+31 |
+32 | cdef class Grandchild(DerivedClass):
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+29 |     def __iadd__(self, other: int) -> DerivedClass: ...  # PYI034
+   -     async def __aenter__(self) -> DerivedClass: ...  # PYI034
+30 +     async def __aenter__(self) -> Self: ...  # PYI034
+31 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 [*] `__enter__` methods in classes like `Grandchild` usually return `self` at runtime
+  --> PYI034.pyx:33:9
+   |
+32 | cdef class Grandchild(DerivedClass):
+33 |     def __enter__(self) -> Grandchild: ...  # PYI034
+   |         ^^^^^^^^^
+34 |
+35 | # Unknown bases and metaclasses still cannot safely use Self.
+   |
+help: Use `Self` as return type
+   |
+1  | # PYI034: non-self-return-type
+   - from typing import Any
+2  + from typing import Any, Self
+3  |
+--------------------------------------------------------------------------------
+32 | cdef class Grandchild(DerivedClass):
+   -     def __enter__(self) -> Grandchild: ...  # PYI034
+33 +     def __enter__(self) -> Self: ...  # PYI034
+34 |
+   |
+note: This is an unsafe fix and may change runtime behavior

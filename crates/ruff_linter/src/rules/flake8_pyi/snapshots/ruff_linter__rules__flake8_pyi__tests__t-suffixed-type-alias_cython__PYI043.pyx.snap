@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI043 Private type alias `_MyT` should not be suffixed with `T` (the `T` suffix implies that an object is a `TypeVar`)
+ --> PYI043.pyx:5:1
+  |
+4 | # Module-level - reported
+5 | _MyT: TypeAlias = int  # PYI043
+  | ^^^^
+6 |
+7 | MyT: TypeAlias = str
+  |
+
+PYI043 Private type alias `_FuncT` should not be suffixed with `T` (the `T` suffix implies that an object is a `TypeVar`)
+  --> PYI043.pyx:11:5
+   |
+ 9 | # Test in cdef function
+10 | cdef void cdef_func():
+11 |     _FuncT: TypeAlias = str  # PYI043
+   |     ^^^^^^
+12 |
+13 | # Test in cpdef function
+   |
+
+PYI043 Private type alias `_FuncT` should not be suffixed with `T` (the `T` suffix implies that an object is a `TypeVar`)
+  --> PYI043.pyx:15:5
+   |
+13 | # Test in cpdef function
+14 | cpdef void cpdef_func():
+15 |     _FuncT: TypeAlias = str  # PYI043
+   |     ^^^^^^
+16 |
+17 | # Test in cdef class
+   |
+
+PYI043 Private type alias `_ClassT` should not be suffixed with `T` (the `T` suffix implies that an object is a `TypeVar`)
+  --> PYI043.pyx:19:5
+   |
+17 | # Test in cdef class
+18 | cdef class CdefClass:
+19 |     _ClassT: TypeAlias = str  # PYI043
+   |     ^^^^^^^

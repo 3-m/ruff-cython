@@ -46,6 +46,7 @@ Module(
                                                             value: Int(
                                                                 0,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     ctx: Load,
@@ -142,6 +143,7 @@ Module(
                                                                     },
                                                                     annotation: None,
                                                                     default: None,
+                                                                    cython: None,
                                                                 },
                                                             ],
                                                         },

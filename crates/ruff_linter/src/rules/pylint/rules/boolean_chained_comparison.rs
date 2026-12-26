@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{
@@ -36,7 +37,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///     pass
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.9.0", category = Category::Style)]
+#[violation_metadata(stable_since = "0.9.0", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct BooleanChainedComparison;
 
 impl AlwaysFixableViolation for BooleanChainedComparison {

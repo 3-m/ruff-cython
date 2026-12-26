@@ -52,7 +52,12 @@ pub(crate) fn format_stdin(
     let path = cli.stdin_filename.as_deref();
     let settings = &resolver.root_settings().formatter;
 
-    let source_type = path.map_or_default(|path| settings.extension.get_source_type(path));
+    let source_type = path.map_or_default(|path| {
+        settings
+            .extension
+            .get_source_type_for_preview(path, settings.preview.is_enabled())
+    });
+    // TOML is never formatted, so echo the input back unchanged.
     if source_type.is_toml() {
         if mode.is_write() {
             parrot_stdin()?;

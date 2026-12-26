@@ -2,16 +2,17 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::{QualifiedName, UnqualifiedName};
 use ruff_python_ast::visitor;
 use ruff_python_ast::visitor::Visitor;
-use ruff_python_ast::{self as ast, Expr, Parameters};
+use ruff_python_ast::{self as ast, CParameter, Expr, Parameters};
+use ruff_python_semantic::analyze::cython::is_python_object_c_parameter;
 use ruff_python_semantic::analyze::typing::{
     is_immutable_annotation, is_immutable_func, is_immutable_newtype_call, is_mutable_func,
 };
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::ruff::rules::is_frozen_dataclass_instantiation;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for function calls in parameter defaults.
@@ -64,7 +65,11 @@ use crate::rules::ruff::rules::is_frozen_dataclass_instantiation;
 /// ## Options
 /// - `lint.flake8-bugbear.extend-immutable-calls`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.102", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.102",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct FunctionCallInParameterDefault {
     name: Option<String>,
 }
@@ -155,6 +160,37 @@ pub(crate) fn function_call_in_parameter_default(checker: &Checker, parameters: 
             }) {
                 visitor.visit_expr(default);
             }
+        }
+    }
+}
+
+/// B008
+pub(crate) fn function_call_in_c_argument_default(checker: &Checker, parameters: &[CParameter]) {
+    // Map immutable calls to (module, member) format.
+    let extend_immutable_calls: Vec<QualifiedName> = checker
+        .settings()
+        .flake8_bugbear
+        .extend_immutable_calls
+        .iter()
+        .map(|target| QualifiedName::from_dotted_name(target))
+        .collect();
+
+    let mut visitor = ParameterDefaultVisitor::new(checker, &extend_immutable_calls);
+    for parameter in parameters {
+        let Some(default) = parameter.default.as_deref() else {
+            continue;
+        };
+
+        // The default of a C-typed parameter, e.g. `double t=time()`, is converted to a C value
+        // and so can't be shared between calls the way a Python object can.
+        if !is_python_object_c_parameter(checker.semantic(), parameter) {
+            continue;
+        }
+
+        if !parameter.annotation.as_deref().is_some_and(|expr| {
+            is_immutable_annotation(expr, checker.semantic(), &extend_immutable_calls)
+        }) {
+            visitor.visit_expr(default);
         }
     }
 }

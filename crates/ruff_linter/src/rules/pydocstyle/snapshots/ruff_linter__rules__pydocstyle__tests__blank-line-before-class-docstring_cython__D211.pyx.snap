@@ -1,0 +1,30 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D211 [*] No blank lines allowed before class docstring
+ --> D211.pyx:6:5
+  |
+4 | class PythonClass:
+5 |
+6 |     """Docstring with blank line."""  # D211
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Remove blank line(s) before class docstring
+  |
+4 | class PythonClass:
+  -
+5 |     """Docstring with blank line."""  # D211
+  |
+
+D211 [*] No blank lines allowed before class docstring
+  --> D211.pyx:11:5
+   |
+ 9 | cdef class CythonClass:
+10 |
+11 |     """Docstring with blank line."""  # D211
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Remove blank line(s) before class docstring
+   |
+9  | cdef class CythonClass:
+   -
+10 |     """Docstring with blank line."""  # D211
+   |

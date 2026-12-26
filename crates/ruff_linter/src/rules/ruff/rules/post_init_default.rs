@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Context;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -76,7 +77,7 @@ use crate::rules::ruff::helpers::{DataclassKind, dataclass_kind};
 ///
 /// [documentation]: https://docs.python.org/3/library/dataclasses.html#init-only-variables
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.9.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.9.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct PostInitDefault;
 
 impl Violation for PostInitDefault {
@@ -99,16 +100,16 @@ pub(crate) fn post_init_default(checker: &Checker, function_def: &ast::StmtFunct
     }
 
     let current_scope = checker.semantic().current_scope();
-    match current_scope.kind {
-        ScopeKind::Class(class_def) => {
-            if !matches!(
-                dataclass_kind(class_def, checker.semantic()),
-                Some((DataclassKind::Stdlib, _))
-            ) {
-                return;
-            }
-        }
+    let decorator_list = match current_scope.kind {
+        ScopeKind::Class(class_def) => &class_def.decorator_list[..],
+        ScopeKind::CClass(class_def) => &class_def.payload.decorator_list[..],
         _ => return,
+    };
+    if !matches!(
+        dataclass_kind(decorator_list, checker.semantic()),
+        Some((DataclassKind::Stdlib, _))
+    ) {
+        return;
     }
 
     let mut stopped_fixes = false;
@@ -143,6 +144,15 @@ fn use_initvar(
     if current_scope.has(&parameter.name) {
         return Err(anyhow::anyhow!(
             "Cannot add a `{}: InitVar` field to the class body, as a field by that name already exists",
+            parameter.name
+        ));
+    }
+
+    // The Cython compiler crashes on an unannotated `InitVar` field in a `cdef class` dataclass
+    // (`bar: InitVar = 11`), whereas `bar: InitVar[int] = 11` compiles.
+    if matches!(current_scope.kind, ScopeKind::CClass(_)) && parameter.annotation().is_none() {
+        return Err(anyhow::anyhow!(
+            "Cannot add an unannotated `{}: InitVar` field to a `cdef class` body",
             parameter.name
         ));
     }

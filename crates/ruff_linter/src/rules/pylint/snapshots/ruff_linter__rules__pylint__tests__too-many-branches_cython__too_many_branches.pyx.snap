@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0912 Too many branches (13 > 12)
+ --> too_many_branches.pyx:4:5
+  |
+3 | # Python baseline with many branches
+4 | def many_branches(x):  # PLR0912
+  |     ^^^^^^^^^^^^^
+5 |     if x == 1:
+6 |         pass
+  |
+
+PLR0912 Too many branches (13 > 12)
+  --> too_many_branches.pyx:40:11
+   |
+39 | # cdef function with many branches
+40 | cdef void cdef_many_branches(int x):  # PLR0912
+   |           ^^^^^^^^^^^^^^^^^^
+41 |     if x == 1:
+42 |         pass
+   |
+
+PLR0912 Too many branches (13 > 12)
+  --> too_many_branches.pyx:69:12
+   |
+68 | # cpdef function with many branches
+69 | cpdef void cpdef_many_branches(int x):  # PLR0912
+   |            ^^^^^^^^^^^^^^^^^^^
+70 |     if x == 1:
+71 |         pass
+   |
+
+PLR0912 Too many branches (13 > 12)
+   --> too_many_branches.pyx:99:9
+    |
+ 97 | # cdef class with methods
+ 98 | cdef class CythonClass:
+ 99 |     def python_method(self, x):  # PLR0912
+    |         ^^^^^^^^^^^^^
+100 |         if x == 1:
+101 |             pass
+    |
+
+PLR0912 Too many branches (13 > 12)
+   --> too_many_branches.pyx:127:15
+    |
+125 |             pass
+126 |     
+127 |     cdef void cdef_method(self, int x):  # PLR0912
+    |               ^^^^^^^^^^^
+128 |         if x == 1:
+129 |             pass
+    |
+
+PLR0912 Too many branches (13 > 12)
+   --> too_many_branches.pyx:155:16
+    |
+153 |             pass
+154 |
+155 |     cpdef void cpdef_method(self, int x):  # PLR0912
+    |                ^^^^^^^^^^^^
+156 |         if x == 1:
+157 |             pass
+    |
+
+PLR0912 Too many branches (13 > 12)
+   --> too_many_branches.pyx:184:11
+    |
+183 | # `for ... from` loops, which only Cython supports, count as branches
+184 | cdef void cdef_for_from_branches(int n):  # PLR0912
+    |           ^^^^^^^^^^^^^^^^^^^^^^
+185 |     cdef int i
+186 |     for i from 0 <= i < n:
+    |
+
+PLR0912 Too many branches (13 > 12)
+   --> too_many_branches.pyx:214:5
+    |
+213 | # Compile-time branches are counted structurally, without evaluating conditions.
+214 | def compile_time_many_branches(x):  # PLR0912
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+215 |     IF HAVE_FIRST:
+216 |         if x:
+    |

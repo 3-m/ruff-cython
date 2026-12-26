@@ -1,0 +1,90 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF019 [*] Unnecessary key check before dictionary access
+ --> RUF019.pyx:5:4
+  |
+3 | # Python context: should trigger
+4 | d = {}
+5 | if "k" in d and d["k"]:  # RUF019
+  |    ^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+help: Replace with `dict.get`
+  |
+4 | d = {}
+  - if "k" in d and d["k"]:  # RUF019
+5 + if d.get("k"):  # RUF019
+6 |     pass
+  |
+
+RUF019 [*] Unnecessary key check before dictionary access
+  --> RUF019.pyx:11:8
+   |
+ 9 | def python_dict_check():
+10 |     data = {"key": "value"}
+11 |     if "key" in data and data["key"]:  # RUF019
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |         return True
+13 |     return False
+   |
+help: Replace with `dict.get`
+   |
+10 |     data = {"key": "value"}
+   -     if "key" in data and data["key"]:  # RUF019
+11 +     if data.get("key"):  # RUF019
+12 |         return True
+   |
+
+RUF019 [*] Unnecessary key check before dictionary access
+  --> RUF019.pyx:19:8
+   |
+17 |     cdef dict data = {"key": "value"}
+18 |     # Should trigger: redundant key check
+19 |     if "key" in data and data["key"]:  # RUF019
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |         pass
+   |
+help: Replace with `dict.get`
+   |
+18 |     # Should trigger: redundant key check
+   -     if "key" in data and data["key"]:  # RUF019
+19 +     if data.get("key"):  # RUF019
+20 |         pass
+   |
+
+RUF019 [*] Unnecessary key check before dictionary access
+  --> RUF019.pyx:25:8
+   |
+23 | cpdef bint cpdef_key_check(dict data):
+24 |     # Should trigger: redundant key check
+25 |     if "key" in data and data["key"]:  # RUF019
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         return True
+27 |     return False
+   |
+help: Replace with `dict.get`
+   |
+24 |     # Should trigger: redundant key check
+   -     if "key" in data and data["key"]:  # RUF019
+25 +     if data.get("key"):  # RUF019
+26 |         return True
+   |
+
+RUF019 [*] Unnecessary key check before dictionary access
+  --> RUF019.pyx:34:12
+   |
+32 |     def check_key(self):
+33 |         # This should still trigger for Python-level dict operations
+34 |         if "key" in self.data and self.data["key"]:  # RUF019
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+35 |             return True
+36 |         return False
+   |
+help: Replace with `dict.get`
+   |
+33 |         # This should still trigger for Python-level dict operations
+   -         if "key" in self.data and self.data["key"]:  # RUF019
+34 +         if self.data.get("key"):  # RUF019
+35 |             return True
+   |

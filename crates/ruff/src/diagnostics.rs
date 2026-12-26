@@ -19,7 +19,7 @@ use ruff_linter::settings::types::UnsafeFixes;
 use ruff_linter::settings::{LinterSettings, flags};
 use ruff_linter::source_kind::{SourceError, SourceKind, SourceKindDiff};
 use ruff_linter::toml::{TomlFixerResult, lint_fix_toml, lint_toml};
-use ruff_linter::{IOError, Violation, fs};
+use ruff_linter::{IOError, Violation, cython_companion, fs};
 use ruff_notebook::{NotebookError, NotebookIndex};
 use ruff_python_ast::{SourceType, TomlSourceType};
 use ruff_source_file::SourceFileBuilder;
@@ -182,8 +182,11 @@ impl AddAssign for FixMap {
 }
 
 /// Lint the source code at the given `Path`.
-#[expect(clippy::too_many_arguments)]
-pub(crate) fn lint_path(
+#[expect(
+    clippy::too_many_arguments,
+    reason = "The linting entry point mirrors the independently configurable CLI options."
+)]
+pub(crate) fn lint_path_with_source(
     path: &Path,
     package: Option<PackageRoot<'_>>,
     package_roots: &FxHashMap<&Path, Option<PackageRoot<'_>>>,
@@ -193,9 +196,12 @@ pub(crate) fn lint_path(
     noqa: flags::Noqa,
     fix_mode: flags::FixMode,
     unsafe_fixes: UnsafeFixes,
+    companion_source: &dyn cython_companion::CompanionSource,
 ) -> Result<Diagnostics> {
     let settings = &project.settings.linter;
-    let source_type = settings.extension.get_source_type(path);
+    let source_type = settings
+        .extension
+        .get_source_type_for_preview(path, settings.preview.is_enabled());
     let script_mode = ScriptCacheMode::new(project.settings.preview, source_type, overrides);
     // Check the cache.
     let mut caching = match cache {
@@ -204,8 +210,30 @@ pub(crate) fn lint_path(
                 .relative_path(path)
                 .expect("wrong package cache for file");
 
-            let cache_key =
+            let mut cache_key =
                 FileCacheKey::from_path(path, script_mode).context("Failed to create cache key")?;
+
+            // A Cython source's result also depends on its companion `.pxd` and on the files it
+            // `include`s, so their state is part of the key. The includer prepass has usually
+            // resolved them already, which spares a cache hit from reading and parsing the source
+            // and its companions again.
+            if let SourceType::Python(source_type) = source_type
+                && source_type.is_cython()
+                && let Some(mut dependencies) =
+                    companion_source.resolved_dependencies(path).or_else(|| {
+                        let source = std::fs::read_to_string(path).ok()?;
+                        Some(cython_companion::dependencies(
+                            path,
+                            source_type,
+                            &source,
+                            settings.resolve_target_version(path).parser_version(),
+                        ))
+                    })
+            {
+                dependencies.extend(companion_source.includer_dependencies(path));
+                cache_key = cache_key.with_dependencies(dependencies);
+            }
+
             let cached_diagnostics = cache
                 .get(relative_path, &cache_key)
                 .is_some_and(FileCache::linted);
@@ -333,6 +361,7 @@ pub(crate) fn lint_path(
                 settings,
                 &source_kind,
                 source_type,
+                companion_source,
             ) {
                 if !fixed.is_empty() {
                     match fix_mode {
@@ -363,6 +392,7 @@ pub(crate) fn lint_path(
                     &source_kind,
                     source_type,
                     ParseSource::None,
+                    companion_source,
                 );
                 let transformed = source_kind;
                 let fixed = FixTable::default();
@@ -377,6 +407,7 @@ pub(crate) fn lint_path(
                 &source_kind,
                 source_type,
                 ParseSource::None,
+                companion_source,
             );
             let transformed = source_kind;
             let fixed = FixTable::default();
@@ -512,6 +543,7 @@ pub(crate) fn lint_stdin(
                 settings,
                 &source_kind,
                 py_source_type,
+                &cython_companion::DISK_COMPANION_SOURCE,
             ) {
                 match fix_mode {
                     flags::FixMode::Apply => {
@@ -546,6 +578,7 @@ pub(crate) fn lint_stdin(
                     &source_kind,
                     py_source_type,
                     ParseSource::None,
+                    &cython_companion::DISK_COMPANION_SOURCE,
                 );
 
                 // Write the contents to stdout anyway.
@@ -566,6 +599,7 @@ pub(crate) fn lint_stdin(
                 &source_kind,
                 py_source_type,
                 ParseSource::None,
+                &cython_companion::DISK_COMPANION_SOURCE,
             );
             let transformed = source_kind;
             let fixed = FixTable::default();

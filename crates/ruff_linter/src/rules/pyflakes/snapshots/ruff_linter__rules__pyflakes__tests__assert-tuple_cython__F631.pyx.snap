@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F631 Assert test is a non-empty tuple, which is always `True`
+ --> F631.pyx:4:1
+  |
+2 | # Test case: assert with tuple (likely a mistake) - Python def
+3 | x = 1
+4 | assert (x, "message")  # F631
+  | ^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # Test inside cdef function
+  |
+
+F631 Assert test is a non-empty tuple, which is always `True`
+  --> F631.pyx:9:5
+   |
+ 7 | cdef void test_cdef():
+ 8 |     y = 2
+ 9 |     assert (y, "message")  # F631
+   |     ^^^^^^^^^^^^^^^^^^^^^
+10 |
+11 | # Test inside cpdef function
+   |
+
+F631 Assert test is a non-empty tuple, which is always `True`
+  --> F631.pyx:14:5
+   |
+12 | cpdef test_cpdef():
+13 |     z = 3
+14 |     assert (z, "message")  # F631
+   |     ^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # Test inside cdef class method
+   |
+
+F631 Assert test is a non-empty tuple, which is always `True`
+  --> F631.pyx:20:9
+   |
+18 |     def method(self):
+19 |         w = 4
+20 |         assert (w, "message")  # F631
+   |         ^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Baseline Python case: assert with expression and message
+   |

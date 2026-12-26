@@ -1,0 +1,12 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F403 `from os import *` used; unable to detect undefined names
+ --> F403.pyx:7:1
+  |
+5 | # F403: undefined-local-with-import-star
+6 | # Python def baseline - import * at module level only
+7 | from os import *  # F403
+  | ^^^^^^^^^^^^^^^^
+8 | from sys import path
+  |

@@ -1,0 +1,54 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0245 [*] `super` call is missing parentheses
+ --> super_without_brackets.pyx:6:16
+  |
+4 | cdef class Derived:
+5 |     def method(self):
+6 |         return super.method()  # PLW0245
+  |                ^^^^^
+7 |
+8 |     cdef object c_method(self):
+  |
+help: Add parentheses to `super` call
+  |
+5 |     def method(self):
+  -         return super.method()  # PLW0245
+6 +         return super().method()  # PLW0245
+7 |
+  |
+
+PLW0245 [*] `super` call is missing parentheses
+  --> super_without_brackets.pyx:9:16
+   |
+ 8 |     cdef object c_method(self):
+ 9 |         return super.c_method()  # PLW0245
+   |                ^^^^^
+10 |
+11 |     cpdef object cp_method(self):
+   |
+help: Add parentheses to `super` call
+   |
+8  |     cdef object c_method(self):
+   -         return super.c_method()  # PLW0245
+9  +         return super().c_method()  # PLW0245
+10 |
+   |
+
+PLW0245 [*] `super` call is missing parentheses
+  --> super_without_brackets.pyx:12:16
+   |
+11 |     cpdef object cp_method(self):
+12 |         return super.cp_method()  # PLW0245
+   |                ^^^^^
+13 |
+14 | # Negative: super() with brackets
+   |
+help: Add parentheses to `super` call
+   |
+11 |     cpdef object cp_method(self):
+   -         return super.cp_method()  # PLW0245
+12 +         return super().cp_method()  # PLW0245
+13 |
+   |

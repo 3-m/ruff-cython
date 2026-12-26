@@ -6,6 +6,7 @@ use ruff_python_ast::helpers::resolve_imported_module_path;
 use ruff_python_codegen::Generator;
 use ruff_python_stdlib::identifiers::is_identifier;
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::{Edit, Fix, FixAvailability, Violation};
@@ -55,7 +56,11 @@ use crate::rules::flake8_tidy_imports::settings::Strictness;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#imports
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.169", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.169",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RelativeImports {
     strictness: Strictness,
 }
@@ -100,21 +105,31 @@ fn fix_banned_relative_import(
         return None;
     }
 
-    let Stmt::ImportFrom(ast::StmtImportFrom { names, is_lazy, .. }) = stmt else {
-        panic!("Expected Stmt::ImportFrom");
+    let module = Some(Identifier::new(
+        module_path.to_string(),
+        TextRange::default(),
+    ));
+    let node: Stmt = match stmt {
+        Stmt::ImportFrom(ast::StmtImportFrom { names, is_lazy, .. }) => ast::StmtImportFrom {
+            module,
+            names: names.clone(),
+            level: 0,
+            is_lazy: *is_lazy,
+            range: TextRange::default(),
+            node_index: ruff_python_ast::AtomicNodeIndex::NONE,
+        }
+        .into(),
+        Stmt::CImportFrom(ast::StmtCImportFrom { names, .. }) => ast::StmtCImportFrom {
+            module,
+            names: names.clone(),
+            level: 0,
+            range: TextRange::default(),
+            node_index: ruff_python_ast::AtomicNodeIndex::NONE,
+        }
+        .into(),
+        _ => return None,
     };
-    let node = ast::StmtImportFrom {
-        module: Some(Identifier::new(
-            module_path.to_string(),
-            TextRange::default(),
-        )),
-        names: names.clone(),
-        level: 0,
-        is_lazy: *is_lazy,
-        range: TextRange::default(),
-        node_index: ruff_python_ast::AtomicNodeIndex::NONE,
-    };
-    let content = generator.stmt(&node.into());
+    let content = generator.stmt(&node);
     Some(Fix::unsafe_edit(Edit::range_replacement(
         content,
         stmt.range(),

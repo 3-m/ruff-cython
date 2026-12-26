@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/tryceratops/mod.rs
+---
+TRY301 Abstract `raise` to an inner function
+ --> TRY301.pyx:6:9
+  |
+4 | def raise_in_try_demo():
+5 |     try:
+6 |         raise ValueError("error")  # TRY301
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |     except ValueError:
+8 |         pass
+  |
+
+TRY301 Abstract `raise` to an inner function
+  --> TRY301.pyx:20:9
+   |
+18 | cpdef raise_in_try():
+19 |     try:
+20 |         raise RuntimeError("oops")  # TRY301
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     except RuntimeError:
+22 |         pass
+   |
+
+TRY301 Abstract `raise` to an inner function
+  --> TRY301.pyx:28:9
+   |
+26 | cdef void c_raise_in_try():
+27 |     try:
+28 |         raise RuntimeError("oops")  # TRY301
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |     except RuntimeError:
+30 |         pass
+   |
+
+TRY301 Abstract `raise` to an inner function
+  --> TRY301.pyx:37:13
+   |
+35 |     def method_raise_in_try(self):
+36 |         try:
+37 |             raise RuntimeError("oops")  # TRY301
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |         except RuntimeError:
+39 |             pass
+   |
+
+TRY301 Abstract `raise` to an inner function
+  --> TRY301.pyx:43:13
+   |
+41 |     cdef void c_method_raise_in_try(self):
+42 |         try:
+43 |             raise ValueError("error")  # TRY301
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+44 |         except ValueError:
+45 |             pass
+   |
+
+TRY301 Abstract `raise` to an inner function
+  --> TRY301.pyx:49:13
+   |
+47 |     cpdef void cp_method_raise_in_try(self):
+48 |         try:
+49 |             raise RuntimeError("oops")  # TRY301
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 |         except RuntimeError:
+51 |             pass
+   |

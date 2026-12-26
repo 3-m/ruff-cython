@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0177 Comparing against a NaN value; use `math.isnan` instead
+ --> nan_comparison.pyx:7:9
+  |
+5 | # Plain Python: comparing to NaN with == (always false)
+6 | x = float('nan')
+7 | if x == math.nan:  # PLW0177
+  |         ^^^^^^^^
+8 |     pass
+  |
+
+PLW0177 Comparing against a NaN value; use `math.isnan` instead
+  --> nan_comparison.pyx:13:13
+   |
+11 | cdef check_nan():
+12 |     cdef double y = float('nan')
+13 |     if y != math.nan:  # PLW0177
+   |             ^^^^^^^^
+14 |         pass
+   |
+
+PLW0177 Comparing against a NaN value; use `math.isnan` instead
+  --> nan_comparison.pyx:19:13
+   |
+17 | cpdef check_nan_cpdef():
+18 |     z = float('nan')
+19 |     if z == float('nan'):  # PLW0177
+   |             ^^^^^^^^^^^^
+20 |         pass
+   |
+
+PLW0177 Comparing against a NaN value; use `math.isnan` instead
+  --> nan_comparison.pyx:26:19
+   |
+24 |     def check(self):
+25 |         val = float('nan')
+26 |         if val == math.nan:  # PLW0177
+   |                   ^^^^^^^^
+27 |             return True
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::borrow::Cow;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -10,7 +11,8 @@ use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::docstrings::Docstring;
 use crate::registry::Rule;
-use crate::{AlwaysFixableViolation, Edit, Fix};
+use crate::rules::pydocstyle::helpers::starts_with_doctest_prompt;
+use crate::{Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for docstring summary lines that are not positioned on the first
@@ -62,17 +64,23 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// [D213]: https://docs.astral.sh/ruff/rules/multiline-docstring-summary-on-first-line
 /// [PEP 257]: https://peps.python.org/pep-0257
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.69", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.69",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultilineDocstringSummaryOnSeparateLine;
 
-impl AlwaysFixableViolation for MultilineDocstringSummaryOnSeparateLine {
+impl Violation for MultilineDocstringSummaryOnSeparateLine {
+    const FIX_AVAILABILITY: FixAvailability = FixAvailability::Sometimes;
+
     #[derive_message_formats]
     fn message(&self) -> String {
         "Multi-line docstring summary should start at the first line".to_string()
     }
 
-    fn fix_title(&self) -> String {
-        "Remove whitespace after opening quotes".to_string()
+    fn fix_title(&self) -> Option<String> {
+        Some("Remove whitespace after opening quotes".to_string())
     }
 }
 
@@ -126,22 +134,30 @@ impl AlwaysFixableViolation for MultilineDocstringSummaryOnSeparateLine {
 /// [D212]: https://docs.astral.sh/ruff/rules/multiline-docstring-summary-on-separate-line
 /// [PEP 257]: https://peps.python.org/pep-0257
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.69", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.69",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultilineDocstringSummaryOnFirstLine;
 
-impl AlwaysFixableViolation for MultilineDocstringSummaryOnFirstLine {
+impl Violation for MultilineDocstringSummaryOnFirstLine {
+    const FIX_AVAILABILITY: FixAvailability = FixAvailability::Sometimes;
+
     #[derive_message_formats]
     fn message(&self) -> String {
         "Multi-line docstring summary should start at the second line".to_string()
     }
 
-    fn fix_title(&self) -> String {
-        "Insert line break and indentation after opening quotes".to_string()
+    fn fix_title(&self) -> Option<String> {
+        Some("Insert line break and indentation after opening quotes".to_string())
     }
 }
 
 /// D212, D213
 pub(crate) fn multiline_docstring_summary_start(checker: &Checker, docstring: &Docstring) {
+    let starts_with_doctest = starts_with_doctest_prompt(docstring);
+
     let body = docstring.body();
 
     if NewlineWithTrailingNewline::from(body.as_str())
@@ -164,10 +180,12 @@ pub(crate) fn multiline_docstring_summary_start(checker: &Checker, docstring: &D
             // Delete until first non-whitespace char.
             for line in content_lines {
                 if let Some(end_column) = line.find(|c: char| !c.is_whitespace()) {
-                    diagnostic.set_fix(Fix::safe_edit(Edit::deletion(
-                        first_line.end(),
-                        line.start() + TextSize::try_from(end_column).unwrap(),
-                    )));
+                    if !starts_with_doctest {
+                        diagnostic.set_fix(Fix::safe_edit(Edit::deletion(
+                            first_line.end(),
+                            line.start() + TextSize::try_from(end_column).unwrap(),
+                        )));
+                    }
                     break;
                 }
             }
@@ -207,7 +225,7 @@ pub(crate) fn multiline_docstring_summary_start(checker: &Checker, docstring: &D
                 }
             }
 
-            if fixable {
+            if fixable && !starts_with_doctest {
                 // Use replacement instead of insert to trim possible whitespace between leading
                 // quote and text.
                 let repl = format!(

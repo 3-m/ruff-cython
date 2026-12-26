@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB140 [*] Use `itertools.starmap` instead of the generator
+ --> FURB140.pyx:8:14
+  |
+6 | def comprehension_demo():
+7 |     # Python case: comprehension with zip
+8 |     result = [print(x, y) for x, y in zipped()]  # FURB140
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 |     return result
+  |
+help: Replace with `itertools.starmap`
+   |
+2  |
+3  + from itertools import starmap
+4  | def zipped():
+--------------------------------------------------------------------------------
+8  |     # Python case: comprehension with zip
+   -     result = [print(x, y) for x, y in zipped()]  # FURB140
+9  +     result = list(starmap(print, zipped()))  # FURB140
+10 |     return result
+   |
+
+FURB140 [*] Use `itertools.starmap` instead of the generator
+  --> FURB140.pyx:14:14
+   |
+12 | cdef comprehension_cdef():
+13 |     tuples = [(1, 2), (3, 4)]
+14 |     result = [print(x, y) for x, y in tuples]  # FURB140
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |     return result
+   |
+help: Replace with `itertools.starmap`
+   |
+2  |
+3  + from itertools import starmap
+4  | def zipped():
+--------------------------------------------------------------------------------
+14 |     tuples = [(1, 2), (3, 4)]
+   -     result = [print(x, y) for x, y in tuples]  # FURB140
+15 +     result = list(starmap(print, tuples))  # FURB140
+16 |     return result
+   |
+
+FURB140 [*] Use `itertools.starmap` instead of the generator
+  --> FURB140.pyx:21:14
+   |
+19 |     # Cython case: same pattern
+20 |     tuples = [(1, 2), (3, 4)]
+21 |     result = [print(x, y) for x, y in tuples]  # FURB140
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |     return result
+   |
+help: Replace with `itertools.starmap`
+   |
+2  |
+3  + from itertools import starmap
+4  | def zipped():
+--------------------------------------------------------------------------------
+21 |     tuples = [(1, 2), (3, 4)]
+   -     result = [print(x, y) for x, y in tuples]  # FURB140
+22 +     result = list(starmap(print, tuples))  # FURB140
+23 |     return result
+   |
+
+FURB140 [*] Use `itertools.starmap` instead of the generator
+  --> FURB140.pyx:28:18
+   |
+26 |     def process(self):
+27 |         tuples = [(1, 2), (3, 4)]
+28 |         result = [print(x, y) for x, y in tuples]  # FURB140
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |         return result
+   |
+help: Replace with `itertools.starmap`
+   |
+2  |
+3  + from itertools import starmap
+4  | def zipped():
+--------------------------------------------------------------------------------
+28 |         tuples = [(1, 2), (3, 4)]
+   -         result = [print(x, y) for x, y in tuples]  # FURB140
+29 +         result = list(starmap(print, tuples))  # FURB140
+30 |         return result
+   |

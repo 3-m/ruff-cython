@@ -1,0 +1,79 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B009 Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B009.pyx:9:5
+   |
+ 7 | def py_fn():
+ 8 |     x = Obj()
+ 9 |     getattr(x, 'attr')  # B009
+   |     ^^^^^^^^^^^^^^^^^^
+10 |
+11 | # Python: should NOT report
+   |
+help: Replace `getattr` with attribute access
+
+B009 Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B009.pyx:23:5
+   |
+21 | cdef void c_fn():
+22 |     x = Obj()
+23 |     getattr(x, 'attr')  # B009
+   |     ^^^^^^^^^^^^^^^^^^
+help: Replace `getattr` with attribute access
+
+B009 Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B009.pyx:29:5
+   |
+27 | cpdef void cp_fn():
+28 |     x = Obj()
+29 |     getattr(x, 'attr')  # B009
+   |     ^^^^^^^^^^^^^^^^^^
+help: Replace `getattr` with attribute access
+
+B009 Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B009.pyx:42:9
+   |
+40 |     def method(self):
+41 |         z = Obj()
+42 |         getattr(z, 'attr')  # B009
+   |         ^^^^^^^^^^^^^^^^^^
+43 |
+44 |     def method_ok(self):
+   |
+help: Replace `getattr` with attribute access
+
+B009 Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B009.pyx:58:5
+   |
+57 | def typed_argument(Counter counter):
+58 |     getattr(counter, "hidden")  # B009
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+59 |     getattr(counter, "visible")  # B009
+   |
+help: Replace `getattr` with attribute access
+
+B009 Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B009.pyx:59:5
+   |
+57 | def typed_argument(Counter counter):
+58 |     getattr(counter, "hidden")  # B009
+59 |     getattr(counter, "visible")  # B009
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `getattr` with attribute access
+
+B009 Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B009.pyx:63:5
+   |
+62 | cdef void cdef_typed(Counter counter):
+63 |     getattr(counter, "hidden")  # B009
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `getattr` with attribute access
+
+B009 Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B009.pyx:67:5
+   |
+66 | cpdef void cpdef_typed(Counter counter):
+67 |     getattr(counter, "hidden")  # B009
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `getattr` with attribute access

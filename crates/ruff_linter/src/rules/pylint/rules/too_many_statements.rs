@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Stmt;
 use ruff_python_ast::identifier::Identifier;
@@ -50,7 +51,7 @@ use crate::rules::pylint::helpers::num_statements;
 /// ## Options
 /// - `lint.pylint.max-statements`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.240", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.240", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct TooManyStatements {
     statements: usize,
     max_statements: usize,

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{AnyNodeRef, Expr, ExprContext, ExprSubscript, ExprTuple};
 use ruff_python_semantic::analyze::typing::traverse_literal;
@@ -64,7 +65,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 ///
 /// [PEP 586]: https://peps.python.org/pep-0586/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryNestedLiteral;
 
 impl Violation for UnnecessaryNestedLiteral {

@@ -1,0 +1,90 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041_annotation_typing_false.pyx:21:30
+   |
+19 | # A function-level opt-out keeps the Python annotation semantics.
+20 | @cython.annotation_typing(False)
+21 | def function_disabled(value: int | float) -> None: ...  # PYI041
+   |                              ^^^^^^^^^^^
+22 |
+23 | @cython.annotation_typing(True)
+   |
+help: Remove redundant type
+   |
+20 | @cython.annotation_typing(False)
+   - def function_disabled(value: int | float) -> None: ...  # PYI041
+21 + def function_disabled(value: float) -> None: ...  # PYI041
+22 |
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041_annotation_typing_false.pyx:29:29
+   |
+27 | @cython.annotation_typing(False)
+28 | class Disabled:
+29 |     def method(self, value: int | float) -> None: ...  # PYI041
+   |                             ^^^^^^^^^^^
+30 |
+31 | @annotation_typing(False)
+   |
+help: Remove redundant type
+   |
+28 | class Disabled:
+   -     def method(self, value: int | float) -> None: ...  # PYI041
+29 +     def method(self, value: float) -> None: ...  # PYI041
+30 |
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041_annotation_typing_false.pyx:32:29
+   |
+31 | @annotation_typing(False)
+32 | def cimport_disabled(value: int | float) -> None: ...  # PYI041
+   |                             ^^^^^^^^^^^
+33 |
+34 | @cy.annotation_typing(False)
+   |
+help: Remove redundant type
+   |
+31 | @annotation_typing(False)
+   - def cimport_disabled(value: int | float) -> None: ...  # PYI041
+32 + def cimport_disabled(value: float) -> None: ...  # PYI041
+33 |
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041_annotation_typing_false.pyx:35:27
+   |
+34 | @cy.annotation_typing(False)
+35 | def alias_disabled(value: int | float) -> None: ...  # PYI041
+   |                           ^^^^^^^^^^^
+36 |
+37 | @cy.annotation_typing(True)
+   |
+help: Remove redundant type
+   |
+34 | @cy.annotation_typing(False)
+   - def alias_disabled(value: int | float) -> None: ...  # PYI041
+35 + def alias_disabled(value: float) -> None: ...  # PYI041
+36 |
+   |
+
+PYI041 [*] Use `float` instead of `int | float`
+  --> PYI041_annotation_typing_false.pyx:41:33
+   |
+39 |     @annotation_typing(False)
+40 |     class Inner:
+41 |         def method(self, value: int | float) -> None: ...  # PYI041
+   |                                 ^^^^^^^^^^^
+42 |
+43 | @annotation_typing
+   |
+help: Remove redundant type
+   |
+40 |     class Inner:
+   -         def method(self, value: int | float) -> None: ...  # PYI041
+41 +         def method(self, value: float) -> None: ...  # PYI041
+42 |
+   |

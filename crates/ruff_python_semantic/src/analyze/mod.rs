@@ -1,4 +1,5 @@
 pub mod class;
+pub mod cython;
 pub mod function_type;
 pub mod imports;
 pub mod logging;

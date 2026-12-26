@@ -2,11 +2,82 @@ use itertools::Itertools;
 
 use ruff_python_ast::name::UnqualifiedName;
 use ruff_python_ast::{self as ast, Expr, Stmt};
-use ruff_python_semantic::{SemanticModel, analyze};
+use ruff_python_semantic::{BindingKind, SemanticModel, analyze};
 use ruff_python_stdlib::str::{is_cased_lowercase, is_cased_uppercase};
 
 pub(super) fn is_camelcase(name: &str) -> bool {
     !is_cased_lowercase(name) && !is_cased_uppercase(name) && !name.contains('_')
+}
+
+/// Returns `true` if a `cdef class` is defined in C rather than in the Cython source.
+///
+/// That is the case for a class with `extern` visibility and for any class inside a
+/// `cdef extern from` block. The visibility on a node only reflects what is written on that
+/// declaration, so the enclosing block has to be checked too. `enclosing` is the class's own
+/// statement followed by its ancestors, as returned by `SemanticModel::current_statements` or
+/// `SemanticModel::statements`.
+pub(crate) fn is_extern_c_class<'a>(
+    class_def: &ast::StmtCClassDef,
+    enclosing: impl IntoIterator<Item = &'a Stmt>,
+) -> bool {
+    class_def.payload.visibility == ast::CVisibility::Extern || is_in_c_extern_block(enclosing)
+}
+
+/// Returns `true` if any of the given statements is a `cdef extern from` block.
+pub(crate) fn is_in_c_extern_block<'a>(statements: impl IntoIterator<Item = &'a Stmt>) -> bool {
+    statements.into_iter().any(Stmt::is_c_extern_stmt)
+}
+
+/// Returns the names of the variables a `cdef` declaration introduces.
+///
+/// Function declarations are skipped, but function-pointer variables are included. Declarations
+/// with `extern` visibility or inside a `cdef extern from` block are skipped because their names
+/// are defined in C.
+pub(super) fn c_variable_names<'a>(
+    semantic: &SemanticModel,
+    c_decl: &'a ast::StmtCDecl,
+) -> impl Iterator<Item = &'a ast::Identifier> {
+    let payload = &*c_decl.payload;
+    let is_extern = payload.visibility == ast::CVisibility::Extern
+        || is_in_c_extern_block(semantic.current_statements());
+    payload
+        .declarators
+        .iter()
+        .filter(|declarator| !declarator.is_function_declaration())
+        .filter_map(ast::CDeclarator::name)
+        .filter(move |_| !is_extern)
+}
+
+/// An abstract prototype parameter can spell a type name without declaring a parameter name.
+/// Keep untyped names such as `self`, but do not mistake a known or imported type for an untyped
+/// name. Includes and wildcard cimports may supply types without individual bindings.
+pub(super) fn c_parameter_name<'a>(
+    semantic: &SemanticModel,
+    parameter: &'a ast::CParameter,
+) -> Option<&'a ast::Identifier> {
+    if let Some(name) = parameter.declarator.name() {
+        return Some(name);
+    }
+    let name = parameter.implicit_name()?;
+    if semantic.has_builtin_binding(name)
+        || semantic.is_cython_companion_name(name)
+        || semantic.has_unresolved_cython_companion()
+        || semantic.cython_wildcard_imports_may_define_names()
+        || semantic.lookup_symbol(name).binding_id().is_some_and(|id| {
+            let binding = semantic.binding(id);
+            binding.is_cimport()
+                || matches!(
+                    binding.kind,
+                    BindingKind::Builtin
+                        | BindingKind::CTypeDefinition
+                        | BindingKind::ClassDefinition(_)
+                        | BindingKind::CClassDefinition(_)
+                )
+        })
+    {
+        return None;
+    }
+    Some(name)
 }
 
 pub(super) fn is_mixed_case(name: &str) -> bool {

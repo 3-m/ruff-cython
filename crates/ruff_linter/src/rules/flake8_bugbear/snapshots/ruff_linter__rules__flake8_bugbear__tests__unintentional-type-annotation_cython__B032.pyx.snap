@@ -1,0 +1,107 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+ --> B032.pyx:4:1
+  |
+2 | dct = {"a": 1}
+3 |
+4 | dct["b"]: 2  # B032
+  | ^^^^^^^^^^^
+5 | dct.b: 2  # B032
+  |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+ --> B032.pyx:5:1
+  |
+4 | dct["b"]: 2  # B032
+5 | dct.b: 2  # B032
+  | ^^^^^^^^
+6 |
+7 | # Cython case: unintentional type annotation
+  |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+  --> B032.pyx:9:1
+   |
+ 7 | # Cython case: unintentional type annotation
+ 8 | cdef dict cython_dct = {"a": 1}
+ 9 | cython_dct["b"]: 2  # B032
+   | ^^^^^^^^^^^^^^^^^^
+10 | cython_dct.b: 2  # B032
+   |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+  --> B032.pyx:10:1
+   |
+ 8 | cdef dict cython_dct = {"a": 1}
+ 9 | cython_dct["b"]: 2  # B032
+10 | cython_dct.b: 2  # B032
+   | ^^^^^^^^^^^^^^^
+11 |
+12 | # OK case: intentional type annotation
+   |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+  --> B032.pyx:22:5
+   |
+20 | cdef void cdef_annotation():
+21 |     cdef dict d = {}
+22 |     d["x"]: 1  # B032
+   |     ^^^^^^^^^
+23 |     d.y: 2  # B032
+   |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+  --> B032.pyx:23:5
+   |
+21 |     cdef dict d = {}
+22 |     d["x"]: 1  # B032
+23 |     d.y: 2  # B032
+   |     ^^^^^^
+24 |
+25 | # Cpdef function with unintentional annotation
+   |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+  --> B032.pyx:28:5
+   |
+26 | cpdef void cpdef_annotation():
+27 |     cdef dict d = {}
+28 |     d["x"]: 1  # B032
+   |     ^^^^^^^^^
+29 |     d.y: 2  # B032
+   |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+  --> B032.pyx:29:5
+   |
+27 |     cdef dict d = {}
+28 |     d["x"]: 1  # B032
+29 |     d.y: 2  # B032
+   |     ^^^^^^
+30 |
+31 | # Cdef class with unintentional annotation on local variable
+   |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+  --> B032.pyx:37:9
+   |
+35 |         cdef dict local_d = {}
+36 |         # Non-self attributes are caught by the rule
+37 |         local_d["x"]: 1  # B032
+   |         ^^^^^^^^^^^^^^^
+38 |         local_d.y: 2  # B032
+39 |         # self attributes are skipped by the rule
+   |
+
+B032 Possible unintentional type annotation (using `:`). Did you mean to assign (using `=`)?
+  --> B032.pyx:38:9
+   |
+36 |         # Non-self attributes are caught by the rule
+37 |         local_d["x"]: 1  # B032
+38 |         local_d.y: 2  # B032
+   |         ^^^^^^^^^^^^
+39 |         # self attributes are skipped by the rule
+40 |         self.d["x"]: 1
+   |

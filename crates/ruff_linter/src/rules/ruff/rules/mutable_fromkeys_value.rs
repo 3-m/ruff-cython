@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use crate::codes::Category;
 use crate::fix::edits::fresh_binding_name;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -50,7 +51,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `dict.fromkeys`](https://docs.python.org/3/library/stdtypes.html#dict.fromkeys)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct MutableFromkeysValue;
 
 impl Violation for MutableFromkeysValue {
@@ -90,10 +91,14 @@ pub(crate) fn mutable_fromkeys_value(checker: &Checker, call: &ast::ExprCall) {
     }
 
     let mut diagnostic = checker.report_diagnostic(MutableFromkeysValue, call.range());
-    diagnostic.set_fix(Fix::unsafe_edit(Edit::range_replacement(
-        generate_dict_comprehension(keys, value, checker.generator(), checker.semantic()),
-        call.range(),
-    )));
+    if let Some(comprehension) =
+        generate_dict_comprehension(keys, value, checker.generator(), checker.semantic())
+    {
+        diagnostic.set_fix(Fix::unsafe_edit(Edit::range_replacement(
+            comprehension,
+            call.range(),
+        )));
+    }
 }
 
 /// Format a code snippet to expression `{key: value for key in keys}`, where
@@ -103,10 +108,10 @@ fn generate_dict_comprehension(
     value: &Expr,
     generator: Generator,
     semantic: &SemanticModel<'_>,
-) -> String {
+) -> Option<String> {
     // Construct `key`.
     let key = ast::ExprName {
-        id: fresh_binding_name(semantic, "key"),
+        id: fresh_binding_name(semantic, "key")?,
         ctx: ast::ExprContext::Load,
         range: TextRange::default(),
         node_index: ruff_python_ast::AtomicNodeIndex::NONE,
@@ -128,5 +133,5 @@ fn generate_dict_comprehension(
         range: TextRange::default(),
         node_index: ruff_python_ast::AtomicNodeIndex::NONE,
     };
-    generator.expr(&dict_comp.into())
+    Some(generator.expr(&dict_comp.into()))
 }

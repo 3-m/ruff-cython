@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::ExprCall;
 use ruff_text_size::Ranged;
@@ -51,7 +52,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: Constants added by the `site` module](https://docs.python.org/3/library/constants.html#constants-added-by-the-site-module)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.156", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.156", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SysExitAlias {
     name: String,
 }

@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N811 Constant `TYPE_CHECKING` imported as non-constant `type_checking`
+ --> N811.pyx:4:20
+  |
+3 | # Python case: constant as lowercase (should fire)
+4 | from typing import TYPE_CHECKING as type_checking  # N811
+  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # Python case: correct UPPERCASE (should not fire)
+  |
+
+N811 Constant `TYPE_CHECKING` imported as non-constant `bad_name`
+  --> N811.pyx:14:24
+   |
+12 | # cdef function with constant import as lowercase
+13 | cdef void test_cdef():
+14 |     from typing import TYPE_CHECKING as bad_name  # N811
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |     pass
+   |
+
+N811 Constant `TYPE_CHECKING` imported as non-constant `wrong`
+  --> N811.pyx:19:24
+   |
+17 | # cpdef function with constant import as lowercase
+18 | cpdef void test_cpdef():
+19 |     from typing import TYPE_CHECKING as wrong  # N811
+   |                        ^^^^^^^^^^^^^^^^^^^^^^
+20 |     pass
+   |
+
+N811 Constant `TYPE_CHECKING` imported as non-constant `invalid`
+  --> N811.pyx:25:28
+   |
+23 | cdef class TestClass:
+24 |     def test_method(self):
+25 |         from typing import TYPE_CHECKING as invalid  # N811
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         pass
+   |

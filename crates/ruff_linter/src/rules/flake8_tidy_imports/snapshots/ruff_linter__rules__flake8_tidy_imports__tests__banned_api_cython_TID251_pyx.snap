@@ -1,0 +1,45 @@
+---
+source: crates/ruff_linter/src/rules/flake8_tidy_imports/mod.rs
+---
+TID251 `cython` is banned: Use Cython imports only where needed.
+ --> TID251.pyx:3:8
+  |
+1 | # Test TID251: banned api
+2 |
+3 | import cython  # TID251
+  |        ^^^^^^
+4 |
+5 | def safe_func():
+  |
+
+TID251 `cython` is banned: Use Cython imports only where needed.
+  --> TID251.pyx:11:12
+   |
+ 9 | # but a submodule of the banned module is not.
+10 | cdef void cdef_func():
+11 |     import cython.parallel  # TID251
+   |            ^^^^^^^^^^^^^^^
+12 |
+13 | cpdef void cpdef_func():
+   |
+
+TID251 `cython` is banned: Use Cython imports only where needed.
+  --> TID251.pyx:14:12
+   |
+13 | cpdef void cpdef_func():
+14 |     import cython.parallel  # TID251
+   |            ^^^^^^^^^^^^^^^
+15 |
+16 | cdef class Example:
+   |
+
+TID251 `cython` is banned: Use Cython imports only where needed.
+  --> TID251.pyx:18:16
+   |
+16 | cdef class Example:
+17 |     def method(self):
+18 |         import cython.parallel  # TID251
+   |                ^^^^^^^^^^^^^^^
+19 |
+20 | # Negative case - safe module
+   |

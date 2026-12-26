@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt::Display;
 
 use anyhow::Result;
@@ -46,7 +47,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// This rule's fix is marked as unsafe if the call expression contains
 /// comments that would be deleted by applying the fix.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.267", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.267", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct ExplicitFStringTypeConversion;
 
 impl Violation for ExplicitFStringTypeConversion {

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::collections::BTreeMap;
 use std::iter;
 
@@ -12,6 +13,9 @@ use ruff_python_ast::name::Name;
 use ruff_python_ast::token::parenthesized_range;
 use ruff_python_codegen::Generator;
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::is_cimported_expr;
+use ruff_python_semantic::analyze::cython::is_fused_type;
+use ruff_python_stdlib::builtins::is_cython_c_type;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -45,7 +49,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `isinstance`](https://docs.python.org/3/library/functions.html#isinstance)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.212", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.212", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct DuplicateIsinstanceCall {
     name: Option<String>,
 }
@@ -103,7 +107,7 @@ impl Violation for DuplicateIsinstanceCall {
 /// ## References
 /// - [Python documentation: Membership test operations](https://docs.python.org/3/reference/expressions.html#membership-test-operations)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.213", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.213", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct CompareWithTuple {
     replacement: String,
 }
@@ -137,7 +141,7 @@ impl AlwaysFixableViolation for CompareWithTuple {
 /// ## References
 /// - [Python documentation: Boolean operations](https://docs.python.org/3/reference/expressions.html#boolean-operations)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.211", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.211", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct ExprAndNotExpr {
     name: String,
 }
@@ -170,7 +174,7 @@ impl AlwaysFixableViolation for ExprAndNotExpr {
 /// ## References
 /// - [Python documentation: Boolean operations](https://docs.python.org/3/reference/expressions.html#boolean-operations)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.211", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.211", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct ExprOrNotExpr {
     name: String,
 }
@@ -223,7 +227,7 @@ pub(crate) enum ContentAround {
 /// a = x or [1]
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct ExprOrTrue {
     expr: String,
     remove: ContentAround,
@@ -276,7 +280,7 @@ impl AlwaysFixableViolation for ExprOrTrue {
 /// a = x and []
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct ExprAndFalse {
     expr: String,
     remove: ContentAround,
@@ -466,7 +470,7 @@ pub(crate) fn duplicate_isinstance_call(checker: &Checker, expr: &Expr) {
     }
 }
 
-fn match_eq_target(expr: &Expr) -> Option<(&Name, &Expr)> {
+fn match_eq_target(expr: &Expr) -> Option<(&Expr, &Name, &Expr)> {
     let (Expr::Name(ast::ExprName { id, .. }), CmpOp::Eq, comparator) =
         expr.as_compare_expr()?.as_single()?
     else {
@@ -475,7 +479,7 @@ fn match_eq_target(expr: &Expr) -> Option<(&Name, &Expr)> {
     if !comparator.is_name_expr() {
         return None;
     }
-    Some((id, comparator))
+    Some((expr.as_compare_expr()?.operands.first()?, id, comparator))
 }
 
 /// SIM109
@@ -494,7 +498,19 @@ pub(crate) fn compare_with_tuple(checker: &Checker, expr: &Expr) {
     // "bar")]}`.
     let mut id_to_comparators: BTreeMap<&Name, Vec<(usize, &Expr)>> = BTreeMap::new();
     for (index, value) in values.iter().enumerate() {
-        if let Some((id, comparator)) = match_eq_target(value) {
+        if let Some((target, id, comparator)) = match_eq_target(value) {
+            if is_fused_type(checker.semantic(), target)
+                || is_fused_type(checker.semantic(), comparator)
+                || is_cimported_expr(checker.semantic(), target)
+                || is_cimported_expr(checker.semantic(), comparator)
+                || (checker.source_type.is_cython()
+                    && comparator.as_name_expr().is_some_and(|name| {
+                        checker.semantic().has_builtin_binding(&name.id)
+                            && is_cython_c_type(&name.id)
+                    }))
+            {
+                continue;
+            }
             id_to_comparators
                 .entry(id)
                 .or_default()

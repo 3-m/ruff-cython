@@ -25,6 +25,10 @@ mod tests {
     #[test_case(Rule::ShebangLeadingWhitespace, Path::new("EXE004_2.py"))]
     #[test_case(Rule::ShebangLeadingWhitespace, Path::new("EXE004_3.py"))]
     #[test_case(Rule::ShebangLeadingWhitespace, Path::new("EXE004_4.py"))]
+    #[test_case(Rule::NonExecutableFileWithShebang, Path::new("cython/EXE001.pyx"))]
+    #[test_case(Rule::ExecutableFileWithoutShebang, Path::new("cython/EXE002.pyx"))]
+    #[test_case(Rule::ShebangMissingPython, Path::new("cython/EXE003.pyx"))]
+    #[test_case(Rule::ShebangNotFirstLine, Path::new("cython/EXE005.pyx"))]
     fn rules(rule: Rule, path: &Path) -> Result<()> {
         if super::helpers::is_wsl() {
             // these rules are always ignored on WSL, so skip testing them in a WSL environment

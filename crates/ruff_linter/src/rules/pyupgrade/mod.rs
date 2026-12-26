@@ -11,14 +11,16 @@ mod tests {
     use std::path::Path;
 
     use anyhow::Result;
-    use ruff_python_ast::PythonVersion;
+    use ruff_python_ast::{PySourceType, PythonVersion};
+    use ruff_python_parser::ParseOptions;
     use ruff_python_semantic::{MemberNameImport, NameImport};
     use test_case::test_case;
 
-    use crate::registry::Rule;
+    use crate::registry::{Linter, Rule};
     use crate::rules::{isort, pyupgrade};
     use crate::settings::types::PreviewMode;
-    use crate::test::{test_path, test_snippet};
+    use crate::source_kind::SourceKind;
+    use crate::test::{test_contents, test_path, test_resource_path, test_snippet};
     use crate::{assert_diagnostics, assert_diagnostics_diff, settings};
 
     #[test_case(Rule::UnnecessaryLiteralConstructor, Path::new("UP018_CR.py"))]
@@ -56,6 +58,53 @@ mod tests {
     #[test_case(Rule::UselessObjectInheritance, Path::new("UP004.py"))]
     #[test_case(Rule::NonPEP695TypeAlias, Path::new("UP040.py"))]
     #[test_case(Rule::UselessClassMetaclassType, Path::new("UP050.py"))]
+    #[test_case(Rule::FunctionalNamedTuple, Path::new("cython/UP014.pyx"))]
+    #[test_case(Rule::FunctionalTypedDict, Path::new("cython/UP013.pyx"))]
+    #[test_case(Rule::DeprecatedCElementTree, Path::new("cython/UP023.pyx"))]
+    #[test_case(Rule::DeprecatedMockImport, Path::new("cython/UP026.pyx"))]
+    #[test_case(Rule::LRUCacheWithMaxsizeNone, Path::new("cython/UP033.pyx"))]
+    #[test_case(Rule::OSErrorAlias, Path::new("cython/UP024.pyx"))]
+    #[test_case(Rule::OpenAlias, Path::new("cython/UP020.pyx"))]
+    #[test_case(Rule::OutdatedVersionBlock, Path::new("cython/UP036.pyx"))]
+    #[test_case(Rule::QuotedAnnotation, Path::new("cython/UP037.pyx"))]
+    #[test_case(Rule::TimeoutErrorAlias, Path::new("cython/UP041.pyx"))]
+    #[test_case(Rule::ManualStrEnum, Path::new("cython/UP042.pyx"))]
+    #[test_case(Rule::TypingTextStrAlias, Path::new("cython/UP019.pyx"))]
+    #[test_case(Rule::UnnecessaryBuiltinImport, Path::new("cython/UP029.pyx"))]
+    #[test_case(Rule::UnnecessaryDefaultTypeArguments, Path::new("cython/UP043.pyx"))]
+    #[test_case(Rule::DeprecatedUnittestAlias, Path::new("cython/UP005.pyx"))]
+    #[test_case(Rule::ExtraneousParentheses, Path::new("cython/UP034.pyx"))]
+    #[test_case(Rule::StrFormat, Path::new("cython/UP032.pyx"))]
+    #[test_case(
+        Rule::UnnecessaryPositionalStrFormatIndices,
+        Path::new("cython/UP030.pyx")
+    )]
+    #[test_case(Rule::LRUCacheCallWithoutArguments, Path::new("cython/UP011.pyx"))]
+    #[test_case(Rule::UnnecessaryLiteralConstructor, Path::new("cython/UP018.pyx"))]
+    #[test_case(Rule::PrintfStringFormatting, Path::new("cython/UP031.pyx"))]
+    #[test_case(Rule::RedundantOpenModes, Path::new("cython/UP015.pyx"))]
+    #[test_case(
+        Rule::SubprocessRunWithPipedStdoutAndStderr,
+        Path::new("cython/UP022.pyx")
+    )]
+    #[test_case(
+        Rule::SubprocessRunWithUniversalNewlines,
+        Path::new("cython/UP021.pyx")
+    )]
+    #[test_case(Rule::RedundantSuperArguments, Path::new("cython/UP008.pyx"))]
+    #[test_case(Rule::TypeOfPrimitive, Path::new("cython/UP003.pyx"))]
+    #[test_case(Rule::UnicodeKindPrefix, Path::new("cython/UP025.pyx"))]
+    #[test_case(Rule::UnnecessaryClassParentheses, Path::new("cython/UP039.pyx"))]
+    #[test_case(Rule::UnnecessaryEncodeUTF8, Path::new("cython/UP012.pyx"))]
+    #[test_case(Rule::UselessObjectInheritance, Path::new("cython/UP004.pyx"))]
+    #[test_case(Rule::UselessClassMetaclassType, Path::new("cython/UP050.pyx"))]
+    #[test_case(Rule::WhileOne, Path::new("cython/UP048.pyx"))]
+    #[test_case(Rule::TypeOfPrimitive, Path::new("cython/UP003_unknown_cimport.pyx"))]
+    #[test_case(Rule::TypeOfPrimitive, Path::new("cython/UP003_relative_cimport.pyx"))]
+    #[test_case(
+        Rule::TypeOfPrimitive,
+        Path::new("cython/UP003_cimport_identity_unknown.pyx")
+    )]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = path.to_string_lossy().to_string();
         let diagnostics = test_path(
@@ -63,6 +112,62 @@ mod tests {
             &settings::LinterSettings::for_rule(rule_code),
         )?;
         assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    /// The whole pyupgrade family is run over these fixtures at once, because the question each
+    /// one asks is which rules reach Cython at all. Only the rules the Cython gate in
+    /// `linter::check_path` admits can appear in these snapshots;
+    /// `docs/cython.md` records why each rule is in or out.
+    ///
+    /// `UP_disabled.pyx` must produce an empty snapshot: every construct in it is one where a
+    /// pyupgrade rule's premise fails on Cython.
+    #[test_case(Path::new("cython/UP_enabled.pyx"))]
+    #[test_case(Path::new("cython/UP_disabled.pyx"))]
+    #[test_case(Path::new("cython/UP_declarations.pxd"))]
+    #[test_case(Path::new("cython/UP009_coding_comment.pyx"))]
+    #[test_case(Path::new("cython/UP009_directive_comment.pyx"))]
+    fn cython(path: &Path) -> Result<()> {
+        let snapshot = path.to_string_lossy().replace('/', "__");
+        let diagnostics = test_path(
+            Path::new("pyupgrade").join(path).as_path(),
+            &settings::LinterSettings::for_rules(Linter::Pyupgrade.rules()),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    /// pyupgrade rewrites source rather than merely reporting on it, so the fix is the thing that
+    /// has to be checked: a fix that produces text Cython cannot parse breaks a build instead of
+    /// annoying a reader. Apply every enabled pyupgrade fix to each Cython fixture and reparse the
+    /// result as Cython.
+    ///
+    /// This asserts against Ruff's own Cython grammar. See `docs/cython.md` for wider testing
+    /// across Cython's corpus.
+    #[test_case(Path::new("cython/UP_enabled.pyx"))]
+    #[test_case(Path::new("cython/UP_disabled.pyx"))]
+    #[test_case(Path::new("cython/UP_declarations.pxd"))]
+    #[test_case(Path::new("cython/UP009_coding_comment.pyx"))]
+    #[test_case(Path::new("cython/UP009_directive_comment.pyx"))]
+    fn cython_fixes_stay_valid(path: &Path) -> Result<()> {
+        let path = test_resource_path("fixtures/pyupgrade").join(path);
+        let source_type = ruff_python_ast::SourceType::Python(PySourceType::from(&path));
+        let source_kind = SourceKind::from_path(path.as_ref(), source_type)?.expect("valid source");
+
+        // `test_contents` applies fixes to convergence, unsafe ones included.
+        let settings = settings::LinterSettings::for_rules(Linter::Pyupgrade.rules());
+        let (_, fixed) = test_contents(&source_kind, &path, &settings);
+
+        let parsed = ruff_python_parser::parse_unchecked(
+            fixed.source_code(),
+            ParseOptions::from(PySourceType::from(&path)),
+        );
+        let errors = parsed.errors();
+        assert!(
+            errors.is_empty(),
+            "fixed output of {} no longer parses as Cython: {errors:?}",
+            path.display()
+        );
         Ok(())
     }
 
@@ -401,6 +506,19 @@ mod tests {
             Path::new("pyupgrade/UP043.pyi"),
             &settings::LinterSettings::for_rule(Rule::UnnecessaryDefaultTypeArguments)
                 .with_target_version(PythonVersion::PY312),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::DatetimeTimezoneUTC, Path::new("UP017.pyx"))]
+    #[test_case(Rule::DeprecatedAbcDecorator, Path::new("UP051.pyx"))]
+    #[test_case(Rule::ContextManagerIterator, Path::new("UP052.pyx"))]
+    fn cython_rules(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_cython__{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("pyupgrade/cython").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule_code),
         )?;
         assert_diagnostics!(snapshot, diagnostics);
         Ok(())

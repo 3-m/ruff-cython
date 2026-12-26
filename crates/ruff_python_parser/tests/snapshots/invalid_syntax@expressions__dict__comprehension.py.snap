@@ -47,6 +47,7 @@ Module(
                                             value: Int(
                                                 1,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     iter: Name(
@@ -509,6 +510,7 @@ Module(
                                                             },
                                                             annotation: None,
                                                             default: None,
+                                                            cython: None,
                                                         },
                                                     ],
                                                 },
@@ -808,6 +810,7 @@ Module(
                                                                 },
                                                                 annotation: None,
                                                                 default: None,
+                                                                cython: None,
                                                             },
                                                         ],
                                                     },

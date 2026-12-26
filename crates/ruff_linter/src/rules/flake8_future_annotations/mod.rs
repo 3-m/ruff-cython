@@ -44,4 +44,18 @@ mod tests {
         assert_diagnostics!(snapshot, diagnostics);
         Ok(())
     }
+
+    #[test_case(Rule::FutureRewritableTypeAnnotation, Path::new("FA100.pyx"))]
+    #[test_case(Rule::FutureRequiredTypeAnnotation, Path::new("FA102.pyx"))]
+    fn cython(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_cython__{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("flake8_future_annotations/cython")
+                .join(path)
+                .as_path(),
+            &settings::LinterSettings::for_rule(rule_code).with_target_version(PythonVersion::PY37),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
 }

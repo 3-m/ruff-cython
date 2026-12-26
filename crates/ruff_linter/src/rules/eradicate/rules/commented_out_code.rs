@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_trivia::CommentRanges;
 use ruff_source_file::{LineRanges, UniversalNewlineIterator};
@@ -31,7 +32,7 @@ use crate::rules::eradicate::detection::comment_contains_code;
 ///
 /// [#4845]: https://github.com/astral-sh/ruff/issues/4845
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.145", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.145", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct CommentedOutCode;
 
 impl Violation for CommentedOutCode {

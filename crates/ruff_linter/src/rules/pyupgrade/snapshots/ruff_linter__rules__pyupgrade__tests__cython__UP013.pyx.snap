@@ -1,0 +1,83 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP013 [*] Convert `Person` from `TypedDict` functional to class syntax
+ --> UP013.pyx:4:1
+  |
+3 | # Positive case: TypedDict functional form
+4 | Person = TypedDict("Person", {"name": str, "age": int})  # UP013
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # Cython context: TypedDict in module scope (accessible to cpdef)
+  |
+help: Convert `Person` to class syntax
+  |
+3 | # Positive case: TypedDict functional form
+  - Person = TypedDict("Person", {"name": str, "age": int})  # UP013
+4 + class Person(TypedDict):
+5 +     name: str
+6 +     age: int  # UP013
+7 |
+  |
+
+UP013 [*] Convert `UserInfo` from `TypedDict` functional to class syntax
+ --> UP013.pyx:7:1
+  |
+6 | # Cython context: TypedDict in module scope (accessible to cpdef)
+7 | UserInfo = TypedDict("UserInfo", {"id": int, "email": str})  # UP013
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Should not fire: TypedDict class syntax
+  |
+help: Convert `UserInfo` to class syntax
+   |
+6  | # Cython context: TypedDict in module scope (accessible to cpdef)
+   - UserInfo = TypedDict("UserInfo", {"id": int, "email": str})  # UP013
+7  + class UserInfo(TypedDict):
+8  +     id: int
+9  +     email: str  # UP013
+10 |
+   |
+
+UP013 Convert `BadDict` from `TypedDict` functional to class syntax
+  --> UP013.pyx:20:5
+   |
+18 | # cdef function using TypedDict
+19 | cdef object cdef_typed_dict():
+20 |     BadDict = TypedDict("BadDict", {"key": str})  # UP013
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     return BadDict
+   |
+help: Convert `BadDict` to class syntax
+
+UP013 Convert `Another` from `TypedDict` functional to class syntax
+  --> UP013.pyx:25:5
+   |
+23 | # cpdef function
+24 | cpdef object cpdef_typed_dict():
+25 |     Another = TypedDict("Another", {"val": int})  # UP013
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     return Another
+   |
+help: Convert `Another` to class syntax
+
+UP013 Convert `LocalDict` from `TypedDict` functional to class syntax
+  --> UP013.pyx:31:9
+   |
+29 | cdef class TypedDictClass:
+30 |     cdef method(self):
+31 |         LocalDict = TypedDict("Local", {"x": float})  # UP013
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 |         return LocalDict
+   |
+help: Convert `LocalDict` to class syntax
+
+UP013 Convert `ClassDict` from `TypedDict` functional to class syntax
+  --> UP013.pyx:35:9
+   |
+34 |     cpdef method2(self):
+35 |         ClassDict = TypedDict("ClassDict", {"y": str})  # UP013
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+36 |         return ClassDict
+   |
+help: Convert `ClassDict` to class syntax

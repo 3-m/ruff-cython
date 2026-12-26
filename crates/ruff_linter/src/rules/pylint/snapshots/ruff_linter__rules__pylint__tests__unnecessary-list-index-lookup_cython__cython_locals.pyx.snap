@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> cython_locals.pyx:23:9
+   |
+21 | def builtin_object_local(values):
+22 |     for index, item in enumerate(values):
+23 |         values[index]  # PLR1736
+   |         ^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+22 |     for index, item in enumerate(values):
+   -         values[index]  # PLR1736
+23 +         item  # PLR1736
+24 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> cython_locals.pyx:29:9
+   |
+27 | def object_local(values):
+28 |     for index, item in enumerate(values):
+29 |         values[index]  # PLR1736
+   |         ^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+28 |     for index, item in enumerate(values):
+   -         values[index]  # PLR1736
+29 +         item  # PLR1736
+30 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> cython_locals.pyx:35:9
+   |
+33 | def cython_object_local(values):
+34 |     for index, item in enumerate(values):
+35 |         values[index]  # PLR1736
+   |         ^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+34 |     for index, item in enumerate(values):
+   -         values[index]  # PLR1736
+35 +         item  # PLR1736
+36 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> cython_locals.pyx:46:13
+   |
+44 |     def untyped(values):
+45 |         for index, item in enumerate(values):
+46 |             values[index]  # PLR1736
+   |             ^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+45 |         for index, item in enumerate(values):
+   -             values[index]  # PLR1736
+46 +             item  # PLR1736
+47 |
+   |

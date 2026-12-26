@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB142 [*] Use of `set.add()` in a for loop
+ --> FURB142.pyx:6:5
+  |
+4 |       # Python case
+5 |       s = set()
+6 | /     for x in [1, 2, 3]:  # FURB142
+7 | |         s.add(x)
+  | |________________^
+8 |
+9 |   def set_discard():
+  |
+help: Replace with `.update()`
+  |
+5 |     s = set()
+  -     for x in [1, 2, 3]:  # FURB142
+  -         s.add(x)
+6 +     s.update([1, 2, 3])
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB142 [*] Use of `set.discard()` in a for loop
+  --> FURB142.pyx:11:5
+   |
+ 9 |   def set_discard():
+10 |       s = set()
+11 | /     for x in (1, 2, 3):  # FURB142
+12 | |         s.discard(x)
+   | |____________________^
+13 |
+14 |   # Cython cdef case
+   |
+help: Replace with `.difference_update()`
+   |
+10 |     s = set()
+   -     for x in (1, 2, 3):  # FURB142
+   -         s.discard(x)
+11 +     s.difference_update((1, 2, 3))
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB142 [*] Use of `set.add()` in a for loop
+  --> FURB142.pyx:17:5
+   |
+15 |   cdef set_mutations_cdef():
+16 |       s = set()
+17 | /     for x in [1, 2, 3]:  # FURB142
+18 | |         s.add(x)
+   | |________________^
+19 |       return s
+   |
+help: Replace with `.update()`
+   |
+16 |     s = set()
+   -     for x in [1, 2, 3]:  # FURB142
+   -         s.add(x)
+17 +     s.update([1, 2, 3])
+18 |     return s
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB142 [*] Use of `set.add()` in a for loop
+  --> FURB142.pyx:25:5
+   |
+23 |       # Cython case
+24 |       s = set()
+25 | /     for x in [1, 2, 3]:  # FURB142
+26 | |         s.add(x)
+   | |________________^
+27 |       return s
+   |
+help: Replace with `.update()`
+   |
+24 |     s = set()
+   -     for x in [1, 2, 3]:  # FURB142
+   -         s.add(x)
+25 +     s.update([1, 2, 3])
+26 |     return s
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB142 [*] Use of `set.add()` in a for loop
+  --> FURB142.pyx:33:9
+   |
+31 |       def accumulate(self):
+32 |           s = set()
+33 | /         for x in [1, 2, 3]:  # FURB142
+34 | |             s.add(x)
+   | |____________________^
+35 |           return s
+   |
+help: Replace with `.update()`
+   |
+32 |         s = set()
+   -         for x in [1, 2, 3]:  # FURB142
+   -             s.add(x)
+33 +         s.update([1, 2, 3])
+34 |         return s
+   |
+note: This is an unsafe fix and may change runtime behavior

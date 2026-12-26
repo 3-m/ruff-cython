@@ -1,0 +1,65 @@
+---
+source: crates/ruff_python_formatter/tests/fixtures.rs
+input_file: crates/ruff_python_formatter/resources/test/fixtures/ruff/cython/canonical_spelling.pyx
+---
+## Input
+```python
+# Type qualifiers print as `const volatile`.
+cdef volatile const int x
+cdef const volatile int y
+
+# Sign and width keywords print sign first.
+cdef long unsigned int a
+cdef long long unsigned int c
+cdef short signed int e
+
+# Pointer qualifiers print as `const restrict`.
+cdef int * restrict const p
+cdef char * restrict buf
+
+# Function trailers print the exception specification before `nogil`.
+cdef void f() nogil noexcept:
+    pass
+
+# Integer suffixes print in upper case, `U` first.
+x = 10ul
+y = 10lu
+z = 0xffull
+
+
+# `<>` prints as `!=`.
+if x <> y:
+    pass
+```
+
+## Output
+```python
+# Type qualifiers print as `const volatile`.
+cdef const volatile int x
+cdef const volatile int y
+
+# Sign and width keywords print sign first.
+cdef unsigned long int a
+cdef unsigned long long int c
+cdef signed short int e
+
+# Pointer qualifiers print as `const restrict`.
+cdef int *const restrict p
+cdef char *restrict buf
+
+
+# Function trailers print the exception specification before `nogil`.
+cdef void f() noexcept nogil:
+    pass
+
+
+# Integer suffixes print in upper case, `U` first.
+x = 10UL
+y = 10UL
+z = 0xFFULL
+
+
+# `<>` prints as `!=`.
+if x != y:
+    pass
+```

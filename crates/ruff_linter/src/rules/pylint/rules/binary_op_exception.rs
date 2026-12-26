@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, ExceptHandler, Expr};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -48,7 +49,7 @@ impl From<&ast::BoolOp> for BoolOp {
 ///     pass
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.258", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.258", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct BinaryOpException {
     op: BoolOp,
 }

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Expr};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -45,7 +46,7 @@ use crate::codes::Category;
 /// - [Pandas documentation: `merge`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html#pandas.DataFrame.merge)
 /// - [Pandas documentation: `pd.merge`](https://pandas.pydata.org/docs/reference/api/pandas.merge.html#pandas.merge)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.188", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.188", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct PandasUseOfPdMerge;
 
 impl Violation for PandasUseOfPdMerge {

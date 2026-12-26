@@ -1,0 +1,114 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF007 [*] Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+ --> RUF007.pyx:5:6
+  |
+3 | # Python context: should trigger
+4 | letters = "ABCD"
+5 | list(zip(letters, letters[1:]))  # RUF007
+  |      ^^^
+6 |
+7 | # Cython context with Python-level objects
+  |
+help: Replace `zip()` with `itertools.pairwise()`
+  |
+3 | # Python context: should trigger
+4 + import itertools
+5 | letters = "ABCD"
+  - list(zip(letters, letters[1:]))  # RUF007
+6 + list(itertools.pairwise(letters))  # RUF007
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF007 [*] Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+  --> RUF007.pyx:11:19
+   |
+ 9 |     x = [1, 2, 3, 4]
+10 |     # Should trigger
+11 |     result = list(zip(x, x[1:]))  # RUF007
+   |                   ^^^
+12 |     return result
+   |
+help: Replace `zip()` with `itertools.pairwise()`
+   |
+3  | # Python context: should trigger
+4  + import itertools
+5  | letters = "ABCD"
+--------------------------------------------------------------------------------
+11 |     # Should trigger
+   -     result = list(zip(x, x[1:]))  # RUF007
+12 +     result = list(itertools.pairwise(x))  # RUF007
+13 |     return result
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF007 [*] Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+  --> RUF007.pyx:18:17
+   |
+16 |     cdef list items = [1, 2, 3, 4]
+17 |     # Should trigger: zip on Python lists
+18 |     return list(zip(items, items[1:]))  # RUF007
+   |                 ^^^
+19 |
+20 | # cpdef function with pairwise pattern
+   |
+help: Replace `zip()` with `itertools.pairwise()`
+   |
+3  | # Python context: should trigger
+4  + import itertools
+5  | letters = "ABCD"
+--------------------------------------------------------------------------------
+18 |     # Should trigger: zip on Python lists
+   -     return list(zip(items, items[1:]))  # RUF007
+19 +     return list(itertools.pairwise(items))  # RUF007
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF007 [*] Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+  --> RUF007.pyx:23:17
+   |
+21 | cpdef list cpdef_pairwise(list data):
+22 |     # Should trigger: zip on Python lists
+23 |     return list(zip(data, data[1:]))  # RUF007
+   |                 ^^^
+24 |
+25 | # cdef class with method using pairwise pattern
+   |
+help: Replace `zip()` with `itertools.pairwise()`
+   |
+3  | # Python context: should trigger
+4  + import itertools
+5  | letters = "ABCD"
+--------------------------------------------------------------------------------
+23 |     # Should trigger: zip on Python lists
+   -     return list(zip(data, data[1:]))  # RUF007
+24 +     return list(itertools.pairwise(data))  # RUF007
+25 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF007 [*] Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+  --> RUF007.pyx:29:21
+   |
+27 |     def process(self, list items):
+28 |         # Should trigger: zip on Python lists
+29 |         return list(zip(items, items[1:]))  # RUF007
+   |                     ^^^
+30 |
+31 | # No diagnostic: different inputs
+   |
+help: Replace `zip()` with `itertools.pairwise()`
+   |
+3  | # Python context: should trigger
+4  + import itertools
+5  | letters = "ABCD"
+--------------------------------------------------------------------------------
+29 |         # Should trigger: zip on Python lists
+   -         return list(zip(items, items[1:]))  # RUF007
+30 +         return list(itertools.pairwise(items))  # RUF007
+31 |
+   |
+note: This is an unsafe fix and may change runtime behavior

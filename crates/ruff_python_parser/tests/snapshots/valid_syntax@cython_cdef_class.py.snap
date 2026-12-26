@@ -1,0 +1,691 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_cdef_class.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..641,
+        body: [
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 36..75,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Vector"),
+                            range: 47..53,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 59..75,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 64..70,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("double"),
+                                                        range: 64..70,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 71..72,
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("x"),
+                                                        range: 71..72,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 74..75,
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("y"),
+                                                        range: 74..75,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Cdef,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 76..108,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Sub"),
+                            range: 87..90,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [
+                            CTypeId {
+                                range: 91..97,
+                                node_index: NodeIndex(None),
+                                base_type: Some(
+                                    Name(
+                                        CTypeName {
+                                            node_index: NodeIndex(None),
+                                            range: 91..97,
+                                            path: [],
+                                            name: Some(
+                                                Identifier {
+                                                    id: Name("Vector"),
+                                                    range: 91..97,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                            ),
+                                            signedness: Unspecified,
+                                            longness: Unspecified,
+                                            is_complex: false,
+                                            is_basic: false,
+                                        },
+                                    ),
+                                ),
+                                declarator: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 97..97,
+                                        name: None,
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                            },
+                        ],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 104..108,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 109..177,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Named"),
+                            range: 120..125,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: Some(
+                            CClassOptions {
+                                range: 126..167,
+                                node_index: NodeIndex(None),
+                                objstruct_name: Some(
+                                    Identifier {
+                                        id: Name("PyNamedObject"),
+                                        range: 134..147,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                                typeobj_name: Some(
+                                    Identifier {
+                                        id: Name("PyNamed_Type"),
+                                        range: 154..166,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                                check_size: None,
+                            },
+                        ),
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 173..177,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 178..267,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Exposed"),
+                            range: 196..203,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [
+                            CTypeId {
+                                range: 204..210,
+                                node_index: NodeIndex(None),
+                                base_type: Some(
+                                    Name(
+                                        CTypeName {
+                                            node_index: NodeIndex(None),
+                                            range: 204..210,
+                                            path: [],
+                                            name: Some(
+                                                Identifier {
+                                                    id: Name("Vector"),
+                                                    range: 204..210,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                            ),
+                                            signedness: Unspecified,
+                                            longness: Unspecified,
+                                            is_complex: false,
+                                            is_basic: false,
+                                        },
+                                    ),
+                                ),
+                                declarator: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 210..210,
+                                        name: None,
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                            },
+                        ],
+                        options: Some(
+                            CClassOptions {
+                                range: 212..257,
+                                node_index: NodeIndex(None),
+                                objstruct_name: Some(
+                                    Identifier {
+                                        id: Name("PyExposedObject"),
+                                        range: 220..235,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                                typeobj_name: Some(
+                                    Identifier {
+                                        id: Name("PyExposed_Type"),
+                                        range: 242..256,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                                check_size: None,
+                            },
+                        ),
+                        decorator_list: [],
+                        visibility: Public,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 263..267,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 268..350,
+                    payload: CClassDefPayload {
+                        module_path: [
+                            Identifier {
+                                id: Name("__builtin__"),
+                                range: 283..294,
+                                node_index: NodeIndex(None),
+                            },
+                        ],
+                        name: Identifier {
+                            id: Name("list"),
+                            range: 295..299,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: Some(
+                            CClassOptions {
+                                range: 300..340,
+                                node_index: NodeIndex(None),
+                                objstruct_name: Some(
+                                    Identifier {
+                                        id: Name("PyListObject"),
+                                        range: 308..320,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                                typeobj_name: None,
+                                check_size: Some(
+                                    Identifier {
+                                        id: Name("ignore"),
+                                        range: 333..339,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                            },
+                        ),
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: true,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 346..350,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 351..425,
+                    payload: CClassDefPayload {
+                        module_path: [
+                            Identifier {
+                                id: Name("builtins"),
+                                range: 369..377,
+                                node_index: NodeIndex(None),
+                            },
+                        ],
+                        name: Identifier {
+                            id: Name("Exception"),
+                            range: 378..387,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: Some(
+                            Identifier {
+                                id: Name("Exc"),
+                                range: 391..394,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        bases: [],
+                        options: Some(
+                            CClassOptions {
+                                range: 395..425,
+                                node_index: NodeIndex(None),
+                                objstruct_name: Some(
+                                    Identifier {
+                                        id: Name("PyBaseExceptionObject"),
+                                        range: 403..424,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                                typeobj_name: None,
+                                check_size: None,
+                            },
+                        ),
+                        decorator_list: [],
+                        visibility: Extern,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: false,
+                    },
+                    body: [],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 426..472,
+                    payload: CClassDefPayload {
+                        module_path: [
+                            Identifier {
+                                id: Name("mod"),
+                                range: 444..447,
+                                node_index: NodeIndex(None),
+                            },
+                        ],
+                        name: Identifier {
+                            id: Name("Thing"),
+                            range: 448..453,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: Some(
+                            Identifier {
+                                id: Name("Thing"),
+                                range: 457..462,
+                                node_index: NodeIndex(None),
+                            },
+                        ),
+                        bases: [],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Extern,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 468..472,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 473..514,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Decorated"),
+                            range: 495..504,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: None,
+                        decorator_list: [
+                            Decorator {
+                                range: 473..483,
+                                node_index: NodeIndex(None),
+                                expression: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 474..483,
+                                        id: Name("decorator"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                        ],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 510..514,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 515..562,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("MultipleBases"),
+                            range: 526..539,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [
+                            CTypeId {
+                                range: 540..546,
+                                node_index: NodeIndex(None),
+                                base_type: Some(
+                                    Name(
+                                        CTypeName {
+                                            node_index: NodeIndex(None),
+                                            range: 540..546,
+                                            path: [],
+                                            name: Some(
+                                                Identifier {
+                                                    id: Name("Vector"),
+                                                    range: 540..546,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                            ),
+                                            signedness: Unspecified,
+                                            longness: Unspecified,
+                                            is_complex: false,
+                                            is_basic: false,
+                                        },
+                                    ),
+                                ),
+                                declarator: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 546..546,
+                                        name: None,
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                            },
+                            CTypeId {
+                                range: 548..551,
+                                node_index: NodeIndex(None),
+                                base_type: Some(
+                                    Name(
+                                        CTypeName {
+                                            node_index: NodeIndex(None),
+                                            range: 548..551,
+                                            path: [],
+                                            name: Some(
+                                                Identifier {
+                                                    id: Name("Sub"),
+                                                    range: 548..551,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                            ),
+                                            signedness: Unspecified,
+                                            longness: Unspecified,
+                                            is_complex: false,
+                                            is_basic: false,
+                                        },
+                                    ),
+                                ),
+                                declarator: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 551..551,
+                                        name: None,
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                            },
+                        ],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 558..562,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 563..606,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("TrailingComma"),
+                            range: 574..587,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [
+                            CTypeId {
+                                range: 588..594,
+                                node_index: NodeIndex(None),
+                                base_type: Some(
+                                    Name(
+                                        CTypeName {
+                                            node_index: NodeIndex(None),
+                                            range: 588..594,
+                                            path: [],
+                                            name: Some(
+                                                Identifier {
+                                                    id: Name("Vector"),
+                                                    range: 588..594,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                            ),
+                                            signedness: Unspecified,
+                                            longness: Unspecified,
+                                            is_complex: false,
+                                            is_basic: false,
+                                        },
+                                    ),
+                                ),
+                                declarator: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 594..594,
+                                        name: None,
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                            },
+                        ],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 602..606,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 607..640,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("EmptyBases"),
+                            range: 618..628,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 636..640,
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

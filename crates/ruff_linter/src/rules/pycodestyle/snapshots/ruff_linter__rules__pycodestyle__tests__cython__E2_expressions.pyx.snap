@@ -1,0 +1,153 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E226 [*] Missing whitespace around arithmetic operator
+ --> E2_expressions.pyx:7:21
+  |
+5 | cdef int b = 2
+6 |
+7 | cdef int product = a*b  # E226
+  |                     ^
+8 | cdef int masked = a&b  # E227
+9 | cdef int shifted = a<<b  # E227
+  |
+help: Add missing whitespace
+  |
+6 |
+  - cdef int product = a*b  # E226
+7 + cdef int product = a * b  # E226
+8 | cdef int masked = a&b  # E227
+  |
+
+E227 [*] Missing whitespace around bitwise or shift operator
+  --> E2_expressions.pyx:8:20
+   |
+ 7 | cdef int product = a*b  # E226
+ 8 | cdef int masked = a&b  # E227
+   |                    ^
+ 9 | cdef int shifted = a<<b  # E227
+10 | cdef bint compared = a<b  # E225
+   |
+help: Add missing whitespace
+  |
+7 | cdef int product = a*b  # E226
+  - cdef int masked = a&b  # E227
+8 + cdef int masked = a & b  # E227
+9 | cdef int shifted = a<<b  # E227
+  |
+
+E227 [*] Missing whitespace around bitwise or shift operator
+  --> E2_expressions.pyx:9:21
+   |
+ 7 | cdef int product = a*b  # E226
+ 8 | cdef int masked = a&b  # E227
+ 9 | cdef int shifted = a<<b  # E227
+   |                     ^^
+10 | cdef bint compared = a<b  # E225
+11 | widened   = a + b  # E221
+   |
+help: Add missing whitespace
+   |
+8  | cdef int masked = a&b  # E227
+   - cdef int shifted = a<<b  # E227
+9  + cdef int shifted = a << b  # E227
+10 | cdef bint compared = a<b  # E225
+   |
+
+E225 [*] Missing whitespace around operator
+  --> E2_expressions.pyx:10:23
+   |
+ 8 | cdef int masked = a&b  # E227
+ 9 | cdef int shifted = a<<b  # E227
+10 | cdef bint compared = a<b  # E225
+   |                       ^
+11 | widened   = a + b  # E221
+   |
+help: Add missing whitespace
+   |
+9  | cdef int shifted = a<<b  # E227
+   - cdef bint compared = a<b  # E225
+10 + cdef bint compared = a < b  # E225
+11 | widened   = a + b  # E221
+   |
+
+E221 [*] Multiple spaces before operator
+  --> E2_expressions.pyx:11:8
+   |
+ 9 | cdef int shifted = a<<b  # E227
+10 | cdef bint compared = a<b  # E225
+11 | widened   = a + b  # E221
+   |        ^^^
+12 |
+13 | # Whitespace before an f-string debug `=` is included in the rendered string.
+   |
+help: Replace with single space
+   |
+10 | cdef bint compared = a<b  # E225
+   - widened   = a + b  # E221
+11 + widened = a + b  # E221
+12 |
+   |
+
+E251 [*] Unexpected spaces around keyword / parameter equals
+  --> E2_expressions.pyx:18:21
+   |
+17 | # A parameter with no C type is an ordinary Python keyword argument default.
+18 | def python_default(n = 1):  # E251
+   |                     ^
+19 |     return n
+   |
+help: Remove whitespace
+   |
+17 | # A parameter with no C type is an ordinary Python keyword argument default.
+   - def python_default(n = 1):  # E251
+18 + def python_default(n= 1):  # E251
+19 |     return n
+   |
+
+E251 [*] Unexpected spaces around keyword / parameter equals
+  --> E2_expressions.pyx:18:23
+   |
+17 | # A parameter with no C type is an ordinary Python keyword argument default.
+18 | def python_default(n = 1):  # E251
+   |                       ^
+19 |     return n
+   |
+help: Remove whitespace
+   |
+17 | # A parameter with no C type is an ordinary Python keyword argument default.
+   - def python_default(n = 1):  # E251
+18 + def python_default(n =1):  # E251
+19 |     return n
+   |
+
+E231 [*] Missing whitespace after `,`
+  --> E2_expressions.pyx:22:30
+   |
+22 | cdef void missing_space(int x,int y) noexcept nogil:  # E231
+   |                              ^
+23 |     pass
+   |
+help: Add missing whitespace
+   |
+21 |
+   - cdef void missing_space(int x,int y) noexcept nogil:  # E231
+22 + cdef void missing_space(int x, int y) noexcept nogil:  # E231
+23 |     pass
+   |
+
+E226 [*] Missing whitespace around arithmetic operator
+  --> E2_expressions.pyx:27:24
+   |
+26 | cdef int uses_locals():
+27 |     cdef int local = a *b  # E226
+   |                        ^
+28 |     return local
+   |
+help: Add missing whitespace
+   |
+26 | cdef int uses_locals():
+   -     cdef int local = a *b  # E226
+27 +     cdef int local = a * b  # E226
+28 |     return local
+   |

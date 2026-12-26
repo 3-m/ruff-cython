@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S305 Use of insecure block cipher mode, replace with a known secure mode such as CBC or CTR
+ --> S305.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     modes.ECB()  # S305
+  |     ^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S305 Use of insecure block cipher mode, replace with a known secure mode such as CBC or CTR
+  --> S305.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     modes.ECB()  # S305
+   |     ^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S305 Use of insecure block cipher mode, replace with a known secure mode such as CBC or CTR
+  --> S305.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     modes.ECB()  # S305
+   |     ^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S305 Use of insecure block cipher mode, replace with a known secure mode such as CBC or CTR
+  --> S305.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         modes.ECB()  # S305
+   |         ^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

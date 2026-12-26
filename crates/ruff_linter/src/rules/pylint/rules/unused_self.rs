@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::identifier::Identifier;
@@ -9,7 +10,7 @@ use ruff_python_semantic::{
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::rules::flake8_unused_arguments::rules::is_not_implemented_stub_with_variable;
+use crate::rules::flake8_unused_arguments::rules::is_not_implemented_stub_body_with_variable;
 
 /// ## What it does
 /// Checks for the presence of unused `self` parameter in methods definitions.
@@ -59,7 +60,11 @@ use crate::rules::flake8_unused_arguments::rules::is_not_implemented_stub_with_v
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.286", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "v0.0.286",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedSelf {
     method_name: String,
 }
@@ -80,16 +85,41 @@ pub(crate) fn unused_self(checker: &Checker, scope_id: ScopeId, scope: &Scope) {
         return;
     };
 
-    let ScopeKind::Function(func) = scope.kind else {
-        return;
+    let (name, decorator_list, body, first_parameter, range) = match scope.kind {
+        ScopeKind::Function(func) => (
+            func.name.as_str(),
+            &*func.decorator_list,
+            &*func.body,
+            func.parameters
+                .iter_positionals()
+                .next()
+                .map(|parameter| parameter.name().as_str()),
+            func.identifier(),
+        ),
+        ScopeKind::CFunction(func) => {
+            if !parent.kind.is_class_body()
+                || function_type::is_cython_vtable_override_candidate(parent)
+            {
+                return;
+            }
+            let Some(name) = func.payload.declarator.name() else {
+                return;
+            };
+            (
+                name.as_str(),
+                &*func.payload.decorator_list,
+                &*func.body,
+                func.payload
+                    .declarator
+                    .parameters()
+                    .and_then(<[ast::CParameter]>::first)
+                    .and_then(ast::CParameter::name)
+                    .map(ast::Identifier::as_str),
+                func.identifier(),
+            )
+        }
+        _ => return,
     };
-
-    let ast::StmtFunctionDef {
-        name,
-        parameters,
-        decorator_list,
-        ..
-    } = func;
 
     if !matches!(
         function_type::classify(
@@ -107,24 +137,20 @@ pub(crate) fn unused_self(checker: &Checker, scope_id: ScopeId, scope: &Scope) {
 
     let extra_property_decorators = checker.settings().pydocstyle.property_decorators();
 
-    if function_type::is_stub(func, semantic)
+    if function_type::is_stub_body(body, semantic)
         || visibility::is_magic(name)
         || visibility::is_abstract(decorator_list, semantic)
         || visibility::is_override(decorator_list, semantic)
         || visibility::is_overload(decorator_list, semantic)
         || visibility::is_property(decorator_list, extra_property_decorators, semantic)
         || visibility::is_validator(decorator_list, semantic)
-        || is_not_implemented_stub_with_variable(func, semantic)
+        || is_not_implemented_stub_body_with_variable(body, semantic)
     {
         return;
     }
 
     // Identify the `self` parameter.
-    let Some(parameter) = parameters.first_positional() else {
-        return;
-    };
-
-    if parameter.name() != "self" {
+    if first_parameter != Some("self") {
         return;
     }
 
@@ -151,7 +177,7 @@ pub(crate) fn unused_self(checker: &Checker, scope_id: ScopeId, scope: &Scope) {
             UnusedSelf {
                 method_name: name.to_string(),
             },
-            func.identifier(),
+            range,
         );
         diagnostic.help(
             "Consider adding `@typing.override` if this method overrides \

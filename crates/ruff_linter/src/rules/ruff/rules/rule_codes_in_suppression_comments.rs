@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use crate::AlwaysFixableViolation;
@@ -26,7 +27,7 @@ use crate::codes::Category;
 /// import os  # ruff: ignore[unused-import]
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.22", category = Category::Style)]
+#[violation_metadata(preview_since = "0.15.22", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct RuleCodesInSuppressionComments;
 
 impl AlwaysFixableViolation for RuleCodesInSuppressionComments {

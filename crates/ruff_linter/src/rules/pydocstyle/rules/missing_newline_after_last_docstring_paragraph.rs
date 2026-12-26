@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_text_size::{TextLen, TextSize};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -49,7 +50,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///
 /// [PEP 257]: https://peps.python.org/pep-0257/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.68", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.68",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingNewlineAfterLastDocstringParagraph;
 
 impl AlwaysFixableViolation for MissingNewlineAfterLastDocstringParagraph {

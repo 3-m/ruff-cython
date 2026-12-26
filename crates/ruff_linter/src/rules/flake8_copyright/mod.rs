@@ -5,8 +5,13 @@ pub mod settings;
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
+    use anyhow::Result;
+    use test_case::test_case;
+
     use crate::registry::Rule;
-    use crate::test::test_snippet;
+    use crate::test::{test_path, test_snippet};
     use crate::{assert_diagnostics, settings};
 
     #[test]
@@ -343,5 +348,16 @@ import os
             &settings::LinterSettings::for_rules(vec![Rule::MissingCopyrightNotice]),
         );
         assert_diagnostics!(diagnostics);
+    }
+
+    #[test_case(Rule::MissingCopyrightNotice, Path::new("cython/CPY001.pyx"))]
+    fn test_cython_path(rule: Rule, path: &Path) -> Result<()> {
+        let snapshot = path.to_string_lossy().into_owned();
+        let diagnostics = test_path(
+            Path::new("flake8_copyright").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
     }
 }

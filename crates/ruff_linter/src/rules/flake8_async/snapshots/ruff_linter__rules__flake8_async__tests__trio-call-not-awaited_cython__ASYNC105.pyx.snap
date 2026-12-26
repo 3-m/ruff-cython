@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC105 [*] Call to `trio.open_file` is not immediately awaited
+  --> ASYNC105.pyx:8:5
+   |
+ 6 | # Python baseline
+ 7 | async def func():
+ 8 |     trio.open_file("foo")  # ASYNC105
+   |     ^^^^^^^^^^^^^^^^^^^^^
+ 9 |     trio.sleep(5)  # ASYNC105
+10 |     trio.sleep_forever()  # ASYNC105
+   |
+help: Add `await`
+  |
+7 | async def func():
+  -     trio.open_file("foo")  # ASYNC105
+8 +     await trio.open_file("foo")  # ASYNC105
+9 |     trio.sleep(5)  # ASYNC105
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+ASYNC105 [*] Call to `trio.sleep` is not immediately awaited
+  --> ASYNC105.pyx:9:5
+   |
+ 7 | async def func():
+ 8 |     trio.open_file("foo")  # ASYNC105
+ 9 |     trio.sleep(5)  # ASYNC105
+   |     ^^^^^^^^^^^^^
+10 |     trio.sleep_forever()  # ASYNC105
+   |
+help: Add `await`
+   |
+8  |     trio.open_file("foo")  # ASYNC105
+   -     trio.sleep(5)  # ASYNC105
+9  +     await trio.sleep(5)  # ASYNC105
+10 |     trio.sleep_forever()  # ASYNC105
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ASYNC105 [*] Call to `trio.sleep_forever` is not immediately awaited
+  --> ASYNC105.pyx:10:5
+   |
+ 8 |     trio.open_file("foo")  # ASYNC105
+ 9 |     trio.sleep(5)  # ASYNC105
+10 |     trio.sleep_forever()  # ASYNC105
+   |     ^^^^^^^^^^^^^^^^^^^^
+help: Add `await`
+   |
+9  |     trio.sleep(5)  # ASYNC105
+   -     trio.sleep_forever()  # ASYNC105
+10 +     await trio.sleep_forever()  # ASYNC105
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ASYNC105 [*] Call to `trio.sleep` is not immediately awaited
+  --> ASYNC105.pyx:21:9
+   |
+19 | cdef class TrioClass:
+20 |     async def async_method(self):
+21 |         trio.sleep(5)  # ASYNC105
+   |         ^^^^^^^^^^^^^
+help: Add `await`
+   |
+20 |     async def async_method(self):
+   -         trio.sleep(5)  # ASYNC105
+21 +         await trio.sleep(5)  # ASYNC105
+   |
+note: This is an unsafe fix and may change runtime behavior

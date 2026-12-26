@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP015 [*] Unnecessary mode argument
+ --> UP015.pyx:3:11
+  |
+1 | # UP015: redundant-open-modes
+2 | # Python baseline
+3 | open("f", "r")  # UP015
+  |           ^^^
+4 | open("f", "w")
+  |
+help: Remove mode argument
+  |
+2 | # Python baseline
+  - open("f", "r")  # UP015
+3 + open("f")  # UP015
+4 | open("f", "w")
+  |
+
+UP015 [*] Unnecessary mode argument
+ --> UP015.pyx:8:27
+  |
+6 | # cdef function
+7 | cdef object cdef_open():
+8 |     f = open("file1.txt", "r")  # UP015
+  |                           ^^^
+9 |     return f
+  |
+help: Remove mode argument
+  |
+7 | cdef object cdef_open():
+  -     f = open("file1.txt", "r")  # UP015
+8 +     f = open("file1.txt")  # UP015
+9 |     return f
+  |
+
+UP015 [*] Unnecessary mode argument
+  --> UP015.pyx:13:27
+   |
+11 | # cpdef function
+12 | cpdef object cpdef_open():
+13 |     f = open("file2.txt", "r")  # UP015
+   |                           ^^^
+14 |     return f
+   |
+help: Remove mode argument
+   |
+12 | cpdef object cpdef_open():
+   -     f = open("file2.txt", "r")  # UP015
+13 +     f = open("file2.txt")  # UP015
+14 |     return f
+   |
+
+UP015 [*] Unnecessary mode argument
+  --> UP015.pyx:19:31
+   |
+17 | cdef class OpenClass:
+18 |     cdef method(self):
+19 |         f = open("file3.txt", "r")  # UP015
+   |                               ^^^
+20 |         return f
+   |
+help: Remove mode argument
+   |
+18 |     cdef method(self):
+   -         f = open("file3.txt", "r")  # UP015
+19 +         f = open("file3.txt")  # UP015
+20 |         return f
+   |
+
+UP015 [*] Unnecessary mode argument
+  --> UP015.pyx:23:31
+   |
+22 |     cpdef method2(self):
+23 |         f = open("file4.txt", "r")  # UP015
+   |                               ^^^
+24 |         return f
+   |
+help: Remove mode argument
+   |
+22 |     cpdef method2(self):
+   -         f = open("file4.txt", "r")  # UP015
+23 +         f = open("file4.txt")  # UP015
+24 |         return f
+   |

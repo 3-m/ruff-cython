@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::UnqualifiedName;
 use ruff_python_ast::{self as ast, ExceptHandler, Stmt};
@@ -44,7 +45,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `try` statement](https://docs.python.org/3/reference/compound_stmts.html#the-try-statement)
 /// - [a simpler `try`/`except` (and why maybe shouldn't)](https://www.youtube.com/watch?v=MZAJ8qnC7mk)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.211", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.211", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct SuppressibleException {
     exception: String,
 }
@@ -112,6 +113,7 @@ pub(crate) fn suppressible_exception(
             range,
             type_,
             is_star,
+            cython_target,
             ..
         },
     ] = handlers
@@ -119,7 +121,12 @@ pub(crate) fn suppressible_exception(
         return;
     };
 
-    if !is_empty(body) || (*is_star && checker.target_version() <= PythonVersion::PY311) {
+    // Cython's `except T, target:` assigns to `target` (e.g., `c[0]`) when the handler runs;
+    // `contextlib.suppress` would drop that assignment.
+    if !is_empty(body)
+        || cython_target.is_some()
+        || (*is_star && checker.target_version() <= PythonVersion::PY311)
+    {
         return;
     }
 

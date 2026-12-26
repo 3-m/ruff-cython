@@ -1,0 +1,88 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C415 Unnecessary subscript reversal of iterable within `set()`
+ --> C415.pyx:5:11
+  |
+3 | # Python baseline
+4 | lst = [3, 2, 1]
+5 | result1 = set(lst[::-1])  # C415
+  |           ^^^^^^^^^^^^^^
+6 | result2 = sorted(lst[::-1])  # C415
+  |
+
+C415 Unnecessary subscript reversal of iterable within `sorted()`
+ --> C415.pyx:6:11
+  |
+4 | lst = [3, 2, 1]
+5 | result1 = set(lst[::-1])  # C415
+6 | result2 = sorted(lst[::-1])  # C415
+  |           ^^^^^^^^^^^^^^^^^
+7 |
+8 | # cdef function
+  |
+
+C415 Unnecessary subscript reversal of iterable within `set()`
+  --> C415.pyx:11:15
+   |
+ 9 | cdef void cdef_c415():
+10 |     cdef list lst = [3, 2, 1]
+11 |     result1 = set(lst[::-1])  # C415
+   |               ^^^^^^^^^^^^^^
+12 |     result2 = sorted(lst[::-1])  # C415
+   |
+
+C415 Unnecessary subscript reversal of iterable within `sorted()`
+  --> C415.pyx:12:15
+   |
+10 |     cdef list lst = [3, 2, 1]
+11 |     result1 = set(lst[::-1])  # C415
+12 |     result2 = sorted(lst[::-1])  # C415
+   |               ^^^^^^^^^^^^^^^^^
+13 |
+14 | # cpdef function
+   |
+
+C415 Unnecessary subscript reversal of iterable within `set()`
+  --> C415.pyx:17:14
+   |
+15 | cpdef void cpdef_c415():
+16 |     lst = [3, 2, 1]
+17 |     result = set(lst[::-1])  # C415
+   |              ^^^^^^^^^^^^^^
+18 |
+19 | # cdef class
+   |
+
+C415 Unnecessary subscript reversal of iterable within `set()`
+  --> C415.pyx:23:16
+   |
+21 |     def py_method(self):
+22 |         lst = [3, 2, 1]
+23 |         return set(lst[::-1])  # C415
+   |                ^^^^^^^^^^^^^^
+24 |     
+25 |     cdef cdef_method(self):
+   |
+
+C415 Unnecessary subscript reversal of iterable within `sorted()`
+  --> C415.pyx:27:16
+   |
+25 |     cdef cdef_method(self):
+26 |         lst = [3, 2, 1]
+27 |         return sorted(lst[::-1])  # C415
+   |                ^^^^^^^^^^^^^^^^^
+28 |     
+29 |     cpdef cpdef_method(self):
+   |
+
+C415 Unnecessary subscript reversal of iterable within `set()`
+  --> C415.pyx:31:16
+   |
+29 |     cpdef cpdef_method(self):
+30 |         lst = [3, 2, 1]
+31 |         return set(lst[::-1])  # C415
+   |                ^^^^^^^^^^^^^^
+32 |
+33 | # Negative case - should not report
+   |

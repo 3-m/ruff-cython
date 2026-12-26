@@ -1,0 +1,59 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E303 [*] Too many blank lines (3)
+ --> E303.pyx:8:1
+  |
+8 | y = 2  # E303
+  | ^
+help: Remove extraneous blank line(s)
+  |
+6 |
+  -
+7 | y = 2  # E303
+  |
+
+E303 [*] Too many blank lines (3)
+  --> E303.pyx:19:5
+   |
+19 |     b = 2  # E303
+   |     ^
+20 |     return b
+   |
+help: Remove extraneous blank line(s)
+   |
+16 |     
+   -
+   -
+17 |     b = 2  # E303
+   |
+
+E303 [*] Too many blank lines (3)
+  --> E303.pyx:28:5
+   |
+28 |     d = 2  # E303
+   |     ^
+29 |     return d
+   |
+help: Remove extraneous blank line(s)
+   |
+25 |     
+   -
+   -
+26 |     d = 2  # E303
+   |
+
+E303 [*] Too many blank lines (3)
+  --> E303.pyx:40:5
+   |
+40 |     def method_b(self):  # E303
+   |     ^^^
+41 |         pass
+   |
+help: Remove extraneous blank line(s)
+   |
+37 |     
+   -
+   -
+38 |     def method_b(self):  # E303
+   |

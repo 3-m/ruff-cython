@@ -1,0 +1,66 @@
+---
+source: crates/ruff_linter/src/rules/flake8_todos/mod.rs
+---
+TD005 Missing issue description after `TODO`
+ --> TD005.pyx:6:7
+  |
+4 | # Python baseline
+5 | def python_def():
+6 |     # TODO(author):
+  |       ^^^^
+7 |     # ^ TD005
+8 |     pass
+  |
+
+TD005 Missing issue description after `TODO`
+  --> TD005.pyx:16:7
+   |
+14 | # cdef function
+15 | cdef int cdef_func():
+16 |     # TODO(author):
+   |       ^^^^
+17 |     # ^ TD005
+18 |     # TODO(author): has a description in cdef
+   |
+
+TD005 Missing issue description after `TODO`
+  --> TD005.pyx:23:7
+   |
+21 | # cpdef function
+22 | cpdef int cpdef_func():
+23 |     # TODO(author):
+   |       ^^^^
+24 |     # ^ TD005
+25 |     # TODO(author): has a description in cpdef
+   |
+
+TD005 Missing issue description after `TODO`
+  --> TD005.pyx:30:7
+   |
+28 | # cdef class
+29 | cdef class MyClass:
+30 |     # TODO(author):
+   |       ^^^^
+31 |     # ^ TD005
+32 |     # TODO(author): has a description in cdef class
+   |
+
+TD005 Missing issue description after `TODO`
+  --> TD005.pyx:37:11
+   |
+36 |     cdef int cdef_method(self):
+37 |         # TODO(author):
+   |           ^^^^
+38 |         # ^ TD005
+39 |         return self.value
+   |
+
+TD005 Missing issue description after `TODO`
+  --> TD005.pyx:42:11
+   |
+41 |     cpdef int cpdef_method(self):
+42 |         # TODO(author):
+   |           ^^^^
+43 |         # ^ TD005
+44 |         return self.value
+   |

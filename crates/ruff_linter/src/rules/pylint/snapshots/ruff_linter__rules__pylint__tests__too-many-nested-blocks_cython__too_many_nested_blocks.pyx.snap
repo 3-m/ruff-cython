@@ -1,0 +1,33 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1702 Too many nested blocks (6 > 5)
+  --> too_many_nested_blocks.pyx:4:5
+   |
+ 2 |   # Deeply nested blocks - default is 5
+ 3 |   def deeply_nested():
+ 4 | /     if True:  # PLR1702
+ 5 | |         if True:
+ 6 | |             if True:
+ 7 | |                 if True:
+ 8 | |                     if True:
+ 9 | |                         if True:
+10 | |                             pass
+   | |________________________________^
+11 |
+12 |   # Cython cpdef
+   |
+
+PLR1702 Too many nested blocks (6 > 5)
+  --> too_many_nested_blocks.pyx:35:9
+   |
+33 |   cdef class DeepContainer:
+34 |       def deeply_nested_method(self):
+35 | /         if True:  # PLR1702
+36 | |             if True:
+37 | |                 if True:
+38 | |                     if True:
+39 | |                         if True:
+40 | |                             if True:
+41 | |                                 pass
+   | |____________________________________^

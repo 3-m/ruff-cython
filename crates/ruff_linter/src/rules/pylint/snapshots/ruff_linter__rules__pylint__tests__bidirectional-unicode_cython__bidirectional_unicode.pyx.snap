@@ -1,0 +1,63 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE2502 Contains control characters that can permit obfuscated code
+ --> bidirectional_unicode.pyx:4:1
+  |
+3 | # Python baseline with bidi char in comment
+4 | # Contains bidi: � (RLO) �
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 | # ^ PLE2502
+  |
+
+PLE2502 Contains control characters that can permit obfuscated code
+  --> bidirectional_unicode.pyx:9:1
+   |
+ 7 | # Cython cdef function with bidi in comment
+ 8 | cdef void test_cdef():
+ 9 |     # � bidi in cdef �
+   | ^^^^^^^^^^^^^^^^^^^^^^
+10 |     # ^ PLE2502
+11 |     pass
+   |
+
+PLE2502 Contains control characters that can permit obfuscated code
+  --> bidirectional_unicode.pyx:15:1
+   |
+13 | # Cython cpdef function with bidi in comment
+14 | cpdef object test_cpdef():
+15 |     # � bidi in cpdef �
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+16 |     # ^ PLE2502
+17 |     return None
+   |
+
+PLE2502 Contains control characters that can permit obfuscated code
+  --> bidirectional_unicode.pyx:21:1
+   |
+19 | # Cython cdef class with bidi in comment
+20 | cdef class TestClass:
+21 |     # � bidi in class �
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+22 |     # ^ PLE2502
+   |
+
+PLE2502 Contains control characters that can permit obfuscated code
+  --> bidirectional_unicode.pyx:25:1
+   |
+24 |     def method(self):
+25 |         # � bidi in def method �
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         # ^ PLE2502
+27 |         pass
+   |
+
+PLE2502 Contains control characters that can permit obfuscated code
+  --> bidirectional_unicode.pyx:30:1
+   |
+29 |     cpdef void cpdef_method(self):
+30 |         # � bidi in cpdef method �
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+31 |         # ^ PLE2502
+32 |         pass
+   |

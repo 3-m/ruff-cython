@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Stmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -39,7 +40,7 @@ use crate::rules::pep8_naming::settings::IgnoreNames;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.82", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.82", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct DunderFunctionName;
 
 impl Violation for DunderFunctionName {
@@ -57,7 +58,11 @@ pub(crate) fn dunder_function_name(
     name: &str,
     ignore_names: &IgnoreNames,
 ) {
-    if matches!(scope.kind, ScopeKind::Class(_)) {
+    // The functions in a legacy `property` block (`__get__`) and in a C++ class (constructors
+    // and destructors, such as `__init__()` and `__dealloc__()`) are methods.
+    if scope.kind.is_class_body()
+        || matches!(scope.kind, ScopeKind::CProperty(_) | ScopeKind::CppClass(_))
+    {
         return;
     }
     if !visibility::is_magic(name) {

@@ -142,6 +142,7 @@ impl LSPSystem {
                     // https://github.com/jupyterlab/jupyterlab/blob/f51404192bf6d0ff79187c884f21e1f91b928146/packages/lsp/src/virtual/document.ts#L308-L314
                     Some(match source_type {
                         PySourceType::Ipynb => PySourceType::Python,
+                        source_type if source_type.is_cython() => return None,
                         source_type => source_type,
                     })
                 }

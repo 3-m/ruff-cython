@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -59,7 +60,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `range`](https://docs.python.org/3/library/stdtypes.html#range)
 /// - [Python documentation: `len`](https://docs.python.org/3/library/functions.html#len)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.291", category = Category::Complexity)]
+#[violation_metadata(preview_since = "v0.0.291", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryEnumerate {
     subset: EnumerateSubset,
 }

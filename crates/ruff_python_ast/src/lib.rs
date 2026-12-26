@@ -1,6 +1,7 @@
 use std::ffi::OsStr;
 use std::path::Path;
 
+pub use cython::*;
 pub use expression::*;
 pub use generated::*;
 pub use int::*;
@@ -10,6 +11,7 @@ pub use operator_precedence::*;
 pub use python_version::*;
 
 pub mod comparable;
+mod cython;
 pub mod docstrings;
 mod expression;
 pub mod find_node;
@@ -53,6 +55,11 @@ impl SourceType {
             "md" => Self::Markdown,
             _ => Self::Python(PySourceType::from_extension(ext)),
         }
+    }
+
+    /// Returns `true` if the file contains Cython source code.
+    pub fn is_cython(self) -> bool {
+        matches!(self, Self::Python(source_type) if source_type.is_cython())
     }
 }
 
@@ -105,6 +112,16 @@ pub enum PySourceType {
     Python,
     /// The source is a Python stub file (`.pyi`).
     Stub,
+    /// The source is a Cython implementation file (`.pyx`).
+    Cython,
+    /// The source is a Cython definition file (`.pxd`).
+    CythonDefinition,
+    /// The source is a Cython include file (`.pxi`).
+    CythonInclude,
+    /// The source is a Python file that Cython compiles in pure Python mode (`.py`).
+    ///
+    /// Cython disables its C-level syntax, such as `cdef` and `NULL`, in these files.
+    CythonPure,
     /// The source is a Jupyter notebook (`.ipynb`).
     Ipynb,
 }
@@ -123,6 +140,9 @@ impl PySourceType {
             "py" => Self::Python,
             "pyi" => Self::Stub,
             "pyw" => Self::Python,
+            "pyx" => Self::Cython,
+            "pxd" => Self::CythonDefinition,
+            "pxi" => Self::CythonInclude,
             "ipynb" => Self::Ipynb,
             _ => return None,
         };
@@ -145,6 +165,13 @@ impl PySourceType {
         matches!(self, Self::Stub)
     }
 
+    pub const fn is_cython(self) -> bool {
+        matches!(
+            self,
+            Self::Cython | Self::CythonDefinition | Self::CythonInclude | Self::CythonPure
+        )
+    }
+
     pub const fn is_py_file_or_stub(self) -> bool {
         matches!(self, Self::Python | Self::Stub)
     }
@@ -157,5 +184,27 @@ impl PySourceType {
 impl<P: AsRef<Path>> From<P> for PySourceType {
     fn from(path: P) -> Self {
         Self::try_from_path(path).unwrap_or_default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PySourceType;
+
+    #[test]
+    fn cython_source_type_from_extension() {
+        assert_eq!(
+            PySourceType::try_from_extension("pyx"),
+            Some(PySourceType::Cython)
+        );
+        assert_eq!(
+            PySourceType::try_from_extension("pxd"),
+            Some(PySourceType::CythonDefinition)
+        );
+        assert_eq!(
+            PySourceType::try_from_extension("pxi"),
+            Some(PySourceType::CythonInclude)
+        );
+        assert!(!PySourceType::CythonDefinition.is_stub());
     }
 }

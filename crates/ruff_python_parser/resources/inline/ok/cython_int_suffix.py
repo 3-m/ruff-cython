@@ -1,0 +1,19 @@
+# parse_options: {"mode": "cython"}
+a = 1U
+b = 1L
+c = 1LL
+d = 1UL
+e = 1ULL
+f = 1LU
+g = 1LLU
+h = 1u
+i = 1ll
+j = 0x1FL
+k = 0xFFUL
+l = 0o17L
+m = 0b101UL
+n = 100LL
+o = 1_000UL
+p = 666L
+q = -1L
+DEF LONG = 666L

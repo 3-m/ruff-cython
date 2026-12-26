@@ -5,8 +5,10 @@ use ruff_benchmark::criterion::{
 };
 
 use ruff_benchmark::{
-    LARGE_DATASET, NUMPY_CTYPESLIB, NUMPY_GLOBALS, PYDANTIC_TYPES, TestFile, UNICODE_PYPINYIN,
+    LARGE_DATASET, MSGPACK_UNPACKER, NUMPY_CTYPESLIB, NUMPY_GLOBALS, PYDANTIC_TYPES, TestFile,
+    UNICODE_PYPINYIN,
 };
+use ruff_python_ast::PySourceType;
 use ruff_python_formatter::{PreviewMode, PyFormatOptions, format_module_ast};
 use ruff_python_parser::{Mode, ParseOptions, parse};
 use ruff_python_trivia::TriviaRanges;
@@ -35,6 +37,7 @@ fn create_test_cases() -> Vec<TestFile> {
         PYDANTIC_TYPES.clone(),
         NUMPY_CTYPESLIB.clone(),
         LARGE_DATASET.clone(),
+        MSGPACK_UNPACKER.clone(),
     ]
 }
 
@@ -49,8 +52,9 @@ fn benchmark_formatter(criterion: &mut Criterion) {
             &case,
             |b, case| {
                 // Parse the source.
-                let parsed = parse(case.code(), ParseOptions::from(Mode::Module))
-                    .expect("Input should be a valid Python code");
+                let source_type = PySourceType::from(case.path().as_path());
+                let parsed = parse(case.code(), ParseOptions::from(source_type))
+                    .expect("Input should be valid source code");
 
                 b.iter(|| {
                     let trivia_ranges = TriviaRanges::from(parsed.tokens());

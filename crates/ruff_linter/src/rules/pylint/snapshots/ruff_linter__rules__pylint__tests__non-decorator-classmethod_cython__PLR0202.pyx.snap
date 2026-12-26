@@ -1,0 +1,81 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0202 [*] Class method defined without decorator
+ --> PLR0202.pyx:6:5
+  |
+4 | # Missing classmethod decorator (should fire)
+5 | class MyClass:
+6 |     def method(cls):  # PLR0202
+  |     ^
+7 |         return cls
+8 |     method = classmethod(method)  # should fire - use @classmethod instead
+  |
+help: Add @classmethod decorator
+  |
+5 | class MyClass:
+6 +     @classmethod
+7 |     def method(cls):  # PLR0202
+8 |         return cls
+  -     method = classmethod(method)  # should fire - use @classmethod instead
+9 |
+  |
+
+PLR0202 [*] Class method defined without decorator
+  --> PLR0202.pyx:12:5
+   |
+10 | # Cython: cdef class (note: cdef class doesn't support full decorators like Python class)
+11 | cdef class CythonClass:
+12 |     def method(cls):  # PLR0202
+   |     ^
+13 |         return cls
+14 |     method = classmethod(method)
+   |
+help: Add @classmethod decorator
+   |
+11 | cdef class CythonClass:
+12 +     @classmethod
+13 |     def method(cls):  # PLR0202
+14 |         return cls
+   -     method = classmethod(method)
+15 |
+   |
+
+PLR0202 [*] Class method defined without decorator
+  --> PLR0202.pyx:18:5
+   |
+16 | # Cython: cpdef method with classmethod wrapper (should fire)
+17 | class AnotherClass:
+18 |     def cpdef_method(cls):  # PLR0202
+   |     ^
+19 |         return cls
+20 |     cpdef_method = classmethod(cpdef_method)  # should fire
+   |
+help: Add @classmethod decorator
+   |
+17 | class AnotherClass:
+18 +     @classmethod
+19 |     def cpdef_method(cls):  # PLR0202
+20 |         return cls
+   -     cpdef_method = classmethod(cpdef_method)  # should fire
+21 |
+   |
+
+PLR0202 [*] Class method defined without decorator
+  --> PLR0202.pyx:28:5
+   |
+26 | # Cython: cdef class with classmethod assignment - should fire
+27 | cdef class YetAnotherClass:
+28 |     def cpdef_cls_method(cls):  # PLR0202
+   |     ^
+29 |         return cls
+30 |     cpdef_cls_method = classmethod(cpdef_cls_method)
+   |
+help: Add @classmethod decorator
+   |
+27 | cdef class YetAnotherClass:
+28 +     @classmethod
+29 |     def cpdef_cls_method(cls):  # PLR0202
+30 |         return cls
+   -     cpdef_cls_method = classmethod(cpdef_cls_method)
+   |

@@ -1,0 +1,51 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF060 Unnecessary membership test on empty collection
+ --> RUF060.pyx:1:4
+  |
+1 | if 1 not in set():  # RUF060
+  |    ^^^^^^^^^^^^^^
+2 |     pass
+3 | if "x" in []:  # RUF060
+  |
+
+RUF060 Unnecessary membership test on empty collection
+ --> RUF060.pyx:3:4
+  |
+1 | if 1 not in set():  # RUF060
+2 |     pass
+3 | if "x" in []:  # RUF060
+  |    ^^^^^^^^^
+4 |     pass
+  |
+
+RUF060 Unnecessary membership test on empty collection
+ --> RUF060.pyx:8:8
+  |
+6 | # cdef function
+7 | cdef void cdef_empty():
+8 |     if 1 not in tuple():  # RUF060
+  |        ^^^^^^^^^^^^^^^^
+9 |         pass
+  |
+
+RUF060 Unnecessary membership test on empty collection
+  --> RUF060.pyx:13:8
+   |
+11 | # cpdef function
+12 | cpdef void cpdef_empty():
+13 |     if 1 not in set():  # RUF060
+   |        ^^^^^^^^^^^^^^
+14 |         pass
+   |
+
+RUF060 Unnecessary membership test on empty collection
+  --> RUF060.pyx:19:12
+   |
+17 | cdef class EmptyClass:
+18 |     def method(self):
+19 |         if "x" in []:  # RUF060
+   |            ^^^^^^^^^
+20 |             pass
+   |

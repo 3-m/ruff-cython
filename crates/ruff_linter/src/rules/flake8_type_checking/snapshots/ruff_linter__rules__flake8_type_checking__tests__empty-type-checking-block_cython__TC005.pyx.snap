@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/flake8_type_checking/mod.rs
+---
+TC005 [*] Found empty type-checking block
+ --> TC005.pyx:5:5
+  |
+3 | # Empty TYPE_CHECKING block (should fire on the pass statement)
+4 | if TYPE_CHECKING:
+5 |     pass  # TC005
+  |     ^^^^
+6 |
+7 | # Python negative case: non-empty block
+  |
+help: Delete empty type-checking block
+  |
+3 | # Empty TYPE_CHECKING block (should fire on the pass statement)
+  - if TYPE_CHECKING:
+  -     pass  # TC005
+4 |
+  |
+
+TC005 [*] Found empty type-checking block
+  --> TC005.pyx:14:9
+   |
+12 | cdef void test_empty_type_checking():
+13 |     if TYPE_CHECKING:
+14 |         pass  # TC005
+   |         ^^^^
+15 |
+16 | # In a cpdef function
+   |
+help: Delete empty type-checking block
+   |
+12 | cdef void test_empty_type_checking():
+   -     if TYPE_CHECKING:
+   -         pass  # TC005
+13 +     pass  # TC005
+14 |
+   |
+
+TC005 [*] Found empty type-checking block
+  --> TC005.pyx:19:9
+   |
+17 | cpdef void test_empty_type_checking_cpdef():
+18 |     if TYPE_CHECKING:
+19 |         pass  # TC005
+   |         ^^^^
+20 |
+21 | # In a cdef class  
+   |
+help: Delete empty type-checking block
+   |
+17 | cpdef void test_empty_type_checking_cpdef():
+   -     if TYPE_CHECKING:
+   -         pass  # TC005
+18 +     pass  # TC005
+19 |
+   |
+
+TC005 [*] Found empty type-checking block
+  --> TC005.pyx:25:13
+   |
+23 |     def method(self):
+24 |         if TYPE_CHECKING:
+25 |             pass  # TC005
+   |             ^^^^
+help: Delete empty type-checking block
+   |
+23 |     def method(self):
+   -         if TYPE_CHECKING:
+   -             pass  # TC005
+24 +         pass  # TC005
+   |

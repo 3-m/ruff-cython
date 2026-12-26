@@ -3,6 +3,7 @@ use itertools::Itertools;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use crate::AlwaysFixableViolation;
+use crate::CythonSupport;
 use crate::codes::Category;
 
 #[derive(Debug, PartialEq, Eq, Default)]
@@ -91,7 +92,11 @@ impl UnusedSuppressionKind {
 ///
 /// [RUF102]: https://docs.astral.sh/ruff/rules/unknown-rule-in-suppression-comment/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.155", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.155",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedSuppressionComment<'a> {
     pub rules: Option<UnusedRules<'a>>,
     pub kind: UnusedSuppressionKind,

@@ -1,0 +1,149 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_complex_literal_pattern_bad_sign.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..128,
+        body: [
+            Match(
+                StmtMatch {
+                    node_index: NodeIndex(None),
+                    range: 62..127,
+                    subject: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 68..69,
+                            id: Name("x"),
+                            ctx: Load,
+                        },
+                    ),
+                    cases: [
+                        MatchCase {
+                            range: 75..99,
+                            node_index: NodeIndex(None),
+                            pattern: MatchValue(
+                                PatternMatchValue {
+                                    node_index: NodeIndex(None),
+                                    range: 80..93,
+                                    value: BinOp(
+                                        ExprBinOp {
+                                            node_index: NodeIndex(None),
+                                            range: 80..93,
+                                            left: NumberLiteral(
+                                                ExprNumberLiteral {
+                                                    node_index: NodeIndex(None),
+                                                    range: 80..84,
+                                                    value: Float(
+                                                        0.25,
+                                                    ),
+                                                    suffix: None,
+                                                },
+                                            ),
+                                            op: Sub,
+                                            right: UnaryOp(
+                                                ExprUnaryOp {
+                                                    node_index: NodeIndex(None),
+                                                    range: 87..93,
+                                                    op: USub,
+                                                    operand: NumberLiteral(
+                                                        ExprNumberLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 88..93,
+                                                            value: Complex {
+                                                                real: 0.0,
+                                                                imag: 1.75,
+                                                            },
+                                                            suffix: None,
+                                                        },
+                                                    ),
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                            guard: None,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 95..99,
+                                    },
+                                ),
+                            ],
+                        },
+                        MatchCase {
+                            range: 104..127,
+                            node_index: NodeIndex(None),
+                            pattern: MatchValue(
+                                PatternMatchValue {
+                                    node_index: NodeIndex(None),
+                                    range: 109..121,
+                                    value: BinOp(
+                                        ExprBinOp {
+                                            node_index: NodeIndex(None),
+                                            range: 109..121,
+                                            left: NumberLiteral(
+                                                ExprNumberLiteral {
+                                                    node_index: NodeIndex(None),
+                                                    range: 109..113,
+                                                    value: Float(
+                                                        0.25,
+                                                    ),
+                                                    suffix: None,
+                                                },
+                                            ),
+                                            op: Sub,
+                                            right: UnaryOp(
+                                                ExprUnaryOp {
+                                                    node_index: NodeIndex(None),
+                                                    range: 116..121,
+                                                    op: UAdd,
+                                                    operand: NumberLiteral(
+                                                        ExprNumberLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 117..121,
+                                                            value: Float(
+                                                                1.75,
+                                                            ),
+                                                            suffix: None,
+                                                        },
+                                                    ),
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                            guard: None,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 123..127,
+                                    },
+                                ),
+                            ],
+                        },
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+3 |     case 0.25 - -1.75j: pass
+  |                 ^^^^^^ Syntax Error: Expected an unparenthesized imaginary number in a complex literal pattern
+
+
+  |
+4 |     case 0.25 - +1.75: pass
+  |                 ^^^^^ Syntax Error: Expected an unparenthesized imaginary number in a complex literal pattern

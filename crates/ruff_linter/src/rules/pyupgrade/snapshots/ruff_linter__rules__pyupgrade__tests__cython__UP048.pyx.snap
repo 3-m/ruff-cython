@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+assertion_line: 164
+---
+UP048 [*] Use `while True:` instead of `while 1:`
+ --> UP048.pyx:5:7
+  |
+4 | # Python baseline case
+5 | while 1:  # UP048
+  |       ^
+6 |     break
+  |
+help: Replace with `True`
+  |
+4 | # Python baseline case
+  - while 1:  # UP048
+5 + while True:  # UP048
+6 |     break
+  |
+
+UP048 [*] Use `while True:` instead of `while 1:`
+  --> UP048.pyx:10:11
+   |
+ 8 | # Cython context: cdef function
+ 9 | cdef loop_cdef():
+10 |     while 1:  # UP048
+   |           ^
+11 |         break
+   |
+help: Replace with `True`
+   |
+9  | cdef loop_cdef():
+   -     while 1:  # UP048
+10 +     while True:  # UP048
+11 |         break
+   |
+
+UP048 [*] Use `while True:` instead of `while 1:`
+  --> UP048.pyx:15:11
+   |
+13 | # Cython context: cpdef function
+14 | cpdef loop_cpdef():
+15 |     while 1:  # UP048
+   |           ^
+16 |         break
+   |
+help: Replace with `True`
+   |
+14 | cpdef loop_cpdef():
+   -     while 1:  # UP048
+15 +     while True:  # UP048
+16 |         break
+   |
+
+UP048 [*] Use `while True:` instead of `while 1:`
+  --> UP048.pyx:22:15
+   |
+20 |     # cdef method
+21 |     cdef loop_cdef_method(self):
+22 |         while 1:  # UP048
+   |               ^
+23 |             break
+   |
+help: Replace with `True`
+   |
+21 |     cdef loop_cdef_method(self):
+   -         while 1:  # UP048
+22 +         while True:  # UP048
+23 |             break
+   |
+
+UP048 [*] Use `while True:` instead of `while 1:`
+  --> UP048.pyx:27:15
+   |
+25 |     # cpdef method
+26 |     cpdef loop_cpdef_method(self):
+27 |         while 1:  # UP048
+   |               ^
+28 |             break
+   |
+help: Replace with `True`
+   |
+26 |     cpdef loop_cpdef_method(self):
+   -         while 1:  # UP048
+27 +         while True:  # UP048
+28 |             break
+   |
+
+UP048 [*] Use `while True:` instead of `while 1:`
+  --> UP048.pyx:32:15
+   |
+30 |     # regular def method
+31 |     def loop_def_method(self):
+32 |         while 1:  # UP048
+   |               ^
+33 |             break
+   |
+help: Replace with `True`
+   |
+31 |     def loop_def_method(self):
+   -         while 1:  # UP048
+32 +         while True:  # UP048
+33 |             break
+   |

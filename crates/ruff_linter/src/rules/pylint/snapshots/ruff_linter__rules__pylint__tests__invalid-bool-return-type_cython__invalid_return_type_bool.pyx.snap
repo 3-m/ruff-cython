@@ -1,0 +1,26 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0304 `__bool__` does not return `bool`
+ --> invalid_return_type_bool.pyx:6:16
+  |
+4 | class PyClass:
+5 |     def __bool__(self):
+6 |         return 2  # PLE0304
+  |                ^
+
+PLE0304 `__bool__` does not return `bool`
+  --> invalid_return_type_bool.pyx:13:20
+   |
+11 |     class DefClass:
+12 |         def __bool__(self):
+13 |             return 2  # PLE0304
+   |                    ^
+
+PLE0304 `__bool__` does not return `bool`
+  --> invalid_return_type_bool.pyx:23:16
+   |
+21 | cdef class CythonClass:
+22 |     def __bool__(self):
+23 |         return "x"  # PLE0304
+   |                ^^^

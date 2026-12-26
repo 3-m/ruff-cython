@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D409 [*] Section underline should match the length of its name ("Returns")
+ --> D409.pyx:7:5
+  |
+6 |     Returns
+7 |     ----
+  |     ^^^^
+8 |     Some value.
+9 |     """  # ^2 D409
+  |
+help: Adjust underline length to match "Returns"
+  |
+6 |     Returns
+  -     ----
+7 +     -------
+8 |     Some value.
+  |
+
+D409 [*] Section underline should match the length of its name ("Returns")
+  --> D409.pyx:16:5
+   |
+15 |     Returns
+16 |     ----
+   |     ^^^^
+17 |     Some value.
+18 |     """  # ^2 D409
+   |
+help: Adjust underline length to match "Returns"
+   |
+15 |     Returns
+   -     ----
+16 +     -------
+17 |     Some value.
+   |
+
+D409 [*] Section underline should match the length of its name ("Returns")
+  --> D409.pyx:26:5
+   |
+25 |     Returns
+26 |     ----
+   |     ^^^^
+27 |     Some value.
+28 |     """  # ^2 D409
+   |
+help: Adjust underline length to match "Returns"
+   |
+25 |     Returns
+   -     ----
+26 +     -------
+27 |     Some value.
+   |
+
+D409 [*] Section underline should match the length of its name ("Returns")
+  --> D409.pyx:37:9
+   |
+36 |         Returns
+37 |         ----
+   |         ^^^^
+38 |         Some value.
+39 |         """  # ^2 D409
+   |
+help: Adjust underline length to match "Returns"
+   |
+36 |         Returns
+   -         ----
+37 +         -------
+38 |         Some value.
+   |
+
+D409 [*] Section underline should match the length of its name ("Returns")
+  --> D409.pyx:46:9
+   |
+45 |         Returns
+46 |         ----
+   |         ^^^^
+47 |         Some value.
+48 |         """  # ^2 D409
+   |
+help: Adjust underline length to match "Returns"
+   |
+45 |         Returns
+   -         ----
+46 +         -------
+47 |         Some value.
+   |
+
+D409 [*] Section underline should match the length of its name ("Returns")
+  --> D409.pyx:55:9
+   |
+54 |         Returns
+55 |         ----
+   |         ^^^^
+56 |         Some value.
+57 |         """  # ^2 D409
+   |
+help: Adjust underline length to match "Returns"
+   |
+54 |         Returns
+   -         ----
+55 +         -------
+56 |         Some value.
+   |

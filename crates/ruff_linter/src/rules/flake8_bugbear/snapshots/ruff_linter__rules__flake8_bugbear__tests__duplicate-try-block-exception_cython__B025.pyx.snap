@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B025 try-except block with duplicate exception `ValueError`
+ --> B025.pyx:6:8
+  |
+4 | except ValueError:
+5 |     a = 2
+6 | except ValueError:  # B025
+  |        ^^^^^^^^^^
+7 |     a = 2
+  |
+
+B025 try-except block with duplicate exception `ValueError`
+  --> B025.pyx:15:12
+   |
+13 |     except ValueError:
+14 |         a = 2
+15 |     except ValueError:  # B025
+   |            ^^^^^^^^^^
+16 |         a = 2
+   |
+
+B025 try-except block with duplicate exception `ValueError`
+  --> B025.pyx:24:12
+   |
+22 |     except ValueError:
+23 |         a = 2
+24 |     except ValueError:  # B025
+   |            ^^^^^^^^^^
+25 |         a = 2
+   |
+
+B025 try-except block with duplicate exception `ValueError`
+  --> B025.pyx:34:16
+   |
+32 |         except ValueError:
+33 |             a = 2
+34 |         except ValueError:  # B025
+   |                ^^^^^^^^^^
+35 |             a = 2
+   |

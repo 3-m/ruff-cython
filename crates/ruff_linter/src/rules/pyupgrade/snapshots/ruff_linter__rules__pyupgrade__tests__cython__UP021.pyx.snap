@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP021 [*] `universal_newlines` is deprecated, use `text`
+ --> UP021.pyx:5:24
+  |
+4 | # Python baseline
+5 | subprocess.run(["ls"], universal_newlines=True)  # UP021
+  |                        ^^^^^^^^^^^^^^^^^^
+6 | subprocess.run(["ls"], text=True)
+  |
+help: Replace with `text` keyword argument
+  |
+4 | # Python baseline
+  - subprocess.run(["ls"], universal_newlines=True)  # UP021
+5 + subprocess.run(["ls"], text=True)  # UP021
+6 | subprocess.run(["ls"], text=True)
+  |
+
+UP021 [*] `universal_newlines` is deprecated, use `text`
+  --> UP021.pyx:10:28
+   |
+ 8 | # cdef function
+ 9 | cdef void cdef_run():
+10 |     subprocess.run(["ls"], universal_newlines=True)  # UP021
+   |                            ^^^^^^^^^^^^^^^^^^
+11 |
+12 | # cpdef function
+   |
+help: Replace with `text` keyword argument
+   |
+9  | cdef void cdef_run():
+   -     subprocess.run(["ls"], universal_newlines=True)  # UP021
+10 +     subprocess.run(["ls"], text=True)  # UP021
+11 |
+   |
+
+UP021 [*] `universal_newlines` is deprecated, use `text`
+  --> UP021.pyx:14:28
+   |
+12 | # cpdef function
+13 | cpdef void cpdef_run():
+14 |     subprocess.run(["ls"], universal_newlines=True)  # UP021
+   |                            ^^^^^^^^^^^^^^^^^^
+15 |
+16 | # In cdef class
+   |
+help: Replace with `text` keyword argument
+   |
+13 | cpdef void cpdef_run():
+   -     subprocess.run(["ls"], universal_newlines=True)  # UP021
+14 +     subprocess.run(["ls"], text=True)  # UP021
+15 |
+   |
+
+UP021 [*] `universal_newlines` is deprecated, use `text`
+  --> UP021.pyx:19:32
+   |
+17 | cdef class SubprocessClass:
+18 |     cdef method(self):
+19 |         subprocess.run(["ls"], universal_newlines=True)  # UP021
+   |                                ^^^^^^^^^^^^^^^^^^
+20 |     
+21 |     cpdef method2(self):
+   |
+help: Replace with `text` keyword argument
+   |
+18 |     cdef method(self):
+   -         subprocess.run(["ls"], universal_newlines=True)  # UP021
+19 +         subprocess.run(["ls"], text=True)  # UP021
+20 |     
+   |
+
+UP021 [*] `universal_newlines` is deprecated, use `text`
+  --> UP021.pyx:22:32
+   |
+21 |     cpdef method2(self):
+22 |         subprocess.run(["ls"], universal_newlines=True)  # UP021
+   |                                ^^^^^^^^^^^^^^^^^^
+help: Replace with `text` keyword argument
+   |
+21 |     cpdef method2(self):
+   -         subprocess.run(["ls"], universal_newlines=True)  # UP021
+22 +         subprocess.run(["ls"], text=True)  # UP021
+   |

@@ -7,7 +7,7 @@ use crate::{
     PositionEncoding,
     edit::{Replacement, ToRangeExt},
     resolve::is_document_excluded_for_linting,
-    session::DocumentQuery,
+    session::{DocumentQuery, DocumentSnapshot},
 };
 use ruff_linter::package::PackageRoot;
 use ruff_linter::{
@@ -24,10 +24,11 @@ use ruff_source_file::LineIndex;
 pub(crate) type Fixes = FxHashMap<lsp_types::Uri, Vec<lsp_types::TextEdit>>;
 
 pub(crate) fn fix_all(
-    query: &DocumentQuery,
+    snapshot: &DocumentSnapshot,
     linter_settings: &LinterSettings,
     encoding: PositionEncoding,
 ) -> crate::Result<Fixes> {
+    let query = snapshot.query();
     let settings = query.project_settings();
     let document_path = query.virtual_file_path();
 
@@ -81,6 +82,7 @@ pub(crate) fn fix_all(
         linter_settings,
         &source_kind,
         source_type,
+        snapshot,
     )?;
 
     if result.has_invalid_syntax() {

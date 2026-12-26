@@ -1,0 +1,21 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC250 Blocking call to `input()` in async context
+ --> ASYNC250.pyx:6:9
+  |
+4 | async def async_func():
+5 |     # Should trigger
+6 |     x = input("prompt: ")  # ASYNC250
+  |         ^^^^^
+7 |     
+8 | # Negative case - not async
+  |
+
+ASYNC250 Blocking call to `input()` in async context
+  --> ASYNC250.pyx:16:13
+   |
+14 | cdef class InputClass:
+15 |     async def async_method(self):
+16 |         x = input("prompt: ")  # ASYNC250
+   |             ^^^^^

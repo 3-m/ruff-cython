@@ -64,3 +64,21 @@ help: Increase indentation
 441 +                                     """
 442 |
     |
+
+D207 [*] Docstring is under-indented
+   --> D.py:762:1
+    |
+760 |     Summary.
+761 |
+762 | Description outside the doctest.
+    | ^
+763 |
+764 |     >>> 1 + 1
+    |
+help: Increase indentation
+    |
+761 |
+    - Description outside the doctest.
+762 +     Description outside the doctest.
+763 |
+    |

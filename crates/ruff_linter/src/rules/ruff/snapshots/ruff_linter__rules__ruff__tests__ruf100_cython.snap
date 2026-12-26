@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF100 [*] Unused `noqa` directive (unused: `F401`)
+ --> RUF100.pyx:2:12
+  |
+1 | # Python baseline
+2 | value = 1  # noqa: F401
+  |            ^^^^^^^^^^^^
+3 | # ^ RUF100
+  |
+help: Remove unused `noqa` directive
+  |
+1 | # Python baseline
+  - value = 1  # noqa: F401
+2 + value = 1
+3 | # ^ RUF100
+  |
+
+RUF100 [*] Unused `noqa` directive (unused: `F401`)
+ --> RUF100.pyx:7:12
+  |
+5 | # In cdef function
+6 | cdef void cdef_func():
+7 |     x = 2  # noqa: F401
+  |            ^^^^^^^^^^^^
+8 | # ^ RUF100
+  |
+help: Remove unused `noqa` directive
+  |
+6 | cdef void cdef_func():
+  -     x = 2  # noqa: F401
+7 +     x = 2
+8 | # ^ RUF100
+  |
+
+RUF100 [*] Unused `noqa` directive (unused: `F401`)
+  --> RUF100.pyx:12:12
+   |
+10 | # In cpdef function
+11 | cpdef void cpdef_func():
+12 |     y = 3  # noqa: F401
+   |            ^^^^^^^^^^^^
+13 | # ^ RUF100
+   |
+help: Remove unused `noqa` directive
+   |
+11 | cpdef void cpdef_func():
+   -     y = 3  # noqa: F401
+12 +     y = 3
+13 | # ^ RUF100
+   |
+
+RUF100 [*] Unused `noqa` directive (unused: `F401`)
+  --> RUF100.pyx:20:16
+   |
+19 |     def method(self):
+20 |         w = 4  # noqa: F401
+   |                ^^^^^^^^^^^^
+21 | # ^ RUF100
+   |
+help: Remove unused `noqa` directive
+   |
+19 |     def method(self):
+   -         w = 4  # noqa: F401
+20 +         w = 4
+21 | # ^ RUF100
+   |

@@ -1,0 +1,25 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF049 An enum class should not be decorated with `@dataclass`
+ --> RUF049.pyx:7:1
+  |
+5 | from enum import Enum
+6 |
+7 | @dataclass  # RUF049
+  | ^^^^^^^^^^
+8 | class E(Enum):
+9 |     A = 1
+  |
+help: Remove either `@dataclass` or `Enum`
+
+RUF049 An enum class should not be decorated with `@dataclass`
+  --> RUF049.pyx:13:1
+   |
+12 | # Python dataclass + Enum in .pyx
+13 | @dataclass  # RUF049
+   | ^^^^^^^^^^
+14 | class CythonE(Enum):
+15 |     X = 1
+   |
+help: Remove either `@dataclass` or `Enum`

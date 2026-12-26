@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_text_size::Ranged;
@@ -68,7 +69,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Why `os.path.commonprefix` is deprecated](https://sethmlarson.dev/deprecate-confusing-apis-like-os-path-commonprefix)
 /// - [CPython deprecation issue](https://github.com/python/cpython/issues/144347)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.17.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.17.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct OsPathCommonprefix;
 
 impl Violation for OsPathCommonprefix {

@@ -1,0 +1,17 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> companion_declaration_guard.pyx:11:9
+   |
+ 9 | def shadows_companion_item(values):
+10 |     for index, item in enumerate(values):
+11 |         values[index]  # PLR1736
+   |         ^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+10 |     for index, item in enumerate(values):
+   -         values[index]  # PLR1736
+11 +         item  # PLR1736
+12 |
+   |

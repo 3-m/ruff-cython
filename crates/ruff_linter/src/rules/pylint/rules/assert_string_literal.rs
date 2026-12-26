@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Expr};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -27,7 +28,11 @@ enum Kind {
 /// assert "always true"
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.258", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.258",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct AssertStringLiteral {
     kind: Kind,
 }

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{Alias, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -52,7 +53,11 @@ use crate::rules::pep8_naming::settings::IgnoreNames;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.82", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.82",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct CamelCaseImportedAsConstant {
     name: String,
     asname: String,

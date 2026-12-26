@@ -1,0 +1,18 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP050 [*] Class `A` uses `metaclass=type`, which is redundant
+ --> UP050.pyx:6:9
+  |
+5 | # Python baseline case
+6 | class A(metaclass=type):  # UP050
+  |         ^^^^^^^^^^^^^^
+7 |     pass
+  |
+help: Remove `metaclass=type`
+  |
+5 | # Python baseline case
+  - class A(metaclass=type):  # UP050
+6 + class A:  # UP050
+7 |     pass
+  |

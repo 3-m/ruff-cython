@@ -1,0 +1,29 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_decorated_extern_typedef.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..98,
+        body: [
+            COpaque(
+                StmtCOpaque {
+                    node_index: NodeIndex(None),
+                    range: 36..97,
+                    value: "cdef extern from *:\n    @decorator\n    ctypedef int size_type",
+                    operands: [],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | cdef extern from *:
+  | ^^^^ Syntax Error: Expected a C declaration or definition after `cdef`

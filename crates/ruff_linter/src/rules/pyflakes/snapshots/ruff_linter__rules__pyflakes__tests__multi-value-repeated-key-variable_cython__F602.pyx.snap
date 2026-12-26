@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F602 Dictionary key `a` repeated
+ --> F602.pyx:6:12
+  |
+5 | # Python baseline
+6 | x = {a: 1, a: 2}  # F602
+  |            ^
+7 |
+8 | # cdef function
+  |
+help: Remove repeated key `a`
+
+F602 Dictionary key `a` repeated
+  --> F602.pyx:10:16
+   |
+ 8 | # cdef function
+ 9 | cdef cdef_f602():
+10 |     x = {a: 1, a: 2}  # F602
+   |                ^
+11 |
+12 | # cpdef function
+   |
+help: Remove repeated key `a`
+
+F602 Dictionary key `a` repeated
+  --> F602.pyx:14:16
+   |
+12 | # cpdef function
+13 | cpdef cpdef_f602():
+14 |     x = {a: 1, a: 2}  # F602
+   |                ^
+15 |
+16 | # cdef class
+   |
+help: Remove repeated key `a`
+
+F602 Dictionary key `a` repeated
+  --> F602.pyx:19:20
+   |
+17 | cdef class F602Class:
+18 |     def py_method(self):
+19 |         x = {a: 1, a: 2}  # F602
+   |                    ^
+20 |
+21 |     cdef cdef_method(self):
+   |
+help: Remove repeated key `a`
+
+F602 Dictionary key `a` repeated
+  --> F602.pyx:22:20
+   |
+21 |     cdef cdef_method(self):
+22 |         x = {a: 1, a: 2}  # F602
+   |                    ^
+23 |
+24 |     cpdef cpdef_method(self):
+   |
+help: Remove repeated key `a`
+
+F602 Dictionary key `a` repeated
+  --> F602.pyx:25:20
+   |
+24 |     cpdef cpdef_method(self):
+25 |         x = {a: 1, a: 2}  # F602
+   |                    ^
+26 |
+27 | # Negative case - should not report
+   |
+help: Remove repeated key `a`

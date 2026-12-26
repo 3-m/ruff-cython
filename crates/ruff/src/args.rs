@@ -411,8 +411,8 @@ pub struct CheckCommand {
     /// The name of the file when passing it through stdin.
     #[arg(long, help_heading = "Miscellaneous")]
     stdin_filename: Option<PathBuf>,
-    /// List of mappings from file extension to language (one of `python`, `ipynb`, `pyi`). For
-    /// example, to treat `.ipy` files as IPython notebooks, use `--extension ipy:ipynb`.
+    /// Map file extensions to languages (`python`, `cython`, `ipynb`, `pyi`).
+    /// For example, to treat `.ipy` files as IPython notebooks, use `--extension ipy:ipynb`.
     #[arg(long, value_delimiter = ',')]
     extension: Option<Vec<ExtensionPair>>,
     /// Exit with status code "0", even upon detecting lint violations.
@@ -574,8 +574,8 @@ pub struct FormatCommand {
     /// The name of the file when passing it through stdin.
     #[arg(long, help_heading = "Miscellaneous")]
     stdin_filename: Option<PathBuf>,
-    /// List of mappings from file extension to language (one of `python`, `ipynb`, `pyi`). For
-    /// example, to treat `.ipy` files as IPython notebooks, use `--extension ipy:ipynb`.
+    /// Map file extensions to languages (`python`, `cython`, `ipynb`, `pyi`).
+    /// For example, to treat `.ipy` files as IPython notebooks, use `--extension ipy:ipynb`.
     #[arg(long, value_delimiter = ',')]
     extension: Option<Vec<ExtensionPair>>,
     /// The minimum Python version that should be supported.

@@ -1,0 +1,40 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B012 `return` inside `finally` blocks cause exceptions to be silenced
+  --> B012.pyx:8:9
+   |
+ 6 |         x = 1
+ 7 |     finally:
+ 8 |         return  # B012
+   |         ^^^^^^
+ 9 |
+10 | # Python: should NOT report
+   |
+
+B012 `return` inside `finally` blocks cause exceptions to be silenced
+  --> B012.pyx:24:9
+   |
+22 |         y = 2
+23 |     finally:
+24 |         return  # B012
+   |         ^^^^^^
+
+B012 `return` inside `finally` blocks cause exceptions to be silenced
+  --> B012.pyx:33:9
+   |
+31 |         y = 2
+32 |     finally:
+33 |         return  # B012
+   |         ^^^^^^
+
+B012 `return` inside `finally` blocks cause exceptions to be silenced
+  --> B012.pyx:51:13
+   |
+49 |             x = 1
+50 |         finally:
+51 |             return  # B012
+   |             ^^^^^^
+52 |
+53 |     def method_ok(self):
+   |

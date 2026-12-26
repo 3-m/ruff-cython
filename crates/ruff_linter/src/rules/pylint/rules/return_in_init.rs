@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -36,7 +37,7 @@ use crate::rules::pylint::helpers::in_dunder_method;
 /// ## References
 /// - [CodeQL: `py-explicit-return-in-init`](https://codeql.github.com/codeql-query-help/python/py-explicit-return-in-init/)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.248", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.248", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct ReturnInInit;
 
 impl Violation for ReturnInInit {

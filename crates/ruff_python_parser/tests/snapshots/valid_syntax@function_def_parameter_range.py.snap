@@ -46,6 +46,7 @@ Module(
                                     ),
                                 ),
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 29..40,
@@ -67,6 +68,7 @@ Module(
                                     ),
                                 ),
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },

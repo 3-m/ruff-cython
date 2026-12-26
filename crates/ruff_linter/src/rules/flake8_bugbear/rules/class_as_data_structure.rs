@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast};
 use ruff_python_semantic::analyze::visibility::{self, Visibility::Public};
@@ -35,7 +36,7 @@ use ruff_python_ast::PythonVersion;
 ///     y: float
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.9.0", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "0.9.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct ClassAsDataStructure;
 
 impl Violation for ClassAsDataStructure {
@@ -62,46 +63,64 @@ pub(crate) fn class_as_data_structure(checker: &Checker, class_def: &ast::StmtCl
         return;
     }
 
+    let (has_dunder_init, public_methods) = inspect_class_body(checker, &class_def.body);
+    if has_dunder_init && public_methods == 1 {
+        checker.report_diagnostic(ClassAsDataStructure, class_def.range());
+    }
+}
+
+/// B903
+pub(crate) fn class_as_data_structure_cdef(_checker: &Checker, _class_def: &ast::StmtCClassDef) {
+    // Extension types can contain C-level fields that cannot be represented by a dataclass or
+    // namedtuple, even when their Python-visible methods look like a data structure.
+}
+
+fn inspect_class_body(checker: &Checker, body: &[ast::Stmt]) -> (bool, usize) {
     let mut public_methods = 0;
     let mut has_dunder_init = false;
 
-    for stmt in &class_def.body {
+    for stmt in body {
         if public_methods > 1 && has_dunder_init {
             // we're good to break here
             break;
         }
         match stmt {
             ast::Stmt::FunctionDef(func_def) => {
-                if !has_dunder_init
-                    && func_def.name.to_string() == "__init__"
-                    && has_dataclass_parameters(&func_def.parameters, checker.target_version())
-                    && (
-                        // `__init__` should not have complicated logic in it
-                        // only assignments
-                        func_def.body.iter().all(is_simple_assignment_to_attribute)
-                    )
-                {
+                if !has_dunder_init && is_simple_dunder_init(checker, func_def) {
                     has_dunder_init = true;
                 }
                 if matches!(visibility::method_visibility(func_def), Public) {
                     public_methods += 1;
                 }
             }
+            ast::Stmt::CFunctionDef(func_def) => {
+                if matches!(visibility::c_method_visibility(func_def), Public) {
+                    public_methods += 1;
+                }
+            }
             // Ignore class variables
             ast::Stmt::Assign(_) | ast::Stmt::AnnAssign(_) => {}
+            ast::Stmt::CDecl(_) => return (false, 0),
             // Ignore expressions (e.g. string literals)
             ast::Stmt::Expr(_) => {}
             _ => {
                 // Bail for anything else - e.g. nested classes
                 // or conditional methods.
-                return;
+                return (false, 0);
             }
         }
     }
+    (has_dunder_init, public_methods)
+}
 
-    if has_dunder_init && public_methods == 1 {
-        checker.report_diagnostic(ClassAsDataStructure, class_def.range());
-    }
+fn is_simple_dunder_init(checker: &Checker, func_def: &ast::StmtFunctionDef) -> bool {
+    func_def.name.as_str() == "__init__"
+        && has_dataclass_parameters(&func_def.parameters, checker.target_version())
+        && (
+            // `__init__` should not have complicated logic in it
+            // only assignments
+            func_def.body.iter().all(is_simple_assignment_to_attribute)
+        )
 }
 
 fn has_dataclass_parameters(parameters: &ast::Parameters, target: PythonVersion) -> bool {

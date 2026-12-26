@@ -43,6 +43,7 @@ Module(
                             value: Int(
                                 1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -68,6 +69,7 @@ Module(
                                                     value: Int(
                                                         1,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             Name(
@@ -85,6 +87,7 @@ Module(
                                                     value: Int(
                                                         2,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             NumberLiteral(
@@ -94,6 +97,7 @@ Module(
                                                     value: Int(
                                                         3,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         ],

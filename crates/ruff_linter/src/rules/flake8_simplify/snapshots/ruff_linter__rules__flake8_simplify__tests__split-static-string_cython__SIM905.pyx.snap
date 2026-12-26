@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM905 Consider using a list literal instead of `str.split`
+ --> SIM905.pyx:3:12
+  |
+1 | # SIM905: slice-split-with-str
+2 | cdef str cdef_func():
+3 |     return "a,b".split(",")  # SIM905
+  |            ^^^^^^^^^^^^^^^^
+help: Replace with list literal
+
+SIM905 Consider using a list literal instead of `str.split`
+ --> SIM905.pyx:7:12
+  |
+6 | cpdef str cpdef_func():
+7 |     return "a,b".split(",")  # SIM905
+  |            ^^^^^^^^^^^^^^^^
+help: Replace with list literal
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+  --> SIM905.pyx:11:12
+   |
+10 | def python_function():
+11 |     return "a,b".split(",")  # SIM905
+   |            ^^^^^^^^^^^^^^^^
+help: Replace with list literal
+   |
+10 | def python_function():
+   -     return "a,b".split(",")  # SIM905
+11 +     return ["a", "b"]  # SIM905
+12 |
+   |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+  --> SIM905.pyx:16:16
+   |
+14 | cdef class StringSplitter:
+15 |     def def_method(self):
+16 |         return "a,b".split(",")  # SIM905
+   |                ^^^^^^^^^^^^^^^^
+17 |     
+18 |     cdef str cdef_method(self):
+   |
+help: Replace with list literal
+   |
+15 |     def def_method(self):
+   -         return "a,b".split(",")  # SIM905
+16 +         return ["a", "b"]  # SIM905
+17 |     
+   |
+
+SIM905 Consider using a list literal instead of `str.split`
+  --> SIM905.pyx:19:16
+   |
+18 |     cdef str cdef_method(self):
+19 |         return "a,b".split(",")  # SIM905
+   |                ^^^^^^^^^^^^^^^^
+20 |     
+21 |     cpdef str cpdef_method(self):
+   |
+help: Replace with list literal
+
+SIM905 Consider using a list literal instead of `str.split`
+  --> SIM905.pyx:22:16
+   |
+21 |     cpdef str cpdef_method(self):
+22 |         return "a,b".split(",")  # SIM905
+   |                ^^^^^^^^^^^^^^^^
+help: Replace with list literal
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+  --> SIM905.pyx:26:13
+   |
+25 | cdef str non_return_use():
+26 |     parts = "a,b".split(",")  # SIM905
+   |             ^^^^^^^^^^^^^^^^
+27 |     return parts[0]
+   |
+help: Replace with list literal
+   |
+25 | cdef str non_return_use():
+   -     parts = "a,b".split(",")  # SIM905
+26 +     parts = ["a", "b"]  # SIM905
+27 |     return parts[0]
+   |

@@ -1,0 +1,28 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E401 [*] Multiple imports on one line
+  --> E4_imports.pyx:10:1
+   |
+ 9 | # E401 checks Python `import` statements only; `cimport a, b` is not reported.
+10 | import sys, io  # E401
+   | ^^^^^^^^^^^^^^
+11 | cimport libc.math, libc.stdio
+   |
+help: Split imports
+   |
+9  | # E401 checks Python `import` statements only; `cimport a, b` is not reported.
+   - import sys, io  # E401
+10 + import sys
+11 + import io  # E401
+12 | cimport libc.math, libc.stdio
+   |
+
+E402 Module level import not at top of file
+  --> E4_imports.pyx:17:1
+   |
+15 | # E402: a `cdef` declaration is executable module state, like an annotated assignment in
+16 | # Python, so imports after it are genuinely out of place.
+17 | import json  # E402
+   | ^^^^^^^^^^^
+help: Move module level imports to top of file

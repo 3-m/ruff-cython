@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW1508 Invalid type for environment variable default; expected `str` or `None`
+ --> invalid_envvar_default.pyx:6:26
+  |
+5 | # Should fire: default is not string or None
+6 | value = os.getenv("FOO", 1)  # PLW1508
+  |                          ^
+7 |
+8 | # Should fire: default is a list
+  |
+
+PLW1508 Invalid type for environment variable default; expected `str` or `None`
+  --> invalid_envvar_default.pyx:9:27
+   |
+ 8 | # Should fire: default is a list
+ 9 | value2 = os.getenv("BAR", [])  # PLW1508
+   |                           ^^
+10 |
+11 | # Valid: default is string
+   |
+
+PLW1508 Invalid type for environment variable default; expected `str` or `None`
+  --> invalid_envvar_default.pyx:24:32
+   |
+22 |     # Should fire: invalid default type
+23 |     import os
+24 |     val = os.getenv("ENV_VAR", 42)  # PLW1508
+   |                                ^^
+25 |     
+26 |     # Valid: string default
+   |
+
+PLW1508 Invalid type for environment variable default; expected `str` or `None`
+  --> invalid_envvar_default.pyx:33:33
+   |
+31 |     # Should fire: invalid default in cdef function
+32 |     cdef object val
+33 |     val = os.getenv("CDEF_VAR", 123)  # PLW1508
+   |                                 ^^^
+34 |
+35 | # Cython case: cpdef function
+   |
+
+PLW1508 Invalid type for environment variable default; expected `str` or `None`
+  --> invalid_envvar_default.pyx:39:34
+   |
+37 |     # Should fire: invalid default in cpdef function
+38 |     cdef object val
+39 |     val = os.getenv("CPDEF_VAR", [])  # PLW1508
+   |                                  ^^
+40 |
+41 | # Cython case: cdef class method
+   |
+
+PLW1508 Invalid type for environment variable default; expected `str` or `None`
+  --> invalid_envvar_default.pyx:45:33
+   |
+43 |     def get_env_def(self):
+44 |         import os
+45 |         val = os.getenv("VAR1", 999)  # PLW1508
+   |                                 ^^^
+46 |     
+47 |     cpdef void get_env_cpdef(self):
+   |
+
+PLW1508 Invalid type for environment variable default; expected `str` or `None`
+  --> invalid_envvar_default.pyx:49:33
+   |
+47 |     cpdef void get_env_cpdef(self):
+48 |         import os
+49 |         val = os.getenv("VAR2", {})  # PLW1508
+   |                                 ^^

@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging/mod.rs
+---
+LOG014 [*] `exc_info=` outside exception handlers
+ --> LOG014.pyx:7:23
+  |
+6 | # Python baseline: should fire
+7 | logger.error("error", exc_info=True)  # LOG014
+  |                       ^^^^^^^^^^^^^
+8 |
+9 | # In cdef function - should fire
+  |
+help: Remove `exc_info=`
+  |
+6 | # Python baseline: should fire
+  - logger.error("error", exc_info=True)  # LOG014
+7 + logger.error("error")  # LOG014
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG014 [*] `exc_info=` outside exception handlers
+  --> LOG014.pyx:11:25
+   |
+ 9 | # In cdef function - should fire
+10 | cdef void log_error():
+11 |     logger.error("bad", exc_info=True)  # LOG014
+   |                         ^^^^^^^^^^^^^
+12 |
+13 | # In cpdef function
+   |
+help: Remove `exc_info=`
+   |
+10 | cdef void log_error():
+   -     logger.error("bad", exc_info=True)  # LOG014
+11 +     logger.error("bad")  # LOG014
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG014 [*] `exc_info=` outside exception handlers
+  --> LOG014.pyx:15:26
+   |
+13 | # In cpdef function
+14 | cpdef void log_error_cpdef():
+15 |     logger.error("bad2", exc_info=True)  # LOG014
+   |                          ^^^^^^^^^^^^^
+16 |
+17 | # In cdef class
+   |
+help: Remove `exc_info=`
+   |
+14 | cpdef void log_error_cpdef():
+   -     logger.error("bad2", exc_info=True)  # LOG014
+15 +     logger.error("bad2")  # LOG014
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG014 [*] `exc_info=` outside exception handlers
+  --> LOG014.pyx:20:31
+   |
+18 | cdef class ErrorLogger:
+19 |     def log_it(self):
+20 |         logger.error("error", exc_info=True)  # LOG014
+   |                               ^^^^^^^^^^^^^
+21 |
+22 | # Negative case - inside except handler
+   |
+help: Remove `exc_info=`
+   |
+19 |     def log_it(self):
+   -         logger.error("error", exc_info=True)  # LOG014
+20 +         logger.error("error")  # LOG014
+21 |
+   |
+note: This is an unsafe fix and may change runtime behavior

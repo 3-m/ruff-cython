@@ -8,6 +8,7 @@ use ruff_text_size::TextRange;
 
 use crate::{
     codes::{Category, Rule, RuleStatus},
+    cython::CythonSupport,
     message::create_lint_diagnostic,
 };
 
@@ -29,6 +30,13 @@ impl Display for FixAvailability {
 }
 
 pub trait ViolationMetadata {
+    /// Whether this rule runs on Cython sources.
+    ///
+    /// Defaults to [`CythonSupport::Unsupported`]. The `ViolationMetadata` derive overrides it from
+    /// the `cython` key of `#[violation_metadata(..)]`; a rule that does not mention Cython keeps
+    /// the default and does not run there.
+    const CYTHON_SUPPORT: CythonSupport = CythonSupport::Unsupported;
+
     /// Returns the rule for this violation
     fn rule() -> Rule;
 

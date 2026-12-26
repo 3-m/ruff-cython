@@ -1,4 +1,4 @@
-use ruff_formatter::{FormatError, write};
+use ruff_formatter::{FormatError, FormatRuleWithOptions, write};
 use ruff_python_ast::AnyNodeRef;
 use ruff_python_ast::{Expr, ExprSlice, ExprUnaryOp, UnaryOp};
 use ruff_python_trivia::{SimpleToken, SimpleTokenKind, SimpleTokenizer};
@@ -9,7 +9,33 @@ use crate::expression::parentheses::{NeedsParentheses, OptionalParentheses};
 use crate::prelude::*;
 
 #[derive(Default)]
-pub struct FormatExprSlice;
+pub struct FormatExprSlice {
+    spacing: SliceSpacing,
+}
+
+/// How [`FormatExprSlice`] spaces the colons of a slice.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum SliceSpacing {
+    /// Python slice spacing: the colons are surrounded by spaces unless every operand is simple,
+    /// as in `x[a + 1 :]` and `x[1:2]`.
+    #[default]
+    Python,
+
+    /// Never space the colons.
+    ///
+    /// Used for Cython memoryview axes, where `::1` and `::view.indirect_contiguous` spell an
+    /// access mode rather than arithmetic.
+    Compact,
+}
+
+impl FormatRuleWithOptions<ExprSlice, PyFormatContext<'_>> for FormatExprSlice {
+    type Options = SliceSpacing;
+
+    fn with_options(mut self, options: Self::Options) -> Self {
+        self.spacing = options;
+        self
+    }
+}
 
 impl FormatNodeRule<ExprSlice> for FormatExprSlice {
     /// This implementation deviates from black in that comments are attached to the section of the
@@ -64,7 +90,8 @@ impl FormatNodeRule<ExprSlice> for FormatExprSlice {
         let lower_simple = lower.as_ref().is_none_or(|expr| is_simple_expr(expr));
         let upper_simple = upper.as_ref().is_none_or(|expr| is_simple_expr(expr));
         let step_simple = step.as_ref().is_none_or(|expr| is_simple_expr(expr));
-        let all_simple = lower_simple && upper_simple && step_simple;
+        let all_simple =
+            self.spacing == SliceSpacing::Compact || (lower_simple && upper_simple && step_simple);
 
         // lower
         if let Some(lower) = lower {

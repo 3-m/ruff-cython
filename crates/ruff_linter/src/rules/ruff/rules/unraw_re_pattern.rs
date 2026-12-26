@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
 
@@ -64,7 +65,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// re.compile(r"foo\bar")
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.8.0", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "0.8.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct UnrawRePattern {
     module: RegexModule,
     func: String,

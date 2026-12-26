@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Expr;
 use ruff_python_semantic::Modules;
@@ -33,7 +34,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///     ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Style)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct RegexFlagAlias {
     flag: RegexFlag,
 }

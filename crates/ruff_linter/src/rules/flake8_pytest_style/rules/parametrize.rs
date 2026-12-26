@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use rustc_hash::{FxBuildHasher, FxHashMap};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -284,7 +285,7 @@ impl Violation for PytestParametrizeValuesWrongType {
 /// ## References
 /// - [`pytest` documentation: How to parametrize fixtures and test functions](https://docs.pytest.org/en/latest/how-to/parametrize.html#pytest-mark-parametrize)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.285", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.285", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct PytestDuplicateParametrizeTestCases {
     index: usize,
 }

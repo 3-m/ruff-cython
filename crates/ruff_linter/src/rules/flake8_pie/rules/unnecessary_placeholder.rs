@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::whitespace::trailing_comment_start_offset;
 use ruff_python_ast::{Expr, ExprStringLiteral, Stmt, StmtExpr};
@@ -58,7 +59,7 @@ use crate::{Edit, Fix};
 /// ## References
 /// - [Python documentation: The `pass` statement](https://docs.python.org/3/reference/simple_stmts.html#the-pass-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryPlaceholder {
     kind: Placeholder,
 }

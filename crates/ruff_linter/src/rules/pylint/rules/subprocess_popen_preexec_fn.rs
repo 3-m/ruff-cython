@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use ruff_python_ast::{self as ast};
@@ -41,7 +42,7 @@ use crate::codes::Category;
 ///
 /// [targeted for deprecation]: https://github.com/python/cpython/issues/82616
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SubprocessPopenPreexecFn;
 
 impl Violation for SubprocessPopenPreexecFn {

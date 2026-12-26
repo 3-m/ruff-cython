@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Expr;
 use ruff_python_semantic::Modules;
@@ -37,7 +38,7 @@ use crate::codes::Category;
 /// - [Six documentation: `six.PY2`](https://six.readthedocs.io/#six.PY2)
 /// - [Six documentation: `six.PY3`](https://six.readthedocs.io/#six.PY3)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SixPY3;
 
 impl Violation for SixPY3 {

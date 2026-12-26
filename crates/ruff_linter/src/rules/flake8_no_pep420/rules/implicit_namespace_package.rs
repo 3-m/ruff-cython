@@ -7,12 +7,12 @@ use ruff_python_trivia::CommentRanges;
 use ruff_text_size::{TextRange, TextSize};
 
 use crate::Locator;
-use crate::Violation;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::comments::shebang::ShebangDirective;
 use crate::fs;
 use crate::package::PackageRoot;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for packages that are missing an `__init__.py` file.
@@ -46,7 +46,7 @@ use crate::package::PackageRoot;
 /// ## Options
 /// - `namespace-packages`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.225", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.225", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct ImplicitNamespacePackage {
     filename: String,
     parent: Option<String>,
@@ -84,10 +84,15 @@ pub(crate) fn implicit_namespace_package(
     context: &LintContext,
 ) {
     if package.is_none()
-        // Ignore non-`.py` files, which don't require an `__init__.py`.
-        && PySourceType::try_from_path(path).is_some_and(PySourceType::is_py_file)
+        // Ignore non-`.py` files, which don't require an `__init__.py`. A Cython implementation
+        // file (`.pyx`) is an importable module like a `.py` file.
+        && PySourceType::try_from_path(path)
+            .is_some_and(|source_type| source_type.is_py_file() || source_type == PySourceType::Cython)
         // Ignore `.pyw` files that are also PySourceType::Python but aren't importable namespaces
-        && path.extension().is_some_and(|ext| ext == "py")
+        && path.extension().is_some_and(|ext| ext == "py" || ext == "pyx")
+        // Ignore files in a directory that Cython treats as a package, which `package` doesn't
+        // detect because it only looks for `__init__.py`.
+        && !is_in_cython_package(path)
         // Ignore any files that are direct children of the project root.
         && path
             .parent()
@@ -129,4 +134,13 @@ pub(crate) fn implicit_namespace_package(
             }
         }
     }
+}
+
+/// Returns `true` if `path` is a Cython implementation file in a directory that has an
+/// `__init__.pxd` or `__init__.pyx`, which marks the directory as a package for Cython.
+fn is_in_cython_package(path: &Path) -> bool {
+    path.extension().is_some_and(|ext| ext == "pyx")
+        && path.parent().is_some_and(|parent| {
+            parent.join("__init__.pxd").is_file() || parent.join("__init__.pyx").is_file()
+        })
 }

@@ -311,7 +311,12 @@ impl Format<PyFormatContext<'_>> for FormatEmptyLines {
                     PySourceType::Stub => {
                         write!(f, [empty_line()])
                     }
-                    PySourceType::Python | PySourceType::Ipynb => {
+                    PySourceType::Python
+                    | PySourceType::Cython
+                    | PySourceType::CythonDefinition
+                    | PySourceType::CythonInclude
+                    | PySourceType::CythonPure
+                    | PySourceType::Ipynb => {
                         write!(f, [empty_line(), empty_line()])
                     }
                 },

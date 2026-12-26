@@ -1,0 +1,123 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF010 [*] Use explicit conversion flag
+ --> RUF010.pyx:5:4
+  |
+3 | # Python context: should trigger
+4 | bla = b"bla"
+5 | f"{str(bla)}"  # RUF010
+  |    ^^^^^^^^
+6 | f"{repr(bla)}"  # RUF010
+7 | f"{ascii(bla)}"  # RUF010
+  |
+help: Replace with conversion flag
+  |
+4 | bla = b"bla"
+  - f"{str(bla)}"  # RUF010
+5 + f"{bla!s}"  # RUF010
+6 | f"{repr(bla)}"  # RUF010
+  |
+
+RUF010 [*] Use explicit conversion flag
+ --> RUF010.pyx:6:4
+  |
+4 | bla = b"bla"
+5 | f"{str(bla)}"  # RUF010
+6 | f"{repr(bla)}"  # RUF010
+  |    ^^^^^^^^^
+7 | f"{ascii(bla)}"  # RUF010
+  |
+help: Replace with conversion flag
+  |
+5 | f"{str(bla)}"  # RUF010
+  - f"{repr(bla)}"  # RUF010
+6 + f"{bla!r}"  # RUF010
+7 | f"{ascii(bla)}"  # RUF010
+  |
+
+RUF010 [*] Use explicit conversion flag
+ --> RUF010.pyx:7:4
+  |
+5 | f"{str(bla)}"  # RUF010
+6 | f"{repr(bla)}"  # RUF010
+7 | f"{ascii(bla)}"  # RUF010
+  |    ^^^^^^^^^^
+8 |
+9 | # Python def function with Python strings
+  |
+help: Replace with conversion flag
+  |
+6 | f"{repr(bla)}"  # RUF010
+  - f"{ascii(bla)}"  # RUF010
+7 + f"{bla!a}"  # RUF010
+8 |
+  |
+
+RUF010 [*] Use explicit conversion flag
+  --> RUF010.pyx:13:17
+   |
+11 |     data = b"data"
+12 |     # Should trigger
+13 |     result = f"{str(data)}"  # RUF010
+   |                 ^^^^^^^^^
+14 |     return result
+   |
+help: Replace with conversion flag
+   |
+12 |     # Should trigger
+   -     result = f"{str(data)}"  # RUF010
+13 +     result = f"{data!s}"  # RUF010
+14 |     return result
+   |
+
+RUF010 [*] Use explicit conversion flag
+  --> RUF010.pyx:20:17
+   |
+18 |     data = b"data"
+19 |     # Should trigger
+20 |     result = f"{str(data)}"  # RUF010
+   |                 ^^^^^^^^^
+21 |     return result
+   |
+help: Replace with conversion flag
+   |
+19 |     # Should trigger
+   -     result = f"{str(data)}"  # RUF010
+20 +     result = f"{data!s}"  # RUF010
+21 |     return result
+   |
+
+RUF010 [*] Use explicit conversion flag
+  --> RUF010.pyx:27:17
+   |
+25 |     data = b"data"
+26 |     # Should trigger
+27 |     result = f"{str(data)}"  # RUF010
+   |                 ^^^^^^^^^
+28 |     return result
+   |
+help: Replace with conversion flag
+   |
+26 |     # Should trigger
+   -     result = f"{str(data)}"  # RUF010
+27 +     result = f"{data!s}"  # RUF010
+28 |     return result
+   |
+
+RUF010 [*] Use explicit conversion flag
+  --> RUF010.pyx:35:21
+   |
+33 |         data = b"data"
+34 |         # Should trigger
+35 |         result = f"{str(data)}"  # RUF010
+   |                     ^^^^^^^^^
+36 |         return result
+   |
+help: Replace with conversion flag
+   |
+34 |         # Should trigger
+   -         result = f"{str(data)}"  # RUF010
+35 +         result = f"{data!s}"  # RUF010
+36 |         return result
+   |

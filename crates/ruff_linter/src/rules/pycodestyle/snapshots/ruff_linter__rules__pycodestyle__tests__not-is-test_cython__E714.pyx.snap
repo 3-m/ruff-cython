@@ -1,0 +1,101 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E714 [*] Test for object identity should be `is not`
+ --> E714.pyx:5:8
+  |
+3 | # Python baseline
+4 | x, y = 1, 2
+5 | if not x is y:  # E714
+  |        ^^^^^^
+6 |     pass
+  |
+help: Convert to `is not`
+  |
+4 | x, y = 1, 2
+  - if not x is y:  # E714
+5 + if x is not y:  # E714
+6 |     pass
+  |
+
+E714 [*] Test for object identity should be `is not`
+  --> E714.pyx:16:12
+   |
+14 |     cdef int a = 1
+15 |     cdef int b = 2
+16 |     if not a is b:  # E714
+   |            ^^^^^^
+17 |         pass
+   |
+help: Convert to `is not`
+   |
+15 |     cdef int b = 2
+   -     if not a is b:  # E714
+16 +     if a is not b:  # E714
+17 |         pass
+   |
+
+E714 [*] Test for object identity should be `is not`
+  --> E714.pyx:23:12
+   |
+21 |     cdef int a = 1
+22 |     cdef int b = 2
+23 |     if not a is b:  # E714
+   |            ^^^^^^
+24 |         pass
+   |
+help: Convert to `is not`
+   |
+22 |     cdef int b = 2
+   -     if not a is b:  # E714
+23 +     if a is not b:  # E714
+24 |         pass
+   |
+
+E714 [*] Test for object identity should be `is not`
+  --> E714.pyx:31:16
+   |
+30 |     cdef c_method(self):
+31 |         if not self.x is None:  # E714
+   |                ^^^^^^^^^^^^^^
+32 |             pass
+   |
+help: Convert to `is not`
+   |
+30 |     cdef c_method(self):
+   -         if not self.x is None:  # E714
+31 +         if self.x is not None:  # E714
+32 |             pass
+   |
+
+E714 [*] Test for object identity should be `is not`
+  --> E714.pyx:35:16
+   |
+34 |     cpdef cp_method(self):
+35 |         if not self.x is None:  # E714
+   |                ^^^^^^^^^^^^^^
+36 |             pass
+   |
+help: Convert to `is not`
+   |
+34 |     cpdef cp_method(self):
+   -         if not self.x is None:  # E714
+35 +         if self.x is not None:  # E714
+36 |             pass
+   |
+
+E714 [*] Test for object identity should be `is not`
+  --> E714.pyx:39:16
+   |
+38 |     def py_method(self):
+39 |         if not self.x is None:  # E714
+   |                ^^^^^^^^^^^^^^
+40 |             pass
+   |
+help: Convert to `is not`
+   |
+38 |     def py_method(self):
+   -         if not self.x is None:  # E714
+39 +         if self.x is not None:  # E714
+40 |             pass
+   |

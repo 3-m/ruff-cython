@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E703 [*] Statement ends with an unnecessary semicolon
+ --> E703.pyx:2:6
+  |
+1 | # E703: useless-semicolon
+2 | x = 1;  # E703
+  |      ^
+3 | y = 1
+  |
+help: Remove unnecessary semicolon
+  |
+1 | # E703: useless-semicolon
+  - x = 1;  # E703
+2 + x = 1  # E703
+3 | y = 1
+  |
+
+E703 [*] Statement ends with an unnecessary semicolon
+  --> E703.pyx:8:10
+   |
+ 6 | # cdef version
+ 7 | cdef int cdef_f():
+ 8 |     z = 2;  # E703
+   |          ^
+ 9 |     w = 3
+10 |     return 0
+   |
+help: Remove unnecessary semicolon
+  |
+7 | cdef int cdef_f():
+  -     z = 2;  # E703
+8 +     z = 2  # E703
+9 |     w = 3
+  |
+
+E703 [*] Statement ends with an unnecessary semicolon
+  --> E703.pyx:15:10
+   |
+13 | # cpdef version
+14 | cpdef int cpdef_f():
+15 |     v = 4;  # E703
+   |          ^
+16 |     u = 5
+17 |     return 0
+   |
+help: Remove unnecessary semicolon
+   |
+14 | cpdef int cpdef_f():
+   -     v = 4;  # E703
+15 +     v = 4  # E703
+16 |     u = 5
+   |
+
+E703 [*] Statement ends with an unnecessary semicolon
+  --> E703.pyx:23:14
+   |
+21 | cdef class MyClass:
+22 |     def method(self):
+23 |         t = 6;  # E703
+   |              ^
+24 |         s = 7
+   |
+help: Remove unnecessary semicolon
+   |
+22 |     def method(self):
+   -         t = 6;  # E703
+23 +         t = 6  # E703
+24 |         s = 7
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, CmpOp, Expr};
 use ruff_python_semantic::{
@@ -101,7 +102,7 @@ use crate::linter::float::is_infinity_string_literal;
 /// - [NumPy documentation: `numpy.allclose`](https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy-allclose)
 /// - [PyTorch documentation: `torch.isclose`](https://docs.pytorch.org/docs/stable/generated/torch.isclose.html#torch-isclose)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.1", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "0.15.1", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct FloatEqualityComparison<'a> {
     left: &'a str,
     right: &'a str,

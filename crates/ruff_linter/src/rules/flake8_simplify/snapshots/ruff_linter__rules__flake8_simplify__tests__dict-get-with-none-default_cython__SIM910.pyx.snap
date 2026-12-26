@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM910 [*] Use `d.get("key")` instead of `d.get("key", None)`
+ --> SIM910.pyx:3:5
+  |
+1 | # SIM910: dict-get-with-none-default
+2 | d = {}
+3 | x = d.get("key", None)  # SIM910
+  |     ^^^^^^^^^^^^^^^^^^
+4 |
+5 | # cdef function
+  |
+help: Replace `d.get("key", None)` with `d.get("key")`
+  |
+2 | d = {}
+  - x = d.get("key", None)  # SIM910
+3 + x = d.get("key")  # SIM910
+4 |
+  |
+
+SIM910 [*] Use `d.get("key")` instead of `d.get("key", None)`
+  --> SIM910.pyx:8:23
+   |
+ 6 | cdef void cdef_func():
+ 7 |     cdef dict d = {}
+ 8 |     cdef object val = d.get("key", None)  # SIM910
+   |                       ^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+help: Replace `d.get("key", None)` with `d.get("key")`
+  |
+7 |     cdef dict d = {}
+  -     cdef object val = d.get("key", None)  # SIM910
+8 +     cdef object val = d.get("key")  # SIM910
+9 |
+  |
+
+SIM910 [*] Use `d.get("key")` instead of `d.get("key", None)`
+  --> SIM910.pyx:13:11
+   |
+11 | cpdef void cpdef_func():
+12 |     d = {}
+13 |     val = d.get("key", None)  # SIM910
+   |           ^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cdef class with methods
+   |
+help: Replace `d.get("key", None)` with `d.get("key")`
+   |
+12 |     d = {}
+   -     val = d.get("key", None)  # SIM910
+13 +     val = d.get("key")  # SIM910
+14 |
+   |
+
+SIM910 [*] Use `d.get("key")` instead of `d.get("key", None)`
+  --> SIM910.pyx:19:13
+   |
+17 |     def def_method(self):
+18 |         d = {}
+19 |         x = d.get("key", None)  # SIM910
+   |             ^^^^^^^^^^^^^^^^^^
+20 |     
+21 |     cdef void cdef_method(self):
+   |
+help: Replace `d.get("key", None)` with `d.get("key")`
+   |
+18 |         d = {}
+   -         x = d.get("key", None)  # SIM910
+19 +         x = d.get("key")  # SIM910
+20 |     
+   |
+
+SIM910 [*] Use `d.get("key")` instead of `d.get("key", None)`
+  --> SIM910.pyx:23:27
+   |
+21 |     cdef void cdef_method(self):
+22 |         cdef dict d = {}
+23 |         cdef object val = d.get("key", None)  # SIM910
+   |                           ^^^^^^^^^^^^^^^^^^
+24 |     
+25 |     cpdef void cpdef_method(self):
+   |
+help: Replace `d.get("key", None)` with `d.get("key")`
+   |
+22 |         cdef dict d = {}
+   -         cdef object val = d.get("key", None)  # SIM910
+23 +         cdef object val = d.get("key")  # SIM910
+24 |     
+   |
+
+SIM910 [*] Use `d.get("key")` instead of `d.get("key", None)`
+  --> SIM910.pyx:27:15
+   |
+25 |     cpdef void cpdef_method(self):
+26 |         d = {}
+27 |         val = d.get("key", None)  # SIM910
+   |               ^^^^^^^^^^^^^^^^^^
+28 |
+29 | # OK: with explicit default
+   |
+help: Replace `d.get("key", None)` with `d.get("key")`
+   |
+26 |         d = {}
+   -         val = d.get("key", None)  # SIM910
+27 +         val = d.get("key")  # SIM910
+28 |
+   |

@@ -7,13 +7,13 @@ use std::path::Path;
 
 use ruff_index::{IndexSlice, IndexVec, newtype_index};
 use ruff_python_ast::name::QualifiedName;
-use ruff_python_ast::{self as ast, Stmt, StmtFunctionDef};
+use ruff_python_ast::{self as ast, Decorator, Stmt, StmtFunctionDef};
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::SemanticModel;
 use crate::analyze::visibility::{
-    Visibility, class_visibility, function_visibility, is_property, method_visibility,
-    module_visibility,
+    Visibility, c_class_visibility, c_function_visibility, c_method_visibility, class_visibility,
+    function_visibility, is_property, method_visibility, module_visibility,
 };
 use crate::model::all::DunderAllName;
 
@@ -86,6 +86,16 @@ pub enum MemberKind<'a> {
     NestedFunction(&'a ast::StmtFunctionDef),
     /// A method definition within a program.
     Method(&'a ast::StmtFunctionDef),
+    /// A Cython extension class definition within a program.
+    CClass(&'a ast::StmtCClassDef),
+    /// A nested Cython extension class definition within a program.
+    NestedCClass(&'a ast::StmtCClassDef),
+    /// A Cython function definition within a program.
+    CFunction(&'a ast::StmtCFunctionDef),
+    /// A nested Cython function definition within a program.
+    NestedCFunction(&'a ast::StmtCFunctionDef),
+    /// A Cython method definition within a program.
+    CMethod(&'a ast::StmtCFunctionDef),
 }
 
 /// A member of a Python module.
@@ -97,13 +107,25 @@ pub struct Member<'a> {
 
 impl<'a> Member<'a> {
     /// Return the name of the member.
-    fn name(&self) -> &'a str {
+    fn name(&self) -> Option<&'a str> {
         match self.kind {
-            MemberKind::Class(class) => &class.name,
-            MemberKind::NestedClass(class) => &class.name,
-            MemberKind::Function(function) => &function.name,
-            MemberKind::NestedFunction(function) => &function.name,
-            MemberKind::Method(method) => &method.name,
+            MemberKind::Class(class) => Some(&class.name),
+            MemberKind::NestedClass(class) => Some(&class.name),
+            MemberKind::Function(function) => Some(&function.name),
+            MemberKind::NestedFunction(function) => Some(&function.name),
+            MemberKind::Method(method) => Some(&method.name),
+            MemberKind::CClass(class) | MemberKind::NestedCClass(class) => Some(
+                class
+                    .payload
+                    .as_name
+                    .as_ref()
+                    .unwrap_or(&class.payload.name),
+            ),
+            MemberKind::CFunction(function)
+            | MemberKind::NestedCFunction(function)
+            | MemberKind::CMethod(function) => {
+                function.payload.declarator.name().map(AsRef::as_ref)
+            }
         }
     }
 
@@ -115,6 +137,10 @@ impl<'a> Member<'a> {
             MemberKind::Function(function) => &function.body,
             MemberKind::NestedFunction(function) => &function.body,
             MemberKind::Method(method) => &method.body,
+            MemberKind::CClass(class) | MemberKind::NestedCClass(class) => &class.body,
+            MemberKind::CFunction(function)
+            | MemberKind::NestedCFunction(function)
+            | MemberKind::CMethod(function) => &function.body,
         }
     }
 }
@@ -128,6 +154,10 @@ impl Ranged for Member<'_> {
             MemberKind::Function(function) => function.range(),
             MemberKind::NestedFunction(function) => function.range(),
             MemberKind::Method(method) => method.range(),
+            MemberKind::CClass(class) | MemberKind::NestedCClass(class) => class.range(),
+            MemberKind::CFunction(function)
+            | MemberKind::NestedCFunction(function)
+            | MemberKind::CMethod(function) => function.range(),
         }
     }
 }
@@ -145,7 +175,7 @@ impl<'a> Definition<'a> {
         matches!(
             self,
             Definition::Member(Member {
-                kind: MemberKind::Method(_),
+                kind: MemberKind::Method(_) | MemberKind::CMethod(_),
                 ..
             })
         )
@@ -166,7 +196,7 @@ impl<'a> Definition<'a> {
     pub fn name(&self) -> Option<&'a str> {
         match self {
             Definition::Module(module) => module.name(),
-            Definition::Member(member) => Some(member.name()),
+            Definition::Member(member) => member.name(),
         }
     }
 
@@ -192,6 +222,31 @@ impl<'a> Definition<'a> {
                 ..
             }) => Some(class),
             _ => None,
+        }
+    }
+
+    /// Return the [`ast::StmtCFunctionDef`] of the definition, if it's a Cython function
+    /// definition.
+    pub fn as_c_function_def(&self) -> Option<&'a ast::StmtCFunctionDef> {
+        match self {
+            Definition::Member(Member {
+                kind:
+                    MemberKind::CFunction(function)
+                    | MemberKind::NestedCFunction(function)
+                    | MemberKind::CMethod(function),
+                ..
+            }) => Some(function),
+            _ => None,
+        }
+    }
+
+    /// Return the decorators of the definition, if it's a function definition.
+    pub fn decorator_list(&self) -> Option<&'a [Decorator]> {
+        if let Some(function) = self.as_function_def() {
+            Some(&function.decorator_list)
+        } else {
+            self.as_c_function_def()
+                .map(|function| function.payload.decorator_list.as_slice())
         }
     }
 }
@@ -229,7 +284,9 @@ impl<'a> Definitions<'a> {
                             let parent = &definitions[member.parent];
                             if parent.visibility.is_private()
                                 || exports.is_some_and(|exports| {
-                                    !exports.iter().any(|export| export.name() == member.name())
+                                    member.name().is_none_or(|name| {
+                                        !exports.iter().any(|export| export.name() == name)
+                                    })
                                 })
                             {
                                 Visibility::Private
@@ -251,7 +308,9 @@ impl<'a> Definitions<'a> {
                             let parent = &definitions[member.parent];
                             if parent.visibility.is_private()
                                 || exports.is_some_and(|exports| {
-                                    !exports.iter().any(|export| export.name() == member.name())
+                                    member.name().is_none_or(|name| {
+                                        !exports.iter().any(|export| export.name() == name)
+                                    })
                                 })
                             {
                                 Visibility::Private
@@ -266,6 +325,54 @@ impl<'a> Definitions<'a> {
                                 Visibility::Private
                             } else {
                                 method_visibility(function)
+                            }
+                        }
+                        MemberKind::CClass(class) => {
+                            let parent = &definitions[member.parent];
+                            if parent.visibility.is_private()
+                                || exports.is_some_and(|exports| {
+                                    member.name().is_none_or(|name| {
+                                        !exports.iter().any(|export| export.name() == name)
+                                    })
+                                })
+                            {
+                                Visibility::Private
+                            } else {
+                                c_class_visibility(class)
+                            }
+                        }
+                        MemberKind::NestedCClass(class) => {
+                            let parent = &definitions[member.parent];
+                            if parent.visibility.is_private()
+                                || parent.definition.as_function_def().is_some()
+                                || parent.definition.as_c_function_def().is_some()
+                            {
+                                Visibility::Private
+                            } else {
+                                c_class_visibility(class)
+                            }
+                        }
+                        MemberKind::CFunction(function) => {
+                            let parent = &definitions[member.parent];
+                            if parent.visibility.is_private()
+                                || exports.is_some_and(|exports| {
+                                    member.name().is_none_or(|name| {
+                                        !exports.iter().any(|export| export.name() == name)
+                                    })
+                                })
+                            {
+                                Visibility::Private
+                            } else {
+                                c_function_visibility(function)
+                            }
+                        }
+                        MemberKind::NestedCFunction(_) => Visibility::Private,
+                        MemberKind::CMethod(function) => {
+                            let parent = &definitions[member.parent];
+                            if parent.visibility.is_private() {
+                                Visibility::Private
+                            } else {
+                                c_method_visibility(function)
                             }
                         }
                     },

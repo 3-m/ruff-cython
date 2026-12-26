@@ -39,6 +39,7 @@ mod tests {
 
     #[test_case(Rule::LoggingFString, Path::new("G004.py"))]
     #[test_case(Rule::LoggingFString, Path::new("G004_implicit_concat.py"))]
+    #[test_case(Rule::LoggingFString, Path::new("cython/G004.pyx"))]
     fn preview_rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("preview__{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -48,6 +49,25 @@ mod tests {
                 preview: settings::types::PreviewMode::Enabled,
                 ..settings::LinterSettings::for_rule(rule_code)
             },
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::LoggingStrFormat, Path::new("G001.pyx"))]
+    #[test_case(Rule::LoggingPercentFormat, Path::new("G002.pyx"))]
+    #[test_case(Rule::LoggingStringConcat, Path::new("G003.pyx"))]
+    #[test_case(Rule::LoggingWarn, Path::new("G010.pyx"))]
+    #[test_case(Rule::LoggingExtraAttrClash, Path::new("G101.pyx"))]
+    #[test_case(Rule::LoggingErrorWithExcInfo, Path::new("G201.pyx"))]
+    #[test_case(Rule::LoggingRedundantExcInfo, Path::new("G202.pyx"))]
+    fn cython(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_cython__{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("flake8_logging_format/cython")
+                .join(path)
+                .as_path(),
+            &settings::LinterSettings::for_rule(rule_code),
         )?;
         assert_diagnostics!(snapshot, diagnostics);
         Ok(())

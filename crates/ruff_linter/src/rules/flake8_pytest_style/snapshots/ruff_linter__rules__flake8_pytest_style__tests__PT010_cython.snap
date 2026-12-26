@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT010 Set the expected exception in `pytest.raises()`
+ --> PT010.pyx:6:10
+  |
+4 | # Python def - should fire
+5 | def test_no_exception():
+6 |     with pytest.raises():  # PT010
+  |          ^^^^^^^^^^^^^
+7 |         pass
+  |
+
+PT010 Set the expected exception in `pytest.raises()`
+  --> PT010.pyx:16:10
+   |
+14 | # Cython cdef - should fire
+15 | cdef void test_cdef_no_exception():
+16 |     with pytest.raises():  # PT010
+   |          ^^^^^^^^^^^^^
+17 |         pass
+   |
+
+PT010 Set the expected exception in `pytest.raises()`
+  --> PT010.pyx:21:10
+   |
+19 | # Cython cpdef - should fire
+20 | cpdef void test_cpdef_no_exception():
+21 |     with pytest.raises():  # PT010
+   |          ^^^^^^^^^^^^^
+22 |         pass
+   |
+
+PT010 Set the expected exception in `pytest.raises()`
+  --> PT010.pyx:27:14
+   |
+25 | cdef class TestClass:
+26 |     def test_method_no_exception(self):
+27 |         with pytest.raises():  # PT010
+   |              ^^^^^^^^^^^^^
+28 |             pass
+   |
+
+PT010 Set the expected exception in `pytest.raises()`
+  --> PT010.pyx:33:14
+   |
+31 |     @pytest.fixture
+32 |     def test_fixture_method(self):
+33 |         with pytest.raises():  # PT010
+   |              ^^^^^^^^^^^^^
+34 |             pass
+   |

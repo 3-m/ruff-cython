@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::PythonVersion;
 use ruff_python_ast::token::{Token, TokenKind};
@@ -28,7 +29,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// x = "\b"
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.257", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.257",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnescapedBackspaceCharacter;
 
 impl Violation for UnescapedBackspaceCharacter {
@@ -64,7 +69,11 @@ impl Violation for UnescapedBackspaceCharacter {
 /// x = "\x1a"
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.257", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.257",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnescapedSubstituteCharacter;
 
 impl Violation for UnescapedSubstituteCharacter {
@@ -100,7 +109,11 @@ impl Violation for UnescapedSubstituteCharacter {
 /// x = "\x1b"
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.257", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.257",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnescapedEscapeCharacter;
 
 impl Violation for UnescapedEscapeCharacter {
@@ -136,7 +149,11 @@ impl Violation for UnescapedEscapeCharacter {
 /// x = "\0"
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.257", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.257",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnescapedNullCharacter;
 
 impl Violation for UnescapedNullCharacter {
@@ -171,7 +188,11 @@ impl Violation for UnescapedNullCharacter {
 /// x = "Dear Sir\u200b/\u200bMadam"  # zero width space
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.257", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.257",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnescapedZeroWidthSpaceCharacter;
 
 impl Violation for UnescapedZeroWidthSpaceCharacter {

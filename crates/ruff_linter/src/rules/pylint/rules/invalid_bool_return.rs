@@ -1,8 +1,10 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::ReturnStatementVisitor;
 use ruff_python_ast::identifier::Identifier;
 use ruff_python_ast::statement_visitor::StatementVisitor;
 use ruff_python_ast::{self as ast};
+use ruff_python_semantic::ScopeKind;
 use ruff_python_semantic::analyze::function_type::is_stub;
 use ruff_python_semantic::analyze::terminal::Terminal;
 use ruff_python_semantic::analyze::type_inference::{NumberLike, PythonType, ResolvedPythonType};
@@ -36,7 +38,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: The `__bool__` method](https://docs.python.org/3/reference/datamodel.html#object.__bool__)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.16.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.16.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidBoolReturnType;
 
 impl Violation for InvalidBoolReturnType {
@@ -52,9 +54,13 @@ pub(crate) fn invalid_bool_return(checker: &Checker, function_def: &ast::StmtFun
         return;
     }
 
-    if !checker.semantic().current_scope().kind.is_class() {
+    if !checker.semantic().current_scope().kind.is_class_body() {
         return;
     }
+    let is_cython_extension_type = matches!(
+        checker.semantic().current_scope().kind,
+        ScopeKind::CClass(_)
+    );
 
     if is_stub(function_def, checker.semantic()) {
         return;
@@ -82,11 +88,17 @@ pub(crate) fn invalid_bool_return(checker: &Checker, function_def: &ast::StmtFun
 
     for stmt in returns {
         if let Some(value) = stmt.value.as_deref() {
-            if !matches!(
-                ResolvedPythonType::from(value),
+            let resolved = ResolvedPythonType::from(value);
+            if !(matches!(
+                resolved,
                 ResolvedPythonType::Unknown
                     | ResolvedPythonType::Atom(PythonType::Number(NumberLike::Bool))
-            ) {
+            ) || is_cython_extension_type
+                && matches!(
+                    resolved,
+                    ResolvedPythonType::Atom(PythonType::Number(NumberLike::Integer))
+                ))
+            {
                 checker.report_diagnostic(InvalidBoolReturnType, value.range());
             }
         } else {

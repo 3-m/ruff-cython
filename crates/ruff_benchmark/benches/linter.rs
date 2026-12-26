@@ -4,7 +4,8 @@ use criterion::{
     BenchmarkGroup, BenchmarkId, Criterion, Throughput, criterion_group, criterion_main,
 };
 use ruff_benchmark::{
-    LARGE_DATASET, NUMPY_CTYPESLIB, NUMPY_GLOBALS, PYDANTIC_TYPES, TestFile, UNICODE_PYPINYIN,
+    LARGE_DATASET, MSGPACK_UNPACKER, NUMPY_CTYPESLIB, NUMPY_GLOBALS, PYDANTIC_TYPES, TestFile,
+    UNICODE_PYPINYIN,
 };
 use ruff_linter::linter::{ParseSource, lint_only};
 use ruff_linter::rule_selector::PreviewOptions;
@@ -14,7 +15,7 @@ use ruff_linter::settings::{LinterSettings, flags};
 use ruff_linter::source_kind::SourceKind;
 use ruff_linter::{RuleSelector, registry::Rule};
 use ruff_python_ast::PySourceType;
-use ruff_python_parser::parse_module;
+use ruff_python_parser::{ParseOptions, parse};
 
 #[cfg(target_os = "windows")]
 #[global_allocator]
@@ -40,6 +41,7 @@ fn create_test_cases() -> Vec<TestFile> {
         PYDANTIC_TYPES.clone(),
         NUMPY_CTYPESLIB.clone(),
         LARGE_DATASET.clone(),
+        MSGPACK_UNPACKER.clone(),
     ]
 }
 
@@ -54,8 +56,12 @@ fn benchmark_linter(mut group: BenchmarkGroup, settings: &LinterSettings) {
             &case,
             |b, case| {
                 // Parse the source.
-                let parsed =
-                    parse_module(case.code()).expect("Input should be a valid Python code");
+                let path = case.path();
+                let py_source_type = PySourceType::from(path.as_path());
+                let parsed = parse(case.code(), ParseOptions::from(py_source_type))
+                    .expect("Input should be valid source code")
+                    .try_into_module()
+                    .expect("Source should parse as a module");
 
                 b.iter_batched(
                     || parsed.clone(),
@@ -63,8 +69,6 @@ fn benchmark_linter(mut group: BenchmarkGroup, settings: &LinterSettings) {
                         // Assert that file contains no parse errors
                         assert!(parsed.has_valid_syntax());
 
-                        let path = case.path();
-                        let py_source_type = PySourceType::from(path.as_path());
                         lint_only(
                             &path,
                             None,
@@ -72,10 +76,11 @@ fn benchmark_linter(mut group: BenchmarkGroup, settings: &LinterSettings) {
                             flags::Noqa::Enabled,
                             &SourceKind::Python {
                                 code: case.code().to_string(),
-                                is_stub: py_source_type.is_stub(),
+                                source_type: py_source_type,
                             },
                             py_source_type,
                             ParseSource::Precomputed(parsed),
+                            &ruff_linter::cython_companion::DISK_COMPANION_SOURCE,
                         )
                     },
                     criterion::BatchSize::SmallInput,

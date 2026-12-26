@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_python_ast::{self as ast, Expr};
 
@@ -25,7 +26,7 @@ use crate::codes::Category;
 /// country = "Poland"
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.281", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SelfAssigningVariable {
     name: String,
 }

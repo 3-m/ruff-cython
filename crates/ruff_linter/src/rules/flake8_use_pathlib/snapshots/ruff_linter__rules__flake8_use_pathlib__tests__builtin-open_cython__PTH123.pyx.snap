@@ -1,0 +1,82 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH123 `open()` should be replaced by `Path.open()`
+ --> PTH123.pyx:5:1
+  |
+4 | p = "file.txt"
+5 | open(p)  # PTH123
+  | ^^^^
+6 |
+7 | cdef void test_open():
+  |
+help: Replace with `Path.open()`
+
+PTH123 `open()` should be replaced by `Path.open()`
+  --> PTH123.pyx:9:5
+   |
+ 7 | cdef void test_open():
+ 8 |     cdef str p = "file.txt"
+ 9 |     open(p)  # PTH123
+   |     ^^^^
+10 |
+11 | cpdef object test_open_cpdef(str p):
+   |
+help: Replace with `Path.open()`
+
+PTH123 `open()` should be replaced by `Path.open()`
+  --> PTH123.pyx:12:12
+   |
+11 | cpdef object test_open_cpdef(str p):
+12 |     return open(p)  # PTH123
+   |            ^^^^
+13 |
+14 | # Cython pattern in cdef class
+   |
+help: Replace with `Path.open()`
+
+PTH123 `open()` should be replaced by `Path.open()`
+  --> PTH123.pyx:17:16
+   |
+15 | cdef class FileOpener:
+16 |     def open(self, str p):
+17 |         return open(p)  # PTH123
+   |                ^^^^
+18 |
+19 | # Read-only, closefd=True cases
+   |
+help: Replace with `Path.open()`
+
+PTH123 `open()` should be replaced by `Path.open()`
+  --> PTH123.pyx:20:1
+   |
+19 | # Read-only, closefd=True cases
+20 | open(p, "r")  # PTH123
+   | ^^^^
+21 | open(p, "r", -1)  # PTH123
+22 | open(p, "r", -1, None, None, None, True, None)  # PTH123
+   |
+help: Replace with `Path.open()`
+
+PTH123 `open()` should be replaced by `Path.open()`
+  --> PTH123.pyx:21:1
+   |
+19 | # Read-only, closefd=True cases
+20 | open(p, "r")  # PTH123
+21 | open(p, "r", -1)  # PTH123
+   | ^^^^
+22 | open(p, "r", -1, None, None, None, True, None)  # PTH123
+   |
+help: Replace with `Path.open()`
+
+PTH123 `open()` should be replaced by `Path.open()`
+  --> PTH123.pyx:22:1
+   |
+20 | open(p, "r")  # PTH123
+21 | open(p, "r", -1)  # PTH123
+22 | open(p, "r", -1, None, None, None, True, None)  # PTH123
+   | ^^^^
+23 |
+24 | # Negative case: using pathlib instead
+   |
+help: Replace with `Path.open()`

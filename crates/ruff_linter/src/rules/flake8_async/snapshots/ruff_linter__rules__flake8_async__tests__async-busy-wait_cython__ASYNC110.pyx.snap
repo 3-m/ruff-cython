@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC110 Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop
+  --> ASYNC110.pyx:9:5
+   |
+ 7 |   # Python baseline
+ 8 |   async def python_baseline():
+ 9 | /     while True:  # ASYNC110
+10 | |         await asyncio.sleep(10)
+   | |_______________________________^
+
+ASYNC110 Use `trio.Event` instead of awaiting `trio.sleep` in a `while` loop
+  --> ASYNC110.pyx:16:5
+   |
+14 |   async def c_condition():
+15 |       cdef int ticks = 0
+16 | /     while ticks < 10:  # ASYNC110
+17 | |         await trio.sleep(1)
+   | |___________________________^
+
+ASYNC110 Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop
+  --> ASYNC110.pyx:50:9
+   |
+48 |       # Cython: `async def` methods of an extension type
+49 |       async def wait(self):
+50 | /         while True:  # ASYNC110
+51 | |             await asyncio.sleep(10)
+   | |___________________________________^
+52 |
+53 |       # Negative case
+   |

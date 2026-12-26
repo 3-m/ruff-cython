@@ -13,6 +13,7 @@ mod tests {
     use crate::{assert_diagnostics, settings};
 
     #[test_case(Rule::UnnecessaryParenOnRaiseException, Path::new("RSE102.py"))]
+    #[test_case(Rule::UnnecessaryParenOnRaiseException, Path::new("cython/RSE102.pyx"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(

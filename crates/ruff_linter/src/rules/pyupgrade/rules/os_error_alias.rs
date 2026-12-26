@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, ExceptHandler, Expr, ExprContext};
 use ruff_text_size::{Ranged, TextRange};
 
@@ -37,7 +38,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: `OSError`](https://docs.python.org/3/library/exceptions.html#OSError)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.206", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.206", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct OSErrorAlias {
     name: Option<String>,
 }

@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+invalid-syntax: Unexpected indentation
+  --> E113.pyx:8:1
+   |
+ 6 | # Python baseline
+ 7 | x = 1
+ 8 |     y = 2  # E113
+   | ^^^^
+ 9 |
+10 | # cdef function
+   |
+
+E113 Unexpected indentation
+  --> E113.pyx:8:1
+   |
+ 6 | # Python baseline
+ 7 | x = 1
+ 8 |     y = 2  # E113
+   | ^^^^
+ 9 |
+10 | # cdef function
+   |
+
+invalid-syntax: Unexpected indentation
+  --> E113.pyx:13:1
+   |
+11 | cdef int cdef_func():
+12 |     a = 1
+13 |         b = 2  # E113
+   | ^^^^^^^^
+14 |     return 0
+   |
+
+E113 Unexpected indentation
+  --> E113.pyx:13:1
+   |
+11 | cdef int cdef_func():
+12 |     a = 1
+13 |         b = 2  # E113
+   | ^^^^^^^^
+14 |     return 0
+   |
+
+invalid-syntax: Unexpected indentation
+  --> E113.pyx:19:1
+   |
+17 | cpdef int cpdef_func():
+18 |     c = 1
+19 |         d = 2  # E113
+   | ^^^^^^^^
+20 |     return 0
+   |
+
+E113 Unexpected indentation
+  --> E113.pyx:19:1
+   |
+17 | cpdef int cpdef_func():
+18 |     c = 1
+19 |         d = 2  # E113
+   | ^^^^^^^^
+20 |     return 0
+   |
+
+invalid-syntax: Unexpected indentation
+  --> E113.pyx:26:1
+   |
+24 |     cdef int cdef_method(self):
+25 |         e = 1
+26 |             f = 2  # E113
+   | ^^^^^^^^^^^^
+27 |         return 0
+   |
+
+E113 Unexpected indentation
+  --> E113.pyx:26:1
+   |
+24 |     cdef int cdef_method(self):
+25 |         e = 1
+26 |             f = 2  # E113
+   | ^^^^^^^^^^^^
+27 |         return 0
+   |
+
+invalid-syntax: Unexpected indentation
+  --> E113.pyx:31:1
+   |
+29 |     cpdef int cpdef_method(self):
+30 |         g = 1
+31 |             h = 2  # E113
+   | ^^^^^^^^^^^^
+32 |         return 0
+   |
+
+E113 Unexpected indentation
+  --> E113.pyx:31:1
+   |
+29 |     cpdef int cpdef_method(self):
+30 |         g = 1
+31 |             h = 2  # E113
+   | ^^^^^^^^^^^^
+32 |         return 0
+   |

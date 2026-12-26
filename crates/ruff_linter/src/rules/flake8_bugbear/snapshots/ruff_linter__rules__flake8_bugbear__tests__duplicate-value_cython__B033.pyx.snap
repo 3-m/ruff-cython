@@ -1,0 +1,138 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B033 [*] Sets should not contain duplicate item `1`
+ --> B033.pyx:5:11
+  |
+4 | # Python case from doc - should fire
+5 | {1, 2, 3, 1}  # B033
+  |  -        ^
+  |  |
+  |  Previous occurrence here
+6 |
+7 | # Cython case: simple duplicate in set
+  |
+help: Remove duplicate item
+  |
+4 | # Python case from doc - should fire
+  - {1, 2, 3, 1}  # B033
+5 + {1, 2, 3}  # B033
+6 |
+  |
+
+B033 [*] Sets should not contain duplicate item `2`
+  --> B033.pyx:8:11
+   |
+ 7 | # Cython case: simple duplicate in set
+ 8 | {1, 2, 3, 2}  # B033
+   |     -     ^
+   |     |
+   |     Previous occurrence here
+ 9 |
+10 | # Cython case: string duplicates in set
+   |
+help: Remove duplicate item
+  |
+7 | # Cython case: simple duplicate in set
+  - {1, 2, 3, 2}  # B033
+8 + {1, 2, 3}  # B033
+9 |
+  |
+
+B033 [*] Sets should not contain duplicate item `"a"`
+  --> B033.pyx:11:12
+   |
+10 | # Cython case: string duplicates in set
+11 | {"a", "b", "a"}  # B033
+   |  ---       ^^^
+   |  |
+   |  Previous occurrence here
+12 |
+13 | # Cython case: in cdef function
+   |
+help: Remove duplicate item
+   |
+10 | # Cython case: string duplicates in set
+   - {"a", "b", "a"}  # B033
+11 + {"a", "b"}  # B033
+12 |
+   |
+
+B033 [*] Sets should not contain duplicate item `"x"`
+  --> B033.pyx:15:20
+   |
+13 | # Cython case: in cdef function
+14 | cdef void test_dup():
+15 |     s = {"x", "y", "x"}  # B033
+   |          ---       ^^^
+   |          |
+   |          Previous occurrence here
+16 |
+17 | # Cython case: mixed C-compatible values
+   |
+help: Remove duplicate item
+   |
+14 | cdef void test_dup():
+   -     s = {"x", "y", "x"}  # B033
+15 +     s = {"x", "y"}  # B033
+16 |
+   |
+
+B033 [*] Sets should not contain duplicate item `1.0`
+  --> B033.pyx:18:12
+   |
+17 | # Cython case: mixed C-compatible values
+18 | {1.0, 2.0, 1.0}  # B033
+   |  ---       ^^^
+   |  |
+   |  Previous occurrence here
+19 |
+20 | # Cython case: in cpdef function
+   |
+help: Remove duplicate item
+   |
+17 | # Cython case: mixed C-compatible values
+   - {1.0, 2.0, 1.0}  # B033
+18 + {1.0, 2.0}  # B033
+19 |
+   |
+
+B033 [*] Sets should not contain duplicate item `"a"`
+  --> B033.pyx:22:20
+   |
+20 | # Cython case: in cpdef function
+21 | cpdef void cpdef_dup():
+22 |     s = {"a", "b", "a"}  # B033
+   |          ---       ^^^
+   |          |
+   |          Previous occurrence here
+23 |
+24 | # Cython case: in cdef class
+   |
+help: Remove duplicate item
+   |
+21 | cpdef void cpdef_dup():
+   -     s = {"a", "b", "a"}  # B033
+22 +     s = {"a", "b"}  # B033
+23 |
+   |
+
+B033 [*] Sets should not contain duplicate item `"a"`
+  --> B033.pyx:27:32
+   |
+25 | cdef class SetContainer:
+26 |     cdef make_set(self):
+27 |         return {"a", "b", "c", "a"}  # B033
+   |                 ---            ^^^
+   |                 |
+   |                 Previous occurrence here
+28 |
+29 | # Valid sets - should NOT fire
+   |
+help: Remove duplicate item
+   |
+26 |     cdef make_set(self):
+   -         return {"a", "b", "c", "a"}  # B033
+27 +         return {"a", "b", "c"}  # B033
+28 |
+   |

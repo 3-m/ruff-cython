@@ -1,0 +1,136 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E231 [*] Missing whitespace after `,`
+ --> E231.pyx:4:7
+  |
+3 | # Python baseline
+4 | x = [1,2]  # E231
+  |       ^
+5 | y = [1, 2]
+  |
+help: Add missing whitespace
+  |
+3 | # Python baseline
+  - x = [1,2]  # E231
+4 + x = [1, 2]  # E231
+5 | y = [1, 2]
+  |
+
+E231 [*] Missing whitespace after `,`
+  --> E231.pyx:8:17
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a,int b):  # E231
+   |                 ^
+ 9 |     z = [1,2]  # E231
+10 |     return a
+   |
+help: Add missing whitespace
+  |
+7 | # cdef function
+  - cdef int f(int a,int b):  # E231
+8 + cdef int f(int a, int b):  # E231
+9 |     z = [1,2]  # E231
+  |
+
+E231 [*] Missing whitespace after `,`
+  --> E231.pyx:9:11
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a,int b):  # E231
+ 9 |     z = [1,2]  # E231
+   |           ^
+10 |     return a
+   |
+help: Add missing whitespace
+   |
+8  | cdef int f(int a,int b):  # E231
+   -     z = [1,2]  # E231
+9  +     z = [1, 2]  # E231
+10 |     return a
+   |
+
+E231 [*] Missing whitespace after `,`
+  --> E231.pyx:13:18
+   |
+12 | # cpdef function
+13 | cpdef int g(int a,int b):  # E231
+   |                  ^
+14 |     z = [1,2]  # E231
+15 |     return a
+   |
+help: Add missing whitespace
+   |
+12 | # cpdef function
+   - cpdef int g(int a,int b):  # E231
+13 + cpdef int g(int a, int b):  # E231
+14 |     z = [1,2]  # E231
+   |
+
+E231 [*] Missing whitespace after `,`
+  --> E231.pyx:14:11
+   |
+12 | # cpdef function
+13 | cpdef int g(int a,int b):  # E231
+14 |     z = [1,2]  # E231
+   |           ^
+15 |     return a
+   |
+help: Add missing whitespace
+   |
+13 | cpdef int g(int a,int b):  # E231
+   -     z = [1,2]  # E231
+14 +     z = [1, 2]  # E231
+15 |     return a
+   |
+
+E231 [*] Missing whitespace after `,`
+  --> E231.pyx:20:15
+   |
+18 | cdef class C:
+19 |     cdef int x
+20 |     cdef int y,z  # E231
+   |               ^
+21 |     
+22 |     def method(self):
+   |
+help: Add missing whitespace
+   |
+19 |     cdef int x
+   -     cdef int y,z  # E231
+20 +     cdef int y, z  # E231
+21 |     
+   |
+
+E231 [*] Missing whitespace after `,`
+  --> E231.pyx:23:15
+   |
+22 |     def method(self):
+23 |         w = [1,2]  # E231
+   |               ^
+24 |         return w
+   |
+help: Add missing whitespace
+   |
+22 |     def method(self):
+   -         w = [1,2]  # E231
+23 +         w = [1, 2]  # E231
+24 |         return w
+   |
+
+E231 [*] Missing whitespace after `,`
+  --> E231.pyx:55:50
+   |
+54 | # A real missing space is still reported on the same lines.
+55 | cdef double[:] spaced_view_function(double[::1] a,int n):  # E231
+   |                                                  ^
+56 |     return a[::2]
+   |
+help: Add missing whitespace
+   |
+54 | # A real missing space is still reported on the same lines.
+   - cdef double[:] spaced_view_function(double[::1] a,int n):  # E231
+55 + cdef double[:] spaced_view_function(double[::1] a, int n):  # E231
+56 |     return a[::2]
+   |

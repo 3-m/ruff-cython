@@ -1,0 +1,78 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E711 [*] Comparison to `None` should be `cond is None`
+ --> E711.pyx:3:9
+  |
+1 | # E711: none-comparison
+2 | x = None
+3 | if x == None:  # E711
+  |         ^^^^
+4 |     pass
+5 | if x is None:
+  |
+help: Replace with `cond is None`
+  |
+2 | x = None
+  - if x == None:  # E711
+3 + if x is None:  # E711
+4 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+E711 [*] Comparison to `None` should be `cond is None`
+  --> E711.pyx:11:13
+   |
+ 9 | # cdef version
+10 | cdef int cdef_f(object a):
+11 |     if a == None:  # E711
+   |             ^^^^
+12 |         return 1
+13 |     if a is None:
+   |
+help: Replace with `cond is None`
+   |
+10 | cdef int cdef_f(object a):
+   -     if a == None:  # E711
+11 +     if a is None:  # E711
+12 |         return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E711 [*] Comparison to `None` should be `cond is None`
+  --> E711.pyx:20:13
+   |
+18 | # cpdef version
+19 | cpdef int cpdef_f(object b):
+20 |     if b == None:  # E711
+   |             ^^^^
+21 |         return 1
+22 |     if b is None:
+   |
+help: Replace with `cond is None`
+   |
+19 | cpdef int cpdef_f(object b):
+   -     if b == None:  # E711
+20 +     if b is None:  # E711
+21 |         return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E711 [*] Comparison to `None` should be `cond is None`
+  --> E711.pyx:30:17
+   |
+28 | cdef class MyClass:
+29 |     def method(self, object c):
+30 |         if c == None:  # E711
+   |                 ^^^^
+31 |             return 1
+32 |         if c is None:
+   |
+help: Replace with `cond is None`
+   |
+29 |     def method(self, object c):
+   -         if c == None:  # E711
+30 +         if c is None:  # E711
+31 |             return 1
+   |
+note: This is an unsafe fix and may change runtime behavior

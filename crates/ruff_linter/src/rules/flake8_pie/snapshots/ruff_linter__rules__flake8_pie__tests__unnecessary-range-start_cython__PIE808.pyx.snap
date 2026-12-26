@@ -1,0 +1,89 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pie/mod.rs
+---
+PIE808 [*] Unnecessary `start` argument in `range`
+ --> PIE808.pyx:2:16
+  |
+1 | # Python baseline: unnecessary range start
+2 | for i in range(0, 5):  # PIE808
+  |                ^
+3 |     pass
+  |
+help: Remove `start` argument
+  |
+1 | # Python baseline: unnecessary range start
+  - for i in range(0, 5):  # PIE808
+2 + for i in range(5):  # PIE808
+3 |     pass
+  |
+
+PIE808 [*] Unnecessary `start` argument in `range`
+  --> PIE808.pyx:9:20
+   |
+ 7 |     cdef int total = 0
+ 8 |     cdef int i
+ 9 |     for i in range(0, 10):  # PIE808
+   |                    ^
+10 |         total += i
+11 |     return total
+   |
+help: Remove `start` argument
+   |
+8  |     cdef int i
+   -     for i in range(0, 10):  # PIE808
+9  +     for i in range(10):  # PIE808
+10 |         total += i
+   |
+
+PIE808 [*] Unnecessary `start` argument in `range`
+  --> PIE808.pyx:24:20
+   |
+22 | cdef void iterate_once():
+23 |     cdef int x
+24 |     for x in range(0, 1):  # PIE808
+   |                    ^
+25 |         print(x)
+   |
+help: Remove `start` argument
+   |
+23 |     cdef int x
+   -     for x in range(0, 1):  # PIE808
+24 +     for x in range(1):  # PIE808
+25 |         print(x)
+   |
+
+PIE808 [*] Unnecessary `start` argument in `range`
+  --> PIE808.pyx:31:20
+   |
+29 |     cdef int i
+30 |     cdef int total = 0
+31 |     for i in range(0, 5):  # PIE808
+   |                    ^
+32 |         total += i
+33 |     return total
+   |
+help: Remove `start` argument
+   |
+30 |     cdef int total = 0
+   -     for i in range(0, 5):  # PIE808
+31 +     for i in range(5):  # PIE808
+32 |         total += i
+   |
+
+PIE808 [*] Unnecessary `start` argument in `range`
+  --> PIE808.pyx:39:24
+   |
+37 |     def check_range(self):
+38 |         cdef int x
+39 |         for x in range(0, 3):  # PIE808
+   |                        ^
+40 |             pass
+41 |         return x
+   |
+help: Remove `start` argument
+   |
+38 |         cdef int x
+   -         for x in range(0, 3):  # PIE808
+39 +         for x in range(3):  # PIE808
+40 |             pass
+   |

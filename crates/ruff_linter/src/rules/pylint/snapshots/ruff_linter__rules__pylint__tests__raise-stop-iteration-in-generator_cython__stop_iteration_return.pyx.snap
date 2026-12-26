@@ -1,0 +1,58 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1708 Explicit `raise StopIteration` in generator
+ --> stop_iteration_return.pyx:7:5
+  |
+5 |     yield 1
+6 |     yield 2
+7 |     raise StopIteration  # PLR1708
+  |     ^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Python generator function (should fire)
+  |
+help: Use `return` instead
+
+PLR1708 Explicit `raise StopIteration` in generator
+  --> stop_iteration_return.pyx:12:5
+   |
+10 | def another_gen():
+11 |     yield 10
+12 |     raise StopIteration  # PLR1708
+   |     ^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Cython - regular Python method in a class that generates (should fire)
+   |
+help: Use `return` instead
+
+PLR1708 Explicit `raise StopIteration` in generator
+  --> stop_iteration_return.pyx:19:9
+   |
+17 |         yield 1
+18 |         yield 2
+19 |         raise StopIteration  # PLR1708
+   |         ^^^^^^^^^^^^^^^^^^^
+20 |
+21 | # Correct usage - return instead of raise StopIteration (should not fire)
+   |
+help: Use `return` instead
+
+PLR1708 Explicit `raise StopIteration` in generator
+  --> stop_iteration_return.pyx:35:9
+   |
+33 |     def inner_gen():
+34 |         yield 1
+35 |         raise StopIteration  # PLR1708
+   |         ^^^^^^^^^^^^^^^^^^^
+36 |     yield from inner_gen()
+   |
+help: Use `return` instead
+
+PLR1708 Explicit `raise StopIteration` in generator
+  --> stop_iteration_return.pyx:46:9
+   |
+44 |     def gen_method(self):
+45 |         yield 1
+46 |         raise StopIteration  # PLR1708
+   |         ^^^^^^^^^^^^^^^^^^^
+help: Use `return` instead

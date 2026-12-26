@@ -38,6 +38,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -62,6 +63,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {

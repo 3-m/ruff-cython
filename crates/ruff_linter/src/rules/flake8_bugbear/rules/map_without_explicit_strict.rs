@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use ruff_python_ast::{self as ast};
@@ -47,7 +48,7 @@ use crate::{AlwaysFixableViolation, Applicability, Fix};
 ///
 /// [What's New in Python 3.14]: https://docs.python.org/dev/whatsnew/3.14.html
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.15.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.15.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct MapWithoutExplicitStrict;
 
 impl AlwaysFixableViolation for MapWithoutExplicitStrict {

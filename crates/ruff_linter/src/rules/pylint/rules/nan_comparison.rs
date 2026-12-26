@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use ruff_python_ast::{self as ast, Expr};
@@ -34,7 +35,7 @@ use crate::linter::float::as_nan_float_string_literal;
 ///     pass
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct NanComparison {
     nan: Nan,
 }

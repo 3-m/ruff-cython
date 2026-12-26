@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 
@@ -42,7 +43,7 @@ use crate::codes::Category;
 /// - [Python documentation: The `global` statement](https://docs.python.org/3/reference/simple_stmts.html#the-global-statement)
 /// - [Python documentation: The `nonlocal` statement](https://docs.python.org/3/reference/simple_stmts.html#nonlocal)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct NonlocalAndGlobal {
     name: String,
 }

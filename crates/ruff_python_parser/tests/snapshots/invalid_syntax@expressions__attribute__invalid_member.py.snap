@@ -35,6 +35,7 @@ Module(
                             value: Float(
                                 0.1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -64,6 +65,7 @@ Module(
                             value: Float(
                                 0.1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -79,6 +81,7 @@ Module(
                             value: Float(
                                 0.0,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -118,6 +121,7 @@ Module(
                                     value: Int(
                                         0,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             ctx: Load,

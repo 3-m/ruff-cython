@@ -8,6 +8,7 @@ use ruff_python_trivia::{has_leading_content, has_trailing_content, leading_inde
 use ruff_source_file::UniversalNewlines;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
@@ -45,7 +46,11 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#programming-recommendations
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.28", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.28",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LambdaAssignment {
     name: String,
 }

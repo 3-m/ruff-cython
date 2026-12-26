@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast};
 use ruff_python_ast::{ExceptHandler, Expr};
 
@@ -35,7 +36,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `except` clause](https://docs.python.org/3/reference/compound_stmts.html#except-clause)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.250", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.250", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct ExceptWithEmptyTuple {
     is_star: bool,
 }

@@ -1,0 +1,116 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C404 [*] Unnecessary list comprehension (rewrite as a dict comprehension)
+ --> C404.pyx:5:10
+  |
+3 | # Python baseline
+4 | keys = [1, 2, 3]
+5 | result = dict([(k, k*2) for k in keys])  # C404
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+help: Rewrite as a dict comprehension
+  |
+4 | keys = [1, 2, 3]
+  - result = dict([(k, k*2) for k in keys])  # C404
+5 + result = {k: k*2 for k in keys}  # C404
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C404 [*] Unnecessary list comprehension (rewrite as a dict comprehension)
+  --> C404.pyx:10:14
+   |
+ 8 | cdef void cdef_c404():
+ 9 |     cdef list keys = [1, 2, 3]
+10 |     result = dict([(k, k*2) for k in keys])  # C404
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # cpdef function
+   |
+help: Rewrite as a dict comprehension
+   |
+9  |     cdef list keys = [1, 2, 3]
+   -     result = dict([(k, k*2) for k in keys])  # C404
+10 +     result = {k: k*2 for k in keys}  # C404
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C404 [*] Unnecessary list comprehension (rewrite as a dict comprehension)
+  --> C404.pyx:15:14
+   |
+13 | cpdef void cpdef_c404():
+14 |     keys = [1, 2, 3]
+15 |     result = dict([(k, k*2) for k in keys])  # C404
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class
+   |
+help: Rewrite as a dict comprehension
+   |
+14 |     keys = [1, 2, 3]
+   -     result = dict([(k, k*2) for k in keys])  # C404
+15 +     result = {k: k*2 for k in keys}  # C404
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C404 [*] Unnecessary list comprehension (rewrite as a dict comprehension)
+  --> C404.pyx:21:16
+   |
+19 |     def py_method(self):
+20 |         keys = [1, 2, 3]
+21 |         return dict([(k, k*2) for k in keys])  # C404
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |     
+23 |     cdef cdef_method(self):
+   |
+help: Rewrite as a dict comprehension
+   |
+20 |         keys = [1, 2, 3]
+   -         return dict([(k, k*2) for k in keys])  # C404
+21 +         return {k: k*2 for k in keys}  # C404
+22 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C404 [*] Unnecessary list comprehension (rewrite as a dict comprehension)
+  --> C404.pyx:25:16
+   |
+23 |     cdef cdef_method(self):
+24 |         keys = [1, 2, 3]
+25 |         return dict([(k, k*2) for k in keys])  # C404
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     
+27 |     cpdef cpdef_method(self):
+   |
+help: Rewrite as a dict comprehension
+   |
+24 |         keys = [1, 2, 3]
+   -         return dict([(k, k*2) for k in keys])  # C404
+25 +         return {k: k*2 for k in keys}  # C404
+26 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C404 [*] Unnecessary list comprehension (rewrite as a dict comprehension)
+  --> C404.pyx:29:16
+   |
+27 |     cpdef cpdef_method(self):
+28 |         keys = [1, 2, 3]
+29 |         return dict([(k, k*2) for k in keys])  # C404
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |
+31 | # Negative case - should not report
+   |
+help: Rewrite as a dict comprehension
+   |
+28 |         keys = [1, 2, 3]
+   -         return dict([(k, k*2) for k in keys])  # C404
+29 +         return {k: k*2 for k in keys}  # C404
+30 |
+   |
+note: This is an unsafe fix and may change runtime behavior

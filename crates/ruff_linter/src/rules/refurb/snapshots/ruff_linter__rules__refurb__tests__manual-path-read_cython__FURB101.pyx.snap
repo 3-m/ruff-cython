@@ -1,0 +1,137 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB101 [*] `open` and `read` should be replaced by `Path("file.txt").read_text()`
+ --> FURB101.pyx:3:6
+  |
+1 | # FURB101: read-whole-file
+2 | # Python case
+3 | with open("file.txt") as f:  # FURB101
+  |      ^^^^^^^^^^^^^^^^^^^^^
+4 |     x = f.read()
+  |
+help: Replace with `Path("file.txt").read_text()`
+  |
+2 | # Python case
+  - with open("file.txt") as f:  # FURB101
+  -     x = f.read()
+3 + import pathlib
+4 + x = pathlib.Path("file.txt").read_text()
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB101 [*] `open` and `read` should be replaced by `Path("file.txt").read_bytes()`
+ --> FURB101.pyx:6:6
+  |
+4 |     x = f.read()
+5 |
+6 | with open("file.txt", "rb") as f:  # FURB101
+  |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |     x = f.read()
+  |
+help: Replace with `Path("file.txt").read_bytes()`
+  |
+2 | # Python case
+3 + import pathlib
+4 | with open("file.txt") as f:  # FURB101
+5 |     x = f.read()
+6 |
+  - with open("file.txt", "rb") as f:  # FURB101
+  -     x = f.read()
+7 + x = pathlib.Path("file.txt").read_bytes()
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB101 [*] `open` and `read` should be replaced by `Path("file.txt").read_text()`
+  --> FURB101.pyx:12:10
+   |
+10 | # Cython cdef case
+11 | cdef read_python_file():
+12 |     with open("file.txt") as f:  # FURB101
+   |          ^^^^^^^^^^^^^^^^^^^^^
+13 |         x = f.read()
+   |
+help: Replace with `Path("file.txt").read_text()`
+   |
+2  | # Python case
+3  + import pathlib
+4  | with open("file.txt") as f:  # FURB101
+--------------------------------------------------------------------------------
+12 | cdef read_python_file():
+   -     with open("file.txt") as f:  # FURB101
+   -         x = f.read()
+13 +     x = pathlib.Path("file.txt").read_text()
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB101 [*] `open` and `read` should be replaced by `Path("file.txt").read_bytes()`
+  --> FURB101.pyx:16:10
+   |
+15 | cdef read_binary_file():
+16 |     with open("file.txt", "rb") as f:  # FURB101
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |         x = f.read()
+   |
+help: Replace with `Path("file.txt").read_bytes()`
+   |
+2  | # Python case
+3  + import pathlib
+4  | with open("file.txt") as f:  # FURB101
+--------------------------------------------------------------------------------
+16 | cdef read_binary_file():
+   -     with open("file.txt", "rb") as f:  # FURB101
+   -         x = f.read()
+17 +     x = pathlib.Path("file.txt").read_bytes()
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB101 [*] `open` and `read` should be replaced by `Path("file.txt").read_text()`
+  --> FURB101.pyx:22:10
+   |
+20 | # Cython cpdef case
+21 | cpdef read_python_cpdef():
+22 |     with open("file.txt") as f:  # FURB101
+   |          ^^^^^^^^^^^^^^^^^^^^^
+23 |         x = f.read()
+   |
+help: Replace with `Path("file.txt").read_text()`
+   |
+2  | # Python case
+3  + import pathlib
+4  | with open("file.txt") as f:  # FURB101
+--------------------------------------------------------------------------------
+22 | cpdef read_python_cpdef():
+   -     with open("file.txt") as f:  # FURB101
+   -         x = f.read()
+23 +     x = pathlib.Path("file.txt").read_text()
+24 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB101 [*] `open` and `read` should be replaced by `Path("file.txt").read_text()`
+  --> FURB101.pyx:29:14
+   |
+27 | cdef class FileReader:
+28 |     def read_file(self):
+29 |         with open("file.txt") as f:  # FURB101
+   |              ^^^^^^^^^^^^^^^^^^^^^
+30 |             x = f.read()
+31 |         return x
+   |
+help: Replace with `Path("file.txt").read_text()`
+   |
+2  | # Python case
+3  + import pathlib
+4  | with open("file.txt") as f:  # FURB101
+--------------------------------------------------------------------------------
+29 |     def read_file(self):
+   -         with open("file.txt") as f:  # FURB101
+   -             x = f.read()
+30 +         x = pathlib.Path("file.txt").read_text()
+31 |         return x
+   |
+note: This is an unsafe fix and may change runtime behavior

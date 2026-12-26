@@ -1,0 +1,107 @@
+---
+source: crates/ruff_linter/src/rules/pydoclint/mod.rs
+---
+DOC202 Docstring should not have a returns section because the function doesn't return anything
+  --> DOC202.pyx:14:5
+   |
+13 |   def foo(num: int) -> str:
+14 | /     """
+15 | |     Do something
+16 | |
+17 | |     Args:
+18 | |         num (int): A number
+19 | |
+20 | |     Returns:
+21 | |         str: A string
+22 | |     """  # ^8 DOC202
+   | |_______^
+23 |       print('test')
+   |
+help: Remove the "Returns" section
+
+DOC202 Docstring should not have a returns section because the function doesn't return anything
+  --> DOC202.pyx:29:9
+   |
+28 |       def foo(self) -> str:
+29 | /         """
+30 | |         Do something
+31 | |
+32 | |         Args:
+33 | |             num (int): A number
+34 | |
+35 | |         Returns:
+36 | |             str: A string
+37 | |         """  # ^8 DOC202
+   | |___________^
+38 |           print('test')
+   |
+help: Remove the "Returns" section
+
+DOC202 Docstring should not have a returns section because the function doesn't return anything
+  --> DOC202.pyx:78:5
+   |
+77 |   def foo(s: str, condition: bool):
+78 | /     """Fooey things.
+79 | |
+80 | |     Returns:
+81 | |         None
+82 | |     """  # ^4 DOC202
+   | |_______^
+83 |       if not condition:
+84 |           return
+   |
+help: Remove the "Returns" section
+
+DOC202 Docstring should not have a returns section because the function doesn't return anything
+  --> DOC202.pyx:90:5
+   |
+88 |   # Cython cdef function
+89 |   cdef object cdef_func(int x):
+90 | /     """A function.
+91 | |
+92 | |     Args:
+93 | |         x (int): A number.
+94 | |
+95 | |     Returns:
+96 | |         int: A value.
+97 | |     """  # ^7 DOC202
+   | |_______^
+98 |       print("test")
+   |
+help: Remove the "Returns" section
+
+DOC202 Docstring should not have a returns section because the function doesn't return anything
+   --> DOC202.pyx:103:5
+    |
+101 |   # Cython cpdef function
+102 |   cpdef object cpdef_func(int x):
+103 | /     """A function.
+104 | |
+105 | |     Args:
+106 | |         x (int): A number.
+107 | |
+108 | |     Returns:
+109 | |         int: A value.
+110 | |     """  # ^7 DOC202
+    | |_______^
+111 |       print("test")
+    |
+help: Remove the "Returns" section
+
+DOC202 Docstring should not have a returns section because the function doesn't return anything
+   --> DOC202.pyx:117:9
+    |
+115 |   cdef class CdefClass:
+116 |       def method_no_return(self):
+117 | /         """A method.
+118 | |
+119 | |         Args:
+120 | |             self: The instance.
+121 | |
+122 | |         Returns:
+123 | |             int: Nothing.
+124 | |         """  # ^7 DOC202
+    | |___________^
+125 |           print("test")
+    |
+help: Remove the "Returns" section

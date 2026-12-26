@@ -1,0 +1,50 @@
+---
+source: crates/ruff_linter/src/rules/pydoclint/mod.rs
+---
+DOC102 Documented parameter `b` is not in the function's signature
+  --> DOC102.pyx:9:9
+   |
+ 7 |     Args:
+ 8 |         a (int): The value.
+ 9 |         b (int): Not a parameter of this function.
+   |         ^
+10 |
+11 |     Returns:
+   |
+help: Remove the extraneous parameter from the docstring
+
+DOC102 Documented parameter `b` is not in the function's signature
+  --> DOC102.pyx:22:9
+   |
+20 |     Args:
+21 |         a (int): The value.
+22 |         b (int): Not a parameter.
+   |         ^
+23 |
+24 |     Returns:
+   |
+help: Remove the extraneous parameter from the docstring
+
+DOC102 Documented parameter `b` is not in the function's signature
+  --> DOC102.pyx:35:9
+   |
+33 |     Args:
+34 |         a (int): The value.
+35 |         b (int): Not a parameter.
+   |         ^
+36 |
+37 |     Returns:
+   |
+help: Remove the extraneous parameter from the docstring
+
+DOC102 Documented parameter `b` is not in the function's signature
+  --> DOC102.pyx:49:13
+   |
+47 |         Args:
+48 |             a (int): The value.
+49 |             b (int): Not a parameter of this method.
+   |             ^
+50 |
+51 |         Returns:
+   |
+help: Remove the extraneous parameter from the docstring

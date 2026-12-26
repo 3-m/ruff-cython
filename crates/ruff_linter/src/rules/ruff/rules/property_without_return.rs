@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::identifier::Identifier;
 use ruff_python_ast::visitor::{Visitor, walk_expr, walk_stmt};
@@ -37,7 +38,7 @@ use crate::{FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: The property class](https://docs.python.org/3/library/functions.html#property)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.14.7", category = Category::Correctness)]
+#[violation_metadata(preview_since = "0.14.7", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct PropertyWithoutReturn {
     name: String,
 }

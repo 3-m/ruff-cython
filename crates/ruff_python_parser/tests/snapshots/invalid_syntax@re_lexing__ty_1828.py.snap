@@ -43,6 +43,7 @@ Module(
                                             value: Int(
                                                 1,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     Subscript(

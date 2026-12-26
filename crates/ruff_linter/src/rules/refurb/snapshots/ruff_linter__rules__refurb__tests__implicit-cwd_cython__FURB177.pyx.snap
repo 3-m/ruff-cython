@@ -1,0 +1,131 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB177 [*] Prefer `Path.cwd()` over `Path().resolve()` for current-directory lookups
+ --> FURB177.pyx:7:11
+  |
+6 | # Python baseline - should fire
+7 | current = Path(".").resolve()  # FURB177
+  |           ^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+help: Replace `Path().resolve()` with `Path.cwd()`
+  |
+6 | # Python baseline - should fire
+  - current = Path(".").resolve()  # FURB177
+7 + current = Path.cwd()  # FURB177
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB177 [*] Prefer `Path.cwd()` over `Path().resolve()` for current-directory lookups
+  --> FURB177.pyx:11:10
+   |
+ 9 | # cdef function
+10 | cdef void cdef_path():
+11 |     p1 = Path(".").resolve()  # FURB177
+   |          ^^^^^^^^^^^^^^^^^^^
+12 |     p2 = Path(".").resolve()  # FURB177
+   |
+help: Replace `Path().resolve()` with `Path.cwd()`
+   |
+10 | cdef void cdef_path():
+   -     p1 = Path(".").resolve()  # FURB177
+11 +     p1 = Path.cwd()  # FURB177
+12 |     p2 = Path(".").resolve()  # FURB177
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB177 [*] Prefer `Path.cwd()` over `Path().resolve()` for current-directory lookups
+  --> FURB177.pyx:12:10
+   |
+10 | cdef void cdef_path():
+11 |     p1 = Path(".").resolve()  # FURB177
+12 |     p2 = Path(".").resolve()  # FURB177
+   |          ^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cpdef function
+   |
+help: Replace `Path().resolve()` with `Path.cwd()`
+   |
+11 |     p1 = Path(".").resolve()  # FURB177
+   -     p2 = Path(".").resolve()  # FURB177
+12 +     p2 = Path.cwd()  # FURB177
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB177 [*] Prefer `Path.cwd()` over `Path().resolve()` for current-directory lookups
+  --> FURB177.pyx:16:12
+   |
+14 | # cpdef function
+15 | cpdef object cpdef_path():
+16 |     return Path(".").resolve()  # FURB177
+   |            ^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # cdef class with methods
+   |
+help: Replace `Path().resolve()` with `Path.cwd()`
+   |
+15 | cpdef object cpdef_path():
+   -     return Path(".").resolve()  # FURB177
+16 +     return Path.cwd()  # FURB177
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB177 [*] Prefer `Path.cwd()` over `Path().resolve()` for current-directory lookups
+  --> FURB177.pyx:21:16
+   |
+19 | cdef class PathHelper:
+20 |     def def_method(self):
+21 |         return Path(".").resolve()  # FURB177
+   |                ^^^^^^^^^^^^^^^^^^^
+22 |     
+23 |     cdef object cdef_method(self):
+   |
+help: Replace `Path().resolve()` with `Path.cwd()`
+   |
+20 |     def def_method(self):
+   -         return Path(".").resolve()  # FURB177
+21 +         return Path.cwd()  # FURB177
+22 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB177 [*] Prefer `Path.cwd()` over `Path().resolve()` for current-directory lookups
+  --> FURB177.pyx:24:16
+   |
+23 |     cdef object cdef_method(self):
+24 |         return Path(".").resolve()  # FURB177
+   |                ^^^^^^^^^^^^^^^^^^^
+25 |     
+26 |     cpdef object cpdef_method(self):
+   |
+help: Replace `Path().resolve()` with `Path.cwd()`
+   |
+23 |     cdef object cdef_method(self):
+   -         return Path(".").resolve()  # FURB177
+24 +         return Path.cwd()  # FURB177
+25 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB177 [*] Prefer `Path.cwd()` over `Path().resolve()` for current-directory lookups
+  --> FURB177.pyx:27:16
+   |
+26 |     cpdef object cpdef_method(self):
+27 |         return Path(".").resolve()  # FURB177
+   |                ^^^^^^^^^^^^^^^^^^^
+28 |
+29 | # Negative case - should not fire
+   |
+help: Replace `Path().resolve()` with `Path.cwd()`
+   |
+26 |     cpdef object cpdef_method(self):
+   -         return Path(".").resolve()  # FURB177
+27 +         return Path.cwd()  # FURB177
+28 |
+   |
+note: This is an unsafe fix and may change runtime behavior

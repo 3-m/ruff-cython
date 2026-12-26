@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S308 Use of `mark_safe` may expose cross-site scripting vulnerabilities
+  --> S308.pyx:8:5
+   |
+ 6 | def py_fn():
+ 7 |     value = "x"
+ 8 |     mark_safe(value)  # S308
+   |     ^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+
+S308 Use of `mark_safe` may expose cross-site scripting vulnerabilities
+  --> S308.pyx:13:5
+   |
+11 | cdef void c_fn():
+12 |     value = "x"
+13 |     mark_safe(value)  # S308
+   |     ^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+
+S308 Use of `mark_safe` may expose cross-site scripting vulnerabilities
+  --> S308.pyx:18:5
+   |
+16 | cpdef void cp_fn():
+17 |     value = "x"
+18 |     mark_safe(value)  # S308
+   |     ^^^^^^^^^^^^^^^^
+19 |
+20 | # cdef class with method
+   |
+
+S308 Use of `mark_safe` may expose cross-site scripting vulnerabilities
+  --> S308.pyx:24:9
+   |
+22 |     def method(self):
+23 |         value = "x"
+24 |         mark_safe(value)  # S308
+   |         ^^^^^^^^^^^^^^^^
+25 |
+26 | # Negative
+   |

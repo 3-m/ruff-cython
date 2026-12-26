@@ -1,0 +1,164 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> opaque.pyx:1:1
+  |
+1 | / cimport zeta  # I001
+2 | | cimport alpha
+  | |_____________^
+3 |
+4 |   cdef int counter = 0
+  |
+help: Organize imports
+  |
+1 + cimport alpha
+2 | cimport zeta  # I001
+  - cimport alpha
+3 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> opaque.pyx:6:1
+  |
+4 |   cdef int counter = 0
+5 |
+6 | / cimport yankee  # I001
+7 | | cimport bravo
+  | |_____________^
+8 |
+9 |   ctypedef int my_int
+  |
+help: Organize imports
+  |
+5 |
+6 + cimport bravo
+7 | cimport yankee  # I001
+  - cimport bravo
+8 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> opaque.pyx:11:1
+   |
+ 9 |   ctypedef int my_int
+10 |
+11 | / import zlib  # I001
+12 | | import os
+   | |_________^
+help: Organize imports
+   |
+10 |
+11 + import os
+12 | import zlib  # I001
+   - import os
+13 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> opaque.pyx:16:5
+   |
+15 |   cdef void cdef_f():
+16 | /     import zlib  # I001
+17 | |     import os
+   | |_____________^
+18 |       cdef int local = 0
+19 |       import yankee  # I001
+   |
+help: Organize imports
+   |
+15 | cdef void cdef_f():
+16 +     import os
+17 |     import zlib  # I001
+   -     import os
+18 |     cdef int local = 0
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> opaque.pyx:19:5
+   |
+17 |       import os
+18 |       cdef int local = 0
+19 | /     import yankee  # I001
+20 | |     import bravo
+   | |________________^
+help: Organize imports
+   |
+18 |     cdef int local = 0
+19 +     import bravo
+20 |     import yankee  # I001
+   -     import bravo
+21 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> opaque.pyx:24:5
+   |
+23 |   cpdef void cpdef_f():
+24 | /     import zlib  # I001
+25 | |     import os
+   | |_____________^
+26 |       cdef int local = 0
+27 |       import yankee  # I001
+   |
+help: Organize imports
+   |
+23 | cpdef void cpdef_f():
+24 +     import os
+25 |     import zlib  # I001
+   -     import os
+26 |     cdef int local = 0
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> opaque.pyx:27:5
+   |
+25 |       import os
+26 |       cdef int local = 0
+27 | /     import yankee  # I001
+28 | |     import bravo
+   | |________________^
+help: Organize imports
+   |
+26 |     cdef int local = 0
+27 +     import bravo
+28 |     import yankee  # I001
+   -     import bravo
+29 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> opaque.pyx:33:9
+   |
+31 |   cdef class Opaque:
+32 |       cdef void cdef_method(self):
+33 | /         import zlib  # I001
+34 | |         import os
+   | |_________________^
+35 |           cdef int local = 0
+36 |           import yankee  # I001
+   |
+help: Organize imports
+   |
+32 |     cdef void cdef_method(self):
+33 +         import os
+34 |         import zlib  # I001
+   -         import os
+35 |         cdef int local = 0
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> opaque.pyx:36:9
+   |
+34 |           import os
+35 |           cdef int local = 0
+36 | /         import yankee  # I001
+37 | |         import bravo
+   | |____________________^
+help: Organize imports
+   |
+35 |         cdef int local = 0
+36 +         import bravo
+37 |         import yankee  # I001
+   -         import bravo
+   |

@@ -1,0 +1,132 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E252 [*] Missing whitespace around parameter equals
+ --> E252.pyx:4:13
+  |
+3 | # Python baseline
+4 | def f(x: int=1):  # E252
+  |             ^
+5 |     pass
+  |
+help: Add missing whitespace
+  |
+3 | # Python baseline
+  - def f(x: int=1):  # E252
+4 + def f(x: int =1):  # E252
+5 |     pass
+  |
+
+E252 [*] Missing whitespace around parameter equals
+ --> E252.pyx:4:13
+  |
+3 | # Python baseline
+4 | def f(x: int=1):  # E252
+  |             ^
+5 |     pass
+  |
+help: Add missing whitespace
+  |
+3 | # Python baseline
+  - def f(x: int=1):  # E252
+4 + def f(x: int= 1):  # E252
+5 |     pass
+  |
+
+E252 [*] Missing whitespace around parameter equals
+  --> E252.pyx:11:18
+   |
+10 | # cdef function with Python annotations
+11 | cdef int h(x: int=1):  # E252
+   |                  ^
+12 |     return x
+   |
+help: Add missing whitespace
+   |
+10 | # cdef function with Python annotations
+   - cdef int h(x: int=1):  # E252
+11 + cdef int h(x: int =1):  # E252
+12 |     return x
+   |
+
+E252 [*] Missing whitespace around parameter equals
+  --> E252.pyx:11:18
+   |
+10 | # cdef function with Python annotations
+11 | cdef int h(x: int=1):  # E252
+   |                  ^
+12 |     return x
+   |
+help: Add missing whitespace
+   |
+10 | # cdef function with Python annotations
+   - cdef int h(x: int=1):  # E252
+11 + cdef int h(x: int= 1):  # E252
+12 |     return x
+   |
+
+E252 [*] Missing whitespace around parameter equals
+  --> E252.pyx:15:19
+   |
+14 | # cpdef function with Python annotations
+15 | cpdef int i(x: int=1):  # E252
+   |                   ^
+16 |     return x
+   |
+help: Add missing whitespace
+   |
+14 | # cpdef function with Python annotations
+   - cpdef int i(x: int=1):  # E252
+15 + cpdef int i(x: int =1):  # E252
+16 |     return x
+   |
+
+E252 [*] Missing whitespace around parameter equals
+  --> E252.pyx:15:19
+   |
+14 | # cpdef function with Python annotations
+15 | cpdef int i(x: int=1):  # E252
+   |                   ^
+16 |     return x
+   |
+help: Add missing whitespace
+   |
+14 | # cpdef function with Python annotations
+   - cpdef int i(x: int=1):  # E252
+15 + cpdef int i(x: int= 1):  # E252
+16 |     return x
+   |
+
+E252 [*] Missing whitespace around parameter equals
+  --> E252.pyx:22:27
+   |
+20 |     cdef int x
+21 |     
+22 |     def method(self, a:int=1):  # E252
+   |                           ^
+23 |         return a
+   |
+help: Add missing whitespace
+   |
+21 |     
+   -     def method(self, a:int=1):  # E252
+22 +     def method(self, a:int =1):  # E252
+23 |         return a
+   |
+
+E252 [*] Missing whitespace around parameter equals
+  --> E252.pyx:22:27
+   |
+20 |     cdef int x
+21 |     
+22 |     def method(self, a:int=1):  # E252
+   |                           ^
+23 |         return a
+   |
+help: Add missing whitespace
+   |
+21 |     
+   -     def method(self, a:int=1):  # E252
+22 +     def method(self, a:int= 1):  # E252
+23 |         return a
+   |

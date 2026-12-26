@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Stmt};
 use ruff_text_size::Ranged;
@@ -19,7 +20,7 @@ use crate::codes::Category;
 /// ## Options
 /// - `lint.pylint.max-nested-blocks`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.15", category = Category::Restriction)]
+#[violation_metadata(preview_since = "v0.1.15", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct TooManyNestedBlocks {
     nested_blocks: usize,
     max_nested_blocks: usize,

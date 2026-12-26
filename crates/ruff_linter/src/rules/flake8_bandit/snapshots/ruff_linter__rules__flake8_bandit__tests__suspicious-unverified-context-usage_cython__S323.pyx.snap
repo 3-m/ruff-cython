@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S323 Python allows using an insecure context via the `_create_unverified_context` that reverts to the previous behavior that does not validate certificates or perform hostname checks.
+ --> S323.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     ssl._create_unverified_context()  # S323
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S323 Python allows using an insecure context via the `_create_unverified_context` that reverts to the previous behavior that does not validate certificates or perform hostname checks.
+  --> S323.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     ssl._create_unverified_context()  # S323
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S323 Python allows using an insecure context via the `_create_unverified_context` that reverts to the previous behavior that does not validate certificates or perform hostname checks.
+  --> S323.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     ssl._create_unverified_context()  # S323
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S323 Python allows using an insecure context via the `_create_unverified_context` that reverts to the previous behavior that does not validate certificates or perform hostname checks.
+  --> S323.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         ssl._create_unverified_context()  # S323
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

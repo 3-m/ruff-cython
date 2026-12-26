@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI063 Use PEP 570 syntax for positional-only parameters
+ --> PYI063.pyx:5:9
+  |
+4 | # Python baseline: should fire
+5 | def foo(__x: int) -> None:  # PYI063
+  |         ^^^
+6 |     pass
+  |
+help: Add `/` to function signature
+
+PYI063 Use PEP 570 syntax for positional-only parameters
+  --> PYI063.pyx:28:26
+   |
+27 |     # def method inside cdef class: should fire
+28 |     def method_def(self, __b: int) -> None:  # PYI063
+   |                          ^^^
+29 |         pass
+   |
+help: Add `/` to function signature

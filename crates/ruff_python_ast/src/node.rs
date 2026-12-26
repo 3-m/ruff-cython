@@ -1,5 +1,5 @@
 use crate::visitor::source_order::SourceOrderVisitor;
-use crate::{self as ast, Alias, AnyNodeRef, ArgOrKeyword, MatchCase, PatternKeyword};
+use crate::{self as ast, Alias, AnyNodeRef, ArgOrKeyword, Expr, MatchCase, PatternKeyword};
 
 impl ast::ElifElseClause {
     pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
@@ -208,6 +208,8 @@ impl ast::ExceptHandler {
             node_index: _,
             type_,
             name,
+            name_after_comma: _,
+            cython_target,
             body,
         } = self;
         if let Some(expr) = type_ {
@@ -216,6 +218,10 @@ impl ast::ExceptHandler {
 
         if let Some(name) = name {
             visitor.visit_identifier(name);
+        }
+
+        if let Some(target) = cython_target {
+            visitor.visit_expr(target);
         }
 
         visitor.visit_body(body);
@@ -285,11 +291,28 @@ impl ast::Comprehension {
             ifs,
             is_async: _,
         } = self;
-        visitor.visit_expr(target);
+        if !matches!(iter, Expr::CForFromBounds(bounds) if !bounds.payload.has_from) {
+            visitor.visit_expr(target);
+        }
         visitor.visit_expr(iter);
 
         for expr in ifs {
             visitor.visit_expr(expr);
+        }
+    }
+}
+
+impl ast::ExprCForFromBounds {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let payload = &self.payload;
+        visitor.visit_expr(&payload.bound1);
+        visitor.visit_identifier(&payload.name);
+        visitor.visit_expr(&payload.bound2);
+        if let Some(step) = &payload.step {
+            visitor.visit_expr(step);
         }
     }
 }
@@ -331,8 +354,12 @@ impl ast::Parameter {
             kind: _,
             annotation,
             default,
+            cython,
         } = self;
 
+        if let Some(cython) = cython {
+            visitor.visit_c_parameter_type(cython);
+        }
         visitor.visit_identifier(name);
         if let Some(expr) = annotation {
             visitor.visit_annotation(expr);
@@ -599,6 +626,49 @@ impl<'a> AnyNodeRef<'a> {
                     return cases.last().map(AnyNodeRef::from);
                 }
 
+                // Cython's block statements. `cdef extern from "x.h":` and friends hold an
+                // ordinary statement suite, but an `enum` body is a list of constants and a
+                // `fused` body a list of types, so those two name their own last child.
+                AnyNodeRef::StmtCDefBlock(ast::StmtCDefBlock { body, .. })
+                | AnyNodeRef::StmtCExtern(ast::StmtCExtern { body, .. })
+                | AnyNodeRef::StmtCWithTemplate(ast::StmtCWithTemplate { body, .. })
+                | AnyNodeRef::StmtCFunctionDef(ast::StmtCFunctionDef { body, .. })
+                | AnyNodeRef::StmtCProperty(ast::StmtCProperty { body, .. }) => body,
+
+                AnyNodeRef::StmtCompileTimeIf(ast::StmtCompileTimeIf {
+                    body,
+                    elif_else_clauses,
+                    ..
+                }) => elif_else_clauses.last().map_or(body, |clause| &clause.body),
+
+                AnyNodeRef::StmtCForFrom(ast::StmtCForFrom { body, orelse, .. }) => {
+                    if orelse.is_empty() { body } else { orelse }
+                }
+
+                AnyNodeRef::StmtCClassDef(ast::StmtCClassDef { payload, body, .. }) => {
+                    if payload.has_body { body } else { return None }
+                }
+
+                AnyNodeRef::StmtCStruct(ast::StmtCStruct { payload, body, .. }) => {
+                    if payload.has_body { body } else { return None }
+                }
+
+                AnyNodeRef::StmtCppClass(ast::StmtCppClass { payload, body, .. }) => {
+                    if payload.has_body { body } else { return None }
+                }
+
+                AnyNodeRef::StmtCEnum(ast::StmtCEnum { payload, .. }) => {
+                    // `cdef enum: A, B` has no indented body for a comment to end up after.
+                    if payload.single_line {
+                        return None;
+                    }
+                    return payload.items.last().map(AnyNodeRef::from);
+                }
+
+                AnyNodeRef::StmtCFused(ast::StmtCFused { types, .. }) => {
+                    return types.last().map(AnyNodeRef::from);
+                }
+
                 AnyNodeRef::StmtTry(ast::StmtTry {
                     body,
                     handlers,
@@ -672,7 +742,8 @@ impl<'a> AnyNodeRef<'a> {
     pub fn is_first_statement_in_body(&self, body: AnyNodeRef) -> bool {
         match body {
             AnyNodeRef::StmtFor(ast::StmtFor { body, orelse, .. })
-            | AnyNodeRef::StmtWhile(ast::StmtWhile { body, orelse, .. }) => {
+            | AnyNodeRef::StmtWhile(ast::StmtWhile { body, orelse, .. })
+            | AnyNodeRef::StmtCForFrom(ast::StmtCForFrom { body, orelse, .. }) => {
                 are_same_optional(*self, body.first()) || are_same_optional(*self, orelse.first())
             }
 
@@ -688,8 +759,17 @@ impl<'a> AnyNodeRef<'a> {
             }
 
             AnyNodeRef::StmtIf(ast::StmtIf { body, .. })
+            | AnyNodeRef::StmtCompileTimeIf(ast::StmtCompileTimeIf { body, .. })
             | AnyNodeRef::ElifElseClause(ast::ElifElseClause { body, .. })
             | AnyNodeRef::StmtWith(ast::StmtWith { body, .. })
+            | AnyNodeRef::StmtCWithTemplate(ast::StmtCWithTemplate { body, .. })
+            | AnyNodeRef::StmtCDefBlock(ast::StmtCDefBlock { body, .. })
+            | AnyNodeRef::StmtCExtern(ast::StmtCExtern { body, .. })
+            | AnyNodeRef::StmtCFunctionDef(ast::StmtCFunctionDef { body, .. })
+            | AnyNodeRef::StmtCClassDef(ast::StmtCClassDef { body, .. })
+            | AnyNodeRef::StmtCProperty(ast::StmtCProperty { body, .. })
+            | AnyNodeRef::StmtCStruct(ast::StmtCStruct { body, .. })
+            | AnyNodeRef::StmtCppClass(ast::StmtCppClass { body, .. })
             | AnyNodeRef::ExceptHandler(ast::ExceptHandler { body, .. })
             | AnyNodeRef::MatchCase(MatchCase { body, .. })
             | AnyNodeRef::StmtFunctionDef(ast::StmtFunctionDef { body, .. })
@@ -709,7 +789,8 @@ impl<'a> AnyNodeRef<'a> {
     pub fn is_first_statement_in_alternate_body(&self, body: AnyNodeRef) -> bool {
         match body {
             AnyNodeRef::StmtFor(ast::StmtFor { orelse, .. })
-            | AnyNodeRef::StmtWhile(ast::StmtWhile { orelse, .. }) => {
+            | AnyNodeRef::StmtWhile(ast::StmtWhile { orelse, .. })
+            | AnyNodeRef::StmtCForFrom(ast::StmtCForFrom { orelse, .. }) => {
                 are_same_optional(*self, orelse.first())
             }
 
@@ -727,6 +808,9 @@ impl<'a> AnyNodeRef<'a> {
             AnyNodeRef::StmtIf(ast::StmtIf {
                 elif_else_clauses, ..
             }) => are_same_optional(*self, elif_else_clauses.first()),
+            AnyNodeRef::StmtCompileTimeIf(ast::StmtCompileTimeIf {
+                elif_else_clauses, ..
+            }) => are_same_optional(*self, elif_else_clauses.first()),
             _ => false,
         }
     }
@@ -738,4 +822,324 @@ where
     T: Into<AnyNodeRef<'a>>,
 {
     right.is_some_and(|right| left.ptr_eq(right.into()))
+}
+
+// The Cython statements below keep most of their data in a boxed payload so that the `Stmt` enum
+// does not grow for Python-only callers. The generator cannot see through that box, so their
+// source-order traversals are written by hand here.
+
+impl ast::StmtCDecl {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ast::StmtCDecl {
+            range: _,
+            node_index: _,
+            payload,
+        } = self;
+        let ast::CDeclPayload {
+            base_type,
+            declarators,
+            decorator_list,
+            kind: _,
+            visibility: _,
+            api: _,
+            inline_count: _,
+        } = &**payload;
+
+        for decorator in decorator_list {
+            visitor.visit_decorator(decorator);
+        }
+        if let Some(base_type) = base_type {
+            visitor.visit_c_type(base_type);
+        }
+        for declarator in declarators {
+            visitor.visit_c_declarator(declarator);
+        }
+    }
+}
+
+impl ast::StmtCFunctionDef {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ast::StmtCFunctionDef {
+            range: _,
+            node_index: _,
+            payload,
+            body,
+        } = self;
+        let ast::CFunctionDefPayload {
+            return_type,
+            declarator,
+            decorator_list,
+            kind: _,
+            visibility: _,
+            api: _,
+            inline_count: _,
+        } = &**payload;
+
+        for decorator in decorator_list {
+            visitor.visit_decorator(decorator);
+        }
+        if let Some(return_type) = return_type {
+            visitor.visit_c_type(return_type);
+        }
+        visitor.visit_c_declarator(declarator);
+        visitor.visit_body(body);
+    }
+}
+
+impl ast::StmtCExtern {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ast::StmtCExtern {
+            range: _,
+            node_index: _,
+            payload,
+            body,
+        } = self;
+        let ast::CExternPayload {
+            include_file,
+            namespace,
+            verbatim,
+            nogil: _,
+            is_legacy_import: _,
+        } = &**payload;
+
+        if let Some(include_file) = include_file {
+            visitor.visit_c_path_literal(include_file);
+        }
+        if let Some(namespace) = namespace {
+            visitor.visit_string_literal(namespace);
+        }
+        if let Some(verbatim) = verbatim {
+            visit_string_literal_expr(visitor, verbatim);
+        }
+        visitor.visit_body(body);
+    }
+}
+
+impl ast::StmtCStruct {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ast::StmtCStruct {
+            range: _,
+            node_index: _,
+            payload,
+            body,
+        } = self;
+        let ast::CStructPayload {
+            decorator_list,
+            name,
+            cname,
+            kind: _,
+            packed: _,
+            visibility: _,
+            api: _,
+            is_ctypedef: _,
+            has_body: _,
+        } = &**payload;
+
+        for decorator in decorator_list {
+            visitor.visit_decorator(decorator);
+        }
+
+        visitor.visit_identifier(name);
+        if let Some(cname) = cname {
+            visitor.visit_string_literal(cname);
+        }
+        visitor.visit_body(body);
+    }
+}
+
+impl ast::StmtCEnum {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ast::StmtCEnum {
+            range: _,
+            node_index: _,
+            payload,
+        } = self;
+        let ast::CEnumPayload {
+            decorator_list,
+            name,
+            cname,
+            underlying_type,
+            items,
+            doc,
+            scoped_kind: _,
+            create_wrapper: _,
+            single_line: _,
+            visibility: _,
+            api: _,
+            is_ctypedef: _,
+        } = &**payload;
+
+        for decorator in decorator_list {
+            visitor.visit_decorator(decorator);
+        }
+
+        if let Some(name) = name {
+            visitor.visit_identifier(name);
+        }
+        if let Some(cname) = cname {
+            visitor.visit_string_literal(cname);
+        }
+        if let Some(underlying_type) = underlying_type {
+            visitor.visit_c_type(underlying_type);
+        }
+        if let Some(doc) = doc {
+            visit_string_literal_expr(visitor, doc);
+        }
+        for item in items {
+            visitor.visit_c_enum_item(item);
+        }
+    }
+}
+
+impl ast::StmtCppClass {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ast::StmtCppClass {
+            range: _,
+            node_index: _,
+            payload,
+            body,
+        } = self;
+        let ast::CppClassPayload {
+            decorator_list,
+            name,
+            cname,
+            templates,
+            bases,
+            nogil: _,
+            has_body: _,
+        } = &**payload;
+
+        for decorator in decorator_list {
+            visitor.visit_decorator(decorator);
+        }
+
+        visitor.visit_identifier(name);
+        if let Some(cname) = cname {
+            visitor.visit_string_literal(cname);
+        }
+        for template in templates.iter().flatten() {
+            visitor.visit_c_template_param(template);
+        }
+        for base in bases {
+            visitor.visit_c_type_id(base);
+        }
+        visitor.visit_body(body);
+    }
+}
+
+impl ast::StmtCClassDef {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ast::StmtCClassDef {
+            range: _,
+            node_index: _,
+            payload,
+            body,
+        } = self;
+        let ast::CClassDefPayload {
+            module_path,
+            name,
+            as_name,
+            bases,
+            options,
+            decorator_list,
+            visibility: _,
+            api: _,
+            is_ctypedef: _,
+            has_body: _,
+        } = &**payload;
+
+        for decorator in decorator_list {
+            visitor.visit_decorator(decorator);
+        }
+        for segment in module_path {
+            visitor.visit_identifier(segment);
+        }
+        visitor.visit_identifier(name);
+        if let Some(as_name) = as_name {
+            visitor.visit_identifier(as_name);
+        }
+        for base in bases {
+            visitor.visit_c_type_id(base);
+        }
+        if let Some(options) = options {
+            visitor.visit_c_class_options(options);
+        }
+        visitor.visit_body(body);
+    }
+}
+
+impl ast::StmtCForFrom {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ast::StmtCForFrom {
+            range: _,
+            node_index: _,
+            payload,
+            body,
+            orelse,
+        } = self;
+        let ast::CForFromPayload {
+            target,
+            bound1,
+            relation1: _,
+            bound2,
+            relation2: _,
+            step,
+            has_from,
+        } = &**payload;
+
+        // `for i from 0 <= i < n:` writes the loop variable twice, once after `for` and once
+        // between the two bounds, and the AST stores it only once. The long form records the
+        // occurrence after `for`, so the target precedes the first bound; the short form
+        // `for 0 <= i < n:` has only the middle occurrence, which follows it.
+        if *has_from {
+            visitor.visit_expr(target);
+            visitor.visit_expr(bound1);
+        } else {
+            visitor.visit_expr(bound1);
+            visitor.visit_expr(target);
+        }
+        visitor.visit_expr(bound2);
+        if let Some(step) = step {
+            visitor.visit_expr(step);
+        }
+        visitor.visit_body(body);
+        visitor.visit_body(orelse);
+    }
+}
+
+/// Visits a string expression stored directly on a Cython payload rather than as an [`Expr`],
+/// such as the C code block of a `cdef extern from` body.
+fn visit_string_literal_expr<'a, V>(visitor: &mut V, string: &'a ast::ExprStringLiteral)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(string);
+    if visitor.enter_node(node).is_traverse() {
+        string.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
 }

@@ -5,6 +5,46 @@ target-version = "py315"
 lint.select = ["PLR1733"]
 ```
 
+## Annotated loop values
+
+```py
+def annotated_float(items):
+    helper(value=42)
+    value: float
+    for key, value in items.items():
+        # snapshot: unnecessary-dict-index-lookup
+        print(items[key])
+    # snapshot: unnecessary-dict-index-lookup
+    return [items[key] for key, value in items.items()]
+```
+
+```snapshot
+error[PLR1733]: Unnecessary lookup of dictionary value by key
+ --> src/mdtest_snippet.py:6:15
+  |
+6 |         print(items[key])
+  |               ^^^^^^^^^^
+help: Use existing variable
+  |
+5 |         # snapshot: unnecessary-dict-index-lookup
+  -         print(items[key])
+6 +         print(value)
+7 |     # snapshot: unnecessary-dict-index-lookup
+  |
+
+error[PLR1733]: Unnecessary lookup of dictionary value by key
+ --> src/mdtest_snippet.py:8:13
+  |
+8 |     return [items[key] for key, value in items.items()]
+  |             ^^^^^^^^^^
+help: Use existing variable
+  |
+7 |     # snapshot: unnecessary-dict-index-lookup
+  -     return [items[key] for key, value in items.items()]
+8 +     return [value for key, value in items.items()]
+  |
+```
+
 ## Reusing the loop value
 
 A value obtained from `dict.items()` is available directly in the loop or comprehension; looking it up again by key adds an unnecessary operation.

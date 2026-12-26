@@ -1,0 +1,28 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC100 A `with trio.fail_after(...):` context does not contain any `await` statements. This makes it pointless, as the timeout can only be triggered by a checkpoint.
+  --> ASYNC100.pyx:10:5
+   |
+ 8 |   # Python baseline
+ 9 |   async def python_baseline():
+10 | /     with trio.fail_after():  # ASYNC100
+11 | |         pass
+   | |____________^
+
+ASYNC100 A `with asyncio.timeout(...):` context does not contain any `await` statements. This makes it pointless, as the timeout can only be triggered by a checkpoint.
+  --> ASYNC100.pyx:15:5
+   |
+14 |   async def python_baseline2():
+15 | /     with asyncio.timeout(7):  # ASYNC100
+16 | |         print("no checkpoint")
+   | |______________________________^
+
+ASYNC100 A `with trio.fail_after(...):` context does not contain any `await` statements. This makes it pointless, as the timeout can only be triggered by a checkpoint.
+  --> ASYNC100.pyx:28:9
+   |
+26 |   cdef class CythonClass:
+27 |       async def async_method(self):
+28 | /         with trio.fail_after():  # ASYNC100
+29 | |             pass
+   | |________________^

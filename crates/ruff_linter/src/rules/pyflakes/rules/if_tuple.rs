@@ -4,6 +4,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::stmt_if::if_elif_branches;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -30,7 +31,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: The `if` statement](https://docs.python.org/3/reference/compound_stmts.html#the-if-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.18", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.18",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IfTuple;
 
 impl Violation for IfTuple {

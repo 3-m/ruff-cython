@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B008 Do not perform function call `time` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> B007_B008_B015_B020_B023.pyx:13:27
+   |
+12 | # Python: B008 - function call in default
+13 | def default_mutable(value=time()):  # B008
+   |                           ^^^^^^
+14 |     return value
+   |
+
+B008 Do not perform function call `time` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> B007_B008_B015_B020_B023.pyx:22:26
+   |
+21 | # cdef function: B008 - function call in default
+22 | cdef int b008_cdef(value=time()):  # B008
+   |                          ^^^^^^
+23 |     return len(value) if hasattr(value, '__len__') else 0
+   |
+
+B008 Do not perform function call `time` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> B007_B008_B015_B020_B023.pyx:42:69
+   |
+41 | # A `cython.object` annotation is still a Python object.
+42 | cdef void b008_cdef_cython_object_annotation(value: cython.object = time()):  # B008
+   |                                                                     ^^^^^^
+43 |     pass
+   |
+
+B008 Do not perform function call `time` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> B007_B008_B015_B020_B023.pyx:50:51
+   |
+49 | # A builtin object type annotation is a Python object, so the call is reported.
+50 | cdef void b008_cdef_list_annotation(value: list = time()):  # B008
+   |                                                   ^^^^^^
+51 |     pass
+   |
+
+B008 Do not perform function call `time` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> B007_B008_B015_B020_B023.pyx:54:59
+   |
+53 | # A union annotation is always a Python object.
+54 | cdef void b008_cdef_union_annotation(value: list | None = time()):  # B008
+   |                                                           ^^^^^^
+55 |     pass
+   |
+
+B008 Do not perform function call `B008Box` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> B007_B008_B015_B020_B023.pyx:61:66
+   |
+59 |     pass
+60 |
+61 | cdef object b008_cdef_extension_type_annotation(value: B008Box = B008Box()):  # B008
+   |                                                                  ^^^^^^^^^
+62 |     return value
+   |
+
+B008 Do not perform function call `time` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> B007_B008_B015_B020_B023.pyx:65:46
+   |
+64 | # An `object` parameter holds a Python object, so the call is still reported.
+65 | cdef void b008_cdef_object_type(object value=time()):  # B008
+   |                                              ^^^^^^
+66 |     pass
+   |
+
+B008 Do not perform function call `time` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> B007_B008_B015_B020_B023.pyx:70:28
+   |
+69 | # cpdef function: B008 - function call in default
+70 | cpdef int b008_cpdef(value=time()):  # B008
+   |                            ^^^^^^
+71 |     return len(value) if hasattr(value, '__len__') else 0
+   |
+
+B008 Do not perform function call `time` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> B007_B008_B015_B020_B023.pyx:215:38
+    |
+213 | cdef class TestClass:
+214 |     # B008 in cdef class method
+215 |     def method_with_b008(self, value=time()):  # B008
+    |                                      ^^^^^^
+216 |         return value
+    |

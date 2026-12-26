@@ -1,0 +1,51 @@
+---
+source: crates/ruff_linter/src/rules/flake8_builtins/mod.rs
+---
+A003 Python builtin is shadowed by method `list` from line 9
+  --> A003.pyx:13:24
+   |
+12 |     @staticmethod
+13 |     def repeat(factory=list):  # A003
+   |                        ^^^^
+14 |         return factory()
+   |
+
+A003 Python builtin is shadowed by method `type` from line 19
+  --> A003.pyx:22:29
+   |
+20 |         pass
+21 |
+22 |     def value(self, factory=type):  # A003
+   |                             ^^^^
+23 |         return factory()
+   |
+
+A003 Python builtin is shadowed by method `dict` from line 29
+  --> A003.pyx:32:34
+   |
+30 |             pass
+31 |         
+32 |         def method(self, factory=dict):  # A003
+   |                                  ^^^^
+33 |             return factory()
+   |
+
+A003 Python builtin is shadowed by method `list` from line 41
+  --> A003.pyx:44:30
+   |
+42 |         return 1
+43 |
+44 |     def repeat(self, factory=list):  # A003
+   |                              ^^^^
+45 |         return factory()
+   |
+
+A003 Python builtin is shadowed by method `dict` from line 47
+  --> A003.pyx:50:31
+   |
+48 |         return 2
+49 |
+50 |     def mapping(self, factory=dict):  # A003
+   |                               ^^^^
+51 |         return factory()
+   |

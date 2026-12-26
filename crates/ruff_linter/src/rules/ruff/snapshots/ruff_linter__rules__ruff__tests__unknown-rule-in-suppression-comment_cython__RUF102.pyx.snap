@@ -1,0 +1,76 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF102 [*] Unknown rule in `# noqa`: XYZ999
+ --> RUF102.pyx:4:12
+  |
+3 | # Python case - invalid code should be flagged
+4 | import os  # noqa: XYZ999
+  |            ^^^^^^^^^^^^^^
+5 | # ^ RUF102
+  |
+help: Add non-Ruff rule codes to the `lint.external` configuration option
+help: Remove the `# noqa` comment
+  |
+3 | # Python case - invalid code should be flagged
+  - import os  # noqa: XYZ999
+4 + import os
+5 | # ^ RUF102
+  |
+
+RUF102 [*] Unknown rule in `# noqa`: X0001
+  --> RUF102.pyx:13:16
+   |
+11 | # Cython: cdef function - should report invalid code
+12 | cdef int foo():
+13 |     import re  # noqa: X0001
+   |                ^^^^^^^^^^^^^
+14 |     # ^ RUF102
+15 |     return 0
+   |
+help: Add non-Ruff rule codes to the `lint.external` configuration option
+help: Remove the `# noqa` comment
+   |
+12 | cdef int foo():
+   -     import re  # noqa: X0001
+13 +     import re
+14 |     # ^ RUF102
+   |
+
+RUF102 [*] Unknown rule in `# noqa`: Y0002
+  --> RUF102.pyx:20:18
+   |
+18 | # Cython: cpdef function - should report invalid code
+19 | cpdef int bar():
+20 |     import json  # noqa: Y0002
+   |                  ^^^^^^^^^^^^^
+21 |     # ^ RUF102
+22 |     return 1
+   |
+help: Add non-Ruff rule codes to the `lint.external` configuration option
+help: Remove the `# noqa` comment
+   |
+19 | cpdef int bar():
+   -     import json  # noqa: Y0002
+20 +     import json
+21 |     # ^ RUF102
+   |
+
+RUF102 [*] Unknown rule in `# noqa`: Z0003
+  --> RUF102.pyx:28:22
+   |
+26 | cdef class MyClass:
+27 |     def method(self):
+28 |         import math  # noqa: Z0003
+   |                      ^^^^^^^^^^^^^
+29 |         # ^ RUF102
+30 |         return 2
+   |
+help: Add non-Ruff rule codes to the `lint.external` configuration option
+help: Remove the `# noqa` comment
+   |
+27 |     def method(self):
+   -         import math  # noqa: Z0003
+28 +         import math
+29 |         # ^ RUF102
+   |

@@ -132,6 +132,7 @@ Module(
                                                                             value: Int(
                                                                                 3,
                                                                             ),
+                                                                            suffix: None,
                                                                         },
                                                                     ),
                                                                 ],
@@ -200,6 +201,7 @@ Module(
                                                             value: Int(
                                                                 1,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     generators: [
@@ -284,6 +286,7 @@ Module(
                                                                             value: Int(
                                                                                 3,
                                                                             ),
+                                                                            suffix: None,
                                                                         },
                                                                     ),
                                                                 ],
@@ -425,6 +428,7 @@ Module(
                                                                             value: Int(
                                                                                 3,
                                                                             ),
+                                                                            suffix: None,
                                                                         },
                                                                     ),
                                                                 ],

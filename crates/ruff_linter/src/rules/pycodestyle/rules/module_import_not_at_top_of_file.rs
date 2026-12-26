@@ -3,6 +3,7 @@ use ruff_python_ast::{PySourceType, Stmt};
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::preview::is_e402_fix_enabled;
@@ -49,7 +50,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#imports
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.28", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.28",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ModuleImportNotAtTopOfFile {
     source_type: PySourceType,
 }
@@ -91,6 +96,10 @@ pub(crate) fn module_import_not_at_top_of_file(checker: &Checker, stmt: &Stmt) {
 
         // Support for fixing notebooks is not yet implemented.
         if checker.cell_offsets().is_some() {
+            return;
+        }
+
+        if checker.source_type.is_cython() && !checker.importer().can_hoist_cython_import(stmt) {
             return;
         }
 

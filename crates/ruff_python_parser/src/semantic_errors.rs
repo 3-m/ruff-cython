@@ -1162,10 +1162,6 @@ impl SemanticSyntaxChecker {
         // await-outside-async is PLE1142 instead, so we'll end up emitting both syntax errors for
         // cases that trigger F704
 
-        if ctx.in_function_scope() {
-            return;
-        }
-
         if kind.is_await() {
             // `await` is allowed at the top level of a Jupyter notebook.
             // See: https://ipython.readthedocs.io/en/stable/interactive/autoawait.html.
@@ -1547,6 +1543,9 @@ impl Display for SemanticSyntaxError {
             }
             SemanticSyntaxErrorKind::ReturnInGenerator => {
                 write!(f, "`return` with value in async generator")
+            }
+            SemanticSyntaxErrorKind::CythonDeclarationNotAllowed(placement) => {
+                write!(f, "{placement}")
             }
         }
     }
@@ -2018,6 +2017,38 @@ pub enum SemanticSyntaxErrorKind {
 
     /// Represents a `return` statement with a value in an asynchronous generator.
     ReturnInGenerator,
+
+    /// Represents a Cython C declaration in a statement context that Cython rejects.
+    CythonDeclarationNotAllowed(CythonDeclarationPlacement),
+}
+
+/// The way a Cython C declaration is misplaced, which selects the message Cython reports.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, get_size2::GetSize)]
+pub enum CythonDeclarationPlacement {
+    /// A `ctypedef` or `ctypedef fused` outside module scope.
+    CTypedef,
+    /// A `cdef struct`, `union` or `enum` in a function or `cdef class` body.
+    CAggregate,
+    /// A nested `cdef` or `cpdef` function definition in a function body.
+    CFunction,
+    /// A `cdef extern from` block in a `cdef class` body.
+    CExternInExtensionClass,
+    /// Any other C declaration in a Python `class` or compound statement body.
+    CStatement,
+}
+
+impl Display for CythonDeclarationPlacement {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::CTypedef => "ctypedef statement not allowed here",
+            Self::CAggregate => "C struct/union/enum definition not allowed here",
+            Self::CFunction => "C function definition not allowed here",
+            Self::CExternInExtensionClass => {
+                "Attribute of extension type cannot be declared extern"
+            }
+            Self::CStatement => "cdef statement not allowed here",
+        })
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, get_size2::GetSize)]

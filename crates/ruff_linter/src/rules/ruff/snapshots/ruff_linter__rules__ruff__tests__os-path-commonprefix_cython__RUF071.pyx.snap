@@ -1,0 +1,111 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF071 [*] `os.path.commonprefix()` compares strings character-by-character
+ --> RUF071.pyx:4:10
+  |
+3 | # Python baseline - Should trigger
+4 | result = commonprefix(['/path/one', '/path/two'])  # RUF071
+  |          ^^^^^^^^^^^^
+5 |
+6 | # In Python function
+  |
+help: Use `os.path.commonpath()` to compare path components
+  |
+  - from os.path import commonprefix
+1 + from os.path import commonprefix, commonpath
+2 |
+3 | # Python baseline - Should trigger
+  - result = commonprefix(['/path/one', '/path/two'])  # RUF071
+4 + result = commonpath(['/path/one', '/path/two'])  # RUF071
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF071 [*] `os.path.commonprefix()` compares strings character-by-character
+  --> RUF071.pyx:8:12
+   |
+ 6 | # In Python function
+ 7 | def func():
+ 8 |     return commonprefix(['a', 'b'])  # RUF071
+   |            ^^^^^^^^^^^^
+ 9 |
+10 | # In cdef function
+   |
+help: Use `os.path.commonpath()` to compare path components
+  |
+  - from os.path import commonprefix
+1 + from os.path import commonprefix, commonpath
+2 |
+--------------------------------------------------------------------------------
+7 | def func():
+  -     return commonprefix(['a', 'b'])  # RUF071
+8 +     return commonpath(['a', 'b'])  # RUF071
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF071 [*] `os.path.commonprefix()` compares strings character-by-character
+  --> RUF071.pyx:12:14
+   |
+10 | # In cdef function
+11 | cdef void cdef_func():
+12 |     result = commonprefix(['/path/one', '/path/two'])  # RUF071
+   |              ^^^^^^^^^^^^
+13 |
+14 | # In cpdef function
+   |
+help: Use `os.path.commonpath()` to compare path components
+   |
+   - from os.path import commonprefix
+1  + from os.path import commonprefix, commonpath
+2  |
+--------------------------------------------------------------------------------
+11 | cdef void cdef_func():
+   -     result = commonprefix(['/path/one', '/path/two'])  # RUF071
+12 +     result = commonpath(['/path/one', '/path/two'])  # RUF071
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF071 [*] `os.path.commonprefix()` compares strings character-by-character
+  --> RUF071.pyx:16:14
+   |
+14 | # In cpdef function
+15 | cpdef void cpdef_func():
+16 |     result = commonprefix(['/path/one', '/path/two'])  # RUF071
+   |              ^^^^^^^^^^^^
+17 |
+18 | # In cdef class
+   |
+help: Use `os.path.commonpath()` to compare path components
+   |
+   - from os.path import commonprefix
+1  + from os.path import commonprefix, commonpath
+2  |
+--------------------------------------------------------------------------------
+15 | cpdef void cpdef_func():
+   -     result = commonprefix(['/path/one', '/path/two'])  # RUF071
+16 +     result = commonpath(['/path/one', '/path/two'])  # RUF071
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF071 [*] `os.path.commonprefix()` compares strings character-by-character
+  --> RUF071.pyx:21:16
+   |
+19 | cdef class MyClass:
+20 |     def method(self):
+21 |         return commonprefix(['a', 'b'])  # RUF071
+   |                ^^^^^^^^^^^^
+help: Use `os.path.commonpath()` to compare path components
+   |
+   - from os.path import commonprefix
+1  + from os.path import commonprefix, commonpath
+2  |
+--------------------------------------------------------------------------------
+20 |     def method(self):
+   -         return commonprefix(['a', 'b'])  # RUF071
+21 +         return commonpath(['a', 'b'])  # RUF071
+   |
+note: This is an unsafe fix and may change runtime behavior

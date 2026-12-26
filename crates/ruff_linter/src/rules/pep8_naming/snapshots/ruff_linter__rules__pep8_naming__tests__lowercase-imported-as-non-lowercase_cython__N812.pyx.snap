@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N812 Lowercase `namedtuple` imported as non-lowercase `NamedTuple`
+ --> N812.pyx:4:25
+  |
+3 | # Python case: lowercase renamed to CamelCase (should fire)
+4 | from collections import namedtuple as NamedTuple  # N812
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # Python case: correct lowercase (should not fire)
+  |
+
+N812 Lowercase `namedtuple` imported as non-lowercase `BadName`
+  --> N812.pyx:14:29
+   |
+12 | # cdef function with lowercase import as CamelCase
+13 | cdef void test_cdef():
+14 |     from collections import namedtuple as BadName  # N812
+   |                             ^^^^^^^^^^^^^^^^^^^^^
+15 |     pass
+   |
+
+N812 Lowercase `namedtuple` imported as non-lowercase `WrongCase`
+  --> N812.pyx:19:29
+   |
+17 | # cpdef function with lowercase import as CamelCase
+18 | cpdef void test_cpdef():
+19 |     from collections import namedtuple as WrongCase  # N812
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^
+20 |     pass
+   |
+
+N812 Lowercase `namedtuple` imported as non-lowercase `InvalidName`
+  --> N812.pyx:25:33
+   |
+23 | cdef class TestClass:
+24 |     def test_method(self):
+25 |         from collections import namedtuple as InvalidName  # N812
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         pass
+   |

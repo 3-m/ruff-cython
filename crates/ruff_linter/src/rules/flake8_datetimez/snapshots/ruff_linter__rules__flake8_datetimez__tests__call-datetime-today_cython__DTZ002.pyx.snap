@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_datetimez/mod.rs
+---
+DTZ002 `datetime.datetime.today()` used
+ --> DTZ002.pyx:6:1
+  |
+5 | # Python case - should fire
+6 | datetime.datetime.today()  # DTZ002
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # Cython function context - cdef
+  |
+help: Use `datetime.datetime.now(tz=...)` instead
+
+DTZ002 `datetime.datetime.today()` used
+  --> DTZ002.pyx:10:10
+   |
+ 8 | # Cython function context - cdef
+ 9 | cdef void check_time():
+10 |     dt = datetime.datetime.today()  # DTZ002
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # Cython function context - cpdef
+   |
+help: Use `datetime.datetime.now(tz=...)` instead
+
+DTZ002 `datetime.datetime.today()` used
+  --> DTZ002.pyx:14:12
+   |
+12 | # Cython function context - cpdef
+13 | cpdef today_cpdef():
+14 |     return datetime.datetime.today()  # DTZ002
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # Cython class context
+   |
+help: Use `datetime.datetime.now(tz=...)` instead
+
+DTZ002 `datetime.datetime.today()` used
+  --> DTZ002.pyx:19:16
+   |
+17 | cdef class TimeChecker:
+18 |     def check(self):
+19 |         return datetime.datetime.today()  # DTZ002
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Use `datetime.datetime.now(tz=...)` instead

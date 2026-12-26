@@ -6,6 +6,7 @@ use ruff_text_size::Ranged;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 use crate::preview::is_baseloader_safe_in_yaml_load_enabled;
 
 /// ## What it does
@@ -38,7 +39,7 @@ use crate::preview::is_baseloader_safe_in_yaml_load_enabled;
 /// - [PyYAML documentation: Loading YAML](https://pyyaml.org/wiki/PyYAMLDocumentation)
 /// - [Common Weakness Enumeration: CWE-20](https://cwe.mitre.org/data/definitions/20.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.212", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.212", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct UnsafeYAMLLoad {
     pub loader: Option<String>,
 }

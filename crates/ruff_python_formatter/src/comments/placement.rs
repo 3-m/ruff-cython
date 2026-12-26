@@ -1,7 +1,9 @@
 use ruff_python_ast::token::{Token, TokenKind, Tokens};
 use ruff_python_ast::whitespace::indentation;
 use ruff_python_ast::{self as ast, AnyNodeRef, Expr, ModModule, Parameter, StringLike};
-use ruff_python_trivia::{PythonWhitespace, TriviaRanges, indentation_at_offset};
+use ruff_python_trivia::{
+    PythonWhitespace, SimpleTokenKind, SimpleTokenizer, TriviaRanges, indentation_at_offset,
+};
 use ruff_source_file::{LineRanges, UniversalNewlineIterator};
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
 use smallvec::SmallVec;
@@ -11,16 +13,127 @@ use std::debug_assert_matches;
 
 use crate::comments::visitor::{CommentPlacement, DecoratedComment};
 use crate::other::parameters::find_parameter_separators;
+use crate::statement::suite::is_class_or_function_definition_node;
 
 /// Manually attach comments to nodes that the default placement gets wrong.
 pub(super) fn place_comment<'a>(
     comment: DecoratedComment<'a>,
     context: &CommentPlacementContext,
 ) -> CommentPlacement<'a> {
-    handle_parenthesized_comment(comment, context)
-        .or_else(|comment| handle_end_of_line_comment_around_body(comment, context))
-        .or_else(|comment| handle_own_line_comment_around_body(comment, context))
-        .or_else(|comment| handle_enclosed_comment(comment, context))
+    match handle_cython_decorator_gap_comment(comment, context.source) {
+        Ok(placement) => placement,
+        Err(comment) => handle_parenthesized_comment(comment, context)
+            .or_else(|comment| handle_end_of_line_comment_around_body(comment, context))
+            .or_else(|comment| handle_own_line_comment_around_body(comment, context))
+            .or_else(|comment| handle_enclosed_comment(comment, context)),
+    }
+}
+
+fn handle_cython_decorator_gap_comment<'a>(
+    comment: DecoratedComment<'a>,
+    source: &str,
+) -> Result<CommentPlacement<'a>, DecoratedComment<'a>> {
+    if comment.line_position().is_end_of_line() {
+        return Err(comment);
+    }
+
+    let node = comment.enclosing_node();
+    let in_gap = match node {
+        AnyNodeRef::StmtCFunctionDef(function) => function
+            .payload
+            .decorator_list
+            .last()
+            .and_then(|last| first_token_start_after(last.end(), source))
+            .is_some_and(|header_start| comment.end() <= header_start),
+        AnyNodeRef::StmtCClassDef(class) => class
+            .payload
+            .decorator_list
+            .last()
+            .and_then(|last| first_token_start_after(last.end(), source))
+            .is_some_and(|header_start| comment.end() <= header_start),
+        _ => false,
+    };
+
+    let follows_decorator = match node {
+        AnyNodeRef::StmtCFunctionDef(function) => function
+            .payload
+            .decorator_list
+            .last()
+            .is_some_and(|last| last.end() < comment.start()),
+        AnyNodeRef::StmtCClassDef(class) => class
+            .payload
+            .decorator_list
+            .last()
+            .is_some_and(|last| last.end() < comment.start()),
+        _ => false,
+    };
+
+    if in_gap && follows_decorator {
+        Ok(CommentPlacement::dangling(node, comment))
+    } else {
+        Err(comment)
+    }
+}
+
+fn first_token_start_after(position: TextSize, source: &str) -> Option<TextSize> {
+    SimpleTokenizer::starts_at(position, source)
+        .skip_trivia()
+        .next()
+        .map(|token| token.range().start())
+}
+
+fn handle_cython_parenthesized_comment<'a>(
+    comment: DecoratedComment<'a>,
+    source: &str,
+) -> CommentPlacement<'a> {
+    let own_line_operand = match comment.enclosing_node() {
+        AnyNodeRef::ExprCCast(cast) => Some((cast.value.start(), SimpleTokenKind::Greater)),
+        AnyNodeRef::ExprCAddressOf(address) => {
+            Some((address.operand.start(), SimpleTokenKind::Ampersand))
+        }
+        _ => None,
+    };
+
+    if comment.line_position().is_own_line()
+        && let Some((operand_start, operator)) = own_line_operand
+        && comment.start() < operand_start
+        && SimpleTokenizer::new(
+            source,
+            TextRange::new(comment.enclosing_node().start(), comment.start()),
+        )
+        .skip_trivia()
+        .last()
+        .is_some_and(|token| token.kind() == operator)
+    {
+        return CommentPlacement::dangling(comment.enclosing_node(), comment);
+    }
+
+    if comment.line_position().is_end_of_line() {
+        let operand_start = match comment.enclosing_node() {
+            AnyNodeRef::ExprCCast(cast) => cast.value.start(),
+            AnyNodeRef::ExprCSizeof(sizeof) => sizeof.operand.start(),
+            AnyNodeRef::ExprCAddressOf(address) => address.operand.start(),
+            AnyNodeRef::ExprCGil(gil) => {
+                let Some(condition) = &gil.condition else {
+                    return CommentPlacement::Default(comment);
+                };
+                condition.start()
+            }
+            AnyNodeRef::StmtCWithTemplate(template) => {
+                let Some(first) = template.templates.first() else {
+                    return CommentPlacement::Default(comment);
+                };
+                first.start()
+            }
+            _ => return CommentPlacement::Default(comment),
+        };
+
+        if comment.start() < operand_start {
+            return CommentPlacement::dangling(comment.enclosing_node(), comment);
+        }
+    }
+
+    CommentPlacement::Default(comment)
 }
 
 /// Handle parenthesized comments. A parenthesized comment is a comment that appears within a
@@ -169,6 +282,14 @@ fn handle_enclosed_comment<'a>(
         AnyNodeRef::Arguments(_) | AnyNodeRef::TypeParams(_) | AnyNodeRef::PatternArguments(_) => {
             handle_bracketed_end_of_line_comment(comment, context)
         }
+        AnyNodeRef::Comprehension(comprehension)
+            if let Some(bounds) = comprehension.iter.as_c_for_from_bounds_expr()
+                && bounds.payload.has_from
+                && comment.start() >= comprehension.target.end()
+                && comment.end() <= comprehension.iter.start() =>
+        {
+            CommentPlacement::dangling(comprehension, comment)
+        }
         AnyNodeRef::Comprehension(_) => handle_comprehension_comment(comment, context),
 
         AnyNodeRef::ExprAttribute(attribute) => {
@@ -313,6 +434,171 @@ fn handle_enclosed_comment<'a>(
             }) =>
         {
             handle_trailing_implicit_concatenated_string_comment(comment, context)
+        }
+
+        _ => handle_cython_comment(comment, source),
+    }
+}
+
+/// Places a comment enclosed by a Cython node.
+///
+/// A node that is not listed falls through to the default placement, which makes the comment
+/// leading or trailing on a child node.
+fn handle_cython_comment<'a>(comment: DecoratedComment<'a>, source: &str) -> CommentPlacement<'a> {
+    match comment.enclosing_node() {
+        AnyNodeRef::ExprCCast(_)
+        | AnyNodeRef::ExprCSizeof(_)
+        | AnyNodeRef::ExprCAddressOf(_)
+        | AnyNodeRef::ExprCGil(_)
+        | AnyNodeRef::StmtCWithTemplate(_) => handle_cython_parenthesized_comment(comment, source),
+
+        // ```cython
+        // from libc.stdint cimport (  # fixed width integers
+        //     int32_t,
+        // )
+        // ```
+        // The comment belongs to neither the module nor the first name, so it is dangling on the
+        // statement and printed after the `(`.
+        AnyNodeRef::StmtCImportFrom(cimport_from) => {
+            if comment.line_position().is_end_of_line()
+                && cimport_from.names.first().is_some_and(|first_name| {
+                    cimport_from.start() < comment.start() && comment.start() < first_name.start()
+                })
+            {
+                CommentPlacement::dangling(comment.enclosing_node(), comment)
+            } else {
+                CommentPlacement::Default(comment)
+            }
+        }
+
+        // ```cython
+        // cdef int process(  # the buffer must outlive the call
+        //     const char *data,
+        // ) except -1
+        // ```
+        // The node starts at the declarator name rather than at the `(`, so the open parenthesis
+        // is looked for after the base declarator instead of at the start of the node.
+        AnyNodeRef::CDeclaratorFunction(function) => {
+            if comment.line_position().is_end_of_line() && function.base.end() <= comment.start() {
+                let mut tokens = SimpleTokenizer::new(
+                    source,
+                    TextRange::new(function.base.end(), comment.start()),
+                )
+                .skip_trivia();
+
+                if tokens
+                    .next()
+                    .is_some_and(|token| token.kind() == SimpleTokenKind::LParen)
+                    && tokens.next().is_none()
+                {
+                    return CommentPlacement::dangling(comment.enclosing_node(), comment);
+                }
+            }
+
+            CommentPlacement::Default(comment)
+        }
+
+        // Preserve the source spelling when a comment splits normalized C type keywords or a
+        // grouped C type. The corresponding formatter can then emit the commented range verbatim.
+        AnyNodeRef::CTypeName(type_name) => {
+            if type_name.start() < comment.start() && comment.end() < type_name.end() {
+                CommentPlacement::dangling(comment.enclosing_node(), comment)
+            } else {
+                CommentPlacement::Default(comment)
+            }
+        }
+        AnyNodeRef::CTypeTuple(tuple) => {
+            if tuple.start() < comment.start() && comment.end() < tuple.end() {
+                CommentPlacement::dangling(comment.enclosing_node(), comment)
+            } else {
+                CommentPlacement::Default(comment)
+            }
+        }
+        AnyNodeRef::CTypeGrouped(grouped) => {
+            if grouped.start() < comment.start() && comment.end() < grouped.end() {
+                CommentPlacement::dangling(comment.enclosing_node(), comment)
+            } else {
+                CommentPlacement::Default(comment)
+            }
+        }
+
+        // ```cython
+        // cdef public class Spam [  # exported layout
+        //     object SpamObject,
+        // ]
+        // ```
+        AnyNodeRef::CClassOptions(options) => {
+            if comment.line_position().is_end_of_line()
+                && options
+                    .objstruct_name
+                    .as_ref()
+                    .into_iter()
+                    .chain(options.typeobj_name.as_ref())
+                    .chain(options.check_size.as_ref())
+                    .all(|option| comment.start() < option.start())
+            {
+                CommentPlacement::dangling(comment.enclosing_node(), comment)
+            } else {
+                CommentPlacement::Default(comment)
+            }
+        }
+
+        // ```cython
+        // property value:  # cached after the first read
+        //     def __get__(self):
+        //         ...
+        // ```
+        AnyNodeRef::StmtCProperty(property) => {
+            if comment.line_position().is_end_of_line()
+                && property
+                    .body
+                    .first()
+                    .is_none_or(|first_statement| comment.start() < first_statement.start())
+            {
+                CommentPlacement::dangling(comment.enclosing_node(), comment)
+            } else {
+                CommentPlacement::Default(comment)
+            }
+        }
+
+        // ```cython
+        // cdef enum Colour:  # as the C library spells it
+        //     RED
+        // ```
+        // The constants are not statements, so the generic "first statement in a body" rule does
+        // not see them. Without this the comment would become a leading comment of `RED` and move
+        // onto its own line.
+        AnyNodeRef::StmtCEnum(enum_statement) => {
+            if comment.line_position().is_end_of_line()
+                && enum_statement
+                    .payload
+                    .items
+                    .first()
+                    .is_none_or(|first_item| comment.start() < first_item.start())
+            {
+                CommentPlacement::dangling(comment.enclosing_node(), comment)
+            } else {
+                CommentPlacement::Default(comment)
+            }
+        }
+
+        // ```cython
+        // ctypedef fused number:  # the specialisations Cython will generate
+        //     int
+        // ```
+        // A fused type's body is a list of types rather than statements, so it needs the same
+        // treatment as an enum's constants.
+        AnyNodeRef::StmtCFused(fused) => {
+            if comment.line_position().is_end_of_line()
+                && fused
+                    .types
+                    .first()
+                    .is_none_or(|first_type| comment.start() < first_type.start())
+            {
+                CommentPlacement::dangling(comment.enclosing_node(), comment)
+            } else {
+                CommentPlacement::Default(comment)
+            }
         }
 
         _ => CommentPlacement::Default(comment),
@@ -1005,10 +1291,7 @@ fn handle_module_level_own_line_comment_before_class_or_function_comment<'a>(
     };
 
     // ... where the following is a function or class statement.
-    if !matches!(
-        following,
-        AnyNodeRef::StmtFunctionDef(_) | AnyNodeRef::StmtClassDef(_)
-    ) {
+    if !is_class_or_function_definition_node(following) {
         return CommentPlacement::Default(comment);
     }
 

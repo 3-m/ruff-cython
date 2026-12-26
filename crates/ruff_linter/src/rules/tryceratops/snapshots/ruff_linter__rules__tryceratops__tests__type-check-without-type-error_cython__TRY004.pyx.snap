@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/tryceratops/mod.rs
+---
+TRY004 Prefer `TypeError` exception for invalid type
+  --> TRY004.pyx:8:9
+   |
+ 6 |         pass
+ 7 |     else:
+ 8 |         raise ValueError("should be TypeError")  # TRY004
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Python baseline: good
+   |
+
+TRY004 Prefer `TypeError` exception for invalid type
+  --> TRY004.pyx:22:9
+   |
+20 |         pass
+21 |     else:
+22 |         raise ValueError("should be TypeError")  # TRY004
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |
+24 | cpdef void cp_isinstance_check(object some_arg):
+   |
+
+TRY004 Prefer `TypeError` exception for invalid type
+  --> TRY004.pyx:29:9
+   |
+27 |         pass
+28 |     else:
+29 |         raise ValueError("should be TypeError")  # TRY004
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |
+31 | cdef class CythonClass:
+   |
+
+TRY004 Prefer `TypeError` exception for invalid type
+  --> TRY004.pyx:37:13
+   |
+35 |             pass
+36 |         else:
+37 |             raise Exception("should be TypeError")  # TRY004
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

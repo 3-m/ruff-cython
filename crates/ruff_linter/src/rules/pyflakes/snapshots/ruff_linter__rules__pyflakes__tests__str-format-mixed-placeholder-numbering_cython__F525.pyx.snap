@@ -1,0 +1,65 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F525 `.format` string mixes automatic and manual numbering
+ --> F525.pyx:4:5
+  |
+3 | # Python baseline
+4 | _ = "{} {0}".format(1, 2)  # F525
+  |     ^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # cdef function
+  |
+
+F525 `.format` string mixes automatic and manual numbering
+  --> F525.pyx:8:9
+   |
+ 6 | # cdef function
+ 7 | cdef cdef_f525():
+ 8 |     _ = "{} {0}".format(1, 2)  # F525
+   |         ^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+
+F525 `.format` string mixes automatic and manual numbering
+  --> F525.pyx:12:9
+   |
+10 | # cpdef function
+11 | cpdef cpdef_f525():
+12 |     _ = "{} {0}".format(1, 2)  # F525
+   |         ^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+
+F525 `.format` string mixes automatic and manual numbering
+  --> F525.pyx:17:13
+   |
+15 | cdef class F525Class:
+16 |     def py_method(self):
+17 |         _ = "{} {0}".format(1, 2)  # F525
+   |             ^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 |     cdef cdef_method(self):
+   |
+
+F525 `.format` string mixes automatic and manual numbering
+  --> F525.pyx:20:13
+   |
+19 |     cdef cdef_method(self):
+20 |         _ = "{} {0}".format(1, 2)  # F525
+   |             ^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 |     cpdef cpdef_method(self):
+   |
+
+F525 `.format` string mixes automatic and manual numbering
+  --> F525.pyx:23:13
+   |
+22 |     cpdef cpdef_method(self):
+23 |         _ = "{} {0}".format(1, 2)  # F525
+   |             ^^^^^^^^^^^^^^^^^^^^^
+24 |
+25 | # Negative case - should not report
+   |

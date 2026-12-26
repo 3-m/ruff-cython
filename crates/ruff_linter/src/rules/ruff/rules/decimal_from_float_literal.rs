@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -39,7 +40,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// of the `Decimal` instance that is constructed. This can lead to unexpected
 /// behavior if your program relies on the previous value (whether deliberately or not).
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.9.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.9.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct DecimalFromFloatLiteral;
 
 impl AlwaysFixableViolation for DecimalFromFloatLiteral {

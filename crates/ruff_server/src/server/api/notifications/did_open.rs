@@ -1,7 +1,9 @@
 use crate::TextDocument;
 use crate::server::Result;
 use crate::server::api::LSPResult;
-use crate::server::api::diagnostics::publish_diagnostics_for_document;
+use crate::server::api::diagnostics::{
+    publish_diagnostics_for_document, refresh_cython_diagnostics,
+};
 use crate::session::{Client, Session};
 use lsp_types::{self as types, DidOpenTextDocumentNotification};
 
@@ -30,7 +32,7 @@ impl super::SyncNotificationHandler for DidOpen {
         session.open_text_document(uri.clone(), document);
 
         // Publish diagnostics if the client doesn't support pull diagnostics
-        if !session.resolved_client_capabilities().pull_diagnostics {
+        let context = if !session.resolved_client_capabilities().pull_diagnostics {
             let snapshot = session
                 .take_snapshot(uri.clone())
                 .ok_or_else(|| {
@@ -38,7 +40,11 @@ impl super::SyncNotificationHandler for DidOpen {
                 })
                 .with_failure_code(lsp_server::ErrorCode::InternalError)?;
             publish_diagnostics_for_document(&snapshot, client)?;
-        }
+            snapshot.cython_companion_context().cloned()
+        } else {
+            None
+        };
+        refresh_cython_diagnostics(session, client, &uri, context)?;
 
         Ok(())
     }

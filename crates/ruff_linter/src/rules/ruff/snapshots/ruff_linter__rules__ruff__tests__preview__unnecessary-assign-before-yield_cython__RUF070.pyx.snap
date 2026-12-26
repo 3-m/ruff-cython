@@ -1,0 +1,102 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF070 [*] Unnecessary assignment to `x` before `yield` statement
+ --> RUF070.pyx:7:11
+  |
+5 | def foo():
+6 |     x = 1
+7 |     yield x  # RUF070
+  |           ^
+8 |
+9 | def foo():
+  |
+help: Remove unnecessary assignment
+  |
+5 | def foo():
+  -     x = 1
+  -     yield x  # RUF070
+6 +     yield 1
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF070 [*] Unnecessary assignment to `x` before `yield from` statement
+  --> RUF070.pyx:11:16
+   |
+ 9 | def foo():
+10 |     x = [1, 2, 3]
+11 |     yield from x  # RUF070
+   |                ^
+12 |
+13 | def foo():
+   |
+help: Remove unnecessary assignment
+   |
+9  | def foo():
+   -     x = [1, 2, 3]
+   -     yield from x  # RUF070
+10 +     yield from [1, 2, 3]
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF070 [*] Unnecessary assignment to `x` before `yield` statement
+  --> RUF070.pyx:16:15
+   |
+14 |     for i in range(10):
+15 |         x = i * 2
+16 |         yield x  # RUF070
+   |               ^
+17 |
+18 | # Negative case: variable used elsewhere
+   |
+help: Remove unnecessary assignment
+   |
+14 |     for i in range(10):
+   -         x = i * 2
+   -         yield x  # RUF070
+15 +         yield i * 2
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF070 [*] Unnecessary assignment to `x` before `yield` statement
+  --> RUF070.pyx:29:15
+   |
+27 |         """def method in cdef class can yield"""
+28 |         x = 1
+29 |         yield x  # RUF070
+   |               ^
+30 |     
+31 |     def gen_from_method(self):
+   |
+help: Remove unnecessary assignment
+   |
+27 |         """def method in cdef class can yield"""
+   -         x = 1
+   -         yield x  # RUF070
+28 +         yield 1
+29 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF070 [*] Unnecessary assignment to `x` before `yield from` statement
+  --> RUF070.pyx:33:20
+   |
+31 |     def gen_from_method(self):
+32 |         x = [1, 2, 3]
+33 |         yield from x  # RUF070
+   |                    ^
+34 |     
+35 |     def gen_used(self):
+   |
+help: Remove unnecessary assignment
+   |
+31 |     def gen_from_method(self):
+   -         x = [1, 2, 3]
+   -         yield from x  # RUF070
+32 +         yield from [1, 2, 3]
+33 |     
+   |
+note: This is an unsafe fix and may change runtime behavior

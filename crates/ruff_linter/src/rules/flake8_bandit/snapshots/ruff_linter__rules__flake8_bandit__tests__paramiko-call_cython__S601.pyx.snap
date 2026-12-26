@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S601 Possible shell injection via Paramiko call; check inputs are properly sanitized
+ --> S601.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     paramiko.exec_command("ls")  # S601
+  |     ^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S601 Possible shell injection via Paramiko call; check inputs are properly sanitized
+  --> S601.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     paramiko.exec_command("ls")  # S601
+   |     ^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S601 Possible shell injection via Paramiko call; check inputs are properly sanitized
+  --> S601.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     paramiko.exec_command("ls")  # S601
+   |     ^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S601 Possible shell injection via Paramiko call; check inputs are properly sanitized
+  --> S601.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         paramiko.exec_command("ls")  # S601
+   |         ^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

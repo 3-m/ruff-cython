@@ -1,0 +1,136 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB152 [*] Replace `3.14` with `math.pi`
+ --> FURB152.pyx:6:9
+  |
+4 | def pi_calc():
+5 |     r = 1.0
+6 |     A = 3.14 * r ** 2  # FURB152
+  |         ^^^^
+7 |     C = 6.28 * r  # FURB152
+8 |     e = 2.71  # FURB152
+  |
+help: Use `math.pi`
+  |
+3 | # Python baseline
+4 + import math
+5 | def pi_calc():
+6 |     r = 1.0
+  -     A = 3.14 * r ** 2  # FURB152
+7 +     A = math.pi * r ** 2  # FURB152
+8 |     C = 6.28 * r  # FURB152
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB152 [*] Replace `6.28` with `math.tau`
+ --> FURB152.pyx:7:9
+  |
+5 |     r = 1.0
+6 |     A = 3.14 * r ** 2  # FURB152
+7 |     C = 6.28 * r  # FURB152
+  |         ^^^^
+8 |     e = 2.71  # FURB152
+9 |     return A, C, e
+  |
+help: Use `math.tau`
+  |
+3 | # Python baseline
+4 + import math
+5 | def pi_calc():
+6 |     r = 1.0
+7 |     A = 3.14 * r ** 2  # FURB152
+  -     C = 6.28 * r  # FURB152
+8 +     C = math.tau * r  # FURB152
+9 |     e = 2.71  # FURB152
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB152 [*] Replace `2.71` with `math.e`
+ --> FURB152.pyx:8:9
+  |
+6 |     A = 3.14 * r ** 2  # FURB152
+7 |     C = 6.28 * r  # FURB152
+8 |     e = 2.71  # FURB152
+  |         ^^^^
+9 |     return A, C, e
+  |
+help: Use `math.e`
+   |
+3  | # Python baseline
+4  + import math
+5  | def pi_calc():
+6  |     r = 1.0
+7  |     A = 3.14 * r ** 2  # FURB152
+8  |     C = 6.28 * r  # FURB152
+   -     e = 2.71  # FURB152
+9  +     e = math.e  # FURB152
+10 |     return A, C, e
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB152 [*] Replace `3.14` with `math.pi`
+  --> FURB152.pyx:14:12
+   |
+12 | cdef double compute_pi_cdef():
+13 |     radius = 2.0
+14 |     area = 3.14 * radius ** 2  # FURB152
+   |            ^^^^
+15 |     return area
+   |
+help: Use `math.pi`
+   |
+3  | # Python baseline
+4  + import math
+5  | def pi_calc():
+--------------------------------------------------------------------------------
+14 |     radius = 2.0
+   -     area = 3.14 * radius ** 2  # FURB152
+15 +     area = math.pi * radius ** 2  # FURB152
+16 |     return area
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB152 [*] Replace `3.14` with `math.pi`
+  --> FURB152.pyx:20:12
+   |
+18 | cpdef double compute_pi_cpdef():
+19 |     radius = 2.0
+20 |     area = 3.14 * radius ** 2  # FURB152
+   |            ^^^^
+21 |     return area
+   |
+help: Use `math.pi`
+   |
+3  | # Python baseline
+4  + import math
+5  | def pi_calc():
+--------------------------------------------------------------------------------
+20 |     radius = 2.0
+   -     area = 3.14 * radius ** 2  # FURB152
+21 +     area = math.pi * radius ** 2  # FURB152
+22 |     return area
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB152 [*] Replace `3.14` with `math.pi`
+  --> FURB152.pyx:26:16
+   |
+24 | cdef class MathCalc:
+25 |     cpdef double get_pi_area(self, double radius):
+26 |         area = 3.14 * radius ** 2  # FURB152
+   |                ^^^^
+27 |         return area
+   |
+help: Use `math.pi`
+   |
+3  | # Python baseline
+4  + import math
+5  | def pi_calc():
+--------------------------------------------------------------------------------
+26 |     cpdef double get_pi_area(self, double radius):
+   -         area = 3.14 * radius ** 2  # FURB152
+27 +         area = math.pi * radius ** 2  # FURB152
+28 |         return area
+   |
+note: This is an unsafe fix and may change runtime behavior

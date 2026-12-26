@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
@@ -41,7 +42,7 @@ use crate::rules::pydocstyle::helpers::normalize_word;
 ///
 /// [PEP 257]: https://peps.python.org/pep-0257/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.71", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct DocstringStartsWithThis;
 
 impl Violation for DocstringStartsWithThis {

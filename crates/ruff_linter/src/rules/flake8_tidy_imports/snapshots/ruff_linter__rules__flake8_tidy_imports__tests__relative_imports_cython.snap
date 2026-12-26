@@ -1,0 +1,108 @@
+---
+source: crates/ruff_linter/src/rules/flake8_tidy_imports/mod.rs
+---
+TID252 [*] Prefer absolute imports over relative imports from parent modules
+ --> application.pyx:1:1
+  |
+1 | from ..protocol import commands  # TID252
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | from . import logger
+3 | from cython cimport typeof
+  |
+help: Replace relative imports from parent modules with absolute imports
+  |
+  - from ..protocol import commands  # TID252
+1 + from my_package.sublib.protocol import commands  # TID252
+2 | from . import logger
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+TID252 [*] Prefer absolute imports over relative imports from parent modules
+ --> application.pyx:4:1
+  |
+2 | from . import logger
+3 | from cython cimport typeof
+4 | from ..protocol cimport handlers  # TID252
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 | from . cimport helpers
+  |
+help: Replace relative imports from parent modules with absolute imports
+  |
+3 | from cython cimport typeof
+  - from ..protocol cimport handlers  # TID252
+4 + from my_package.sublib.protocol cimport handlers  # TID252
+5 | from . cimport helpers
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+TID252 [*] Prefer absolute imports over relative imports from parent modules
+  --> application.pyx:11:5
+   |
+10 | cdef object cdef_function():
+11 |     from ..protocol import commands  # TID252
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     from . import logger
+13 |     return commands, logger
+   |
+help: Replace relative imports from parent modules with absolute imports
+   |
+10 | cdef object cdef_function():
+   -     from ..protocol import commands  # TID252
+11 +     from my_package.sublib.protocol import commands  # TID252
+12 |     from . import logger
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TID252 [*] Prefer absolute imports over relative imports from parent modules
+  --> application.pyx:17:5
+   |
+16 | cpdef object cpdef_function():
+17 |     from ..protocol import commands  # TID252
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |     from . import logger
+19 |     return commands, logger
+   |
+help: Replace relative imports from parent modules with absolute imports
+   |
+16 | cpdef object cpdef_function():
+   -     from ..protocol import commands  # TID252
+17 +     from my_package.sublib.protocol import commands  # TID252
+18 |     from . import logger
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TID252 [*] Prefer absolute imports over relative imports from parent modules
+  --> application.pyx:24:9
+   |
+22 | cdef class Application:
+23 |     cdef object cdef_method(self):
+24 |         from ..protocol import commands  # TID252
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |         from . import logger
+26 |         return commands, logger
+   |
+help: Replace relative imports from parent modules with absolute imports
+   |
+23 |     cdef object cdef_method(self):
+   -         from ..protocol import commands  # TID252
+24 +         from my_package.sublib.protocol import commands  # TID252
+25 |         from . import logger
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TID252 [*] Prefer absolute imports over relative imports from parent modules
+  --> application.pyx:29:9
+   |
+28 |     cpdef object cpdef_method(self):
+29 |         from ..server import example  # TID252
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         return example
+   |
+help: Replace relative imports from parent modules with absolute imports
+   |
+28 |     cpdef object cpdef_method(self):
+   -         from ..server import example  # TID252
+29 +         from my_package.sublib.server import example  # TID252
+30 |         return example
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -185,6 +185,8 @@ pub enum ParseErrorType {
     ExpectedImaginaryNumber,
     /// Expected an expression at the current parser location.
     ExpectedExpression,
+    /// Expected a Cython C type at the current parser location.
+    ExpectedCType,
     /// The parser expected a specific token that was not found.
     ExpectedToken {
         expected: TokenKind,
@@ -316,6 +318,7 @@ impl std::fmt::Display for ParseErrorType {
                 "Expected an unparenthesized imaginary number in a complex literal pattern",
             ),
             ParseErrorType::ExpectedExpression => f.write_str("Expected an expression"),
+            ParseErrorType::ExpectedCType => f.write_str("Expected a C type"),
             ParseErrorType::UnexpectedIndentation => f.write_str("Unexpected indentation"),
             ParseErrorType::InvalidAssignmentTarget => f.write_str("Invalid assignment target"),
             ParseErrorType::InvalidAnnotatedAssignmentTarget => {

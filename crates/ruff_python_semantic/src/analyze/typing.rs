@@ -3,7 +3,8 @@
 use ruff_python_ast::helpers::{any_over_expr, map_subscript};
 use ruff_python_ast::name::QualifiedName;
 use ruff_python_ast::{
-    self as ast, Expr, ExprCall, ExprName, Operator, ParameterKind, Stmt, StmtAssign,
+    self as ast, CDeclarator, CLongness, CNoneCheck, CSignedness, CType, CTypeName, Expr, ExprCall,
+    ExprName, Operator, ParameterKind, Stmt, StmtAssign,
 };
 use ruff_python_stdlib::typing::{
     as_pep_585_generic, is_immutable_generic_type, is_immutable_non_generic_type,
@@ -640,6 +641,11 @@ pub trait TypeChecker {
     fn match_annotation(annotation: &Expr, semantic: &SemanticModel) -> bool;
     /// Check initializer expression to match the intended type(s).
     fn match_initializer(initializer: &Expr, semantic: &SemanticModel) -> bool;
+    /// Check the name of a Python type used as a Cython C type, like `list` in
+    /// `cdef list values`.
+    fn match_cython_type(_name: &str, _semantic: &SemanticModel) -> bool {
+        false
+    }
 }
 
 /// Check if the type checker accepts the given binding with the given name.
@@ -739,12 +745,74 @@ pub fn check_type<T: TypeChecker>(binding: &Binding, semantic: &SemanticModel) -
                     // We trust the annotation and see if the type checker matches the annotation.
                     ParameterKind::PositionalOnly
                     | ParameterKind::PositionalOrKeyword
-                    | ParameterKind::KeywordOnly => param
-                        .annotation()
-                        .is_some_and(|annotation| T::match_annotation(annotation, semantic)),
+                    | ParameterKind::KeywordOnly => {
+                        if let Some(annotation) = param.annotation() {
+                            return T::match_annotation(annotation, semantic);
+                        }
+                        let Some(c_type) = param.cython.as_deref() else {
+                            return false;
+                        };
+                        cython_python_type_name(
+                            c_type.base_type.as_deref(),
+                            c_type.declarator.as_deref(),
+                        )
+                        .is_some_and(|name| T::match_cython_type(name, semantic))
+                    }
                 }
             }
 
+            // ```cython
+            // cdef foo(list x):
+            //   ...
+            // ```
+            Some(Stmt::CFunctionDef(function)) => {
+                let Some(parameter) = function
+                    .payload
+                    .declarator
+                    .parameters()
+                    .into_iter()
+                    .flatten()
+                    .find(|parameter| {
+                        parameter
+                            .declarator
+                            .name()
+                            .is_some_and(|name| name.range() == binding.range())
+                    })
+                else {
+                    return false;
+                };
+                if let Some(annotation) = parameter.annotation.as_deref() {
+                    return T::match_annotation(annotation, semantic);
+                }
+                cython_python_type_name(parameter.base_type.as_deref(), Some(&parameter.declarator))
+                    .is_some_and(|name| T::match_cython_type(name, semantic))
+            }
+
+            _ => false,
+        },
+
+        BindingKind::CDeclaration => match binding.statement(semantic) {
+            // ```cython
+            // cdef list x
+            // ```
+            //
+            // Like an annotation, the declared type is the only source of information.
+            Some(Stmt::CDecl(declaration)) => declaration
+                .payload
+                .declarators
+                .iter()
+                .find(|declarator| {
+                    declarator
+                        .name()
+                        .is_some_and(|name| name.range() == binding.range())
+                })
+                .and_then(|declarator| {
+                    cython_python_type_name(
+                        declaration.payload.base_type.as_deref(),
+                        Some(declarator),
+                    )
+                })
+                .is_some_and(|name| T::match_cython_type(name, semantic)),
             _ => false,
         },
 
@@ -827,6 +895,38 @@ impl<T: BuiltinTypeChecker> TypeChecker for T {
     fn match_initializer(initializer: &Expr, semantic: &SemanticModel) -> bool {
         <Self as BuiltinTypeChecker>::match_initializer(initializer, semantic)
     }
+
+    fn match_cython_type(name: &str, semantic: &SemanticModel) -> bool {
+        name == Self::BUILTIN_TYPE_NAME && semantic.has_builtin_binding(name)
+    }
+}
+
+/// Returns the name of the Python type that a Cython declaration gives an object, like `list`
+/// in `cdef list values`.
+///
+/// Returns `None` when the declarator wraps the name in a pointer, array, reference or function,
+/// or when the base type is a C type such as `int` or `unsigned long`, because then the
+/// declared object is not an instance of a Python type with that name.
+fn cython_python_type_name<'a>(
+    base_type: Option<&'a CType>,
+    declarator: Option<&CDeclarator>,
+) -> Option<&'a str> {
+    if declarator.is_some_and(|declarator| !matches!(declarator, CDeclarator::Name(_))) {
+        return None;
+    }
+    let Some(CType::Name(CTypeName {
+        path,
+        name: Some(name),
+        signedness: CSignedness::Unspecified,
+        longness: CLongness::Unspecified,
+        is_complex: false,
+        is_basic: false,
+        ..
+    })) = base_type
+    else {
+        return None;
+    };
+    path.is_empty().then_some(name.as_str())
 }
 
 struct ListChecker;
@@ -1084,6 +1184,58 @@ pub fn is_list(binding: &Binding, semantic: &SemanticModel) -> bool {
 /// argument parameter.
 pub fn is_dict(binding: &Binding, semantic: &SemanticModel) -> bool {
     check_type::<DictChecker>(binding, semantic)
+}
+
+/// Test whether a binding is a dictionary and Cython proves that it cannot be `None`.
+///
+/// Cython Python-object declarations accept `None` unless a parameter explicitly uses `not None`.
+/// Keep the broader [`is_dict`] predicate for diagnostics that only need dictionary-like behavior,
+/// but do not use it to justify safe rewrites that change the exception raised for `None`.
+pub fn is_known_to_be_non_nullable_dict(binding: &Binding, semantic: &SemanticModel) -> bool {
+    if !is_dict(binding, semantic) {
+        return false;
+    }
+
+    match binding.kind {
+        BindingKind::CDeclaration => false,
+        BindingKind::Argument => match binding.statement(semantic) {
+            Some(Stmt::FunctionDef(ast::StmtFunctionDef { parameters, .. })) => {
+                let Some(parameter) = parameters.parameter_containing(binding.range()) else {
+                    return false;
+                };
+                parameter.cython.as_deref().is_none_or(|cython| {
+                    cython.none_check == CNoneCheck::NotNone
+                        || cython_python_type_name(
+                            cython.base_type.as_deref(),
+                            cython.declarator.as_deref(),
+                        )
+                        .is_none_or(|name| name != "dict")
+                })
+            }
+            Some(Stmt::CFunctionDef(function)) => function
+                .payload
+                .declarator
+                .parameters()
+                .into_iter()
+                .flatten()
+                .find(|parameter| {
+                    parameter
+                        .declarator
+                        .name()
+                        .is_some_and(|name| name.range() == binding.range())
+                })
+                .is_some_and(|parameter| {
+                    parameter.none_check == CNoneCheck::NotNone
+                        || cython_python_type_name(
+                            parameter.base_type.as_deref(),
+                            Some(&parameter.declarator),
+                        )
+                        .is_none_or(|name| name != "dict")
+                }),
+            _ => true,
+        },
+        _ => true,
+    }
 }
 
 /// Test whether the given binding can be considered an integer.

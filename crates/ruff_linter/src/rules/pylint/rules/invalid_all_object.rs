@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::Binding;
 use ruff_text_size::Ranged;
@@ -28,7 +29,7 @@ use crate::{Violation, checkers::ast::Checker};
 /// ## References
 /// - [Python documentation: The `import` statement](https://docs.python.org/3/reference/simple_stmts.html#the-import-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.237", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.237", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidAllObject;
 
 impl Violation for InvalidAllObject {

@@ -1,0 +1,64 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH206 Replace `.split(os.sep)` with `Path.parts`
+ --> PTH206.pyx:8:6
+  |
+7 | # Python pattern
+8 | path.split(os.sep)  # PTH206
+  |      ^^^^^
+9 | "foo/bar/".split(os.sep)  # PTH206
+  |
+
+PTH206 Replace `.split(os.sep)` with `Path.parts`
+  --> PTH206.pyx:9:12
+   |
+ 7 | # Python pattern
+ 8 | path.split(os.sep)  # PTH206
+ 9 | "foo/bar/".split(os.sep)  # PTH206
+   |            ^^^^^
+10 |
+11 | # Cython context
+   |
+
+PTH206 Replace `.split(os.sep)` with `Path.parts`
+  --> PTH206.pyx:14:10
+   |
+12 | cdef void test_sep_split():
+13 |     cdef str path = "foo/bar"
+14 |     path.split(os.sep)  # PTH206
+   |          ^^^^^
+15 |     "foo/bar/".split(os.sep)  # PTH206
+   |
+
+PTH206 Replace `.split(os.sep)` with `Path.parts`
+  --> PTH206.pyx:15:16
+   |
+13 |     cdef str path = "foo/bar"
+14 |     path.split(os.sep)  # PTH206
+15 |     "foo/bar/".split(os.sep)  # PTH206
+   |                ^^^^^
+16 |
+17 | cpdef list test_sep_split_cpdef(str path):
+   |
+
+PTH206 Replace `.split(os.sep)` with `Path.parts`
+  --> PTH206.pyx:18:17
+   |
+17 | cpdef list test_sep_split_cpdef(str path):
+18 |     return path.split(os.sep)  # PTH206
+   |                 ^^^^^
+19 |
+20 | # cdef class with method using split(os.sep)
+   |
+
+PTH206 Replace `.split(os.sep)` with `Path.parts`
+  --> PTH206.pyx:23:21
+   |
+21 | cdef class PathSplitter:
+22 |     def split_path(self, path):
+23 |         return path.split(os.sep)  # PTH206
+   |                     ^^^^^
+24 |
+25 | # Should NOT trigger: has maxsplit parameter
+   |

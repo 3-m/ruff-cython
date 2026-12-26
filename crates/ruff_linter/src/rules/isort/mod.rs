@@ -57,6 +57,7 @@ pub(crate) enum AnnotatedImport<'a> {
         names: Vec<AnnotatedAliasData<'a>>,
         level: u32,
         is_lazy: bool,
+        is_cimport: bool,
         atop: Vec<Comment<'a>>,
         inline: Vec<Comment<'a>>,
         trailing: Vec<Comment<'a>>,
@@ -340,6 +341,7 @@ mod tests {
     #[test_case(Path::new("relative_imports_order.py"))]
     #[test_case(Path::new("separate_first_party_imports.py"))]
     #[test_case(Path::new("separate_local_folder_imports.py"))]
+    #[test_case(Path::new("cython/I001.pyx"))]
     fn default(path: &Path) -> Result<()> {
         let snapshot = format!("{}", path.to_string_lossy());
         let diagnostics = test_path(
@@ -350,6 +352,80 @@ mod tests {
             },
         )?;
         assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    /// Cython sources mix Python `import` statements with Cython `cimport` statements.
+    ///
+    /// The fixtures in `isort/cython` are paired with `*.expected.*` files holding the output
+    /// that applying the `I001` fix must produce; `cython_fix` checks that pairing.
+    #[test_case(Path::new("cython/aliases.pyx"))]
+    #[test_case(Path::new("cython/cimport.pyx"))]
+    #[test_case(Path::new("cython/comments.pyx"))]
+    #[test_case(Path::new("cython/declarations.pxd"))]
+    #[test_case(Path::new("cython/decorated.pxd"))]
+    #[test_case(Path::new("cython/definitions.pyx"))]
+    #[test_case(Path::new("cython/from_cimport.pyx"))]
+    #[test_case(Path::new("cython/mixed.pyx"))]
+    #[test_case(Path::new("cython/multiline.pyx"))]
+    #[test_case(Path::new("cython/nested.pyx"))]
+    #[test_case(Path::new("cython/opaque.pyx"))]
+    #[test_case(Path::new("cython/ordinary.pyx"))]
+    #[test_case(Path::new("cython/relative.pyx"))]
+    #[test_case(Path::new("cython/relative_dot.pyx"))]
+    fn cython(path: &Path) -> Result<()> {
+        let snapshot = path.to_string_lossy().replace('/', "__");
+        let diagnostics = test_path(
+            Path::new("isort").join(path).as_path(),
+            &LinterSettings {
+                src: vec![test_resource_path("fixtures/isort")],
+                ..LinterSettings::for_rule(Rule::UnsortedImports)
+            },
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    /// Applying the `I001` fix to a Cython fixture must reproduce its `*.expected.*` file.
+    #[test_case(Path::new("cython/aliases.pyx"))]
+    #[test_case(Path::new("cython/cimport.pyx"))]
+    #[test_case(Path::new("cython/comments.pyx"))]
+    #[test_case(Path::new("cython/declarations.pxd"))]
+    #[test_case(Path::new("cython/decorated.pxd"))]
+    #[test_case(Path::new("cython/definitions.pyx"))]
+    #[test_case(Path::new("cython/from_cimport.pyx"))]
+    #[test_case(Path::new("cython/mixed.pyx"))]
+    #[test_case(Path::new("cython/multiline.pyx"))]
+    #[test_case(Path::new("cython/nested.pyx"))]
+    #[test_case(Path::new("cython/opaque.pyx"))]
+    #[test_case(Path::new("cython/ordinary.pyx"))]
+    #[test_case(Path::new("cython/relative.pyx"))]
+    #[test_case(Path::new("cython/relative_dot.pyx"))]
+    fn cython_fix(path: &Path) -> Result<()> {
+        let path = test_resource_path("fixtures/isort").join(path);
+        let extension = path
+            .extension()
+            .and_then(std::ffi::OsStr::to_str)
+            .unwrap_or_default();
+        let expected_path = path.with_extension(format!("expected.{extension}"));
+
+        let source_type = SourceType::Python(PySourceType::from(&path));
+        let source_kind = SourceKind::from_path(&path, source_type)?.expect("valid source");
+        let settings = LinterSettings {
+            src: vec![test_resource_path("fixtures/isort")],
+            ..LinterSettings::for_rule(Rule::UnsortedImports)
+        };
+
+        // `test_contents` applies fixes to convergence (and panics if they fail to converge), so
+        // this also pins that re-running the fix on its own output is a no-op.
+        let (_, transformed) = test_contents(&source_kind, &path, &settings);
+        let expected = std::fs::read_to_string(&expected_path)?;
+        assert_eq!(
+            transformed.source_code(),
+            expected,
+            "fixed output does not match {}",
+            expected_path.display()
+        );
         Ok(())
     }
 
@@ -751,7 +827,7 @@ mod tests {
     fn required_relative_future_import_in_stub(target_version: PythonVersion) {
         let source = SourceKind::Python {
             code: "x: int\n".to_string(),
-            is_stub: true,
+            source_type: PySourceType::Stub,
         };
         let settings = LinterSettings {
             isort: super::settings::Settings {
@@ -1083,6 +1159,28 @@ mod tests {
             },
         )?;
         assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    #[test]
+    fn required_import_cython() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("isort/cython/I002.pyx"),
+            &LinterSettings {
+                src: vec![test_resource_path("fixtures/isort")],
+                isort: super::settings::Settings {
+                    required_imports: BTreeSet::from_iter([NameImport::ImportFrom(
+                        MemberNameImport::member(
+                            "__future__".to_string(),
+                            "annotations".to_string(),
+                        ),
+                    )]),
+                    ..super::settings::Settings::default()
+                },
+                ..LinterSettings::for_rule(Rule::MissingRequiredImport)
+            },
+        )?;
+        assert_diagnostics!(diagnostics);
         Ok(())
     }
 }

@@ -1,0 +1,108 @@
+---
+source: crates/ruff_linter/src/rules/flake8_todos/mod.rs
+---
+TD006 [*] Invalid TODO capitalization: `todo` should be `TODO`
+ --> TD006.pyx:6:7
+  |
+4 | # Python baseline
+5 | def python_def():
+6 |     # todo(author): lowercase tag
+  |       ^^^^
+7 |     # ^ TD006
+8 |     pass
+  |
+help: Replace `todo` with `TODO`
+  |
+5 | def python_def():
+  -     # todo(author): lowercase tag
+6 +     # TODO(author): lowercase tag
+7 |     # ^ TD006
+  |
+
+TD006 [*] Invalid TODO capitalization: `todo` should be `TODO`
+  --> TD006.pyx:16:7
+   |
+14 | # cdef function
+15 | cdef int cdef_func():
+16 |     # todo(author): lowercase tag in cdef
+   |       ^^^^
+17 |     # ^ TD006
+18 |     # TODO(author): uppercase tag in cdef
+   |
+help: Replace `todo` with `TODO`
+   |
+15 | cdef int cdef_func():
+   -     # todo(author): lowercase tag in cdef
+16 +     # TODO(author): lowercase tag in cdef
+17 |     # ^ TD006
+   |
+
+TD006 [*] Invalid TODO capitalization: `Todo` should be `TODO`
+  --> TD006.pyx:23:7
+   |
+21 | # cpdef function
+22 | cpdef int cpdef_func():
+23 |     # Todo(author): mixed case tag in cpdef
+   |       ^^^^
+24 |     # ^ TD006
+25 |     # TODO(author): uppercase tag in cpdef
+   |
+help: Replace `Todo` with `TODO`
+   |
+22 | cpdef int cpdef_func():
+   -     # Todo(author): mixed case tag in cpdef
+23 +     # TODO(author): mixed case tag in cpdef
+24 |     # ^ TD006
+   |
+
+TD006 [*] Invalid TODO capitalization: `todo` should be `TODO`
+  --> TD006.pyx:30:7
+   |
+28 | # cdef class
+29 | cdef class MyClass:
+30 |     # todo(author): lowercase tag in cdef class
+   |       ^^^^
+31 |     # ^ TD006
+32 |     # TODO(author): uppercase tag in cdef class
+   |
+help: Replace `todo` with `TODO`
+   |
+29 | cdef class MyClass:
+   -     # todo(author): lowercase tag in cdef class
+30 +     # TODO(author): lowercase tag in cdef class
+31 |     # ^ TD006
+   |
+
+TD006 [*] Invalid TODO capitalization: `todo` should be `TODO`
+  --> TD006.pyx:37:11
+   |
+36 |     cdef int cdef_method(self):
+37 |         # todo(author): lowercase tag in cdef method
+   |           ^^^^
+38 |         # ^ TD006
+39 |         return self.value
+   |
+help: Replace `todo` with `TODO`
+   |
+36 |     cdef int cdef_method(self):
+   -         # todo(author): lowercase tag in cdef method
+37 +         # TODO(author): lowercase tag in cdef method
+38 |         # ^ TD006
+   |
+
+TD006 [*] Invalid TODO capitalization: `todo` should be `TODO`
+  --> TD006.pyx:42:11
+   |
+41 |     cpdef int cpdef_method(self):
+42 |         # todo(author): lowercase tag in cpdef method
+   |           ^^^^
+43 |         # ^ TD006
+44 |         return self.value
+   |
+help: Replace `todo` with `TODO`
+   |
+41 |     cpdef int cpdef_method(self):
+   -         # todo(author): lowercase tag in cpdef method
+42 +         # TODO(author): lowercase tag in cpdef method
+43 |         # ^ TD006
+   |

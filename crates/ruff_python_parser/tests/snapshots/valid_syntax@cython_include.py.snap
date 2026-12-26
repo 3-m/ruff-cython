@@ -1,0 +1,54 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_include.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..77,
+        body: [
+            CInclude(
+                StmtCInclude {
+                    node_index: NodeIndex(None),
+                    range: 36..56,
+                    path: String(
+                        StringLiteral {
+                            range: 44..56,
+                            node_index: NodeIndex(None),
+                            value: "shared.pxi",
+                            flags: StringLiteralFlags {
+                                quote_style: Double,
+                                prefix: Empty,
+                                triple_quoted: false,
+                                unclosed: false,
+                            },
+                        },
+                    ),
+                },
+            ),
+            CInclude(
+                StmtCInclude {
+                    node_index: NodeIndex(None),
+                    range: 57..76,
+                    path: String(
+                        StringLiteral {
+                            range: 65..76,
+                            node_index: NodeIndex(None),
+                            value: "other.pxi",
+                            flags: StringLiteralFlags {
+                                quote_style: Single,
+                                prefix: Empty,
+                                triple_quoted: false,
+                                unclosed: false,
+                            },
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```

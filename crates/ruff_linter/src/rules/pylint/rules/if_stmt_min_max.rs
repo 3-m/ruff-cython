@@ -1,13 +1,18 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::comparable::ComparableExpr;
+use ruff_python_ast::helpers::any_over_expr;
 use ruff_python_ast::token::parenthesized_range;
-use ruff_python_ast::{self as ast, CmpOp, Stmt};
+use ruff_python_ast::{self as ast, CmpOp, Expr, Stmt};
+use ruff_python_semantic::analyze::cython::{
+    binding_has_declared_c_type, name_has_declared_c_type,
+};
+use ruff_python_semantic::{ScopeKind, SemanticModel};
 use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix::snippet::SourceCodeSnippet;
-use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
+use crate::{Applicability, CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for `if` statements that can be replaced with `min()` or `max()`
@@ -33,6 +38,10 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// ## Fix safety
 /// This fix is marked unsafe if it would delete any comments within the replacement range.
 ///
+/// In Cython, no fix is offered when either operand has a declared C type. Cython comparisons
+/// involving C numeric values or pointers do not necessarily have the same semantics as Python's
+/// `min()` and `max()` builtins.
+///
 /// An example to illustrate where comments are preserved and where they are not:
 ///
 /// ```py
@@ -47,7 +56,11 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `max`](https://docs.python.org/3/library/functions.html#max)
 /// - [Python documentation: `min`](https://docs.python.org/3/library/functions.html#min)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.6.0", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "0.6.0",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IfStmtMinMax {
     min_max: MinMax,
     replacement: SourceCodeSnippet,
@@ -180,11 +193,59 @@ pub(crate) fn if_stmt_min_max(checker: &Checker, stmt_if: &ast::StmtIf) {
         Applicability::Safe
     };
 
-    if checker.semantic().has_builtin_binding(min_max.as_str()) {
+    if checker.semantic().has_builtin_binding(min_max.as_str())
+        && (!checker.source_type.is_cython()
+            || ![left, right]
+                .into_iter()
+                .any(|operand| has_declared_c_type(operand, checker.semantic())))
+    {
         diagnostic.set_fix(Fix::applicable_edit(
             Edit::range_replacement(replacement, range_replacement),
             applicability,
         ));
+    }
+}
+
+fn has_declared_c_type(expr: &Expr, semantic: &SemanticModel) -> bool {
+    any_over_expr(expr, |expr| expression_is_declared_c_type(expr, semantic))
+}
+
+fn expression_is_declared_c_type(expr: &Expr, semantic: &SemanticModel) -> bool {
+    match expr {
+        Expr::Name(name) => name_has_declared_c_type(semantic, &name.id),
+        Expr::Attribute(ast::ExprAttribute { value, attr, .. }) => {
+            let Expr::Name(receiver) = value.as_ref() else {
+                return false;
+            };
+            let scope = semantic.current_scope();
+            let receiver_name = match scope.kind {
+                ScopeKind::Function(function) => function
+                    .parameters
+                    .first_positional()
+                    .map(|parameter| parameter.name.as_str()),
+                ScopeKind::CFunction(function) => function
+                    .payload
+                    .declarator
+                    .parameters()
+                    .and_then(|parameters| parameters.first())
+                    .and_then(ast::CParameter::name)
+                    .map(AsRef::as_ref),
+                _ => None,
+            };
+            if receiver_name != Some(receiver.id.as_str()) {
+                return false;
+            }
+            let Some(class_scope) = semantic.first_non_type_parent_scope(scope) else {
+                return false;
+            };
+            if !matches!(class_scope.kind, ScopeKind::CClass(_)) {
+                return false;
+            }
+            class_scope.get(attr.as_str()).is_some_and(|binding_id| {
+                binding_has_declared_c_type(semantic.binding(binding_id), semantic)
+            })
+        }
+        _ => false,
     }
 }
 

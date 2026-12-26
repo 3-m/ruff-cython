@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use rustc_hash::{FxBuildHasher, FxHashSet};
 
@@ -71,7 +72,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: Dictionary displays](https://docs.python.org/3/reference/expressions.html#dictionary-displays)
 /// - [Python documentation: Calls](https://docs.python.org/3/reference/expressions.html#calls)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.231", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.231", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryDictKwargs;
 
 impl Violation for UnnecessaryDictKwargs {

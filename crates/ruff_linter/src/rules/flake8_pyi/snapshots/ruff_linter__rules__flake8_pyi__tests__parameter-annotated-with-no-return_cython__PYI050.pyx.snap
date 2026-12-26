@@ -1,0 +1,79 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI050 Prefer `typing.Never` over `NoReturn` for argument annotations
+ --> PYI050.pyx:5:18
+  |
+4 | # Python baseline - reported
+5 | def py_func(arg: NoReturn):  # PYI050
+  |                  ^^^^^^^^
+6 |     pass
+  |
+
+PYI050 Prefer `typing.Never` over `NoReturn` for argument annotations
+ --> PYI050.pyx:8:28
+  |
+6 |     pass
+7 |
+8 | def py_func_varargs(*args: NoReturn, **kwargs: NoReturn):  # PYI050
+  |                            ^^^^^^^^
+9 |     pass
+  |
+
+PYI050 Prefer `typing.Never` over `NoReturn` for argument annotations
+ --> PYI050.pyx:8:48
+  |
+6 |     pass
+7 |
+8 | def py_func_varargs(*args: NoReturn, **kwargs: NoReturn):  # PYI050
+  |                                                ^^^^^^^^
+9 |     pass
+  |
+
+PYI050 Prefer `typing.Never` over `NoReturn` for argument annotations
+  --> PYI050.pyx:19:26
+   |
+18 | # Cdef function - reported
+19 | cdef void cdef_func(arg: NoReturn):  # PYI050
+   |                          ^^^^^^^^
+20 |     pass
+   |
+
+PYI050 Prefer `typing.Never` over `NoReturn` for argument annotations
+  --> PYI050.pyx:26:28
+   |
+25 | # Cpdef function - reported
+26 | cpdef void cpdef_func(arg: NoReturn):  # PYI050
+   |                            ^^^^^^^^
+27 |     pass
+   |
+
+PYI050 Prefer `typing.Never` over `NoReturn` for argument annotations
+  --> PYI050.pyx:34:27
+   |
+32 | # Cdef class - reported for def, cdef and cpdef methods
+33 | cdef class Holder:
+34 |     def method(self, arg: NoReturn):  # PYI050
+   |                           ^^^^^^^^
+35 |         pass
+   |
+
+PYI050 Prefer `typing.Never` over `NoReturn` for argument annotations
+  --> PYI050.pyx:37:38
+   |
+35 |         pass
+36 |
+37 |     cdef void cdef_method(self, arg: NoReturn):  # PYI050
+   |                                      ^^^^^^^^
+38 |         pass
+   |
+
+PYI050 Prefer `typing.Never` over `NoReturn` for argument annotations
+  --> PYI050.pyx:40:40
+   |
+38 |         pass
+39 |
+40 |     cpdef void cpdef_method(self, arg: NoReturn):  # PYI050
+   |                                        ^^^^^^^^
+41 |         pass
+   |

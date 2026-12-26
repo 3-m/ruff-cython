@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::StmtClassDef;
 use ruff_python_semantic::analyze::class::is_enumeration;
@@ -46,7 +47,7 @@ use crate::rules::ruff::helpers::{DataclassKind, dataclass_kind};
 /// ## References
 /// - [Python documentation: Enum HOWTO &sect; Dataclass support](https://docs.python.org/3/howto/enum.html#dataclass-support)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct DataclassEnum;
 
 impl Violation for DataclassEnum {
@@ -64,7 +65,9 @@ impl Violation for DataclassEnum {
 pub(crate) fn dataclass_enum(checker: &Checker, class_def: &StmtClassDef) {
     let semantic = checker.semantic();
 
-    let Some((DataclassKind::Stdlib, decorator)) = dataclass_kind(class_def, semantic) else {
+    let Some((DataclassKind::Stdlib, decorator)) =
+        dataclass_kind(&class_def.decorator_list, semantic)
+    else {
         return;
     };
 

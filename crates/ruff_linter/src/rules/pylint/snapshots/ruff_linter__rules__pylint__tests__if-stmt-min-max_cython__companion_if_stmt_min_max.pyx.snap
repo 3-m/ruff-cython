@@ -1,0 +1,12 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1730 Replace `if` statement with `companion_value = max(companion_value, 0)`
+ --> companion_if_stmt_min_max.pyx:3:5
+  |
+1 |   def companion_value_min_max():
+2 |       global companion_value
+3 | /     if companion_value < 0:
+4 | |         companion_value = 0
+  | |___________________________^
+help: Replace with `companion_value = max(companion_value, 0)`

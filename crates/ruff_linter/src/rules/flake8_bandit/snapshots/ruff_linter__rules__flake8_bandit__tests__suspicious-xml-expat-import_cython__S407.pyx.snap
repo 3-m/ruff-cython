@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S407 `xml.dom.expatbuilder` is vulnerable to XML attacks
+ --> S407.pyx:5:12
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     import xml.dom.expatbuilder  # S407
+  |            ^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S407 `xml.dom.expatbuilder` is vulnerable to XML attacks
+  --> S407.pyx:9:12
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     import xml.dom.expatbuilder  # S407
+   |            ^^^^^^^^^^^^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S407 `xml.dom.expatbuilder` is vulnerable to XML attacks
+  --> S407.pyx:13:12
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     import xml.dom.expatbuilder  # S407
+   |            ^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S407 `xml.dom.expatbuilder` is vulnerable to XML attacks
+  --> S407.pyx:18:16
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         import xml.dom.expatbuilder  # S407
+   |                ^^^^^^^^^^^^^^^^^^^^
+19 |
+20 | # Negative
+   |

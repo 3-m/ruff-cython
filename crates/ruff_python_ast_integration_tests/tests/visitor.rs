@@ -2,6 +2,7 @@ use std::fmt::{Debug, Write};
 
 use insta::assert_snapshot;
 
+use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt as walk_statement};
 use ruff_python_ast::visitor::{
     Visitor, walk_alias, walk_bytes_literal, walk_comprehension, walk_except_handler, walk_expr,
     walk_f_string, walk_interpolated_string_element, walk_keyword, walk_match_case, walk_parameter,
@@ -197,6 +198,72 @@ fn t_strings() {
     let trace = trace_visitation(source);
 
     assert_snapshot!(trace);
+}
+
+#[test]
+fn cython_statement_bodies() {
+    let source = r#"
+cdef int function():
+    pass
+
+cdef class Class:
+    pass
+
+cdef class WithProperty:
+    property value:
+        pass
+
+for i from 0 <= i < 1:
+    pass
+else:
+    pass
+
+IF True:
+    pass
+ELIF False:
+    pass
+ELSE:
+    pass
+
+with template[T]:
+    int convert(int value):
+        pass
+
+cdef:
+    pass
+
+cdef extern from *:
+    pass
+
+cdef struct Struct:
+    pass
+
+cdef cppclass CppClass:
+    pass
+"#;
+    let parsed = parse(source, ParseOptions::from(Mode::Cython)).unwrap();
+    let ast::Mod::Module(ast::ModModule { body, .. }) = parsed.syntax() else {
+        unreachable!("Cython source parses as a module");
+    };
+
+    let mut visitor = PassCounter::default();
+    visitor.visit_body(body);
+
+    assert_eq!(visitor.count, 13);
+}
+
+#[derive(Default)]
+struct PassCounter {
+    count: usize,
+}
+
+impl StatementVisitor<'_> for PassCounter {
+    fn visit_stmt(&mut self, stmt: &Stmt) {
+        if matches!(stmt, Stmt::Pass(_)) {
+            self.count += 1;
+        }
+        walk_statement(self, stmt);
+    }
 }
 
 fn trace_visitation(source: &str) -> String {

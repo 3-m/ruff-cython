@@ -1,0 +1,88 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E202 [*] Whitespace before ')'
+ --> E202.pyx:4:12
+  |
+3 | # Python baseline
+4 | x = print(1 )  # E202
+  |            ^
+5 |
+6 | # cdef function
+  |
+help: Remove whitespace before ')'
+  |
+3 | # Python baseline
+  - x = print(1 )  # E202
+4 + x = print(1)  # E202
+5 |
+  |
+
+E202 [*] Whitespace before ')'
+ --> E202.pyx:8:16
+  |
+6 | # cdef function
+7 | cdef int cdef_func():
+8 |     x = print(1 )  # E202
+  |                ^
+9 |     return 0
+  |
+help: Remove whitespace before ')'
+  |
+7 | cdef int cdef_func():
+  -     x = print(1 )  # E202
+8 +     x = print(1)  # E202
+9 |     return 0
+  |
+
+E202 [*] Whitespace before ')'
+  --> E202.pyx:13:16
+   |
+11 | # cpdef function
+12 | cpdef int cpdef_func():
+13 |     x = print(1 )  # E202
+   |                ^
+14 |     return 0
+   |
+help: Remove whitespace before ')'
+   |
+12 | cpdef int cpdef_func():
+   -     x = print(1 )  # E202
+13 +     x = print(1)  # E202
+14 |     return 0
+   |
+
+E202 [*] Whitespace before ')'
+  --> E202.pyx:19:20
+   |
+17 | cdef class MyClass:
+18 |     def method(self):
+19 |         x = print(1 )  # E202
+   |                    ^
+20 |     cdef int cdef_method(self):
+21 |         x = print(1 )  # E202
+   |
+help: Remove whitespace before ')'
+   |
+18 |     def method(self):
+   -         x = print(1 )  # E202
+19 +         x = print(1)  # E202
+20 |     cdef int cdef_method(self):
+   |
+
+E202 [*] Whitespace before ')'
+  --> E202.pyx:21:20
+   |
+19 |         x = print(1 )  # E202
+20 |     cdef int cdef_method(self):
+21 |         x = print(1 )  # E202
+   |                    ^
+22 |         return 0
+   |
+help: Remove whitespace before ')'
+   |
+20 |     cdef int cdef_method(self):
+   -         x = print(1 )  # E202
+21 +         x = print(1)  # E202
+22 |         return 0
+   |

@@ -1,0 +1,10 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F405 `complex` may be undefined, or defined from star imports
+ --> F405_complex_cpython.pyx:7:1
+  |
+5 | from cpython cimport *
+6 |
+7 | complex  # F405
+  | ^^^^^^^

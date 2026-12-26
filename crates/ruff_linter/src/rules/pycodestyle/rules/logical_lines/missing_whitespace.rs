@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::TokenKind;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Edit;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -25,7 +26,11 @@ use super::{DefinitionState, LogicalLine};
 /// a = (1, 2)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingWhitespace {
     token: TokenKind,
 }
@@ -51,6 +56,9 @@ pub(crate) fn missing_whitespace(line: &LogicalLine, context: &LintContext) {
     while let Some(token) = iter.next() {
         let kind = token.kind();
         definition_state.visit_token_kind(kind);
+        if line.is_in_debug_expression(token.range()) {
+            continue;
+        }
         match kind {
             TokenKind::FStringStart | TokenKind::TStringStart => interpolated_strings += 1,
             TokenKind::FStringEnd | TokenKind::TStringEnd => {

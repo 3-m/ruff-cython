@@ -36,6 +36,7 @@ expression: suite
                                                                 value: Int(
                                                                     1,
                                                                 ),
+                                                                suffix: None,
                                                             },
                                                         ),
                                                         NumberLiteral(
@@ -45,6 +46,7 @@ expression: suite
                                                                 value: Int(
                                                                     2,
                                                                 ),
+                                                                suffix: None,
                                                             },
                                                         ),
                                                     ],

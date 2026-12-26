@@ -1,0 +1,58 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT014 [*] Duplicate of test case at index 0 in `pytest.mark.parametrize`
+ --> PT014.pyx:6:42
+  |
+5 | # Python def - should fire
+6 | @pytest.mark.parametrize("value", [1, 2, 1])  # PT014
+  |                                          ^
+7 | def test_duplicate_params(value):
+8 |     pass
+  |
+help: Remove duplicate test case
+  |
+5 | # Python def - should fire
+  - @pytest.mark.parametrize("value", [1, 2, 1])  # PT014
+6 + @pytest.mark.parametrize("value", [1, 2])  # PT014
+7 | def test_duplicate_params(value):
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PT014 [*] Duplicate of test case at index 0 in `pytest.mark.parametrize`
+  --> PT014.pyx:17:43
+   |
+15 | # Cython cdef class with def method - should fire
+16 | cdef class TestParametrize:
+17 |     @pytest.mark.parametrize("value", [1, 1])  # PT014
+   |                                           ^
+18 |     def test_method_dup(self, value):
+19 |         pass
+   |
+help: Remove duplicate test case
+   |
+16 | cdef class TestParametrize:
+   -     @pytest.mark.parametrize("value", [1, 1])  # PT014
+17 +     @pytest.mark.parametrize("value", [1])  # PT014
+18 |     def test_method_dup(self, value):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT014 [*] Duplicate of test case at index 0 in `pytest.mark.parametrize`
+  --> PT014.pyx:21:46
+   |
+19 |         pass
+20 |     
+21 |     @pytest.mark.parametrize("x,y", [(1, 2), (1, 2)])  # PT014
+   |                                              ^^^^^^
+22 |     def test_method_dup2(self, x, y):
+23 |         pass
+   |
+help: Remove duplicate test case
+   |
+20 |     
+   -     @pytest.mark.parametrize("x,y", [(1, 2), (1, 2)])  # PT014
+21 +     @pytest.mark.parametrize("x,y", [(1, 2)])  # PT014
+22 |     def test_method_dup2(self, x, y):
+   |
+note: This is an unsafe fix and may change runtime behavior

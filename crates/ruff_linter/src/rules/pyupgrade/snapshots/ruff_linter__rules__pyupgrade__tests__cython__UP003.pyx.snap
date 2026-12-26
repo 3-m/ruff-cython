@@ -1,0 +1,102 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP003 [*] Use `str` instead of `type(...)`
+ --> UP003.pyx:4:5
+  |
+2 | # Python baseline
+3 | x = 1
+4 | _ = type("")  # UP003
+  |     ^^^^^^^^
+5 | _ = type(x)  # No marker: x is a variable, not a literal
+  |
+help: Replace `type(...)` with `str`
+  |
+3 | x = 1
+  - _ = type("")  # UP003
+4 + _ = str  # UP003
+5 | _ = type(x)  # No marker: x is a variable, not a literal
+  |
+
+UP003 [*] Use `str` instead of `type(...)`
+  --> UP003.pyx:9:14
+   |
+ 7 | # cdef function
+ 8 | cdef object cdef_func():
+ 9 |     result = type("")  # UP003
+   |              ^^^^^^^^
+10 |     return result
+   |
+help: Replace `type(...)` with `str`
+   |
+8  | cdef object cdef_func():
+   -     result = type("")  # UP003
+9  +     result = str  # UP003
+10 |     return result
+   |
+
+UP003 [*] Use `bytes` instead of `type(...)`
+  --> UP003.pyx:14:14
+   |
+12 | # cpdef function
+13 | cpdef object cpdef_func():
+14 |     result = type(b"")  # UP003
+   |              ^^^^^^^^^
+15 |     return result
+   |
+help: Replace `type(...)` with `bytes`
+   |
+13 | cpdef object cpdef_func():
+   -     result = type(b"")  # UP003
+14 +     result = bytes  # UP003
+15 |     return result
+   |
+
+UP003 [*] Use `int` instead of `type(...)`
+  --> UP003.pyx:20:13
+   |
+18 | cdef class MyClass:
+19 |     cdef method(self):
+20 |         _ = type(0)  # UP003
+   |             ^^^^^^^
+21 |         return None
+   |
+help: Replace `type(...)` with `int`
+   |
+19 |     cdef method(self):
+   -         _ = type(0)  # UP003
+20 +         _ = int  # UP003
+21 |         return None
+   |
+
+UP003 [*] Use `float` instead of `type(...)`
+  --> UP003.pyx:24:13
+   |
+23 |     cpdef method2(self):
+24 |         _ = type(0.0)  # UP003
+   |             ^^^^^^^^^
+25 |         return None
+   |
+help: Replace `type(...)` with `float`
+   |
+23 |     cpdef method2(self):
+   -         _ = type(0.0)  # UP003
+24 +         _ = float  # UP003
+25 |         return None
+   |
+
+UP003 [*] Use `complex` instead of `type(...)`
+  --> UP003.pyx:28:13
+   |
+27 |     def method3(self):
+28 |         _ = type(0j)  # UP003
+   |             ^^^^^^^^
+29 |         return None
+   |
+help: Replace `type(...)` with `complex`
+   |
+27 |     def method3(self):
+   -         _ = type(0j)  # UP003
+28 +         _ = complex  # UP003
+29 |         return None
+   |

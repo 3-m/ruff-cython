@@ -50,14 +50,21 @@ fn parse_cli(dirs: &[PathBuf]) -> anyhow::Result<(FormatArguments, ConfigArgumen
 fn root_settings_for_formatting(
     cli: &FormatArguments,
     config_arguments: &ConfigArguments,
+    preview: bool,
 ) -> anyhow::Result<RootProject> {
     let mut root_project = resolve(config_arguments, cli.stdin_filename.as_deref())?;
     // We don't want to format pyproject.toml
-    root_project.project.settings.file_resolver.include = FilePatternSet::try_from_iter([
-        FilePattern::Builtin("*.py"),
-        FilePattern::Builtin("*.pyi"),
-    ])
-    .unwrap();
+    let mut include = vec![FilePattern::Builtin("*.py"), FilePattern::Builtin("*.pyi")];
+    // Cython files are only formatted in preview.
+    if preview {
+        include.extend([
+            FilePattern::Builtin("*.pyx"),
+            FilePattern::Builtin("*.pxd"),
+            FilePattern::Builtin("*.pxi"),
+        ]);
+    }
+    root_project.project.settings.file_resolver.include =
+        FilePatternSet::try_from_iter(include).unwrap();
     Ok(root_project)
 }
 
@@ -469,7 +476,7 @@ fn format_dev_project(
     // Find files to check (or in this case, format twice). Adapted from ruff
     // First argument is ignored
     let (cli, overrides) = parse_cli(files)?;
-    let root_project = root_settings_for_formatting(&cli, &overrides)?;
+    let root_project = root_settings_for_formatting(&cli, &overrides, preview)?;
     let (paths, resolver) = ruff_check_paths(&root_project, &cli, &overrides)?;
 
     if paths.is_empty() {

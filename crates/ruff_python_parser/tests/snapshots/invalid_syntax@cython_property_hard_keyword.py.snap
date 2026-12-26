@@ -1,0 +1,134 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_property_hard_keyword.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..122,
+        body: [
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 36..121,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Shape"),
+                            range: 47..52,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 58..66,
+                                value: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 58..66,
+                                        id: Name("property"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                        ),
+                        ClassDef(
+                            StmtClassDef {
+                                node_index: NodeIndex(None),
+                                range: 67..121,
+                                decorator_list: [],
+                                name: Identifier {
+                                    id: Name(""),
+                                    range: 72..72,
+                                    node_index: NodeIndex(None),
+                                },
+                                type_params: None,
+                                arguments: None,
+                                body: [
+                                    FunctionDef(
+                                        StmtFunctionDef {
+                                            node_index: NodeIndex(None),
+                                            range: 82..121,
+                                            is_async: false,
+                                            decorator_list: [],
+                                            name: Identifier {
+                                                id: Name("__get__"),
+                                                range: 86..93,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            type_params: None,
+                                            parameters: Parameters {
+                                                range: 93..99,
+                                                node_index: NodeIndex(None),
+                                                items: [
+                                                    Parameter {
+                                                        range: 94..98,
+                                                        node_index: NodeIndex(None),
+                                                        kind: PositionalOrKeyword,
+                                                        name: Identifier {
+                                                            id: Name("self"),
+                                                            range: 94..98,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                        annotation: None,
+                                                        default: None,
+                                                        cython: None,
+                                                    },
+                                                ],
+                                            },
+                                            returns: None,
+                                            body: [
+                                                Return(
+                                                    StmtReturn {
+                                                        node_index: NodeIndex(None),
+                                                        range: 113..121,
+                                                        value: Some(
+                                                            NumberLiteral(
+                                                                ExprNumberLiteral {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 120..121,
+                                                                    value: Int(
+                                                                        1,
+                                                                    ),
+                                                                    suffix: None,
+                                                                },
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+3 |     property class:
+  |              ^^^^^ Syntax Error: Compound statements are not allowed on the same line as simple statements
+
+
+  |
+3 |     property class:
+  |                   ^ Syntax Error: Expected an identifier

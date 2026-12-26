@@ -1,0 +1,158 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B007 Loop control variable `index` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:115:9
+    |
+113 | # Python: B007 - unused loop control
+114 | def b007_check():
+115 |     for index in range(3):  # B007
+    |         ^^^^^
+116 |         pass
+    |
+help: Rename unused `index` to `_index`
+
+B007 Loop control variable `index` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:125:9
+    |
+123 | # cdef function: B007
+124 | cdef int b007_cdef():
+125 |     for index in range(3):  # B007
+    |         ^^^^^
+126 |         pass
+127 |     return 0
+    |
+help: Rename unused `index` to `_index`
+
+B007 Loop control variable `i` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:130:9
+    |
+129 | cdef int b007_cdef_ok():
+130 |     for i in range(3):  # B007
+    |         ^
+131 |         pass
+132 |     return i
+    |
+help: Rename unused `i` to `_i`
+
+B007 Loop control variable `index` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:137:9
+    |
+135 | # cpdef function: B007
+136 | cpdef int b007_cpdef():
+137 |     for index in range(3):  # B007
+    |         ^^^^^
+138 |         pass
+139 |     return 0
+    |
+help: Rename unused `index` to `_index`
+
+B007 Loop control variable `i` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:142:9
+    |
+141 | cpdef int b007_cpdef_ok():
+142 |     for i in range(3):  # B007
+    |         ^
+143 |         pass
+144 |     return i
+    |
+help: Rename unused `i` to `_i`
+
+B007 Loop control variable `items` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:150:9
+    |
+148 | def b020_check():
+149 |     items = [1, 2, 3]
+150 |     for items in items:  # B020, B007
+    |         ^^^^^
+151 |         pass
+    |
+help: Rename unused `items` to `_items`
+
+B007 Loop control variable `item` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:155:9
+    |
+153 | def b020_ok():
+154 |     items = [1, 2, 3]
+155 |     for item in items:  # B007
+    |         ^^^^
+156 |         pass
+    |
+help: Rename unused `item` to `_item`
+
+B007 Loop control variable `values` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:162:9
+    |
+160 | cdef void b020_cdef():
+161 |     cdef list values = [1, 2, 3]
+162 |     for values in values:  # B020, B007
+    |         ^^^^^^
+163 |         pass
+    |
+help: Rename unused `values` to `_values`
+
+B007 Loop control variable `val` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:167:9
+    |
+165 | cdef void b020_cdef_ok():
+166 |     cdef list values = [1, 2, 3]
+167 |     for val in values:  # B007
+    |         ^^^
+168 |         pass
+    |
+help: Rename unused `val` to `_val`
+
+B007 Loop control variable `values` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:174:9
+    |
+172 | cpdef void b020_cpdef():
+173 |     cdef list values = [1, 2, 3]
+174 |     for values in values:  # B020, B007
+    |         ^^^^^^
+175 |         pass
+    |
+help: Rename unused `values` to `_values`
+
+B007 Loop control variable `val` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:179:9
+    |
+177 | cpdef void b020_cpdef_ok():
+178 |     cdef list values = [1, 2, 3]
+179 |     for val in values:  # B007
+    |         ^^^
+180 |         pass
+    |
+help: Rename unused `val` to `_val`
+
+B007 Loop control variable `index` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:223:13
+    |
+221 |     # B007 in cdef class method
+222 |     def method_with_b007(self):
+223 |         for index in range(3):  # B007
+    |             ^^^^^
+224 |             pass
+    |
+help: Rename unused `index` to `_index`
+
+B007 Loop control variable `i` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:227:13
+    |
+226 |     def method_with_b007_ok(self):
+227 |         for i in range(3):  # B007
+    |             ^
+228 |             pass
+229 |         return i
+    |
+help: Rename unused `i` to `_i`
+
+B007 Loop control variable `values` not used within loop body
+   --> B007_B008_B015_B020_B023.pyx:239:13
+    |
+237 |     def method_with_b020(self):
+238 |         cdef list values = [1, 2, 3]
+239 |         for values in values:  # B020, B007
+    |             ^^^^^^
+240 |             pass
+    |
+help: Rename unused `values` to `_values`

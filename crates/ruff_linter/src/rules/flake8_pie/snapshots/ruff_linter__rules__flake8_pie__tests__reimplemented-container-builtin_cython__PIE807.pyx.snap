@@ -1,0 +1,87 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pie/mod.rs
+---
+PIE807 [*] Prefer `list` over useless lambda
+ --> PIE807.pyx:6:39
+  |
+4 | @dataclass
+5 | class Foo:
+6 |     bar: list = field(default_factory=lambda: [])  # PIE807
+  |                                       ^^^^^^^^^^
+7 |     baz: dict = field(default_factory=lambda: {})  # PIE807
+  |
+help: Replace with `lambda` with `list`
+  |
+5 | class Foo:
+  -     bar: list = field(default_factory=lambda: [])  # PIE807
+6 +     bar: list = field(default_factory=list)  # PIE807
+7 |     baz: dict = field(default_factory=lambda: {})  # PIE807
+  |
+
+PIE807 [*] Prefer `dict` over useless lambda
+ --> PIE807.pyx:7:39
+  |
+5 | class Foo:
+6 |     bar: list = field(default_factory=lambda: [])  # PIE807
+7 |     baz: dict = field(default_factory=lambda: {})  # PIE807
+  |                                       ^^^^^^^^^^
+8 |
+9 | # Negative: using actual builtins
+  |
+help: Replace with `lambda` with `dict`
+  |
+6 |     bar: list = field(default_factory=lambda: [])  # PIE807
+  -     baz: dict = field(default_factory=lambda: {})  # PIE807
+7 +     baz: dict = field(default_factory=dict)  # PIE807
+8 |
+  |
+
+PIE807 [*] Prefer `list` over useless lambda
+  --> PIE807.pyx:18:13
+   |
+16 | cdef object cdef_fn():
+17 |     # Using lambda instead of list (should fire)
+18 |     return (lambda: [])()  # PIE807
+   |             ^^^^^^^^^^
+19 |
+20 | # not-applicable(cpdef): cython error "closures inside cpdef functions not yet supported"
+   |
+help: Replace with `lambda` with `list`
+   |
+17 |     # Using lambda instead of list (should fire)
+   -     return (lambda: [])()  # PIE807
+18 +     return (list)()  # PIE807
+19 |
+   |
+
+PIE807 [*] Prefer `list` over useless lambda
+  --> PIE807.pyx:28:23
+   |
+26 |     def __init__(self):
+27 |         # Using lambda instead of list (should fire)
+28 |         self.items = (lambda: [])()  # PIE807
+   |                       ^^^^^^^^^^
+29 |
+30 |     def get_dict(self):
+   |
+help: Replace with `lambda` with `list`
+   |
+27 |         # Using lambda instead of list (should fire)
+   -         self.items = (lambda: [])()  # PIE807
+28 +         self.items = (list)()  # PIE807
+29 |
+   |
+
+PIE807 [*] Prefer `dict` over useless lambda
+  --> PIE807.pyx:31:17
+   |
+30 |     def get_dict(self):
+31 |         return (lambda: {})()  # PIE807
+   |                 ^^^^^^^^^^
+help: Replace with `lambda` with `dict`
+   |
+30 |     def get_dict(self):
+   -         return (lambda: {})()  # PIE807
+31 +         return (dict)()  # PIE807
+32 |
+   |

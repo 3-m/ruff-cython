@@ -1,0 +1,365 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_address_of.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..124,
+        body: [
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 36..42,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 36..37,
+                                id: Name("p"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CAddressOf(
+                        ExprCAddressOf {
+                            node_index: NodeIndex(None),
+                            range: 40..42,
+                            operand: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 41..42,
+                                    id: Name("x"),
+                                    ctx: Load,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 43..54,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 43..44,
+                                id: Name("q"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CAddressOf(
+                        ExprCAddressOf {
+                            node_index: NodeIndex(None),
+                            range: 47..54,
+                            operand: Subscript(
+                                ExprSubscript {
+                                    node_index: NodeIndex(None),
+                                    range: 48..54,
+                                    value: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 48..51,
+                                            id: Name("arr"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                    slice: NumberLiteral(
+                                        ExprNumberLiteral {
+                                            node_index: NodeIndex(None),
+                                            range: 52..53,
+                                            value: Int(
+                                                0,
+                                            ),
+                                            suffix: None,
+                                        },
+                                    ),
+                                    ctx: Load,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 55..69,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 55..56,
+                                id: Name("r"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CAddressOf(
+                        ExprCAddressOf {
+                            node_index: NodeIndex(None),
+                            range: 59..69,
+                            operand: Attribute(
+                                ExprAttribute {
+                                    node_index: NodeIndex(None),
+                                    range: 60..69,
+                                    value: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 60..63,
+                                            id: Name("obj"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                    attr: Identifier {
+                                        id: Name("field"),
+                                        range: 64..69,
+                                        node_index: NodeIndex(None),
+                                    },
+                                    ctx: Load,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 70..78,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 70..71,
+                                id: Name("s"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CAddressOf(
+                        ExprCAddressOf {
+                            node_index: NodeIndex(None),
+                            range: 74..78,
+                            operand: CAddressOf(
+                                ExprCAddressOf {
+                                    node_index: NodeIndex(None),
+                                    range: 76..78,
+                                    operand: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 77..78,
+                                            id: Name("x"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 79..92,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 79..80,
+                                id: Name("t"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: Call(
+                        ExprCall {
+                            node_index: NodeIndex(None),
+                            range: 83..92,
+                            func: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 83..84,
+                                    id: Name("f"),
+                                    ctx: Load,
+                                },
+                            ),
+                            arguments: Arguments {
+                                range: 84..92,
+                                node_index: NodeIndex(None),
+                                args: [
+                                    CAddressOf(
+                                        ExprCAddressOf {
+                                            node_index: NodeIndex(None),
+                                            range: 85..87,
+                                            operand: Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 86..87,
+                                                    id: Name("x"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                    CAddressOf(
+                                        ExprCAddressOf {
+                                            node_index: NodeIndex(None),
+                                            range: 89..91,
+                                            operand: Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 90..91,
+                                                    id: Name("y"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                ],
+                                keywords: [],
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 93..103,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 93..94,
+                                id: Name("u"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: BinOp(
+                        ExprBinOp {
+                            node_index: NodeIndex(None),
+                            range: 97..103,
+                            left: CAddressOf(
+                                ExprCAddressOf {
+                                    node_index: NodeIndex(None),
+                                    range: 97..99,
+                                    operand: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 98..99,
+                                            id: Name("x"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                },
+                            ),
+                            op: Add,
+                            right: NumberLiteral(
+                                ExprNumberLiteral {
+                                    node_index: NodeIndex(None),
+                                    range: 102..103,
+                                    value: Int(
+                                        1,
+                                    ),
+                                    suffix: None,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            CDecl(
+                StmtCDecl {
+                    node_index: NodeIndex(None),
+                    range: 104..123,
+                    payload: CDeclPayload {
+                        base_type: Some(
+                            Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 109..113,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("void"),
+                                            range: 109..113,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unspecified,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: true,
+                                },
+                            ),
+                        ),
+                        declarators: [
+                            Pointer(
+                                CDeclaratorPointer {
+                                    node_index: NodeIndex(None),
+                                    range: 114..123,
+                                    base: Pointer(
+                                        CDeclaratorPointer {
+                                            node_index: NodeIndex(None),
+                                            range: 114..123,
+                                            base: Name(
+                                                CDeclaratorName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 116..123,
+                                                    name: Some(
+                                                        Identifier {
+                                                            id: Name("pp"),
+                                                            range: 116..118,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                    ),
+                                                    cname: None,
+                                                    default: Some(
+                                                        CAddressOf(
+                                                            ExprCAddressOf {
+                                                                node_index: NodeIndex(None),
+                                                                range: 121..123,
+                                                                operand: Name(
+                                                                    ExprName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 122..123,
+                                                                        id: Name("p"),
+                                                                        ctx: Load,
+                                                                    },
+                                                                ),
+                                                            },
+                                                        ),
+                                                    ),
+                                                    calling_convention: Unspecified,
+                                                },
+                                            ),
+                                            written_as_double: false,
+                                            calling_convention: Unspecified,
+                                        },
+                                    ),
+                                    written_as_double: true,
+                                    calling_convention: Unspecified,
+                                },
+                            ),
+                        ],
+                        decorator_list: [],
+                        kind: Cdef,
+                        visibility: Private,
+                        api: false,
+                        inline_count: 0,
+                    },
+                },
+            ),
+        ],
+    },
+)
+```

@@ -1,0 +1,35 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0642 Reassigned `self` variable in instance method
+ --> self_or_cls_assignment.pyx:8:9
+  |
+6 | class Version:
+7 |     def add(self, other):
+8 |         self = self + other  # PLW0642
+  |         ^^^^
+9 |         return self
+  |
+help: Consider using a different variable name
+
+PLW0642 Reassigned `cls` variable in class method
+  --> self_or_cls_assignment.pyx:13:9
+   |
+11 |     @classmethod
+12 |     def superclass(cls):
+13 |         cls = cls.__mro__[-1]  # PLW0642
+   |         ^^^
+14 |         return cls
+   |
+help: Consider using a different variable name
+
+PLW0642 Reassigned `self` variable in instance method
+  --> self_or_cls_assignment.pyx:20:9
+   |
+18 | cdef class CythonVersion:
+19 |     def cdef_add(self, other):
+20 |         self = self + other  # PLW0642
+   |         ^^^^
+21 |         return self
+   |
+help: Consider using a different variable name

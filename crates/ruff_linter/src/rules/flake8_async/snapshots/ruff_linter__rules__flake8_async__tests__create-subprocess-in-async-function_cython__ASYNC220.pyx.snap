@@ -1,0 +1,25 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC220 Async functions should not create subprocesses with blocking methods
+  --> ASYNC220.pyx:10:5
+   |
+ 8 | # Python baseline
+ 9 | async def func():
+10 |     subprocess.Popen("foo")  # ASYNC220
+   |     ^^^^^^^^^^^^^^^^
+
+ASYNC220 Async functions should not create subprocesses with blocking methods
+  --> ASYNC220.pyx:14:5
+   |
+13 | async def func2():
+14 |     os.spawnl(os.P_NOWAIT, "foo")  # ASYNC220
+   |     ^^^^^^^^^
+
+ASYNC220 Async functions should not create subprocesses with blocking methods
+  --> ASYNC220.pyx:26:9
+   |
+24 | cdef class ProcessClass:
+25 |     async def async_method(self):
+26 |         subprocess.Popen("foo")  # ASYNC220
+   |         ^^^^^^^^^^^^^^^^

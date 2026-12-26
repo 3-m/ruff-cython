@@ -1,0 +1,49 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH121 `os.path.samefile()` should be replaced by `Path.samefile()`
+ --> PTH121.pyx:7:1
+  |
+5 | p1 = "/foo"
+6 | p2 = "/bar"
+7 | os.path.samefile(p1, p2)  # PTH121
+  | ^^^^^^^^^^^^^^^^
+8 |
+9 | cdef void test_samefile():
+  |
+help: Replace with `Path(...).samefile()`
+
+PTH121 `os.path.samefile()` should be replaced by `Path.samefile()`
+  --> PTH121.pyx:12:5
+   |
+10 |     cdef str p1 = "/foo"
+11 |     cdef str p2 = "/bar"
+12 |     os.path.samefile(p1, p2)  # PTH121
+   |     ^^^^^^^^^^^^^^^^
+13 |
+14 | cpdef bint test_samefile_cpdef(str p1, str p2):
+   |
+help: Replace with `Path(...).samefile()`
+
+PTH121 `os.path.samefile()` should be replaced by `Path.samefile()`
+  --> PTH121.pyx:15:12
+   |
+14 | cpdef bint test_samefile_cpdef(str p1, str p2):
+15 |     return os.path.samefile(p1, p2)  # PTH121
+   |            ^^^^^^^^^^^^^^^^
+16 |
+17 | # Cython pattern in cdef class
+   |
+help: Replace with `Path(...).samefile()`
+
+PTH121 `os.path.samefile()` should be replaced by `Path.samefile()`
+  --> PTH121.pyx:20:16
+   |
+18 | cdef class FileComparator:
+19 |     def compare(self, str p1, str p2):
+20 |         return os.path.samefile(p1, p2)  # PTH121
+   |                ^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative case: using pathlib instead
+   |
+help: Replace with `Path(...).samefile()`

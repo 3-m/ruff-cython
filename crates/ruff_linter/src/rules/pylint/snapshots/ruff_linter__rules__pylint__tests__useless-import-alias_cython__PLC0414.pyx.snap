@@ -1,0 +1,147 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC0414 [*] Import alias does not rename original package
+ --> PLC0414.pyx:2:8
+  |
+1 | # Python imports with useless aliases - should fire
+2 | import numpy as numpy  # PLC0414
+  |        ^^^^^^^^^^^^^^
+3 | from typing import List as List  # PLC0414
+  |
+help: Remove import alias
+  |
+1 | # Python imports with useless aliases - should fire
+  - import numpy as numpy  # PLC0414
+2 + import numpy  # PLC0414
+3 | from typing import List as List  # PLC0414
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC0414 [*] Import alias does not rename original package
+ --> PLC0414.pyx:3:20
+  |
+1 | # Python imports with useless aliases - should fire
+2 | import numpy as numpy  # PLC0414
+3 | from typing import List as List  # PLC0414
+  |                    ^^^^^^^^^^^^
+4 |
+5 | # Normal imports - should not fire
+  |
+help: Remove import alias
+  |
+2 | import numpy as numpy  # PLC0414
+  - from typing import List as List  # PLC0414
+3 + from typing import List  # PLC0414
+4 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC0414 [*] Import alias does not rename original package
+  --> PLC0414.pyx:11:12
+   |
+ 9 | # cdef function: import with useless alias
+10 | cdef void cdef_func():
+11 |     import os as os  # PLC0414
+   |            ^^^^^^^^
+12 |
+13 | # Python-context imports (regular module)
+   |
+help: Remove import alias
+   |
+10 | cdef void cdef_func():
+   -     import os as os  # PLC0414
+11 +     import os  # PLC0414
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC0414 [*] Import alias does not rename original package
+  --> PLC0414.pyx:15:12
+   |
+13 | # Python-context imports (regular module)
+14 | def python_func():
+15 |     import os as os  # PLC0414
+   |            ^^^^^^^^
+16 |     return os
+   |
+help: Remove import alias
+   |
+14 | def python_func():
+   -     import os as os  # PLC0414
+15 +     import os  # PLC0414
+16 |     return os
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC0414 [*] Import alias does not rename original package
+  --> PLC0414.pyx:20:12
+   |
+18 | # cpdef function: import with useless alias
+19 | cpdef cpdef_func():
+20 |     import sys as sys  # PLC0414
+   |            ^^^^^^^^^^
+21 |     return sys
+   |
+help: Remove import alias
+   |
+19 | cpdef cpdef_func():
+   -     import sys as sys  # PLC0414
+20 +     import sys  # PLC0414
+21 |     return sys
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC0414 [*] Import alias does not rename original package
+  --> PLC0414.pyx:26:16
+   |
+24 | cdef class MyClass:
+25 |     def method(self):
+26 |         import json as json  # PLC0414
+   |                ^^^^^^^^^^^^
+27 |         return json
+   |
+help: Remove import alias
+   |
+25 |     def method(self):
+   -         import json as json  # PLC0414
+26 +         import json  # PLC0414
+27 |         return json
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC0414 [*] Import alias does not rename original package
+  --> PLC0414.pyx:30:9
+   |
+29 | # A `cimport` with a useless alias fires like an import does.
+30 | cimport cython as cython  # PLC0414
+   |         ^^^^^^^^^^^^^^^^
+31 | from libc.math cimport sqrt as sqrt  # PLC0414
+   |
+help: Remove import alias
+   |
+29 | # A `cimport` with a useless alias fires like an import does.
+   - cimport cython as cython  # PLC0414
+30 + cimport cython  # PLC0414
+31 | from libc.math cimport sqrt as sqrt  # PLC0414
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC0414 [*] Import alias does not rename original package
+  --> PLC0414.pyx:31:24
+   |
+29 | # A `cimport` with a useless alias fires like an import does.
+30 | cimport cython as cython  # PLC0414
+31 | from libc.math cimport sqrt as sqrt  # PLC0414
+   |                        ^^^^^^^^^^^^
+32 |
+33 | # A `cimport` alias that renames fires nothing.
+   |
+help: Remove import alias
+   |
+30 | cimport cython as cython  # PLC0414
+   - from libc.math cimport sqrt as sqrt  # PLC0414
+31 + from libc.math cimport sqrt  # PLC0414
+32 |
+   |
+note: This is an unsafe fix and may change runtime behavior

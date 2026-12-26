@@ -1455,6 +1455,7 @@ mod tests {
             &parsed,
             target_version,
             &suppressions,
+            &crate::cython_companion::DISK_COMPANION_SOURCE,
         );
 
         add_suppression_inner(
@@ -3383,6 +3384,7 @@ mod tests {
         let source_file = SourceFileBuilder::new(path.to_string_lossy(), contents).finish();
         let messages = [UnusedVariable {
             name: "x".to_string(),
+            is_declaration: false,
         }
         .into_diagnostic(
             TextRange::new(TextSize::from(0), TextSize::from(0)),
@@ -3415,6 +3417,7 @@ mod tests {
             ),
             UnusedVariable {
                 name: "x".to_string(),
+                is_declaration: false,
             }
             .into_diagnostic(
                 TextRange::new(TextSize::from(0), TextSize::from(0)),
@@ -3449,6 +3452,7 @@ mod tests {
             ),
             UnusedVariable {
                 name: "x".to_string(),
+                is_declaration: false,
             }
             .into_diagnostic(
                 TextRange::new(TextSize::from(0), TextSize::from(0)),

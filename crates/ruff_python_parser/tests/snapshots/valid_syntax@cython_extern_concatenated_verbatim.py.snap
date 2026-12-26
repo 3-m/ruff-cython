@@ -1,0 +1,118 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_extern_concatenated_verbatim.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..112,
+        body: [
+            CExtern(
+                StmtCExtern {
+                    node_index: NodeIndex(None),
+                    range: 36..111,
+                    payload: CExternPayload {
+                        include_file: None,
+                        namespace: None,
+                        verbatim: Some(
+                            ExprStringLiteral {
+                                node_index: NodeIndex(None),
+                                range: 60..101,
+                                value: StringLiteralValue {
+                                    inner: Concatenated(
+                                        ConcatenatedStringLiteral {
+                                            strings: [
+                                                StringLiteral {
+                                                    range: 60..87,
+                                                    node_index: NodeIndex(None),
+                                                    value: "\n    #define A 1\n    ",
+                                                    flags: StringLiteralFlags {
+                                                        quote_style: Double,
+                                                        prefix: Empty,
+                                                        triple_quoted: true,
+                                                        unclosed: false,
+                                                    },
+                                                },
+                                                StringLiteral {
+                                                    range: 88..101,
+                                                    node_index: NodeIndex(None),
+                                                    value: "#define B 2",
+                                                    flags: StringLiteralFlags {
+                                                        quote_style: Double,
+                                                        prefix: Empty,
+                                                        triple_quoted: false,
+                                                        unclosed: false,
+                                                    },
+                                                },
+                                            ],
+                                            value: "\n    #define A 1\n    #define B 2",
+                                        },
+                                    ),
+                                },
+                            },
+                        ),
+                        nogil: false,
+                        is_legacy_import: false,
+                    },
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 106..111,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 106..109,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 106..109,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 110..111,
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("A"),
+                                                        range: 110..111,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

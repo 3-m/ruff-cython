@@ -1,9 +1,10 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{self as ast, Expr, StmtFunctionDef};
+use ruff_python_ast::{self as ast, CParameter, Expr, StmtFunctionDef};
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for function definitions with default arguments set to insecure SSL
@@ -36,7 +37,11 @@ use crate::codes::Category;
 /// def func(version=ssl.PROTOCOL_TLSv1_2): ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.2.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct SslWithBadDefaults {
     protocol: String,
 }
@@ -52,27 +57,41 @@ impl Violation for SslWithBadDefaults {
 /// S503
 pub(crate) fn ssl_with_bad_defaults(checker: &Checker, function_def: &StmtFunctionDef) {
     for default in function_def.parameters.iter_defaults() {
-        match default {
-            Expr::Name(ast::ExprName { id, range, .. }) if is_insecure_protocol(id.as_str()) => {
-                checker.report_diagnostic(
-                    SslWithBadDefaults {
-                        protocol: id.to_string(),
-                    },
-                    *range,
-                );
-            }
-            Expr::Attribute(ast::ExprAttribute { attr, range, .. })
-                if is_insecure_protocol(attr.as_str()) =>
-            {
-                checker.report_diagnostic(
-                    SslWithBadDefaults {
-                        protocol: attr.to_string(),
-                    },
-                    *range,
-                );
-            }
-            _ => {}
+        check_default(checker, default);
+    }
+}
+
+/// S503, for the parameters of a `cdef` or `cpdef` function.
+pub(crate) fn ssl_with_bad_defaults_c(checker: &Checker, parameters: &[CParameter]) {
+    for default in parameters
+        .iter()
+        .filter_map(|parameter| parameter.default.as_deref())
+    {
+        check_default(checker, default);
+    }
+}
+
+fn check_default(checker: &Checker, default: &Expr) {
+    match default {
+        Expr::Name(ast::ExprName { id, range, .. }) if is_insecure_protocol(id.as_str()) => {
+            checker.report_diagnostic(
+                SslWithBadDefaults {
+                    protocol: id.to_string(),
+                },
+                *range,
+            );
         }
+        Expr::Attribute(ast::ExprAttribute { attr, range, .. })
+            if is_insecure_protocol(attr.as_str()) =>
+        {
+            checker.report_diagnostic(
+                SslWithBadDefaults {
+                    protocol: attr.to_string(),
+                },
+                *range,
+            );
+        }
+        _ => {}
     }
 }
 

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F842 Local variable `x` is annotated but never used
+ --> F842.pyx:4:5
+  |
+2 | # Test case: annotation without assignment - Python def
+3 | def f():
+4 |     x: int  # F842
+  |     ^
+5 |
+6 | # Test inside cdef function
+  |
+
+F842 Local variable `y` is annotated but never used
+  --> F842.pyx:8:5
+   |
+ 6 | # Test inside cdef function
+ 7 | cdef void test_cdef():
+ 8 |     y: int  # F842
+   |     ^
+ 9 |
+10 | # Test inside cpdef function
+   |
+
+F842 Local variable `z` is annotated but never used
+  --> F842.pyx:12:5
+   |
+10 | # Test inside cpdef function
+11 | cpdef test_cpdef():
+12 |     z: int  # F842
+   |     ^
+13 |
+14 | # Test inside cdef class method
+   |
+
+F842 Local variable `w` is annotated but never used
+  --> F842.pyx:17:9
+   |
+15 | cdef class TestClass:
+16 |     def method(self):
+17 |         w: int  # F842
+   |         ^
+18 |
+19 | # Baseline Python case: annotation with assignment
+   |

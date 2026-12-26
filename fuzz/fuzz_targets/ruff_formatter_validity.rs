@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use libfuzzer_sys::{Corpus, fuzz_target};
+use ruff_linter::cython_companion::DISK_COMPANION_SOURCE;
 use ruff_linter::linter::ParseSource;
 use ruff_linter::settings::LinterSettings;
 use ruff_linter::settings::flags::Noqa;
@@ -34,10 +35,11 @@ fn do_fuzz(case: &[u8]) -> Corpus {
         Noqa::Enabled,
         &SourceKind::Python {
             code: code.to_string(),
-            is_stub: false,
+            source_type: PySourceType::Python,
         },
         PySourceType::Python,
         ParseSource::None,
+        &DISK_COMPANION_SOURCE,
     );
 
     if linter_result.has_invalid_syntax() {
@@ -62,14 +64,15 @@ fn do_fuzz(case: &[u8]) -> Corpus {
             Noqa::Enabled,
             &SourceKind::Python {
                 code: formatted.clone(),
-                is_stub: false,
+                source_type: PySourceType::Python,
             },
             PySourceType::Python,
             ParseSource::None,
+            &DISK_COMPANION_SOURCE,
         );
 
         assert!(
-            linter_result.has_invalid_syntax(),
+            !linter_result.has_invalid_syntax(),
             "formatter introduced a parse error"
         );
 

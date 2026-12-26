@@ -6,13 +6,41 @@ SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 cd "$SCRIPT_DIR"
 
+case "${1:-}" in
+  ""|--cython-only) ;;
+  *) echo "Usage: $0 [--cython-only]" >&2; exit 2 ;;
+esac
+
+mkdir -p corpus/cython
+for target in ruff_parse_cython ruff_formatter_cython_idempotency ruff_fix_cython_validity; do
+  if [ ! -e "corpus/$target" ]; then
+    ln -s ./cython "corpus/$target"
+  fi
+done
+
+# Keep relative paths so same-named fixtures do not overwrite one another.
+while IFS= read -r -d '' fixture; do
+  destination="corpus/cython/${fixture#../}"
+  mkdir -p "$(dirname "$destination")"
+  cp "$fixture" "$destination"
+done < <(find ../crates/ruff_python_parser/resources \
+  ../crates/ruff_python_formatter/resources ../crates/ruff_linter/resources \
+  -type f \( -name "*.pyx" -o -name "*.pxd" -o -name "*.pxi" -o -path "*/cython/*.py" \) -print0)
+
+if [ "${1:-}" = "--cython-only" ]; then
+  echo "Cython corpus ready (repository fixtures only; no downloads)."
+  exit 0
+fi
+
 if [ ! -d corpus/common ]; then
   mkdir -p corpus/common
 
   echo "Creating symlinks for fuzz targets to the common corpus directory..."
   for target in fuzz_targets/*; do
     corpus_dir="$(basename "$target" .rs)"
-    ln -vs "./common" "corpus/$corpus_dir"
+    if [ ! -e "corpus/$corpus_dir" ]; then
+      ln -vs "./common" "corpus/$corpus_dir"
+    fi
   done
 
   (

@@ -776,6 +776,10 @@ bitflags! {
         const UNCLOSED_STRING = 1 << 8;
         /// The token is an identifier containing at least one non-ASCII codepoint.
         const NON_ASCII_IDENTIFIER = 1 << 9;
+        /// The `u`/`U` prefix is written before the `r`/`R` prefix, as in `ur"foo"` rather than
+        /// `ru"foo"`. Only meaningful when `UNICODE_STRING` and `RAW_STRING` are both set, which
+        /// Cython allows and Python does not.
+        const UNICODE_BEFORE_RAW_STRING = 1 << 10;
 
         /// The token is a raw string i.e., prefixed with `r` or `R`
         const RAW_STRING = Self::RAW_STRING_LOWERCASE.bits() | Self::RAW_STRING_UPPERCASE.bits();
@@ -828,10 +832,19 @@ impl StringFlags for TokenFlags {
             } else {
                 AnyStringPrefix::Bytes(ByteStringPrefix::Regular)
             }
-        } else if self.intersects(TokenFlags::RAW_STRING_LOWERCASE) {
-            AnyStringPrefix::Regular(StringLiteralPrefix::Raw { uppercase: false })
-        } else if self.intersects(TokenFlags::RAW_STRING_UPPERCASE) {
-            AnyStringPrefix::Regular(StringLiteralPrefix::Raw { uppercase: true })
+        } else if self.intersects(TokenFlags::RAW_STRING) {
+            let uppercase_r = self.intersects(TokenFlags::RAW_STRING_UPPERCASE);
+            if self.intersects(TokenFlags::UNICODE_STRING) {
+                // Cython keeps Python 2's `ru`/`ur` spelling; Python 3 allows only one of the two.
+                AnyStringPrefix::Regular(StringLiteralPrefix::RawUnicode {
+                    uppercase_r,
+                    unicode_first: self.intersects(TokenFlags::UNICODE_BEFORE_RAW_STRING),
+                })
+            } else {
+                AnyStringPrefix::Regular(StringLiteralPrefix::Raw {
+                    uppercase: uppercase_r,
+                })
+            }
         } else if self.intersects(TokenFlags::UNICODE_STRING) {
             AnyStringPrefix::Regular(StringLiteralPrefix::Unicode)
         } else {

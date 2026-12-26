@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E743 Ambiguous function name: `l`
+ --> E743.pyx:5:5
+  |
+4 | # Python baseline
+5 | def l():  # E743
+  |     ^
+6 |     pass
+  |
+
+E743 Ambiguous function name: `l`
+  --> E743.pyx:14:9
+   |
+12 | # cdef function with ambiguous name in nested def
+13 | cdef void cdef_container():
+14 |     def l():  # E743
+   |         ^
+15 |         pass
+   |
+
+E743 Ambiguous function name: `l`
+  --> E743.pyx:19:9
+   |
+17 | # cdef class with def methods that have ambiguous names
+18 | cdef class C:
+19 |     def l(self):  # E743
+   |         ^
+20 |         pass
+   |
+
+E743 Ambiguous function name: `O`
+  --> E743.pyx:22:9
+   |
+20 |         pass
+21 |     
+22 |     def O(self):  # E743
+   |         ^
+23 |         pass
+   |

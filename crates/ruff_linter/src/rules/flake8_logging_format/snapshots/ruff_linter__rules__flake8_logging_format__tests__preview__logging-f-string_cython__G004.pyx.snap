@@ -1,0 +1,94 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging_format/mod.rs
+---
+G004 [*] Logging statement uses f-string
+ --> G004.pyx:7:14
+  |
+5 | # Python baseline
+6 | name = "Alice"
+7 | logging.info(f"User: {name}")  # G004
+  |              ^^^^^^^^^^^^^^^
+8 |
+9 | # Negative case - proper logging
+  |
+help: Convert to lazy `%` formatting
+  |
+6 | name = "Alice"
+  - logging.info(f"User: {name}")  # G004
+7 + logging.info("User: %s", name)  # G004
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+G004 [*] Logging statement uses f-string
+  --> G004.pyx:15:18
+   |
+13 | cdef void log_fstring():
+14 |     value = 42
+15 |     logging.info(f"Value: {value}")  # G004
+   |                  ^^^^^^^^^^^^^^^^^
+16 |
+17 | # cpdef function
+   |
+help: Convert to lazy `%` formatting
+   |
+14 |     value = 42
+   -     logging.info(f"Value: {value}")  # G004
+15 +     logging.info("Value: %s", value)  # G004
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+G004 [*] Logging statement uses f-string
+  --> G004.pyx:20:18
+   |
+18 | cpdef void cpdef_log_fstring():
+19 |     data = "test"
+20 |     logging.info(f"Data: {data}")  # G004
+   |                  ^^^^^^^^^^^^^^^
+21 |
+22 | # cdef class with methods
+   |
+help: Convert to lazy `%` formatting
+   |
+19 |     data = "test"
+   -     logging.info(f"Data: {data}")  # G004
+20 +     logging.info("Data: %s", data)  # G004
+21 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+G004 [*] Logging statement uses f-string
+  --> G004.pyx:26:22
+   |
+24 |     def py_method(self):
+25 |         msg = "text"
+26 |         logging.info(f"Message: {msg}")  # G004
+   |                      ^^^^^^^^^^^^^^^^^
+27 |     
+28 |     cdef void c_method(self):
+   |
+help: Convert to lazy `%` formatting
+   |
+25 |         msg = "text"
+   -         logging.info(f"Message: {msg}")  # G004
+26 +         logging.info("Message: %s", msg)  # G004
+27 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+G004 [*] Logging statement uses f-string
+  --> G004.pyx:30:22
+   |
+28 |     cdef void c_method(self):
+29 |         info = "info"
+30 |         logging.info(f"Info: {info}")  # G004
+   |                      ^^^^^^^^^^^^^^^
+help: Convert to lazy `%` formatting
+   |
+29 |         info = "info"
+   -         logging.info(f"Info: {info}")  # G004
+30 +         logging.info("Info: %s", info)  # G004
+31 |
+   |
+note: This is an unsafe fix and may change runtime behavior

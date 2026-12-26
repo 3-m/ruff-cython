@@ -1,0 +1,59 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM108 Use ternary operator `b = 1 if a else 2` instead of `if`-`else`-block
+ --> SIM108.pyx:3:1
+  |
+1 |   # SIM108: if-else-block-instead-of-if-exp
+2 |   a = True
+3 | / if a:  # SIM108
+4 | |     b = 1
+5 | | else:
+6 | |     b = 2
+  | |_________^
+7 |
+8 |   # Cython context with C types
+  |
+help: Replace `if`-`else`-block with `b = 1 if a else 2`
+
+SIM108 Use ternary operator `result = 1 if flag else 2` instead of `if`-`else`-block
+  --> SIM108.pyx:12:5
+   |
+10 |       cdef bint flag = True
+11 |       cdef int result
+12 | /     if flag:  # SIM108
+13 | |         result = 1
+14 | |     else:
+15 | |         result = 2
+   | |__________________^
+16 |       return result
+   |
+help: Replace `if`-`else`-block with `result = 1 if flag else 2`
+
+SIM108 Use ternary operator `value = 10 if condition else 20` instead of `if`-`else`-block
+  --> SIM108.pyx:21:5
+   |
+19 |   cpdef int sim108_cpdef(bint condition):
+20 |       cdef int value
+21 | /     if condition:  # SIM108
+22 | |         value = 10
+23 | |     else:
+24 | |         value = 20
+   | |__________________^
+25 |       return value
+   |
+help: Replace `if`-`else`-block with `value = 10 if condition else 20`
+
+SIM108 Use ternary operator `value = 10 if condition else 20` instead of `if`-`else`-block
+  --> SIM108.pyx:30:9
+   |
+28 |   cdef class TestClass:
+29 |       def method(self, condition):
+30 | /         if condition:  # SIM108
+31 | |             value = 10
+32 | |         else:
+33 | |             value = 20
+   | |______________________^
+34 |           return value
+   |
+help: Replace `if`-`else`-block with `value = 10 if condition else 20`

@@ -37,6 +37,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },
@@ -84,6 +85,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 31..36,
@@ -96,6 +98,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 38..39,
@@ -108,6 +111,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },
@@ -155,6 +159,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 66..67,
@@ -167,6 +172,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },
@@ -214,6 +220,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 88..89,
@@ -226,6 +233,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 91..92,
@@ -238,6 +246,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 97..98,
@@ -250,6 +259,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },

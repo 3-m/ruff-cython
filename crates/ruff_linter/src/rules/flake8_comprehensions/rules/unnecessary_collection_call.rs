@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_text_size::{Ranged, TextSize};
@@ -41,7 +42,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## Options
 /// - `lint.flake8-comprehensions.allow-dict-calls-with-keyword-arguments`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.61", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.61", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryCollectionCall {
     kind: Collection,
 }

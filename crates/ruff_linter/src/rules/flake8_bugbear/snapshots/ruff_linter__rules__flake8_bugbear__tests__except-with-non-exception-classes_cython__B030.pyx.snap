@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B030 `except` handlers should only be exception classes or tuples of exception classes
+ --> B030.pyx:4:8
+  |
+2 | try:
+3 |     pass
+4 | except 1:  # B030
+  |        ^
+5 |     pass
+  |
+
+B030 `except` handlers should only be exception classes or tuples of exception classes
+  --> B030.pyx:11:12
+   |
+ 9 |     try:
+10 |         pass
+11 |     except 2:  # B030
+   |            ^
+12 |         pass
+   |
+
+B030 `except` handlers should only be exception classes or tuples of exception classes
+  --> B030.pyx:33:12
+   |
+31 |     try:
+32 |         pass
+33 |     except 3:  # B030
+   |            ^
+34 |         pass
+   |
+
+B030 `except` handlers should only be exception classes or tuples of exception classes
+  --> B030.pyx:40:12
+   |
+38 |     try:
+39 |         pass
+40 |     except 4:  # B030
+   |            ^
+41 |         pass
+   |
+
+B030 `except` handlers should only be exception classes or tuples of exception classes
+  --> B030.pyx:48:16
+   |
+46 |         try:
+47 |             pass
+48 |         except 5:  # B030
+   |                ^
+49 |             pass
+   |

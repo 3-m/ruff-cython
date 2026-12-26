@@ -1,0 +1,55 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD011 Use `.to_numpy()` or `.array` instead of `.values`
+ --> PD011.pyx:4:11
+  |
+3 | # Python case: .values access (should fire)
+4 | animals = pd.read_csv("animals.csv").values  # PD011
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # Python baseline: good alternatives
+  |
+
+PD011 Use `.to_numpy()` or `.array` instead of `.values`
+  --> PD011.pyx:13:15
+   |
+11 | cdef void cdef_func():
+12 |     cdef int n
+13 |     animals = pd.read_csv("animals.csv").values  # PD011
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # Cython context: cpdef
+   |
+
+PD011 Use `.to_numpy()` or `.array` instead of `.values`
+  --> PD011.pyx:18:15
+   |
+16 | cpdef void cdef_func_cpdef():
+17 |     cdef int n
+18 |     animals = pd.read_csv("animals.csv").values  # PD011
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |
+20 | # Cython class
+   |
+
+PD011 Use `.to_numpy()` or `.array` instead of `.values`
+  --> PD011.pyx:23:19
+   |
+21 | cdef class MyCythonClass:
+22 |     def method(self):
+23 |         animals = pd.read_csv("animals.csv").values  # PD011
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     
+25 |     cdef void cdef_method(self):
+   |
+
+PD011 Use `.to_numpy()` or `.array` instead of `.values`
+  --> PD011.pyx:26:19
+   |
+25 |     cdef void cdef_method(self):
+26 |         animals = pd.read_csv("animals.csv").values  # PD011
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+27 |
+28 | # Negative cases
+   |

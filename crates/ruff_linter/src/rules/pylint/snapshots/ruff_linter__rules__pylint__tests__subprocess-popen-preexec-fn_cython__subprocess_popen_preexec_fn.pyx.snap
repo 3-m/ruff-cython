@@ -1,0 +1,64 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW1509 `preexec_fn` argument is unsafe when using threads
+ --> subprocess_popen_preexec_fn.pyx:7:36
+  |
+6 | # Should fire: preexec_fn is used
+7 | process = subprocess.Popen(["ls"], preexec_fn=os.setsid)  # PLW1509
+  |                                    ^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Valid: no preexec_fn
+  |
+
+PLW1509 `preexec_fn` argument is unsafe when using threads
+  --> subprocess_popen_preexec_fn.pyx:19:40
+   |
+17 |     # Should fire: preexec_fn in function
+18 |     import subprocess, os
+19 |     process = subprocess.Popen(["ls"], preexec_fn=os.setsid)  # PLW1509
+   |                                        ^^^^^^^^^^^^^^^^^^^^
+20 |     
+21 |     # Valid: no preexec_fn
+   |
+
+PLW1509 `preexec_fn` argument is unsafe when using threads
+  --> subprocess_popen_preexec_fn.pyx:28:40
+   |
+26 |     # Should fire: preexec_fn in cdef function
+27 |     cdef object process
+28 |     process = subprocess.Popen(["ls"], preexec_fn=os.setsid)  # PLW1509
+   |                                        ^^^^^^^^^^^^^^^^^^^^
+29 |
+30 | # Cython case: cpdef function (using os.setsid instead of lambda to avoid closure issue)
+   |
+
+PLW1509 `preexec_fn` argument is unsafe when using threads
+  --> subprocess_popen_preexec_fn.pyx:34:41
+   |
+32 |     # Should fire: preexec_fn in cpdef function
+33 |     cdef object process
+34 |     process = subprocess.Popen(["cmd"], preexec_fn=os.setsid)  # PLW1509
+   |                                         ^^^^^^^^^^^^^^^^^^^^
+35 |
+36 | # Cython case: cdef class method
+   |
+
+PLW1509 `preexec_fn` argument is unsafe when using threads
+  --> subprocess_popen_preexec_fn.pyx:40:44
+   |
+38 |     def run_def(self):
+39 |         import subprocess, os
+40 |         process = subprocess.Popen(["ls"], preexec_fn=os.setsid)  # PLW1509
+   |                                            ^^^^^^^^^^^^^^^^^^^^
+41 |     
+42 |     cpdef void run_cpdef(self):
+   |
+
+PLW1509 `preexec_fn` argument is unsafe when using threads
+  --> subprocess_popen_preexec_fn.pyx:44:45
+   |
+42 |     cpdef void run_cpdef(self):
+43 |         import subprocess, os
+44 |         process = subprocess.Popen(["cmd"], preexec_fn=os.setsid)  # PLW1509
+   |                                             ^^^^^^^^^^^^^^^^^^^^

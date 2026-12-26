@@ -1,0 +1,133 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB166 [*] Use of `int` with explicit `base=16` after removing prefix
+ --> FURB166.pyx:6:7
+  |
+4 | # Python baseline - should fire
+5 | num_str = "0xABC"
+6 | num = int(num_str[2:], 16)  # FURB166
+  |       ^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # cdef function
+  |
+help: Replace with `base=0`
+  |
+5 | num_str = "0xABC"
+  - num = int(num_str[2:], 16)  # FURB166
+6 + num = int(num_str, 0)  # FURB166
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB166 [*] Use of `int` with explicit `base=16` after removing prefix
+  --> FURB166.pyx:11:14
+   |
+ 9 | cdef void cdef_convert():
+10 |     s = "0xFF"
+11 |     result = int(s[2:], 16)  # FURB166
+   |              ^^^^^^^^^^^^^^
+12 |     binary = "0b1010"
+13 |     val = int(binary[2:], 2)  # FURB166
+   |
+help: Replace with `base=0`
+   |
+10 |     s = "0xFF"
+   -     result = int(s[2:], 16)  # FURB166
+11 +     result = int(s, 0)  # FURB166
+12 |     binary = "0b1010"
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB166 [*] Use of `int` with explicit `base=2` after removing prefix
+  --> FURB166.pyx:13:11
+   |
+11 |     result = int(s[2:], 16)  # FURB166
+12 |     binary = "0b1010"
+13 |     val = int(binary[2:], 2)  # FURB166
+   |           ^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+help: Replace with `base=0`
+   |
+12 |     binary = "0b1010"
+   -     val = int(binary[2:], 2)  # FURB166
+13 +     val = int(binary, 0)  # FURB166
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB166 [*] Use of `int` with explicit `base=16` after removing prefix
+  --> FURB166.pyx:17:12
+   |
+15 | # cpdef function
+16 | cpdef int cpdef_convert(str s):
+17 |     return int(s[2:], 16)  # FURB166
+   |            ^^^^^^^^^^^^^^
+18 |
+19 | # cdef class with methods
+   |
+help: Replace with `base=0`
+   |
+16 | cpdef int cpdef_convert(str s):
+   -     return int(s[2:], 16)  # FURB166
+17 +     return int(s, 0)  # FURB166
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB166 [*] Use of `int` with explicit `base=16` after removing prefix
+  --> FURB166.pyx:22:16
+   |
+20 | cdef class Converter:
+21 |     def def_method(self):
+22 |         return int("0xDEAD"[2:], 16)  # FURB166
+   |                ^^^^^^^^^^^^^^^^^^^^^
+23 |     
+24 |     cdef int cdef_method(self, str s):
+   |
+help: Replace with `base=0`
+   |
+21 |     def def_method(self):
+   -         return int("0xDEAD"[2:], 16)  # FURB166
+22 +         return int("0xDEAD", 0)  # FURB166
+23 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB166 [*] Use of `int` with explicit `base=8` after removing prefix
+  --> FURB166.pyx:25:16
+   |
+24 |     cdef int cdef_method(self, str s):
+25 |         return int(s[2:], 8)  # FURB166
+   |                ^^^^^^^^^^^^^
+26 |     
+27 |     cpdef int cpdef_method(self, str s):
+   |
+help: Replace with `base=0`
+   |
+24 |     cdef int cdef_method(self, str s):
+   -         return int(s[2:], 8)  # FURB166
+25 +         return int(s, 0)  # FURB166
+26 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB166 [*] Use of `int` with explicit `base=2` after removing prefix
+  --> FURB166.pyx:28:16
+   |
+27 |     cpdef int cpdef_method(self, str s):
+28 |         return int(s[2:], 2)  # FURB166
+   |                ^^^^^^^^^^^^^
+29 |
+30 | # Negative case - should not fire
+   |
+help: Replace with `base=0`
+   |
+27 |     cpdef int cpdef_method(self, str s):
+   -         return int(s[2:], 2)  # FURB166
+28 +         return int(s, 0)  # FURB166
+29 |
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::name::QualifiedName;
@@ -39,7 +40,7 @@ use crate::codes::Category;
 ///     ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.255", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.255", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidEnvvarDefault;
 
 impl Violation for InvalidEnvvarDefault {

@@ -1,16 +1,17 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::StringFlags;
 use ruff_python_ast::{
-    Expr, ExprCall, ExprContext, ExprList, ExprUnaryOp, StringLiteral, StringLiteralFlags,
+    Expr, ExprCall, ExprContext, ExprList, ExprUnaryOp, Stmt, StringLiteral, StringLiteralFlags,
     StringLiteralValue, UnaryOp, str::TripleQuotes,
 };
+use ruff_python_semantic::ScopeKind;
 use ruff_text_size::{Ranged, TextRange};
 use std::cmp::Ordering;
 use std::fmt::{Display, Formatter};
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
+use crate::{Applicability, CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for static `str.split` calls that can be replaced with list literals.
@@ -46,7 +47,11 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `str.split`](https://docs.python.org/3/library/stdtypes.html#str.split)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "0.10.0",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct SplitStaticString {
     method: Method,
 }
@@ -127,7 +132,9 @@ pub(crate) fn split_static_string(
     };
 
     let mut diagnostic = checker.report_diagnostic(SplitStaticString { method }, call.range());
-    if let Some(ref replacement_expr) = split_replacement {
+    if let Some(ref replacement_expr) = split_replacement
+        && fix_is_compatible_with_c_return_type(checker, call)
+    {
         diagnostic.set_fix(Fix::applicable_edit(
             Edit::range_replacement(checker.generator().expr(replacement_expr), call.range()),
             // The fix does not preserve comments within implicit string concatenations.
@@ -138,6 +145,35 @@ pub(crate) fn split_static_string(
             },
         ));
     }
+}
+
+fn fix_is_compatible_with_c_return_type(checker: &Checker, call: &ExprCall) -> bool {
+    let Stmt::Return(return_statement) = checker.semantic().current_statement() else {
+        return true;
+    };
+    if !return_statement
+        .value
+        .as_deref()
+        .is_some_and(|value| value.range() == call.range())
+    {
+        return true;
+    }
+
+    let ScopeKind::CFunction(function) = checker.semantic().current_scope().kind else {
+        return true;
+    };
+    let Some(return_type) = function.payload.return_type.as_deref() else {
+        return true;
+    };
+    let Some(return_type) = return_type.as_name_c_type() else {
+        return true;
+    };
+
+    !return_type.path.is_empty()
+        || return_type
+            .name
+            .as_ref()
+            .is_none_or(|name| name.as_str() != "str")
 }
 
 fn replace_flags(elt: &str, flags: StringLiteralFlags) -> StringLiteralFlags {

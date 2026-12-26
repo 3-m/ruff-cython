@@ -4,10 +4,11 @@ use criterion::{
     BenchmarkId, Criterion, Throughput, criterion_group, criterion_main, measurement::WallTime,
 };
 use ruff_benchmark::{
-    LARGE_DATASET, NUMPY_CTYPESLIB, NUMPY_GLOBALS, PYDANTIC_TYPES, TestFile, UNICODE_PYPINYIN,
+    LARGE_DATASET, MSGPACK_UNPACKER, NUMPY_CTYPESLIB, NUMPY_GLOBALS, PYDANTIC_TYPES, TestFile,
+    UNICODE_PYPINYIN,
 };
-use ruff_python_ast::token::TokenKind;
-use ruff_python_parser::{Mode, lexer};
+use ruff_python_ast::{PySourceType, token::TokenKind};
+use ruff_python_parser::{AsMode, lexer};
 
 #[cfg(target_os = "windows")]
 #[global_allocator]
@@ -33,6 +34,7 @@ fn create_test_cases() -> Vec<TestFile> {
         PYDANTIC_TYPES.clone(),
         NUMPY_CTYPESLIB.clone(),
         LARGE_DATASET.clone(),
+        MSGPACK_UNPACKER.clone(),
     ]
 }
 
@@ -46,8 +48,9 @@ fn benchmark_lexer(criterion: &mut Criterion<WallTime>) {
             BenchmarkId::from_parameter(case.name()),
             &case,
             |b, case| {
+                let mode = PySourceType::from(case.path().as_path()).as_mode();
                 b.iter(|| {
-                    let mut lexer = lexer::lex(case.code(), Mode::Module);
+                    let mut lexer = lexer::lex(case.code(), mode);
                     loop {
                         let token = lexer.next_token();
                         match token {

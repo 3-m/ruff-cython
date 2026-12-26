@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::Applicability;
 use ruff_python_ast::Expr;
 
@@ -39,7 +40,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `datetime.UTC`](https://docs.python.org/3/library/datetime.html#datetime.UTC)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.192", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.192", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct DatetimeTimezoneUTC;
 
 impl Violation for DatetimeTimezoneUTC {

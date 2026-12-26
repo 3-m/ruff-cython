@@ -50,6 +50,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -86,6 +87,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -122,6 +124,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {

@@ -590,11 +590,15 @@ impl File {
         match self.path(db) {
             FilePath::System(path) => path
                 .extension()
-                .map_or(PySourceType::Python, PySourceType::from_extension),
+                .and_then(PySourceType::try_from_extension)
+                .filter(|source_type| !source_type.is_cython())
+                .unwrap_or(PySourceType::Python),
             FilePath::Vendored(_) => PySourceType::Stub,
             FilePath::SystemVirtual(path) => path
                 .extension()
-                .map_or(PySourceType::Python, PySourceType::from_extension),
+                .and_then(PySourceType::try_from_extension)
+                .filter(|source_type| !source_type.is_cython())
+                .unwrap_or(PySourceType::Python),
         }
     }
 }
@@ -737,13 +741,14 @@ impl TryFrom<Span> for FileRange {
 
 #[cfg(test)]
 mod tests {
+    use ruff_python_ast::PySourceType;
     use salsa::Setter;
 
     use crate::Db as _;
     use crate::file_revision::FileRevision;
     use crate::files::{File, FileError, system_path_to_file, vendored_path_to_file};
     use crate::source::source_text;
-    use crate::system::{DbWithWritableSystem as _, SystemPath};
+    use crate::system::{DbWithWritableSystem as _, SystemPath, SystemVirtualPath};
     use crate::tests::TestDb;
     use crate::vendored::VendoredFileSystemBuilder;
     use zip::CompressionMethod;
@@ -851,5 +856,32 @@ mod tests {
             vendored_path_to_file(&db, "test.py"),
             Err(FileError::NotFound)
         );
+    }
+
+    #[test]
+    fn file_source_type() -> crate::system::Result<()> {
+        let mut db = TestDb::new();
+
+        for (path, expected) in [
+            ("test.py", PySourceType::Python),
+            ("test.pyi", PySourceType::Stub),
+            ("test.ipynb", PySourceType::Ipynb),
+            ("test.pyx", PySourceType::Python),
+            ("test.pxd", PySourceType::Python),
+            ("test.pxi", PySourceType::Python),
+        ] {
+            db.write_file(path, "")?;
+            let file = system_path_to_file(&db, path).expect("File to exist.");
+            assert_eq!(file.source_type(&db), expected, "system path `{path}`");
+
+            let virtual_file = db.files().virtual_file(&db, SystemVirtualPath::new(path));
+            assert_eq!(
+                virtual_file.file().source_type(&db),
+                expected,
+                "virtual path `{path}`"
+            );
+        }
+
+        Ok(())
     }
 }

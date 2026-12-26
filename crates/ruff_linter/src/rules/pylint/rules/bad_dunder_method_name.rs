@@ -1,12 +1,14 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
-use ruff_python_ast::identifier::Identifier;
+use ruff_python_ast::{Decorator, Identifier};
 use ruff_python_semantic::analyze::visibility;
+use ruff_python_semantic::{Definition, DefinitionId, Member, MemberKind};
+use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::rules::pylint::helpers::is_known_dunder_method;
+use crate::rules::pylint::helpers::{is_cython_extension_type_method, is_known_dunder_method};
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for dunder methods that have no special meaning in Python 3.
@@ -46,7 +48,11 @@ use crate::rules::pylint::helpers::is_known_dunder_method;
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.285", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "v0.0.285",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BadDunderMethodName {
     name: String,
 }
@@ -60,36 +66,72 @@ impl Violation for BadDunderMethodName {
 }
 
 /// PLW3201
-pub(crate) fn bad_dunder_method_name(checker: &Checker, method: &ast::StmtFunctionDef) {
+pub(crate) fn bad_dunder_method_name(
+    checker: &Checker,
+    method: &ast::StmtFunctionDef,
+    parent: DefinitionId,
+) {
+    check_bad_dunder_method_name(checker, &method.name, &method.decorator_list, parent);
+}
+
+pub(crate) fn bad_c_dunder_method_name(
+    checker: &Checker,
+    method: &ast::StmtCFunctionDef,
+    parent: DefinitionId,
+) {
+    let Some(name) = method.payload.declarator.name() else {
+        return;
+    };
+    check_bad_dunder_method_name(checker, name, &method.payload.decorator_list, parent);
+}
+
+fn check_bad_dunder_method_name(
+    checker: &Checker,
+    name: &Identifier,
+    decorator_list: &[Decorator],
+    parent: DefinitionId,
+) {
     // https://github.com/astral-sh/ruff/issues/14535
     if checker.source_type.is_stub() {
         return;
     }
     // If the name isn't a dunder, skip it.
-    if !method.name.starts_with('_') || !method.name.ends_with('_') {
+    if !name.starts_with('_') || !name.ends_with('_') {
         return;
     }
 
     // If the name is explicitly allowed, skip it.
-    if is_known_dunder_method(&method.name)
+    if is_known_dunder_method(name)
+        || (is_cython_extension_type_method(name) && is_in_extension_type(checker, parent))
         || checker
             .settings()
             .pylint
             .allow_dunder_method_names
-            .contains(method.name.as_str())
-        || matches!(method.name.as_str(), "_")
+            .contains(name.as_str())
+        || matches!(name.as_str(), "_")
     {
         return;
     }
 
-    if visibility::is_override(&method.decorator_list, checker.semantic()) {
+    if visibility::is_override(decorator_list, checker.semantic()) {
         return;
     }
 
     checker.report_diagnostic(
         BadDunderMethodName {
-            name: method.name.to_string(),
+            name: name.to_string(),
         },
-        method.identifier(),
+        name.range(),
     );
+}
+
+/// Returns `true` if the definition is an extension type (`cdef class`).
+fn is_in_extension_type(checker: &Checker, parent: DefinitionId) -> bool {
+    matches!(
+        checker.semantic().definitions[parent],
+        Definition::Member(Member {
+            kind: MemberKind::CClass(_) | MemberKind::NestedCClass(_),
+            ..
+        })
+    )
 }

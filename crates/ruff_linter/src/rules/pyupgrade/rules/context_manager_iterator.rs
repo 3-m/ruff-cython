@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::parenthesized_range;
 use ruff_python_ast::visitor::{Visitor, walk_expr, walk_stmt};
@@ -63,7 +64,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `contextlib.contextmanager`](https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager)
 /// - [Python documentation: `contextlib.asynccontextmanager`](https://docs.python.org/3/library/contextlib.html#contextlib.asynccontextmanager)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.16.10", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "0.16.10", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct ContextManagerIterator {
     iterator: &'static str,
     generator: &'static str,

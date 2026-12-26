@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -62,7 +63,11 @@ use ruff_text_size::Ranged;
 /// - [AnyIO documentation: `anyio.Path`](https://anyio.readthedocs.io/en/stable/api.html#anyio.Path)
 /// - [Trio documentation: `trio.Path`](https://trio.readthedocs.io/en/stable/reference-io.html#trio.Path)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.15.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "0.15.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BlockingPathCallInAsyncFunction {
     path_library: String,
 }

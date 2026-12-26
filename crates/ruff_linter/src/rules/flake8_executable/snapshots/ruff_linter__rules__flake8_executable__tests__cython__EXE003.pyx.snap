@@ -1,0 +1,11 @@
+---
+source: crates/ruff_linter/src/rules/flake8_executable/mod.rs
+---
+EXE003 Shebang should contain `python`, `pytest`, or `uv run`
+ --> EXE003.pyx:1:1
+  |
+1 | #!/usr/bin/bash
+  | ^^^^^^^^^^^^^^^
+2 | # ^ EXE003
+3 | # not-applicable(cdef, cpdef, cdef class): rule scope "/// Checks for a shebang directive in `.py` files that does not contain `python`…
+  |

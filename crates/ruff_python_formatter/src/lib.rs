@@ -28,9 +28,12 @@ use crate::range::is_logical_line;
 pub use crate::shared_traits::{AsFormat, FormattedIter, FormattedIterExt, IntoFormat};
 
 pub(crate) mod builders;
+pub(crate) mod c_declarator;
+pub(crate) mod c_type;
 pub mod cli;
 mod comments;
 pub(crate) mod context;
+pub(crate) mod cython;
 mod db;
 pub(crate) mod expression;
 mod generated;
@@ -227,7 +230,137 @@ mod tests {
     use ruff_python_trivia::TriviaRanges;
     use ruff_text_size::{TextRange, TextSize};
 
-    use crate::{PyFormatOptions, format_module_ast, format_module_source, format_range};
+    use crate::{
+        FormatModuleError, PyFormatOptions, format_module_ast, format_module_source, format_range,
+    };
+
+    #[test]
+    fn cython_for_from_invalid_headers_are_not_formatted() {
+        let options = PyFormatOptions::from_source_type(PySourceType::Cython);
+        for header in [
+            "for j from 0 <= i < n",
+            "for obj.i from 0 <= i < n",
+            "for i from 0 <= i > n",
+            "for n > i <= 0",
+        ] {
+            for source in [
+                format!("before =  1\n{header}:\n    pass\n"),
+                format!("before =  1\nvalues = [i {header}]\n"),
+            ] {
+                assert!(
+                    matches!(
+                        format_module_source(&source, options.clone()),
+                        Err(FormatModuleError::ParseError(_))
+                    ),
+                    "{source}"
+                );
+                // Even a selection outside the invalid header must not produce edits.
+                for end in [TextSize::new(11), TextSize::of(&source)] {
+                    assert!(
+                        matches!(
+                            format_range(
+                                &source,
+                                TextRange::new(TextSize::new(0), end),
+                                options.clone(),
+                            ),
+                            Err(FormatModuleError::ParseError(_))
+                        ),
+                        "{source}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn cython_repeated_inline_modifiers_are_preserved() -> Result<()> {
+        let options = PyFormatOptions::from_source_type(PySourceType::Cython);
+        let modifiers = "inline ".repeat(256);
+        for source in [
+            format!("cdef {modifiers}int g()\n"),
+            format!("cdef {modifiers}int g():\n    pass\n"),
+        ] {
+            assert_eq!(
+                format_module_source(&source, options.clone())?.as_code(),
+                source
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn cython_for_from_full_and_range_preservation() -> Result<()> {
+        let prefix = "\
+cdef int (*callback)(int)
+
+cdef extern from \"<vector>\" namespace \"std\":
+    cdef cppclass vector[T]:
+        T& operator[](int)
+
+";
+        let suffix = "\nuntouched =  1\n";
+        for source_type in [PySourceType::Cython, PySourceType::CythonInclude] {
+            let options = PyFormatOptions::from_source_type(source_type);
+            for (input, expected) in [
+                (
+                    "for i from 0<=i<n by 2: # header\n    total+=i # body\n",
+                    "for i from 0 <= i < n by 2:  # header\n    total += i  # body\n",
+                ),
+                (
+                    "for n>=i>0: # descending\n    total+=i\n",
+                    "for n >= i > 0:  # descending\n    total += i\n",
+                ),
+                (
+                    "items=[i for i from n>i>=0 by 2 if i!=2] # values\n",
+                    "items = [i for i from n > i >= 0 by 2 if i != 2]  # values\n",
+                ),
+                (
+                    "items={i for 0<=i<n} # short\n",
+                    "items = {i for 0 <= i < n}  # short\n",
+                ),
+                (
+                    "for i from 0<=i<n:  pass  # fmt: skip\n",
+                    "for i from 0<=i<n:  pass  # fmt: skip\n",
+                ),
+                (
+                    "# fmt: off\nitems=[i for i from 0<=i<n]\n# fmt: on\n",
+                    "# fmt: off\nitems=[i for i from 0<=i<n]\n# fmt: on\n",
+                ),
+            ] {
+                let source = format!("{prefix}{input}{suffix}");
+                let full = format_module_source(&source, options.clone())?.into_code();
+                assert!(full.contains(expected), "{full}");
+                assert_eq!(
+                    full,
+                    format_module_source(&full, options.clone())?.into_code()
+                );
+
+                let selected = TextRange::new(
+                    TextSize::of(prefix),
+                    TextSize::of(prefix) + TextSize::of(input),
+                );
+                let printed = format_range(&source, selected, options.clone())?;
+                let mut ranged = source;
+                ranged.replace_range(
+                    std::ops::Range::<usize>::from(printed.source_range()),
+                    printed.as_code(),
+                );
+                assert_eq!(ranged, format!("{prefix}{expected}{suffix}"));
+                let selected = TextRange::new(
+                    TextSize::of(prefix),
+                    TextSize::of(prefix) + TextSize::of(expected),
+                );
+                let printed = format_range(&ranged, selected, options.clone())?;
+                let mut twice = ranged.clone();
+                twice.replace_range(
+                    std::ops::Range::<usize>::from(printed.source_range()),
+                    printed.as_code(),
+                );
+                assert_eq!(ranged, twice);
+            }
+        }
+        Ok(())
+    }
 
     /// Very basic test intentionally kept very similar to the CLI
     #[test]

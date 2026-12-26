@@ -12,6 +12,16 @@ pub(crate) mod numpy;
 pub(crate) mod sections;
 pub(crate) mod styles;
 
+fn has_doctest_prompt_prefix(line: &str, prefix: &str) -> bool {
+    let line = line.trim_start();
+    line.strip_prefix(prefix)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
+}
+
+pub(crate) fn is_doctest_prompt_line(line: &str) -> bool {
+    has_doctest_prompt_prefix(line, ">>>")
+}
+
 #[derive(Debug)]
 pub(crate) struct Docstring<'a> {
     pub(crate) definition: &'a Definition<'a>,

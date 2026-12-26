@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::{Edit, Fix, FixAvailability, Violation};
@@ -58,7 +59,7 @@ use ruff_text_size::Ranged;
 ///
 /// No fix is offered if the suffix `"."` is given, since the intent is unclear.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidPathlibWithSuffix {
     single_dot: bool,
 }

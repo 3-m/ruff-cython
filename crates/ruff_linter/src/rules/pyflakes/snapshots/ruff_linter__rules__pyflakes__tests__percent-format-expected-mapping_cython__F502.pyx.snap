@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F502 `%`-format string expected mapping but got sequence
+ --> F502.pyx:2:5
+  |
+1 | # F502: percent-format-expected-mapping - Python def baseline
+2 | _ = "%(a)s" % (1,)  # F502
+  |     ^^^^^^^^^^^^^^
+3 | _ = "%(a)s" % {"a": 1}
+  |
+
+F502 `%`-format string expected mapping but got sequence
+ --> F502.pyx:7:9
+  |
+5 | # cdef function - should report
+6 | cdef void cdef_format_mapping():
+7 |     _ = "%(a)s" % (1,)  # F502
+  |         ^^^^^^^^^^^^^^
+8 |
+9 | # cpdef function - should report
+  |
+
+F502 `%`-format string expected mapping but got sequence
+  --> F502.pyx:11:9
+   |
+ 9 | # cpdef function - should report
+10 | cpdef object cpdef_format_mapping():
+11 |     _ = "%(a)s" % (1,)  # F502
+   |         ^^^^^^^^^^^^^^
+12 |     return _
+   |
+
+F502 `%`-format string expected mapping but got sequence
+  --> F502.pyx:17:13
+   |
+15 | cdef class MyClass:
+16 |     def method_format_mapping(self):
+17 |         _ = "%(a)s" % (1,)  # F502
+   |             ^^^^^^^^^^^^^^
+18 |     
+19 |     cpdef method_format_mapping_cpdef(self):
+   |
+
+F502 `%`-format string expected mapping but got sequence
+  --> F502.pyx:20:13
+   |
+19 |     cpdef method_format_mapping_cpdef(self):
+20 |         _ = "%(a)s" % (1,)  # F502
+   |             ^^^^^^^^^^^^^^
+21 |
+22 | # Negative case - valid mapping
+   |

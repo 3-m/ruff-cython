@@ -1,0 +1,23 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pie/mod.rs
+---
+PIE796 Enum contains duplicate value: `1`
+  --> PIE796.pyx:8:5
+   |
+ 6 | class Colors(Enum):
+ 7 |     RED = 1
+ 8 |     BLUE = 1  # PIE796
+   |     ^^^^^^^^
+ 9 |
+10 | # Negative: different values
+   |
+
+PIE796 Enum contains duplicate value: `1`
+  --> PIE796.pyx:20:9
+   |
+18 |     class LocalEnum(Enum):
+19 |         A = 1
+20 |         B = 1  # PIE796
+   |         ^^^^^
+21 |     return 1
+   |

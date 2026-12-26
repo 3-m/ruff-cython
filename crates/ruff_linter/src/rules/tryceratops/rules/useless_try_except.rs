@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, ExceptHandler, Expr, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -30,7 +31,7 @@ use crate::codes::Category;
 ///     bar()
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.7.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.7.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UselessTryExcept;
 
 impl Violation for UselessTryExcept {
@@ -43,7 +44,17 @@ impl Violation for UselessTryExcept {
 /// TRY203 (previously TRY302)
 pub(crate) fn useless_try_except(checker: &Checker, handlers: &[ExceptHandler]) {
     if handlers.iter().all(|handler| {
-        let ExceptHandler { name, body, .. } = handler;
+        let ExceptHandler {
+            name,
+            body,
+            cython_target,
+            ..
+        } = handler;
+        // Cython's `except T, target:` assigns to `target` before the handler body runs, so the
+        // handler is not removable.
+        if cython_target.is_some() {
+            return false;
+        }
         let Some(Stmt::Raise(ast::StmtRaise {
             exc, cause: None, ..
         })) = &body.first()

@@ -7,6 +7,7 @@ mod tests {
     use std::path::Path;
 
     use anyhow::Result;
+    use test_case::test_case;
 
     use crate::registry::Rule;
     use crate::test::test_path;
@@ -51,6 +52,21 @@ mod tests {
             },
         )?;
         assert_diagnostics!(diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::UnusedFunctionParameter, Path::new("cython/ARG001.pyx"))]
+    #[test_case(Rule::UnusedMethodParameter, Path::new("cython/ARG002.pyx"))]
+    #[test_case(Rule::UnusedClassMethodParameter, Path::new("cython/ARG003.pyx"))]
+    #[test_case(Rule::UnusedStaticMethodParameter, Path::new("cython/ARG004.pyx"))]
+    #[test_case(Rule::UnusedLambdaParameter, Path::new("cython/ARG005.pyx"))]
+    fn rules(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("flake8_unused_arguments").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule_code),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
         Ok(())
     }
 }

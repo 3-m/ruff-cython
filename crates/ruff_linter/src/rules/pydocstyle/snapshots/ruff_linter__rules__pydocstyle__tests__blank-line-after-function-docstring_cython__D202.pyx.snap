@@ -1,0 +1,124 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D202 [*] No blank lines allowed after function docstring (found 1)
+   --> D202.pyx:142:5
+    |
+140 | @expect('D202: No blank lines allowed after function docstring (found 1)')
+141 | def trailing_space():
+142 |     """Leading space."""  # D202
+    |     ^^^^^^^^^^^^^^^^^^^^
+143 |
+144 |     pass
+    |
+help: Remove blank line(s) after function docstring
+    |
+142 |     """Leading space."""  # D202
+    -
+143 |     pass
+    |
+
+D202 [*] No blank lines allowed after function docstring (found 1)
+   --> D202.pyx:151:5
+    |
+149 | def trailing_and_leading_space():
+150 |
+151 |     """Trailing and leading space."""  # D202
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+152 |
+153 |     pass
+    |
+help: Remove blank line(s) after function docstring
+    |
+151 |     """Trailing and leading space."""  # D202
+    -
+152 |     pass
+    |
+
+D202 [*] No blank lines allowed after function docstring (found 1)
+   --> D202.pyx:556:5
+    |
+554 |   def multiline_trailing_space():
+555 |       # v1 D202
+556 | /     """Leading space.
+557 | |
+558 | |     More content.
+559 | |     """
+    | |_______^
+560 |
+561 |       pass
+    |
+help: Remove blank line(s) after function docstring
+    |
+559 |     """
+    -
+560 |     pass
+    |
+
+D202 [*] No blank lines allowed after function docstring (found 1)
+   --> D202.pyx:569:5
+    |
+567 |   def multiline_trailing_and_leading_space():
+568 |       # v1 D202
+569 | /     """Trailing and leading space.
+570 | |
+571 | |     More content.
+572 | |     """
+    | |_______^
+573 |
+574 |       pass
+    |
+help: Remove blank line(s) after function docstring
+    |
+572 |     """
+    -
+573 |     pass
+    |
+
+D202 [*] No blank lines allowed after function docstring (found 1)
+   --> D202.pyx:729:5
+    |
+728 | cdef void cdef_func():
+729 |     """Docstring with blank line after it."""  # D202
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+730 |
+731 |     pass
+    |
+help: Remove blank line(s) after function docstring
+    |
+729 |     """Docstring with blank line after it."""  # D202
+    -
+730 |     pass
+    |
+
+D202 [*] No blank lines allowed after function docstring (found 1)
+   --> D202.pyx:734:5
+    |
+733 | cpdef void cpdef_func():
+734 |     """Docstring with blank line after it."""  # D202
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+735 |
+736 |     pass
+    |
+help: Remove blank line(s) after function docstring
+    |
+734 |     """Docstring with blank line after it."""  # D202
+    -
+735 |     pass
+    |
+
+D202 [*] No blank lines allowed after function docstring (found 1)
+   --> D202.pyx:742:9
+    |
+741 |     def method_with_blank_after(self):
+742 |         """Method docstring with blank line after it."""  # D202
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+743 |
+744 |         pass
+    |
+help: Remove blank line(s) after function docstring
+    |
+742 |         """Method docstring with blank line after it."""  # D202
+    -
+743 |         pass
+    |

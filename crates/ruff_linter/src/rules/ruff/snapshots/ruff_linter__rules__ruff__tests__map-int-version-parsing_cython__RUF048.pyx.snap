@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF048 `__version__` may contain non-integral-like elements
+ --> RUF048.pyx:3:7
+  |
+1 | import sys
+2 |
+3 | tuple(map(int, sys.__version__.split(".")))  # RUF048
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | # cdef function
+  |
+
+RUF048 `__version__` may contain non-integral-like elements
+  --> RUF048.pyx:8:18
+   |
+ 6 | cdef tuple cdef_version():
+ 7 |     x = 1
+ 8 |     return tuple(map(int, sys.__version__.split(".")))  # RUF048
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+
+RUF048 `__version__` may contain non-integral-like elements
+  --> RUF048.pyx:12:18
+   |
+10 | # cpdef function
+11 | cpdef tuple cpdef_version():
+12 |     return tuple(map(int, sys.__version__.split(".")))  # RUF048
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+
+RUF048 `__version__` may contain non-integral-like elements
+  --> RUF048.pyx:17:22
+   |
+15 | cdef class VersionClass:
+16 |     def get(self):
+17 |         return tuple(map(int, sys.__version__.split(".")))  # RUF048
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

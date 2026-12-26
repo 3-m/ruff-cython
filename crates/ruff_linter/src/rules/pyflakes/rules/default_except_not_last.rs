@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::ExceptHandler;
 use ruff_python_ast::identifier::except;
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::Violation;
 use crate::checkers::ast::Checker;
@@ -46,7 +47,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `except` clause](https://docs.python.org/3/reference/compound_stmts.html#except-clause)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.28", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.28",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct DefaultExceptNotLast;
 
 impl Violation for DefaultExceptNotLast {

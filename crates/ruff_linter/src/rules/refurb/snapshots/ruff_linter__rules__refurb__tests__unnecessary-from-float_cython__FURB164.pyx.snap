@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB164 [*] Verbose method `from_float` in `Decimal` construction
+ --> FURB164.pyx:7:12
+  |
+5 | # Python baseline
+6 | def python_function():
+7 |     return Decimal.from_float(4.2)  # FURB164
+  |            ^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+help: Replace with `Decimal` constructor
+  |
+6 | def python_function():
+  -     return Decimal.from_float(4.2)  # FURB164
+7 +     return Decimal(4.2)  # FURB164
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB164 [*] Verbose method `from_float` in `Decimal` construction
+  --> FURB164.pyx:11:12
+   |
+ 9 | # cdef function
+10 | cdef object c_function():
+11 |     return Decimal.from_float(1.5)  # FURB164
+   |            ^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+help: Replace with `Decimal` constructor
+   |
+10 | cdef object c_function():
+   -     return Decimal.from_float(1.5)  # FURB164
+11 +     return Decimal(1.5)  # FURB164
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB164 [*] Verbose method `from_float` in `Fraction` construction
+  --> FURB164.pyx:15:12
+   |
+13 | # cpdef function
+14 | cpdef object cython_function():
+15 |     return Fraction.from_float(0.5)  # FURB164
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class
+   |
+help: Replace with `Fraction` constructor
+   |
+14 | cpdef object cython_function():
+   -     return Fraction.from_float(0.5)  # FURB164
+15 +     return Fraction(0.5)  # FURB164
+16 |
+   |
+
+FURB164 [*] Verbose method `from_float` in `Fraction` construction
+  --> FURB164.pyx:20:16
+   |
+18 | cdef class FractionCalc:
+19 |     def get_fraction(self):
+20 |         return Fraction.from_float(2.5)  # FURB164
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `Fraction` constructor
+   |
+19 |     def get_fraction(self):
+   -         return Fraction.from_float(2.5)  # FURB164
+20 +         return Fraction(2.5)  # FURB164
+21 |
+   |

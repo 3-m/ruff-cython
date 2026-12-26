@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -32,7 +33,7 @@ use crate::codes::Category;
 /// - [PEP 257 – Docstring Conventions](https://peps.python.org/pep-0257/)
 /// - [Python documentation: Formatted string literals](https://docs.python.org/3/reference/lexical_analysis.html#f-strings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.116", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.116", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct FStringDocstring;
 
 impl Violation for FStringDocstring {

@@ -1,0 +1,38 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pie/mod.rs
+---
+PIE794 [*] Class field `field1` is defined multiple times
+ --> PIE794.pyx:6:5
+  |
+4 | class PyCAttributes:
+5 |     field1 = 1
+6 |     field1 = 2  # PIE794
+  |     ^^^^^^^^^^
+7 |
+8 | # Negative case
+  |
+help: Remove duplicate field definition for `field1`
+  |
+5 |     field1 = 1
+  -     field1 = 2  # PIE794
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PIE794 [*] Class field `python_field` is defined multiple times
+  --> PIE794.pyx:19:5
+   |
+17 |     # Python-level duplicate fields
+18 |     python_field = 1
+19 |     python_field = 2  # PIE794
+   |     ^^^^^^^^^^^^^^^^
+20 |
+21 |     def __init__(self):
+   |
+help: Remove duplicate field definition for `python_field`
+   |
+18 |     python_field = 1
+   -     python_field = 2  # PIE794
+19 |
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -7,6 +7,10 @@ use super::types::{AliasData, ImportCommentSet, ImportFromCommentSet, ImportFrom
 // Guess a capacity to use for string allocation.
 const CAPACITY: usize = 200;
 
+fn import_keyword(is_cimport: bool) -> &'static str {
+    if is_cimport { "cimport" } else { "import" }
+}
+
 /// Add a plain import statement to the [`RopeBuilder`].
 pub(crate) fn format_import(
     alias: &AliasData,
@@ -26,12 +30,14 @@ pub(crate) fn format_import(
         output.push_str("lazy ");
     }
     if let Some(asname) = alias.asname {
-        output.push_str("import ");
+        output.push_str(import_keyword(alias.is_cimport));
+        output.push(' ');
         output.push_str(alias.name);
         output.push_str(" as ");
         output.push_str(asname);
     } else {
-        output.push_str("import ");
+        output.push_str(import_keyword(alias.is_cimport));
+        output.push(' ');
         output.push_str(alias.name);
     }
     for comment in &comments.inline {
@@ -127,14 +133,21 @@ fn format_single_line(
     }
 
     let module_name = import_from.module_name();
+    let keyword = import_keyword(import_from.is_cimport);
     if import_from.is_lazy {
         output.push_str("lazy ");
         line_width = line_width.add_width(5);
     }
     output.push_str("from ");
     output.push_str(&module_name);
-    output.push_str(" import ");
-    line_width = line_width.add_width(5).add_str(&module_name).add_width(8);
+    output.push(' ');
+    output.push_str(keyword);
+    output.push(' ');
+    // `"from "` plus the module name, plus the keyword surrounded by single spaces.
+    line_width = line_width
+        .add_width(5)
+        .add_str(&module_name)
+        .add_width(keyword.len() + 2);
 
     for (index, (AliasData { name, asname, .. }, _)) in aliases.iter().enumerate() {
         if let Some(asname) = asname {
@@ -212,12 +225,15 @@ fn format_multi_line(
         output.push_str(&stylist.line_ending());
     }
 
+    let keyword = import_keyword(import_from.is_cimport);
     if import_from.is_lazy {
         output.push_str("lazy ");
     }
     output.push_str("from ");
     output.push_str(&import_from.module_name());
-    output.push_str(" import ");
+    output.push(' ');
+    output.push_str(keyword);
+    output.push(' ');
     output.push('(');
     for comment in &comments.inline {
         output.push(' ');

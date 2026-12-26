@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pie/mod.rs
+---
+PIE804 [*] Unnecessary `dict` kwargs
+ --> PIE804.pyx:5:11
+  |
+3 |     return bar + 1
+4 |
+5 | print(foo(**{"bar": 2}))  # PIE804
+  |           ^^^^^^^^^^^^
+6 |
+7 | # cdef function: calling Python function with dict kwargs
+  |
+help: Remove unnecessary kwargs
+  |
+4 |
+  - print(foo(**{"bar": 2}))  # PIE804
+5 + print(foo(bar=2))  # PIE804
+6 |
+  |
+
+PIE804 [*] Unnecessary `dict` kwargs
+  --> PIE804.pyx:12:22
+   |
+11 | cdef call_with_dict():
+12 |     result = py_func(**{"x": 1, "y": 2})  # PIE804
+   |                      ^^^^^^^^^^^^^^^^^^
+13 |     return result
+   |
+help: Remove unnecessary kwargs
+   |
+11 | cdef call_with_dict():
+   -     result = py_func(**{"x": 1, "y": 2})  # PIE804
+12 +     result = py_func(x=1, y=2)  # PIE804
+13 |     return result
+   |
+
+PIE804 [*] Unnecessary `dict` kwargs
+  --> PIE804.pyx:17:22
+   |
+15 | # cpdef function with dict kwargs
+16 | cpdef int call_with_dict_cpdef():
+17 |     result = py_func(**{"x": 1, "y": 2})  # PIE804
+   |                      ^^^^^^^^^^^^^^^^^^
+18 |     return result
+   |
+help: Remove unnecessary kwargs
+   |
+16 | cpdef int call_with_dict_cpdef():
+   -     result = py_func(**{"x": 1, "y": 2})  # PIE804
+17 +     result = py_func(x=1, y=2)  # PIE804
+18 |     return result
+   |
+
+PIE804 [*] Unnecessary `dict` kwargs
+  --> PIE804.pyx:23:26
+   |
+21 | cdef class CythonClass:
+22 |     def method_with_dict_kwargs(self):
+23 |         result = py_func(**{"x": 1, "y": 2})  # PIE804
+   |                          ^^^^^^^^^^^^^^^^^^
+24 |         return result
+   |
+help: Remove unnecessary kwargs
+   |
+22 |     def method_with_dict_kwargs(self):
+   -         result = py_func(**{"x": 1, "y": 2})  # PIE804
+23 +         result = py_func(x=1, y=2)  # PIE804
+24 |         return result
+   |

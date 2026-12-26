@@ -1,0 +1,66 @@
+---
+source: crates/ruff_linter/src/rules/flake8_todos/mod.rs
+---
+TD007 Missing space after colon in TODO
+ --> TD007.pyx:6:7
+  |
+4 | # Python baseline
+5 | def python_def():
+6 |     # TODO(author):no space
+  |       ^^^^
+7 |     # ^ TD007
+8 |     pass
+  |
+
+TD007 Missing space after colon in TODO
+  --> TD007.pyx:16:7
+   |
+14 | # cdef function
+15 | cdef int cdef_func():
+16 |     # TODO(author):no space in cdef
+   |       ^^^^
+17 |     # ^ TD007
+18 |     # TODO(author): has a space in cdef
+   |
+
+TD007 Missing space after colon in TODO
+  --> TD007.pyx:23:7
+   |
+21 | # cpdef function
+22 | cpdef int cpdef_func():
+23 |     # TODO(author):no space in cpdef
+   |       ^^^^
+24 |     # ^ TD007
+25 |     # TODO(author): has a space in cpdef
+   |
+
+TD007 Missing space after colon in TODO
+  --> TD007.pyx:30:7
+   |
+28 | # cdef class
+29 | cdef class MyClass:
+30 |     # TODO(author):no space in cdef class
+   |       ^^^^
+31 |     # ^ TD007
+32 |     # TODO(author): has a space in cdef class
+   |
+
+TD007 Missing space after colon in TODO
+  --> TD007.pyx:37:11
+   |
+36 |     cdef int cdef_method(self):
+37 |         # TODO(author):no space in cdef method
+   |           ^^^^
+38 |         # ^ TD007
+39 |         return self.value
+   |
+
+TD007 Missing space after colon in TODO
+  --> TD007.pyx:42:11
+   |
+41 |     cpdef int cpdef_method(self):
+42 |         # TODO(author):no space in cpdef method
+   |           ^^^^
+43 |         # ^ TD007
+44 |         return self.value
+   |

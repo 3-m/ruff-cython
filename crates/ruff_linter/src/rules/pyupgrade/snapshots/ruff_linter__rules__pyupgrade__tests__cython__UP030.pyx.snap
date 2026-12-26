@@ -1,0 +1,116 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+assertion_line: 164
+---
+UP030 [*] Use implicit references for positional format fields
+ --> UP030.pyx:5:5
+  |
+4 | # Python baseline: should fire
+5 | x = "{0} {1}".format(1, 2)  # UP030
+  |     ^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: should NOT fire
+  |
+help: Remove explicit positional indices
+  |
+4 | # Python baseline: should fire
+  - x = "{0} {1}".format(1, 2)  # UP030
+5 + x = "{} {}".format(1, 2)  # UP030
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+UP030 [*] Use implicit references for positional format fields
+  --> UP030.pyx:12:9
+   |
+10 | # cdef function: should fire
+11 | cdef void check_cdef():
+12 |     z = "{0}".format(42)  # UP030
+   |         ^^^^^^^^^^^^^^^^
+13 |
+14 | # cpdef function: should fire
+   |
+help: Remove explicit positional indices
+   |
+11 | cdef void check_cdef():
+   -     z = "{0}".format(42)  # UP030
+12 +     z = "{}".format(42)  # UP030
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP030 [*] Use implicit references for positional format fields
+  --> UP030.pyx:16:9
+   |
+14 | # cpdef function: should fire
+15 | cpdef void check_cpdef():
+16 |     w = "{0} {1} {2}".format(1, 2, 3)  # UP030
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # cdef class with methods
+   |
+help: Remove explicit positional indices
+   |
+15 | cpdef void check_cpdef():
+   -     w = "{0} {1} {2}".format(1, 2, 3)  # UP030
+16 +     w = "{} {} {}".format(1, 2, 3)  # UP030
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP030 [*] Use implicit references for positional format fields
+  --> UP030.pyx:22:13
+   |
+20 |     # cdef method: should fire
+21 |     cdef void method_cdef(self):
+22 |         s = "{0}".format(42)  # UP030
+   |             ^^^^^^^^^^^^^^^^
+23 |     
+24 |     # cpdef method: should fire
+   |
+help: Remove explicit positional indices
+   |
+21 |     cdef void method_cdef(self):
+   -         s = "{0}".format(42)  # UP030
+22 +         s = "{}".format(42)  # UP030
+23 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP030 [*] Use implicit references for positional format fields
+  --> UP030.pyx:26:13
+   |
+24 |     # cpdef method: should fire
+25 |     cpdef void method_cpdef(self):
+26 |         t = "{0} {1}".format(1, 2)  # UP030
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+27 |     
+28 |     # def method: should fire
+   |
+help: Remove explicit positional indices
+   |
+25 |     cpdef void method_cpdef(self):
+   -         t = "{0} {1}".format(1, 2)  # UP030
+26 +         t = "{} {}".format(1, 2)  # UP030
+27 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP030 [*] Use implicit references for positional format fields
+  --> UP030.pyx:30:13
+   |
+28 |     # def method: should fire
+29 |     def method_def(self):
+30 |         u = "{0}".format(99)  # UP030
+   |             ^^^^^^^^^^^^^^^^
+31 |
+32 | # Negative case: modern format
+   |
+help: Remove explicit positional indices
+   |
+29 |     def method_def(self):
+   -         u = "{0}".format(99)  # UP030
+30 +         u = "{}".format(99)  # UP030
+31 |
+   |
+note: This is an unsafe fix and may change runtime behavior

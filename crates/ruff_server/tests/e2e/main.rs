@@ -28,6 +28,7 @@
 mod capabilities;
 mod code_action;
 mod custom_extension;
+mod cython_preview;
 mod diagnostics;
 mod hover;
 mod notebook;
@@ -49,9 +50,9 @@ use lsp_types::{
     ClientCapabilities, CodeActionContext, CodeActionParams, CodeActionResponse,
     DiagnosticClientCapabilities, DidChangeTextDocumentParams, DidChangeWatchedFilesParams,
     DidChangeWorkspaceFoldersParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
-    DocumentDiagnosticParams, DocumentDiagnosticReport, FileEvent, Hover, HoverParams,
-    InitializeParams, InitializeResult, InitializedParams, PartialResultParams, Position,
-    PublishDiagnosticsClientCapabilities, Range, TextDocumentClientCapabilities,
+    DidSaveTextDocumentParams, DocumentDiagnosticParams, DocumentDiagnosticReport, FileEvent,
+    Hover, HoverParams, InitializeParams, InitializeResult, InitializedParams, PartialResultParams,
+    Position, PublishDiagnosticsClientCapabilities, Range, TextDocumentClientCapabilities,
     TextDocumentContentChangeEvent, TextDocumentIdentifier, TextDocumentItem,
     TextDocumentPositionParams, TextEdit, Uri, VersionedTextDocumentIdentifier,
     WorkDoneProgressParams, WorkspaceClientCapabilities, WorkspaceFolder, WorkspaceFolders,
@@ -64,7 +65,8 @@ use lsp_types::{
 use lsp_types::{
     DidChangeTextDocumentNotification, DidChangeWatchedFilesNotification,
     DidChangeWorkspaceFoldersNotification, DidCloseTextDocumentNotification,
-    DidOpenTextDocumentNotification, ExitNotification, InitializedNotification, Notification,
+    DidOpenTextDocumentNotification, DidSaveTextDocumentNotification, ExitNotification,
+    InitializedNotification, Notification,
 };
 use ruff_server::{ConnectionInitializer, LogLevel, Server, WorkspaceTrust, init_logging};
 use rustc_hash::FxHashMap;
@@ -672,7 +674,6 @@ impl TestServer {
         self.test_context.root().join(path)
     }
 
-    #[expect(dead_code)]
     pub(crate) fn write_file(
         &self,
         path: impl AsRef<Path>,
@@ -736,7 +737,6 @@ impl TestServer {
     }
 
     /// Send a `textDocument/didClose` notification
-    #[expect(dead_code)]
     pub(crate) fn close_text_document(&mut self, path: impl AsRef<Path>) {
         let params = DidCloseTextDocumentParams {
             text_document: TextDocumentIdentifier {
@@ -746,8 +746,17 @@ impl TestServer {
         self.send_notification::<DidCloseTextDocumentNotification>(params);
     }
 
+    pub(crate) fn save_text_document(&mut self, path: impl AsRef<Path>) {
+        let params = DidSaveTextDocumentParams {
+            text_document: TextDocumentIdentifier {
+                uri: self.file_uri(path),
+            },
+            text: None,
+        };
+        self.send_notification::<DidSaveTextDocumentNotification>(params);
+    }
+
     /// Send a `workspace/didChangeWatchedFiles` notification with the given file events
-    #[expect(dead_code)]
     pub(crate) fn did_change_watched_files(&mut self, events: Vec<FileEvent>) {
         let params = DidChangeWatchedFilesParams { changes: events };
         self.send_notification::<DidChangeWatchedFilesNotification>(params);
@@ -755,7 +764,6 @@ impl TestServer {
 
     /// Send a `workspace/didChangeWorkspaceFolders` notification with the given added/removed
     /// workspace folders. The paths provided should be paths to the root of the workspace folder.
-    #[expect(dead_code)]
     pub(crate) fn change_workspace_folders<P: AsRef<Path>>(
         &mut self,
         added: impl IntoIterator<Item = P>,
@@ -882,7 +890,6 @@ impl TestServer {
         self.await_response::<CodeActionRequest>(&id)
     }
 
-    #[expect(dead_code)]
     pub(crate) fn respond(&mut self, request_id: RequestId, result: impl serde::Serialize) {
         let response = Response::new_ok(request_id, result);
         self.send(Message::Response(response));
@@ -1014,7 +1021,6 @@ impl TestServerBuilder {
     }
 
     /// Set the initial client options for the test server
-    #[expect(dead_code)]
     pub(crate) fn with_initialization_options(mut self, options: serde_json::Value) -> Self {
         self.initialization_options = Some(options);
         self
@@ -1023,6 +1029,13 @@ impl TestServerBuilder {
     pub(crate) fn with_server_preview(mut self, preview: bool) -> Self {
         self.preview = Some(preview);
         self
+    }
+
+    /// Enable the linter and formatter preview modes, which Cython support requires.
+    pub(crate) fn with_preview(self) -> Self {
+        self.with_initialization_options(serde_json::json!({
+            "settings": {"lint": {"preview": true}, "format": {"preview": true}},
+        }))
     }
 
     /// Add a workspace to the test server with the given root path.
@@ -1049,7 +1062,6 @@ impl TestServerBuilder {
     }
 
     /// Enable or disable pull diagnostics capability
-    #[expect(dead_code)]
     pub(crate) fn enable_pull_diagnostics(mut self, enabled: bool) -> Self {
         self.client_capabilities
             .text_document
@@ -1071,6 +1083,26 @@ impl TestServerBuilder {
             .diagnostic
             .get_or_insert_default()
             .dynamic_registration = Some(enabled);
+        self
+    }
+
+    pub(crate) fn enable_diagnostic_refresh(mut self, enabled: bool) -> Self {
+        self.client_capabilities
+            .workspace
+            .get_or_insert_default()
+            .diagnostics
+            .get_or_insert_default()
+            .refresh_support = Some(enabled);
+        self
+    }
+
+    pub(crate) fn enable_file_watcher_dynamic_registration(mut self) -> Self {
+        self.client_capabilities
+            .workspace
+            .get_or_insert_default()
+            .did_change_watched_files
+            .get_or_insert_default()
+            .dynamic_registration = Some(true);
         self
     }
 

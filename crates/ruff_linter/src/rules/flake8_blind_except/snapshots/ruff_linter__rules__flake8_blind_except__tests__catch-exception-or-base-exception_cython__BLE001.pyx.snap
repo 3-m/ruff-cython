@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/flake8_blind_except/mod.rs
+---
+BLE001 Do not catch blind exception: `Exception`
+ --> BLE001.pyx:5:12
+  |
+3 |     try:
+4 |         x = 1
+5 |     except Exception:  # BLE001
+  |            ^^^^^^^^^
+6 |         pass
+  |
+
+BLE001 Do not catch blind exception: `BaseException`
+  --> BLE001.pyx:11:12
+   |
+ 9 |     try:
+10 |         y = 2
+11 |     except BaseException:  # BLE001
+   |            ^^^^^^^^^^^^^
+12 |         pass
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> BLE001.pyx:18:16
+   |
+16 |         try:
+17 |             z = 3
+18 |         except Exception:  # BLE001
+   |                ^^^^^^^^^
+19 |             pass
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> BLE001.pyx:25:12
+   |
+23 |     try:
+24 |         w = 4
+25 |     except Exception:  # BLE001
+   |            ^^^^^^^^^
+26 |         pass
+   |

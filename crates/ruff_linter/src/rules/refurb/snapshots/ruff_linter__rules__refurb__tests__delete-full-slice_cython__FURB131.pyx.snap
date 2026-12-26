@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB131 [*] Prefer `clear` over deleting a full slice
+ --> FURB131.pyx:6:5
+  |
+4 | def clear_demo():
+5 |     nums = [1, 2, 3]
+6 |     del nums[:]  # FURB131
+  |     ^^^^^^^^^^^
+7 |
+8 | # Cython cdef case
+  |
+help: Replace with `clear()`
+  |
+5 |     nums = [1, 2, 3]
+  -     del nums[:]  # FURB131
+6 +     nums.clear()  # FURB131
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB131 [*] Prefer `clear` over deleting a full slice
+  --> FURB131.pyx:11:5
+   |
+ 9 | cdef clear_cdef():
+10 |     cdef list items = [1, 2, 3]
+11 |     del items[:]  # FURB131
+   |     ^^^^^^^^^^^^
+12 |
+13 | # Cython cpdef case
+   |
+help: Replace with `clear()`
+   |
+10 |     cdef list items = [1, 2, 3]
+   -     del items[:]  # FURB131
+11 +     items.clear()  # FURB131
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB131 [*] Prefer `clear` over deleting a full slice
+  --> FURB131.pyx:16:5
+   |
+14 | cpdef clear_list():
+15 |     items = [1, 2, 3]
+16 |     del items[:]  # FURB131
+   |     ^^^^^^^^^^^^
+17 |
+18 | # Cython cdef class case
+   |
+help: Replace with `clear()`
+   |
+15 |     items = [1, 2, 3]
+   -     del items[:]  # FURB131
+16 +     items.clear()  # FURB131
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB131 [*] Prefer `clear` over deleting a full slice
+  --> FURB131.pyx:22:9
+   |
+20 |     def clear(self):
+21 |         items = [1, 2, 3]
+22 |         del items[:]  # FURB131
+   |         ^^^^^^^^^^^^
+help: Replace with `clear()`
+   |
+21 |         items = [1, 2, 3]
+   -         del items[:]  # FURB131
+22 +         items.clear()  # FURB131
+   |
+note: This is an unsafe fix and may change runtime behavior

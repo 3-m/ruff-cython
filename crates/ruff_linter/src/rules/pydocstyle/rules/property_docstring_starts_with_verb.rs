@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::analyze::visibility::is_property;
 use ruff_source_file::UniversalNewlines;
@@ -47,7 +48,7 @@ use crate::rules::pydocstyle::settings::Settings;
 ///
 /// [Google Python style guide]: https://google.github.io/styleguide/pyguide.html#383-functions-and-methods
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.18", category = Category::Restriction)]
+#[violation_metadata(preview_since = "0.15.18", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct PropertyDocstringStartsWithVerb {
     first_word: String,
 }

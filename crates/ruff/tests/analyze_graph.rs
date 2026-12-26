@@ -97,6 +97,382 @@ fn dependencies() -> Result<()> {
 }
 
 #[test]
+fn cython_source_files() -> Result<()> {
+    let tempdir = TempDir::new()?;
+    let root = ChildPath::new(tempdir.path());
+
+    root.child("module.pyx").write_str("value = 1\n")?;
+    root.child("definition.pxd").write_str("value = 1\n")?;
+    root.child("include.pxi").write_str("value = 1\n")?;
+
+    assert_cmd_snapshot!(command().current_dir(&root), @r#"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    {
+      "definition.pxd": [],
+      "include.pxi": [],
+      "module.pyx": []
+    }
+
+    ----- stderr -----
+    "#);
+
+    Ok(())
+}
+
+#[test]
+fn cython_dependencies() -> Result<()> {
+    let tempdir = TempDir::new()?;
+    let root = ChildPath::new(tempdir.path());
+
+    root.child("ruff").child("__init__.py").write_str("")?;
+    root.child("ruff")
+        .child("a.pyx")
+        .write_str(indoc::indoc! {r#"
+            from ruff.b cimport helper
+            from . cimport c
+            cimport ruff.d
+            from libc.math cimport sqrt
+            import ruff.e
+            include "shared.pxi"
+        "#})?;
+    // The companion `.pxd` of `a.pyx`.
+    root.child("ruff")
+        .child("a.pxd")
+        .write_str("cdef int f(int x)\n")?;
+    root.child("ruff")
+        .child("b.pxd")
+        .write_str("cdef int helper(int x)\n")?;
+    root.child("ruff")
+        .child("b.pyx")
+        .write_str("cdef int helper(int x):\n    return x\n")?;
+    root.child("ruff")
+        .child("c.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("ruff")
+        .child("d")
+        .child("__init__.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("ruff").child("e.py").write_str("")?;
+    root.child("ruff")
+        .child("shared.pxi")
+        .write_str("cdef int shared = 1\n")?;
+
+    insta::with_settings!({
+        filters => INSTA_FILTERS.to_vec(),
+    }, {
+        assert_cmd_snapshot!(command().current_dir(&root), @r#"
+        success: true
+        exit_code: 0
+        ----- stdout -----
+        {
+          "ruff/__init__.py": [],
+          "ruff/a.pxd": [],
+          "ruff/a.pyx": [
+            "ruff/a.pxd",
+            "ruff/b.pxd",
+            "ruff/c.pxd",
+            "ruff/d/__init__.pxd",
+            "ruff/e.py",
+            "ruff/shared.pxi"
+          ],
+          "ruff/b.pxd": [],
+          "ruff/b.pyx": [
+            "ruff/b.pxd"
+          ],
+          "ruff/c.pxd": [],
+          "ruff/d/__init__.pxd": [],
+          "ruff/e.py": [],
+          "ruff/shared.pxi": []
+        }
+
+        ----- stderr -----
+        "#);
+    });
+
+    Ok(())
+}
+
+#[test]
+fn cython_package_context() -> Result<()> {
+    let tempdir = TempDir::new()?;
+    let root = ChildPath::new(tempdir.path());
+
+    root.child("pxd_package")
+        .child("__init__.pxd")
+        .write_str("from . cimport root\n")?;
+    root.child("pxd_package")
+        .child("root.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("pxd_package")
+        .child("child.pyx")
+        .write_str("from .nested cimport leaf\n")?;
+    root.child("pxd_package")
+        .child("child.pxd")
+        .write_str("from . cimport root\n")?;
+    root.child("pxd_package")
+        .child("nested")
+        .child("__init__.pxd")
+        .write_str("from .. cimport root\n")?;
+    root.child("pxd_package")
+        .child("nested")
+        .child("leaf.pxd")
+        .write_str("cdef int value\n")?;
+
+    root.child("pyx_package")
+        .child("__init__.pyx")
+        .write_str("from . cimport root\n")?;
+    root.child("pyx_package")
+        .child("root.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("pyx_package")
+        .child("child.pyx")
+        .write_str("from . cimport root\n")?;
+    root.child("pyx_package")
+        .child("nested")
+        .child("__init__.pyx")
+        .write_str("from .. cimport root\n")?;
+    root.child("pyx_package")
+        .child("nested")
+        .child("leaf.pxd")
+        .write_str("cdef int value\n")?;
+
+    root.child("namespace")
+        .child("a.pyx")
+        .write_str("from . cimport target\n")?;
+    root.child("namespace")
+        .child("target.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("loose")
+        .child("module.pyx")
+        .write_str("from . cimport target\n")?;
+    root.child("loose")
+        .child("target.pxd")
+        .write_str("cdef int value\n")?;
+
+    // Cython package markers do not change the package context of Python imports.
+    root.child("python_control")
+        .child("__init__.pxd")
+        .write_str("")?;
+    root.child("python_control")
+        .child("module.py")
+        .write_str("from . import child\n")?;
+    root.child("python_control")
+        .child("child.py")
+        .write_str("")?;
+
+    insta::with_settings!({
+        filters => INSTA_FILTERS.to_vec(),
+    }, {
+        assert_cmd_snapshot!(command().current_dir(&root), @r#"
+        success: true
+        exit_code: 0
+        ----- stdout -----
+        {
+          "loose/module.pyx": [],
+          "loose/target.pxd": [],
+          "namespace/a.pyx": [],
+          "namespace/target.pxd": [],
+          "pxd_package/__init__.pxd": [
+            "pxd_package/root.pxd"
+          ],
+          "pxd_package/child.pxd": [
+            "pxd_package/root.pxd"
+          ],
+          "pxd_package/child.pyx": [
+            "pxd_package/child.pxd",
+            "pxd_package/nested/leaf.pxd"
+          ],
+          "pxd_package/nested/__init__.pxd": [
+            "pxd_package/root.pxd"
+          ],
+          "pxd_package/nested/leaf.pxd": [],
+          "pxd_package/root.pxd": [],
+          "python_control/__init__.pxd": [],
+          "python_control/child.py": [],
+          "python_control/module.py": [],
+          "pyx_package/__init__.pyx": [
+            "pyx_package/root.pxd"
+          ],
+          "pyx_package/child.pyx": [
+            "pyx_package/root.pxd"
+          ],
+          "pyx_package/nested/__init__.pyx": [
+            "pyx_package/root.pxd"
+          ],
+          "pyx_package/nested/leaf.pxd": [],
+          "pyx_package/root.pxd": []
+        }
+
+        ----- stderr -----
+        "#);
+    });
+
+    Ok(())
+}
+
+#[test]
+fn cython_package_context_with_namespace_packages() -> Result<()> {
+    let tempdir = TempDir::new()?;
+    let root = ChildPath::new(tempdir.path());
+
+    root.child("pyproject.toml")
+        .write_str("[tool.ruff]\nnamespace-packages = [\"ns\"]\n")?;
+    root.child("common.pxd").write_str("cdef int value\n")?;
+    root.child("ns")
+        .child("pkg")
+        .child("__init__.py")
+        .write_str("")?;
+    root.child("ns")
+        .child("pkg")
+        .child("module.pyx")
+        .write_str("from . cimport dependency\nfrom .. cimport common\n")?;
+    root.child("ns")
+        .child("pkg")
+        .child("module.pxd")
+        .write_str("from . cimport dependency\nfrom .. cimport common\n")?;
+    root.child("ns")
+        .child("pkg")
+        .child("dependency.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("ns")
+        .child("common.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("ns")
+        .child("pkg")
+        .child("nested")
+        .child("__init__.pxd")
+        .write_str("")?;
+    root.child("ns")
+        .child("pkg")
+        .child("nested")
+        .child("module.pxd")
+        .write_str("from ... cimport common\n")?;
+
+    root.child("outer").child("__init__.py").write_str("")?;
+    root.child("outer")
+        .child("cython_package")
+        .child("__init__.pxd")
+        .write_str("")?;
+    root.child("outer")
+        .child("cython_package")
+        .child("module.pyx")
+        .write_str("from . cimport dependency\nfrom .. cimport common\n")?;
+    root.child("outer")
+        .child("cython_package")
+        .child("dependency.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("outer")
+        .child("common.pxd")
+        .write_str("cdef int value\n")?;
+
+    root.child("mixed").child("__init__.pxd").write_str("")?;
+    root.child("mixed")
+        .child("mid")
+        .child("__init__.py")
+        .write_str("")?;
+    root.child("mixed")
+        .child("mid")
+        .child("module.pyx")
+        .write_str("from .. cimport dependency\n")?;
+    root.child("mixed")
+        .child("mid")
+        .child("module.pxd")
+        .write_str("from .. cimport dependency\n")?;
+    root.child("mixed")
+        .child("dependency.pxd")
+        .write_str("cdef int value\n")?;
+    root.child("mixed")
+        .child("mid")
+        .child("dependency.pxd")
+        .write_str("cdef int value\n")?;
+
+    insta::with_settings!({
+        filters => INSTA_FILTERS.to_vec(),
+    }, {
+        assert_cmd_snapshot!(command().current_dir(&root), @r#"
+        success: true
+        exit_code: 0
+        ----- stdout -----
+        {
+          "common.pxd": [],
+          "mixed/__init__.pxd": [],
+          "mixed/dependency.pxd": [],
+          "mixed/mid/__init__.py": [],
+          "mixed/mid/dependency.pxd": [],
+          "mixed/mid/module.pxd": [
+            "mixed/dependency.pxd"
+          ],
+          "mixed/mid/module.pyx": [
+            "mixed/dependency.pxd",
+            "mixed/mid/module.pxd"
+          ],
+          "ns/common.pxd": [],
+          "ns/pkg/__init__.py": [],
+          "ns/pkg/dependency.pxd": [],
+          "ns/pkg/module.pxd": [
+            "ns/common.pxd",
+            "ns/pkg/dependency.pxd"
+          ],
+          "ns/pkg/module.pyx": [
+            "ns/common.pxd",
+            "ns/pkg/dependency.pxd",
+            "ns/pkg/module.pxd"
+          ],
+          "ns/pkg/nested/__init__.pxd": [],
+          "ns/pkg/nested/module.pxd": [
+            "ns/common.pxd"
+          ],
+          "outer/__init__.py": [],
+          "outer/common.pxd": [],
+          "outer/cython_package/__init__.pxd": [],
+          "outer/cython_package/dependency.pxd": [],
+          "outer/cython_package/module.pyx": [
+            "outer/common.pxd",
+            "outer/cython_package/dependency.pxd"
+          ]
+        }
+
+        ----- stderr -----
+        "#);
+    });
+
+    Ok(())
+}
+
+#[test]
+fn cython_package_context_selects_wider_ancestor() -> Result<()> {
+    let tempdir = TempDir::new()?;
+    let root = ChildPath::new(tempdir.path());
+
+    root.child("outer").child("__init__.pxd").write_str("")?;
+    root.child("outer")
+        .child("mid")
+        .child("__init__.py")
+        .write_str("")?;
+    root.child("outer")
+        .child("mid")
+        .child("module.pyx")
+        .write_str("")?;
+
+    let outer = tempdir.path().join("outer");
+    let mid = outer.join("mid");
+    let module = mid.join("module.pyx");
+
+    assert_eq!(
+        ruff_graph::cython_package_context(
+            &module,
+            ruff_python_ast::PySourceType::Cython,
+            Some(&mid),
+        ),
+        Some(outer)
+    );
+
+    Ok(())
+}
+
+#[test]
 fn dependents() -> Result<()> {
     let tempdir = TempDir::new()?;
 

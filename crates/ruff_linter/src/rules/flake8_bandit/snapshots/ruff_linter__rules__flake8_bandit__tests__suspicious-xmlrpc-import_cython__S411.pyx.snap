@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S411 XMLRPC is vulnerable to remote XML attacks
+ --> S411.pyx:5:12
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     import xmlrpc  # S411
+  |            ^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S411 XMLRPC is vulnerable to remote XML attacks
+  --> S411.pyx:9:12
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     import xmlrpc  # S411
+   |            ^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S411 XMLRPC is vulnerable to remote XML attacks
+  --> S411.pyx:13:12
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     import xmlrpc  # S411
+   |            ^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S411 XMLRPC is vulnerable to remote XML attacks
+  --> S411.pyx:18:16
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         import xmlrpc  # S411
+   |                ^^^^^^
+19 |
+20 | # Negative
+   |

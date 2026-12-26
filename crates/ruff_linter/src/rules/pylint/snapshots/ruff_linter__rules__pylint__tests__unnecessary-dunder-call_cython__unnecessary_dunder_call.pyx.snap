@@ -1,0 +1,108 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC2801 Unnecessary dunder call to `__init__`. Instantiate class directly.
+  --> unnecessary_dunder_call.pyx:9:1
+   |
+ 8 | obj = MyClass()
+ 9 | obj.__init__()  # PLC2801
+   | ^^^^^^^^^^^^^^
+10 | result = obj.__str__()  # PLC2801
+   |
+help: Instantiate class directly
+
+PLC2801 [*] Unnecessary dunder call to `__str__`. Use `str()` builtin.
+  --> unnecessary_dunder_call.pyx:10:10
+   |
+ 8 | obj = MyClass()
+ 9 | obj.__init__()  # PLC2801
+10 | result = obj.__str__()  # PLC2801
+   |          ^^^^^^^^^^^^^
+11 |
+12 | # cdef function
+   |
+help: Use `str()` builtin
+   |
+9  | obj.__init__()  # PLC2801
+   - result = obj.__str__()  # PLC2801
+10 + result = str(obj)  # PLC2801
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC2801 Unnecessary dunder call to `__init__`. Instantiate class directly.
+  --> unnecessary_dunder_call.pyx:15:5
+   |
+13 | cdef void cdef_func():
+14 |     obj = MyClass()
+15 |     obj.__init__()  # PLC2801
+   |     ^^^^^^^^^^^^^^
+16 |
+17 | # cpdef function
+   |
+help: Instantiate class directly
+
+PLC2801 [*] Unnecessary dunder call to `__str__`. Use `str()` builtin.
+  --> unnecessary_dunder_call.pyx:20:14
+   |
+18 | cpdef cpdef_func():
+19 |     obj = MyClass()
+20 |     result = obj.__str__()  # PLC2801
+   |              ^^^^^^^^^^^^^
+21 |
+22 | # Cython: cdef class
+   |
+help: Use `str()` builtin
+   |
+19 |     obj = MyClass()
+   -     result = obj.__str__()  # PLC2801
+20 +     result = str(obj)  # PLC2801
+21 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLC2801 Unnecessary dunder call to `__init__`. Instantiate class directly.
+  --> unnecessary_dunder_call.pyx:28:9
+   |
+27 |     def use_dunder(self):
+28 |         self.__init__()  # PLC2801
+   |         ^^^^^^^^^^^^^^^
+help: Instantiate class directly
+
+PLC2801 Unnecessary dunder call to `__init__`. Instantiate class directly.
+  --> unnecessary_dunder_call.pyx:47:9
+   |
+45 |         DefinedBase.__init__(state * 2)
+46 |         # Deliberately invalid Cython controls:
+47 |         obj.__init__()  # PLC2801
+   |         ^^^^^^^^^^^^^^
+48 |         Unrelated.__init__(state)  # PLC2801
+49 |         this.__len__()  # PLC2801
+   |
+help: Instantiate class directly
+
+PLC2801 Unnecessary dunder call to `__init__`. Instantiate class directly.
+  --> unnecessary_dunder_call.pyx:48:9
+   |
+46 |         # Deliberately invalid Cython controls:
+47 |         obj.__init__()  # PLC2801
+48 |         Unrelated.__init__(state)  # PLC2801
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+49 |         this.__len__()  # PLC2801
+   |
+help: Instantiate class directly
+
+PLC2801 [*] Unnecessary dunder call to `__len__`. Use `len()` builtin.
+  --> unnecessary_dunder_call.pyx:49:9
+   |
+47 |         obj.__init__()  # PLC2801
+48 |         Unrelated.__init__(state)  # PLC2801
+49 |         this.__len__()  # PLC2801
+   |         ^^^^^^^^^^^^^^
+help: Use `len()` builtin
+   |
+48 |         Unrelated.__init__(state)  # PLC2801
+   -         this.__len__()  # PLC2801
+49 +         len(this)  # PLC2801
+   |
+note: This is an unsafe fix and may change runtime behavior

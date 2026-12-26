@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging_format/mod.rs
+---
+G101 Logging statement uses an `extra` field that clashes with a `LogRecord` field: `exc_info`
+ --> G101.pyx:7:35
+  |
+5 | # Python baseline
+6 | logger = logging.getLogger("test")
+7 | logger.info("Message", extra=dict(exc_info="value"))  # G101
+  |                                   ^^^^^^^^^^^^^^^^
+8 |
+9 | # Negative case - no conflict
+  |
+
+G101 Logging statement uses an `extra` field that clashes with a `LogRecord` field: `exc_info`
+  --> G101.pyx:14:35
+   |
+12 | # cdef function
+13 | cdef void log_extra_clash():
+14 |     logger.info("Msg", extra=dict(exc_info="val"))  # G101
+   |                                   ^^^^^^^^^^^^^^
+15 |
+16 | # cpdef function
+   |
+
+G101 Logging statement uses an `extra` field that clashes with a `LogRecord` field: `exc_info`
+  --> G101.pyx:18:36
+   |
+16 | # cpdef function
+17 | cpdef void cpdef_log_extra():
+18 |     logger.info("Data", extra=dict(exc_info="x"))  # G101
+   |                                    ^^^^^^^^^^^^
+19 |
+20 | # cdef class with methods
+   |
+
+G101 Logging statement uses an `extra` field that clashes with a `LogRecord` field: `exc_info`
+  --> G101.pyx:23:39
+   |
+21 | cdef class Logger:
+22 |     def py_method(self):
+23 |         logger.info("Msg", extra=dict(exc_info="y"))  # G101
+   |                                       ^^^^^^^^^^^^
+24 |     
+25 |     cdef void c_method(self):
+   |
+
+G101 Logging statement uses an `extra` field that clashes with a `LogRecord` field: `exc_info`
+  --> G101.pyx:26:40
+   |
+25 |     cdef void c_method(self):
+26 |         logger.info("Info", extra=dict(exc_info="z"))  # G101
+   |                                        ^^^^^^^^^^^^

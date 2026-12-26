@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT008 Use `return_value=` instead of patching with `lambda`
+  --> PT008.pyx:17:1
+   |
+15 | # Error: lambda in patch
+16 | mocker = None
+17 | mocker.patch("module.name", lambda: None)  # PT008
+   | ^^^^^^^^^^^^
+18 |
+19 | # OK: lambda with args
+   |
+
+PT008 Use `return_value=` instead of patching with `lambda`
+  --> PT008.pyx:29:5
+   |
+27 |     # Error: lambda with no args
+28 |     mocker = None
+29 |     mocker.patch("module.name", lambda: None)  # PT008
+   |     ^^^^^^^^^^^^
+30 |
+31 | def py_func_with_patch():
+   |
+
+PT008 Use `return_value=` instead of patching with `lambda`
+  --> PT008.pyx:34:5
+   |
+32 |     # Error: lambda with no args
+33 |     mocker = None
+34 |     mocker.patch("module.name", lambda: None)  # PT008
+   |     ^^^^^^^^^^^^
+35 |     
+36 |     # OK: not lambda
+   |
+
+PT008 Use `return_value=` instead of patching with `lambda`
+  --> PT008.pyx:44:9
+   |
+42 |         mocker = None
+43 |         # Error
+44 |         mocker.patch("module.name", lambda: None)  # PT008
+   |         ^^^^^^^^^^^^
+45 |         # OK
+46 |         mocker.patch.object(dummy_object, "attr", lambda x: x)
+   |

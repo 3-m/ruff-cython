@@ -1,0 +1,58 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC2401 Variable name `π` contains a non-ASCII character
+ --> non_ascii_name.pyx:2:1
+  |
+1 | # Non-ASCII name (should fire)
+2 | π = 3.14  # PLC2401
+  | ^
+3 |
+4 | café = "hello"  # PLC2401
+  |
+help: Rename the variable using ASCII characters
+
+PLC2401 Variable name `café` contains a non-ASCII character
+ --> non_ascii_name.pyx:4:1
+  |
+2 | π = 3.14  # PLC2401
+3 |
+4 | café = "hello"  # PLC2401
+  | ^^^^
+5 |
+6 | cdef void кириллица():  # PLC2401
+  |
+help: Rename the variable using ASCII characters
+
+PLC2401 Function name `кириллица` contains a non-ASCII character
+ --> non_ascii_name.pyx:6:11
+  |
+4 | café = "hello"  # PLC2401
+5 |
+6 | cdef void кириллица():  # PLC2401
+  |           ^^^^^^^^^
+7 |     pass
+  |
+help: Rename the variable using ASCII characters
+
+PLC2401 Function name `δοκιμή` contains a non-ASCII character
+  --> non_ascii_name.pyx:9:12
+   |
+ 7 |     pass
+ 8 |
+ 9 | cpdef void δοκιμή():  # PLC2401
+   |            ^^^^^^
+10 |     pass
+   |
+help: Rename the variable using ASCII characters
+
+PLC2401 Class name `类名` contains a non-ASCII character
+  --> non_ascii_name.pyx:12:12
+   |
+10 |     pass
+11 |
+12 | cdef class 类名:  # PLC2401
+   |            ^^^^
+13 |     pass
+   |
+help: Rename the variable using ASCII characters

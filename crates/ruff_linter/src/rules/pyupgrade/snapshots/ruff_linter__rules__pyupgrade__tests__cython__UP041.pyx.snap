@@ -1,0 +1,106 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP041 [*] Replace aliased errors with `TimeoutError`
+  --> UP041.pyx:10:8
+   |
+ 8 | try:
+ 9 |     pass
+10 | except socket.timeout:  # UP041
+   |        ^^^^^^^^^^^^^^
+11 |     pass
+   |
+help: Replace `socket.timeout` with builtin `TimeoutError`
+   |
+9  |     pass
+   - except socket.timeout:  # UP041
+10 + except TimeoutError:  # UP041
+11 |     pass
+   |
+
+UP041 [*] Replace aliased errors with `TimeoutError`
+  --> UP041.pyx:17:12
+   |
+15 |     try:
+16 |         pass
+17 |     except socket.timeout:  # UP041
+   |            ^^^^^^^^^^^^^^
+18 |         pass
+   |
+help: Replace `socket.timeout` with builtin `TimeoutError`
+   |
+16 |         pass
+   -     except socket.timeout:  # UP041
+17 +     except TimeoutError:  # UP041
+18 |         pass
+   |
+
+UP041 [*] Replace aliased errors with `TimeoutError`
+  --> UP041.pyx:22:11
+   |
+20 | # Cython context: cpdef function
+21 | cpdef raise_timeout():
+22 |     raise socket.timeout("timeout")  # UP041
+   |           ^^^^^^^^^^^^^^
+23 |
+24 | # Cython context: cdef class with methods
+   |
+help: Replace `socket.timeout` with builtin `TimeoutError`
+   |
+21 | cpdef raise_timeout():
+   -     raise socket.timeout("timeout")  # UP041
+22 +     raise TimeoutError("timeout")  # UP041
+23 |
+   |
+
+UP041 [*] Replace aliased errors with `TimeoutError`
+  --> UP041.pyx:30:16
+   |
+28 |         try:
+29 |             pass
+30 |         except socket.timeout:  # UP041
+   |                ^^^^^^^^^^^^^^
+31 |             pass
+   |
+help: Replace `socket.timeout` with builtin `TimeoutError`
+   |
+29 |             pass
+   -         except socket.timeout:  # UP041
+30 +         except TimeoutError:  # UP041
+31 |             pass
+   |
+
+UP041 [*] Replace aliased errors with `TimeoutError`
+  --> UP041.pyx:35:15
+   |
+33 |     # cpdef method
+34 |     cpdef handle_cpdef(self):
+35 |         raise asyncio.TimeoutError()  # UP041
+   |               ^^^^^^^^^^^^^^^^^^^^
+36 |     
+37 |     # regular def method
+   |
+help: Replace `asyncio.TimeoutError` with builtin `TimeoutError`
+   |
+34 |     cpdef handle_cpdef(self):
+   -         raise asyncio.TimeoutError()  # UP041
+35 +         raise TimeoutError()  # UP041
+36 |     
+   |
+
+UP041 [*] Replace aliased errors with `TimeoutError`
+  --> UP041.pyx:41:16
+   |
+39 |         try:
+40 |             pass
+41 |         except socket.timeout:  # UP041
+   |                ^^^^^^^^^^^^^^
+42 |             pass
+   |
+help: Replace `socket.timeout` with builtin `TimeoutError`
+   |
+40 |             pass
+   -         except socket.timeout:  # UP041
+41 +         except TimeoutError:  # UP041
+42 |             pass
+   |

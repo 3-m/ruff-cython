@@ -1,0 +1,103 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB132 [*] Use `s.discard("x")` instead of check and `remove`
+ --> FURB132.pyx:5:1
+  |
+3 |   # Case 1: Check before removing (should fire)
+4 |   s = set()
+5 | / if "x" in s:  # FURB132
+6 | |     s.remove("x")
+  | |_________________^
+7 |
+8 |   # Case 2: With variable (should fire)
+  |
+help: Replace with `s.discard("x")`
+  |
+4 | s = set()
+  - if "x" in s:  # FURB132
+  -     s.remove("x")
+5 + s.discard("x")
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB132 [*] Use `s.discard(var)` instead of check and `remove`
+  --> FURB132.pyx:10:1
+   |
+ 8 |   # Case 2: With variable (should fire)
+ 9 |   var = "y"
+10 | / if var in s:  # FURB132
+11 | |     s.remove(var)
+   | |_________________^
+12 |
+13 |   # Case 3: No diagnostic - already using discard
+   |
+help: Replace with `s.discard(var)`
+   |
+9  | var = "y"
+   - if var in s:  # FURB132
+   -     s.remove(var)
+10 + s.discard(var)
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB132 [*] Use `s.discard("a")` instead of check and `remove`
+  --> FURB132.pyx:29:5
+   |
+27 |   cdef remove_cdef():
+28 |       s = {"a", "b", "c"}
+29 | /     if "a" in s:  # FURB132
+30 | |         s.remove("a")
+   | |_____________________^
+31 |
+32 |   # Cython cpdef case
+   |
+help: Replace with `s.discard("a")`
+   |
+28 |     s = {"a", "b", "c"}
+   -     if "a" in s:  # FURB132
+   -         s.remove("a")
+29 +     s.discard("a")
+30 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB132 [*] Use `s.discard("a")` instead of check and `remove`
+  --> FURB132.pyx:35:5
+   |
+33 |   cpdef remove_cpdef():
+34 |       s = {"a", "b", "c"}
+35 | /     if "a" in s:  # FURB132
+36 | |         s.remove("a")
+   | |_____________________^
+37 |
+38 |   # Case 6: In Cython cdef class
+   |
+help: Replace with `s.discard("a")`
+   |
+34 |     s = {"a", "b", "c"}
+   -     if "a" in s:  # FURB132
+   -         s.remove("a")
+35 +     s.discard("a")
+36 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB132 [*] Use `s.discard(item)` instead of check and `remove`
+  --> FURB132.pyx:42:9
+   |
+40 |       def safe_remove(self, item):
+41 |           s = set()
+42 | /         if item in s:  # FURB132
+43 | |             s.remove(item)
+   | |__________________________^
+help: Replace with `s.discard(item)`
+   |
+41 |         s = set()
+   -         if item in s:  # FURB132
+   -             s.remove(item)
+42 +         s.discard(item)
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -1,0 +1,478 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_await_and_async_as_names.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..271,
+        body: [
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 36..77,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("foo"),
+                        range: 40..43,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 43..50,
+                        node_index: NodeIndex(None),
+                        items: [
+                            Parameter {
+                                range: 44..49,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("await"),
+                                    range: 44..49,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                        ],
+                    },
+                    returns: None,
+                    body: [
+                        FunctionDef(
+                            StmtFunctionDef {
+                                node_index: NodeIndex(None),
+                                range: 56..77,
+                                is_async: true,
+                                decorator_list: [],
+                                name: Identifier {
+                                    id: Name("foo"),
+                                    range: 66..69,
+                                    node_index: NodeIndex(None),
+                                },
+                                type_params: None,
+                                parameters: Parameters {
+                                    range: 69..71,
+                                    node_index: NodeIndex(None),
+                                    items: [],
+                                },
+                                returns: None,
+                                body: [
+                                    Pass(
+                                        StmtPass {
+                                            node_index: NodeIndex(None),
+                                            range: 73..77,
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                    ],
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 78..87,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 78..83,
+                                id: Name("await"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: NumberLiteral(
+                        ExprNumberLiteral {
+                            node_index: NodeIndex(None),
+                            range: 86..87,
+                            value: Int(
+                                1,
+                            ),
+                            suffix: None,
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 88..97,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 88..93,
+                                id: Name("async"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: NumberLiteral(
+                        ExprNumberLiteral {
+                            node_index: NodeIndex(None),
+                            range: 96..97,
+                            value: Int(
+                                1,
+                            ),
+                            suffix: None,
+                        },
+                    ),
+                },
+            ),
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 98..115,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("await"),
+                        range: 102..107,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 107..109,
+                        node_index: NodeIndex(None),
+                        items: [],
+                    },
+                    returns: None,
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 111..115,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 116..133,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("async"),
+                        range: 120..125,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 125..127,
+                        node_index: NodeIndex(None),
+                        items: [],
+                    },
+                    returns: None,
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 129..133,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            ClassDef(
+                StmtClassDef {
+                    node_index: NodeIndex(None),
+                    range: 134..151,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("await"),
+                        range: 140..145,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    arguments: None,
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 147..151,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 152..171,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 152..153,
+                                id: Name("f"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: Lambda(
+                        ExprLambda {
+                            node_index: NodeIndex(None),
+                            range: 156..171,
+                            parameters: Some(
+                                Parameters {
+                                    range: 163..168,
+                                    node_index: NodeIndex(None),
+                                    items: [
+                                        Parameter {
+                                            range: 163..168,
+                                            node_index: NodeIndex(None),
+                                            kind: PositionalOrKeyword,
+                                            name: Identifier {
+                                                id: Name("await"),
+                                                range: 163..168,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            annotation: None,
+                                            default: None,
+                                            cython: None,
+                                        },
+                                    ],
+                                },
+                            ),
+                            body: NumberLiteral(
+                                ExprNumberLiteral {
+                                    node_index: NodeIndex(None),
+                                    range: 170..171,
+                                    value: Int(
+                                        1,
+                                    ),
+                                    suffix: None,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 172..191,
+                    value: Call(
+                        ExprCall {
+                            node_index: NodeIndex(None),
+                            range: 172..191,
+                            func: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 172..173,
+                                    id: Name("f"),
+                                    ctx: Load,
+                                },
+                            ),
+                            arguments: Arguments {
+                                range: 173..191,
+                                node_index: NodeIndex(None),
+                                args: [],
+                                keywords: [
+                                    Keyword {
+                                        range: 174..181,
+                                        node_index: NodeIndex(None),
+                                        arg: Some(
+                                            Identifier {
+                                                id: Name("await"),
+                                                range: 174..179,
+                                                node_index: NodeIndex(None),
+                                            },
+                                        ),
+                                        value: NumberLiteral(
+                                            ExprNumberLiteral {
+                                                node_index: NodeIndex(None),
+                                                range: 180..181,
+                                                value: Int(
+                                                    1,
+                                                ),
+                                                suffix: None,
+                                            },
+                                        ),
+                                    },
+                                    Keyword {
+                                        range: 183..190,
+                                        node_index: NodeIndex(None),
+                                        arg: Some(
+                                            Identifier {
+                                                id: Name("async"),
+                                                range: 183..188,
+                                                node_index: NodeIndex(None),
+                                            },
+                                        ),
+                                        value: NumberLiteral(
+                                            ExprNumberLiteral {
+                                                node_index: NodeIndex(None),
+                                                range: 189..190,
+                                                value: Int(
+                                                    2,
+                                                ),
+                                                suffix: None,
+                                            },
+                                        ),
+                                    },
+                                ],
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 192..203,
+                    targets: [
+                        Attribute(
+                            ExprAttribute {
+                                node_index: NodeIndex(None),
+                                range: 192..199,
+                                value: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 192..197,
+                                        id: Name("await"),
+                                        ctx: Load,
+                                    },
+                                ),
+                                attr: Identifier {
+                                    id: Name("b"),
+                                    range: 198..199,
+                                    node_index: NodeIndex(None),
+                                },
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: NumberLiteral(
+                        ExprNumberLiteral {
+                            node_index: NodeIndex(None),
+                            range: 202..203,
+                            value: Int(
+                                1,
+                            ),
+                            suffix: None,
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 204..224,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 204..205,
+                                id: Name("x"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: BinOp(
+                        ExprBinOp {
+                            node_index: NodeIndex(None),
+                            range: 208..224,
+                            left: Subscript(
+                                ExprSubscript {
+                                    node_index: NodeIndex(None),
+                                    range: 208..216,
+                                    value: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 208..213,
+                                            id: Name("await"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                    slice: NumberLiteral(
+                                        ExprNumberLiteral {
+                                            node_index: NodeIndex(None),
+                                            range: 214..215,
+                                            value: Int(
+                                                0,
+                                            ),
+                                            suffix: None,
+                                        },
+                                    ),
+                                    ctx: Load,
+                                },
+                            ),
+                            op: Add,
+                            right: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 219..224,
+                                    id: Name("async"),
+                                    ctx: Load,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Import(
+                StmtImport {
+                    node_index: NodeIndex(None),
+                    range: 225..237,
+                    names: [
+                        Alias {
+                            range: 232..237,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("await"),
+                                range: 232..237,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: None,
+                        },
+                    ],
+                    is_lazy: false,
+                },
+            ),
+            ImportFrom(
+                StmtImportFrom {
+                    node_index: NodeIndex(None),
+                    range: 238..270,
+                    module: Some(
+                        Identifier {
+                            id: Name("async"),
+                            range: 243..248,
+                            node_index: NodeIndex(None),
+                        },
+                    ),
+                    names: [
+                        Alias {
+                            range: 256..270,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("await"),
+                                range: 256..261,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: Some(
+                                Identifier {
+                                    id: Name("async"),
+                                    range: 265..270,
+                                    node_index: NodeIndex(None),
+                                },
+                            ),
+                        },
+                    ],
+                    level: 0,
+                    is_lazy: false,
+                },
+            ),
+        ],
+    },
+)
+```

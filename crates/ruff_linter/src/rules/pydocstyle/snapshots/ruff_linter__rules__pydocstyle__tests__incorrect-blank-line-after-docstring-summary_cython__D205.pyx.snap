@@ -1,0 +1,48 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D205 1 blank line required between summary line and description
+ --> D205.pyx:3:5
+  |
+1 |   # D205: missing blank line after summary
+2 |   def func1():  # v D205
+3 | /     """Summary.
+4 | |     Description without blank line."""
+  | |______________________________________^
+5 |       pass
+  |
+help: Insert single blank line
+
+D205 1 blank line required between summary line and description
+  --> D205.pyx:14:5
+   |
+13 |   cdef int cdef_func():  # v D205
+14 | /     """Summary.
+15 | |     Description without blank line."""
+   | |______________________________________^
+16 |       return 0
+   |
+help: Insert single blank line
+
+D205 1 blank line required between summary line and description
+  --> D205.pyx:25:5
+   |
+24 |   cpdef int cpdef_func():  # v D205
+25 | /     """Summary.
+26 | |     Description without blank line."""
+   | |______________________________________^
+27 |       return 0
+   |
+help: Insert single blank line
+
+D205 1 blank line required between summary line and description
+  --> D205.pyx:37:9
+   |
+35 |   cdef class CythonClass:
+36 |       def method1(self):  # v D205
+37 | /         """Summary.
+38 | |         Description without blank line."""
+   | |__________________________________________^
+39 |           pass
+   |
+help: Insert single blank line

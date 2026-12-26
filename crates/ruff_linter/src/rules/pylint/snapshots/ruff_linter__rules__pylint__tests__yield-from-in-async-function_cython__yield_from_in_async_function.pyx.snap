@@ -1,0 +1,29 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1700 `yield from` statement in async function; use `async for` instead
+ --> yield_from_in_async_function.pyx:7:5
+  |
+5 | # before the build does.
+6 | async def python_coroutine():
+7 |     yield from [1, 2, 3]  # PLE1700
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+PLE1700 `yield from` statement in async function; use `async for` instead
+  --> yield_from_in_async_function.pyx:12:9
+   |
+10 | cdef class CythonClass:
+11 |     async def method(self):
+12 |         yield from [1, 2, 3]  # PLE1700
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+PLE1700 `yield from` statement in async function; use `async for` instead
+  --> yield_from_in_async_function.pyx:27:9
+   |
+25 |     @staticmethod
+26 |     async def async_gen():
+27 |         yield from [1, 2, 3]  # PLE1700
+   |         ^^^^^^^^^^^^^^^^^^^^
+28 |
+29 | # OK: cpdef generator without async
+   |

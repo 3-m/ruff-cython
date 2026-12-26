@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/flake8_annotations/mod.rs
+---
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `x`
+ --> ANN401.pyx:8:25
+  |
+7 | # Python baseline
+8 | def python_parameter(x: Any):  # ANN401
+  |                         ^^^
+9 |     pass
+  |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `python_return`
+  --> ANN401.pyx:12:24
+   |
+12 | def python_return() -> Any:  # ANN401
+   |                        ^^^
+13 |     pass
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `y`
+  --> ANN401.pyx:16:40
+   |
+16 | def python_c_typed_parameter(int x, y: Any) -> int:  # ANN401
+   |                                        ^^^
+17 |     return x
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `x`
+  --> ANN401.pyx:25:22
+   |
+24 | # cdef function
+25 | cdef int cdef_any(x: Any):  # ANN401
+   |                      ^^^
+26 |     return 0
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `x`
+  --> ANN401.pyx:38:24
+   |
+37 | # cpdef function
+38 | cpdef int cpdef_any(x: Any):  # ANN401
+   |                        ^^^
+39 |     return 0
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `x`
+  --> ANN401.pyx:54:35
+   |
+52 |     cdef int total
+53 |
+54 |     def python_parameter(self, x: Any):  # ANN401
+   |                                   ^^^
+55 |         pass
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `python_return`
+  --> ANN401.pyx:57:32
+   |
+55 |         pass
+56 |
+57 |     def python_return(self) -> Any:  # ANN401
+   |                                ^^^
+58 |         pass
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `x`
+  --> ANN401.pyx:60:32
+   |
+58 |         pass
+59 |
+60 |     cdef int cdef_any(self, x: Any):  # ANN401
+   |                                ^^^
+61 |         return 0
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `x`
+  --> ANN401.pyx:63:34
+   |
+61 |         return 0
+62 |
+63 |     cpdef int cpdef_any(self, x: Any):  # ANN401
+   |                                  ^^^
+64 |         return 0
+   |

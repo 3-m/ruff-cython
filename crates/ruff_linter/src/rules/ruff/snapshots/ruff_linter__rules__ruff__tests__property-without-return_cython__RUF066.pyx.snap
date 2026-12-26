@@ -1,0 +1,34 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF066 `prop1` is a property without a `return` statement
+ --> RUF066.pyx:7:9
+  |
+5 | class MyClass:
+6 |     @property
+7 |     def prop1(self):  # RUF066
+  |         ^^^^^
+8 |         x = 1
+9 |         # missing return
+  |
+
+RUF066 `prop2` is a property without a `return` statement
+  --> RUF066.pyx:12:9
+   |
+11 |     @property
+12 |     def prop2(self):  # RUF066
+   |         ^^^^^
+13 |         "docstring"
+14 |         value = 42  # expression but no return
+   |
+
+RUF066 `value_prop` is a property without a `return` statement
+  --> RUF066.pyx:27:9
+   |
+25 | cdef class CythonClass:
+26 |     @property
+27 |     def value_prop(self):  # RUF066
+   |         ^^^^^^^^^^
+28 |         # missing return - rule checks inside Cython classes
+29 |         x = 1
+   |

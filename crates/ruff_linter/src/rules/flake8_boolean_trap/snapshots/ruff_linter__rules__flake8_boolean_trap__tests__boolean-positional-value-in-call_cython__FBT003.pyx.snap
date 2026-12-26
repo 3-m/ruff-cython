@@ -1,0 +1,141 @@
+---
+source: crates/ruff_linter/src/rules/flake8_boolean_trap/mod.rs
+---
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:15:16
+   |
+13 | # Python baseline
+14 | def python_baseline():
+15 |     takes_flag(True)  # FBT003
+   |                ^^^^
+16 |     takes_flag(False)  # FBT003
+   |
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:16:16
+   |
+14 | def python_baseline():
+15 |     takes_flag(True)  # FBT003
+16 |     takes_flag(False)  # FBT003
+   |                ^^^^^
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:31:21
+   |
+29 | # Cython: calls to `cdef` and `cpdef` functions accept keyword arguments too
+30 | def call_c_functions():
+31 |     cdef_takes_flag(True)  # FBT003
+   |                     ^^^^
+32 |     cpdef_takes_flag(False)  # FBT003
+   |
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:32:22
+   |
+30 | def call_c_functions():
+31 |     cdef_takes_flag(True)  # FBT003
+32 |     cpdef_takes_flag(False)  # FBT003
+   |                      ^^^^^
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:42:16
+   |
+40 | # Cython: boolean literals are reported in the bodies of C functions
+41 | cdef int cdef_function(obj):
+42 |     takes_flag(True)  # FBT003
+   |                ^^^^
+43 |     return cdef_takes_flag(False)  # FBT003
+   |
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:43:28
+   |
+41 | cdef int cdef_function(obj):
+42 |     takes_flag(True)  # FBT003
+43 |     return cdef_takes_flag(False)  # FBT003
+   |                            ^^^^^
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:47:16
+   |
+46 | cpdef int cpdef_function(obj):
+47 |     takes_flag(True)  # FBT003
+   |                ^^^^
+48 |     return cdef_takes_flag(False)  # FBT003
+   |
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:48:28
+   |
+46 | cpdef int cpdef_function(obj):
+47 |     takes_flag(True)  # FBT003
+48 |     return cdef_takes_flag(False)  # FBT003
+   |                            ^^^^^
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:74:20
+   |
+73 |     def method(self):
+74 |         takes_flag(True)  # FBT003
+   |                    ^^^^
+75 |
+76 |     cdef int cdef_method(self):
+   |
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:77:20
+   |
+76 |     cdef int cdef_method(self):
+77 |         takes_flag(False)  # FBT003
+   |                    ^^^^^
+78 |         return cdef_takes_flag(True)  # FBT003
+   |
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:78:32
+   |
+76 |     cdef int cdef_method(self):
+77 |         takes_flag(False)  # FBT003
+78 |         return cdef_takes_flag(True)  # FBT003
+   |                                ^^^^
+79 |
+80 |     cpdef int cpdef_method(self):
+   |
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:81:20
+   |
+80 |     cpdef int cpdef_method(self):
+81 |         takes_flag(True)  # FBT003
+   |                    ^^^^
+82 |         return cdef_takes_flag(False)  # FBT003
+   |
+
+FBT003 Boolean positional value in function call
+  --> FBT003.pyx:82:32
+   |
+80 |     cpdef int cpdef_method(self):
+81 |         takes_flag(True)  # FBT003
+82 |         return cdef_takes_flag(False)  # FBT003
+   |                                ^^^^^
+83 |
+84 |     def negative(self, obj):
+   |
+
+FBT003 Boolean positional value in function call
+   --> FBT003.pyx:123:20
+    |
+121 |     @cython.binding(True)
+122 |     cpdef int cpdef_method(self):
+123 |         takes_flag(True)  # FBT003
+    |                    ^^^^
+124 |         return 0
+    |
+
+FBT003 Boolean positional value in function call
+   --> FBT003.pyx:130:16
+    |
+128 | def directive_negative():
+129 |     takes_flag(cython.compiled)
+130 |     takes_flag(True)  # FBT003
+    |                ^^^^

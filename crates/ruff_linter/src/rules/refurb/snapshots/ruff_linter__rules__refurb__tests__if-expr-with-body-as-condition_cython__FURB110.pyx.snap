@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB110 [*] Replace ternary `if` expression with `or` operator
+ --> FURB110.pyx:7:9
+  |
+5 |     x = 1
+6 |     y = 2
+7 |     z = x if x else y  # FURB110
+  |         ^^^^^^^^^^^^^
+8 |     return z
+  |
+help: Replace with `or` operator
+  |
+6 |     y = 2
+  -     z = x if x else y  # FURB110
+7 +     z = x or y  # FURB110
+8 |     return z
+  |
+
+FURB110 [*] Replace ternary `if` expression with `or` operator
+  --> FURB110.pyx:14:18
+   |
+12 |     cdef int x = 1
+13 |     cdef int y = 2
+14 |     cdef int z = x if x else y  # FURB110
+   |                  ^^^^^^^^^^^^^
+15 |     return z
+   |
+help: Replace with `or` operator
+   |
+13 |     cdef int y = 2
+   -     cdef int z = x if x else y  # FURB110
+14 +     cdef int z = x or y  # FURB110
+15 |     return z
+   |
+
+FURB110 [*] Replace ternary `if` expression with `or` operator
+  --> FURB110.pyx:21:9
+   |
+19 |     x = 1
+20 |     y = 2
+21 |     z = x if x else y  # FURB110
+   |         ^^^^^^^^^^^^^
+22 |     return z
+   |
+help: Replace with `or` operator
+   |
+20 |     y = 2
+   -     z = x if x else y  # FURB110
+21 +     z = x or y  # FURB110
+22 |     return z
+   |
+
+FURB110 [*] Replace ternary `if` expression with `or` operator
+  --> FURB110.pyx:29:13
+   |
+27 |         x = 1
+28 |         y = 2
+29 |         z = x if x else y  # FURB110
+   |             ^^^^^^^^^^^^^
+30 |         return z
+   |
+help: Replace with `or` operator
+   |
+28 |         y = 2
+   -         z = x if x else y  # FURB110
+29 +         z = x or y  # FURB110
+30 |         return z
+   |

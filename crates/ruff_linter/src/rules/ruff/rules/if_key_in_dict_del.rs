@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{CmpOp, Expr, ExprName, ExprSubscript, Stmt, StmtIf};
 use ruff_python_semantic::analyze::typing;
@@ -33,7 +34,7 @@ type Dict = ExprName;
 /// ## Fix safety
 /// This rule's fix is marked as safe, unless the if statement contains comments.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct IfKeyInDictDel;
 
 impl AlwaysFixableViolation for IfKeyInDictDel {

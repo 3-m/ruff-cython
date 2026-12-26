@@ -65,6 +65,8 @@ groups = {
     "expr": "expression",
     "stmt": "statement",
     "pattern": "pattern",
+    "c_type": "c_type",
+    "c_declarator": "c_declarator",
     "other": "other",
 }
 

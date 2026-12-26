@@ -7,6 +7,7 @@ use ruff_text_size::Ranged;
 
 use crate::Violation;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 use crate::{checkers::ast::Checker, settings::LinterSettings};
 
 /// ## What it does
@@ -76,7 +77,7 @@ use crate::{checkers::ast::Checker, settings::LinterSettings};
 /// [markupsafe-markup]: https://markupsafe.palletsprojects.com/en/stable/escaping/#markupsafe.Markup
 /// [flake8-markupsafe]: https://github.com/vmagamedov/flake8-markupsafe
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct UnsafeMarkupUse {
     name: String,
 }

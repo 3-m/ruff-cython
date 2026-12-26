@@ -1,0 +1,93 @@
+---
+source: crates/ruff_linter/src/rules/pydoclint/mod.rs
+---
+DOC402 `yield` is not documented in docstring
+ --> DOC402.pyx:3:5
+  |
+1 |   # gapcheck: --config "lint.pydocstyle.convention='google'"
+2 |   def foo(num: int) -> str:
+3 | /     """
+4 | |     Do something
+5 | |
+6 | |     Args:
+7 | |         num (int): A number
+8 | |     """  # ^5 DOC402
+  | |_______^
+9 |       yield 'test'
+  |
+help: Add a "Yields" section to the docstring
+
+DOC402 `yield` is not documented in docstring
+  --> DOC402.pyx:43:9
+   |
+42 |       def bar(self) -> str:
+43 | /         """
+44 | |         Do something
+45 | |
+46 | |         Args:
+47 | |             num (int): A number
+48 | |         """  # ^5 DOC402
+   | |___________^
+49 |           yield 'test'
+   |
+help: Add a "Yields" section to the docstring
+
+DOC402 `yield` is not documented in docstring
+  --> DOC402.pyx:56:9
+   |
+54 |     """Do something."""
+55 |     def nested():
+56 |         """Do something nested."""  # DOC402
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 |         yield 5
+   |
+help: Add a "Yields" section to the docstring
+
+DOC402 `yield` is not documented in docstring
+  --> DOC402.pyx:63:5
+   |
+62 | def test():
+63 |     """Do something."""  # DOC402
+   |     ^^^^^^^^^^^^^^^^^^^
+64 |     yield from range(10)
+   |
+help: Add a "Yields" section to the docstring
+
+DOC402 `yield` is not documented in docstring
+  --> DOC402.pyx:93:5
+   |
+92 |   def foo() -> collections.abc.Generator[int | None, None, None]:
+93 | /     """
+94 | |     Do something
+95 | |     """  # ^2 DOC402
+   | |_______^
+96 |       yield
+   |
+help: Add a "Yields" section to the docstring
+
+DOC402 `yield` is not documented in docstring
+   --> DOC402.pyx:100:5
+    |
+ 99 |   def bar() -> collections.abc.Iterator[int | None]:
+100 | /     """
+101 | |     Do something
+102 | |     """  # ^2 DOC402
+    | |_______^
+103 |       yield
+    |
+help: Add a "Yields" section to the docstring
+
+DOC402 `yield` is not documented in docstring
+   --> DOC402.pyx:131:9
+    |
+129 |   cdef class CdefClass:
+130 |       def method_with_yield(self) -> str:
+131 | /         """A method.
+132 | |
+133 | |         Args:
+134 | |             self: The instance.
+135 | |         """  # ^4 DOC402
+    | |___________^
+136 |           yield "test"
+    |
+help: Add a "Yields" section to the docstring

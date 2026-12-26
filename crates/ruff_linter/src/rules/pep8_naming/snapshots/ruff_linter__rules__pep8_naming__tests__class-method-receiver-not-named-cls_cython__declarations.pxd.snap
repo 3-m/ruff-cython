@@ -1,0 +1,13 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N804 First argument of a class method should be named `cls`
+  --> declarations.pxd:21:31
+   |
+20 |     @classmethod
+21 |     cdef int bad_class_method(klass)  # N804
+   |                               ^^^^^
+22 |
+23 | cdef int BAD_FUNCTION(int BAD_ARG)  # N802, N803, no N805
+   |
+help: Rename `klass` to `cls`

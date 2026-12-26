@@ -1,0 +1,105 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:9:24
+   |
+ 7 | for _section, section_items in groupby(shoppers, key=lambda p: p[0]):
+ 8 |     for shopper in shoppers:
+ 9 |         print(shopper, section_items)  # B031
+   |                        ^^^^^^^^^^^^^
+10 |     # We're outside the nested loop and used the group again.
+11 |     print(shopper, section_items)  # B031
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:11:20
+   |
+ 9 |         print(shopper, section_items)  # B031
+10 |     # We're outside the nested loop and used the group again.
+11 |     print(shopper, section_items)  # B031
+   |                    ^^^^^^^^^^^^^
+12 |
+13 | # Cython case: groupby in def function
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:17:28
+   |
+15 |     for _section, section_items in groupby(shoppers, key=lambda p: p[0]):
+16 |         for shopper in shoppers:
+17 |             print(shopper, section_items)  # B031
+   |                            ^^^^^^^^^^^^^
+18 |         print(shopper, section_items)  # B031
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:18:24
+   |
+16 |         for shopper in shoppers:
+17 |             print(shopper, section_items)  # B031
+18 |         print(shopper, section_items)  # B031
+   |                        ^^^^^^^^^^^^^
+19 |
+20 | # OK case: only used inside the loop
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:28:28
+   |
+26 |     for _section, section_items in groupby(shoppers, key=lambda p: p[0]):
+27 |         for shopper in shoppers:
+28 |             print(shopper, section_items)  # B031
+   |                            ^^^^^^^^^^^^^
+29 |         print(shopper, section_items)  # B031
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:29:24
+   |
+27 |         for shopper in shoppers:
+28 |             print(shopper, section_items)  # B031
+29 |         print(shopper, section_items)  # B031
+   |                        ^^^^^^^^^^^^^
+30 |
+31 | # cpdef function with groupby (no lambda key, using default key)
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:35:28
+   |
+33 |     for _section, section_items in groupby(shoppers):
+34 |         for shopper in shoppers:
+35 |             print(shopper, section_items)  # B031
+   |                            ^^^^^^^^^^^^^
+36 |         print(shopper, section_items)  # B031
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:36:24
+   |
+34 |         for shopper in shoppers:
+35 |             print(shopper, section_items)  # B031
+36 |         print(shopper, section_items)  # B031
+   |                        ^^^^^^^^^^^^^
+37 |
+38 | # Def method in cdef class with groupby
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:43:32
+   |
+41 |         for _section, section_items in groupby(shoppers, key=lambda p: p[0]):
+42 |             for shopper in shoppers:
+43 |                 print(shopper, section_items)  # B031
+   |                                ^^^^^^^^^^^^^
+44 |             print(shopper, section_items)  # B031
+   |
+
+B031 Using the generator returned from `itertools.groupby()` more than once will do nothing on the second usage
+  --> B031.pyx:44:28
+   |
+42 |             for shopper in shoppers:
+43 |                 print(shopper, section_items)  # B031
+44 |             print(shopper, section_items)  # B031
+   |                            ^^^^^^^^^^^^^

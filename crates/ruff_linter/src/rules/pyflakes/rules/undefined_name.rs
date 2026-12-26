@@ -1,5 +1,6 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::codes::Category;
 
@@ -28,7 +29,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: Naming and binding](https://docs.python.org/3/reference/executionmodel.html#naming-and-binding)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.20", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.20",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UndefinedName {
     pub(crate) name: String,
     pub(crate) minor_version_builtin_added: Option<u8>,

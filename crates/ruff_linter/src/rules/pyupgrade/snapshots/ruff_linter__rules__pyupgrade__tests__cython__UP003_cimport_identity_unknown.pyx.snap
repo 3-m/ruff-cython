@@ -1,0 +1,16 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP003 [*] Use `int` instead of `type(...)`
+ --> UP003_cimport_identity_unknown.pyx:4:1
+  |
+2 | from libc.stdlib cimport *
+3 |
+4 | type(1)  # UP003
+  | ^^^^^^^
+help: Replace `type(...)` with `int`
+  |
+3 |
+  - type(1)  # UP003
+4 + int  # UP003
+  |

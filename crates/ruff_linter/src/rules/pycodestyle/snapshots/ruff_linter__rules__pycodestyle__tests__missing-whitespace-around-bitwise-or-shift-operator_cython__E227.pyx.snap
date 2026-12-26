@@ -1,0 +1,81 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E227 [*] Missing whitespace around bitwise or shift operator
+ --> E227.pyx:4:6
+  |
+3 | # Python baseline
+4 | x = 1|2  # E227
+  |      ^
+5 | y = 1 | 2
+  |
+help: Add missing whitespace
+  |
+3 | # Python baseline
+  - x = 1|2  # E227
+4 + x = 1 | 2  # E227
+5 | y = 1 | 2
+  |
+
+E227 [*] Missing whitespace around bitwise or shift operator
+  --> E227.pyx:9:10
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a):
+ 9 |     z = 1|2  # E227
+   |          ^
+10 |     return a
+   |
+help: Add missing whitespace
+   |
+8  | cdef int f(int a):
+   -     z = 1|2  # E227
+9  +     z = 1 | 2  # E227
+10 |     return a
+   |
+
+E227 [*] Missing whitespace around bitwise or shift operator
+  --> E227.pyx:14:10
+   |
+12 | # cpdef function
+13 | cpdef int g(int a):
+14 |     z = 1|2  # E227
+   |          ^
+15 |     return a
+   |
+help: Add missing whitespace
+   |
+13 | cpdef int g(int a):
+   -     z = 1|2  # E227
+14 +     z = 1 | 2  # E227
+15 |     return a
+   |
+
+E227 [*] Missing whitespace around bitwise or shift operator
+  --> E227.pyx:22:14
+   |
+21 |     def method(self):
+22 |         z = 1|2  # E227
+   |              ^
+23 |         return z
+   |
+help: Add missing whitespace
+   |
+21 |     def method(self):
+   -         z = 1|2  # E227
+22 +         z = 1 | 2  # E227
+23 |         return z
+   |
+
+E227 [*] Missing whitespace around bitwise or shift operator
+  --> E227.pyx:40:11
+   |
+39 | # A binary `&` still needs its spaces.
+40 | masked = a&b  # E227
+   |           ^
+help: Add missing whitespace
+   |
+39 | # A binary `&` still needs its spaces.
+   - masked = a&b  # E227
+40 + masked = a & b  # E227
+   |

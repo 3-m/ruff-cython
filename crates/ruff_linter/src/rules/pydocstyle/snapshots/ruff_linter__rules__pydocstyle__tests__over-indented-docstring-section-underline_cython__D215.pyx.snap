@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D215 [*] Section underline is over-indented ("Args")
+ --> D215.pyx:7:9
+  |
+6 |     Args:
+7 |         ----
+  |         ^^^^
+8 |         x: The value.
+9 |     """  # ^2 D215
+  |
+help: Remove over-indentation from "Args" underline
+  |
+6 |     Args:
+  -         ----
+7 +     ---
+8 |         x: The value.
+  |
+
+D215 [*] Section underline is over-indented ("Args")
+  --> D215.pyx:16:9
+   |
+15 |     Args:
+16 |         ----
+   |         ^^^^
+17 |         x: The value.
+18 |     """  # ^2 D215
+   |
+help: Remove over-indentation from "Args" underline
+   |
+15 |     Args:
+   -         ----
+16 +     ---
+17 |         x: The value.
+   |
+
+D215 [*] Section underline is over-indented ("Args")
+  --> D215.pyx:26:9
+   |
+25 |     Args:
+26 |         ----
+   |         ^^^^
+27 |         x: The value.
+28 |     """  # ^2 D215
+   |
+help: Remove over-indentation from "Args" underline
+   |
+25 |     Args:
+   -         ----
+26 +     ---
+27 |         x: The value.
+   |
+
+D215 [*] Section underline is over-indented ("Args")
+  --> D215.pyx:37:13
+   |
+36 |         Args:
+37 |             ----
+   |             ^^^^
+38 |             x: The value.
+39 |         """  # ^2 D215
+   |
+help: Remove over-indentation from "Args" underline
+   |
+36 |         Args:
+   -             ----
+37 +         ---
+38 |             x: The value.
+   |
+
+D215 [*] Section underline is over-indented ("Args")
+  --> D215.pyx:46:13
+   |
+45 |         Args:
+46 |             ----
+   |             ^^^^
+47 |             x: The value.
+48 |         """  # ^2 D215
+   |
+help: Remove over-indentation from "Args" underline
+   |
+45 |         Args:
+   -             ----
+46 +         ---
+47 |             x: The value.
+   |
+
+D215 [*] Section underline is over-indented ("Args")
+  --> D215.pyx:55:13
+   |
+54 |         Args:
+55 |             ----
+   |             ^^^^
+56 |             x: The value.
+57 |         """  # ^2 D215
+   |
+help: Remove over-indentation from "Args" underline
+   |
+54 |         Args:
+   -             ----
+55 +         ---
+56 |             x: The value.
+   |

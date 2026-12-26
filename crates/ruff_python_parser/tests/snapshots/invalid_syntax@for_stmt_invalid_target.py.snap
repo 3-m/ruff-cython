@@ -22,6 +22,7 @@ Module(
                             value: Int(
                                 1,
                             ),
+                            suffix: None,
                         },
                     ),
                     iter: Name(
@@ -356,6 +357,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 Name(

@@ -1,9 +1,13 @@
 //! Data model, state management, and configuration resolution.
 
-use std::path::Path;
-use std::sync::Arc;
+use std::borrow::Cow;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, OnceLock};
 
 use lsp_types::{ClientCapabilities, FileEvent, NotebookDocumentCellChanges, Uri};
+use ruff_linter::cython_companion::{CompanionSource, CythonIncluderMap, DISK_COMPANION_SOURCE};
+use ruff_python_ast::SourceType;
 use settings::ClientSettings;
 
 use crate::edit::{DocumentKey, DocumentVersion, NotebookDocument};
@@ -21,6 +25,7 @@ pub(crate) use client::Client;
 
 mod capabilities;
 mod client;
+mod cython;
 mod index;
 mod options;
 mod request_queue;
@@ -46,6 +51,8 @@ pub(crate) struct Session {
 
     /// Has the client requested the server to shutdown.
     shutdown_requested: bool,
+    /// Dependency edges from the last document or filesystem notification.
+    cython_dependencies: cython::CythonDependencies,
 }
 
 /// An immutable snapshot of `Session` that references
@@ -56,6 +63,39 @@ pub(crate) struct DocumentSnapshot {
     document_ref: index::DocumentQuery,
     position_encoding: PositionEncoding,
     workspace_trust: WorkspaceTrust,
+    cython_companion_context: Option<Arc<CythonCompanionContext>>,
+}
+
+pub(crate) struct CythonCompanionContext {
+    open_text_documents: Vec<(PathBuf, Arc<TextDocument>, SourceType)>,
+    /// Non-lint requests also take snapshots, but do not need include discovery.
+    includers: OnceLock<CythonIncluderMap>,
+}
+
+impl CythonCompanionContext {
+    fn new(open_text_documents: Vec<(PathBuf, Arc<TextDocument>, SourceType)>) -> Self {
+        Self {
+            open_text_documents,
+            includers: OnceLock::new(),
+        }
+    }
+
+    fn includers(&self) -> &CythonIncluderMap {
+        self.includers.get_or_init(|| {
+            CythonIncluderMap::from_sources(self.open_text_documents.iter().filter_map(
+                |(document_path, document, source_type)| {
+                    let SourceType::Python(source_type) = source_type else {
+                        return None;
+                    };
+                    Some((
+                        document_path.clone(),
+                        document.contents().to_string(),
+                        *source_type,
+                    ))
+                },
+            ))
+        })
+    }
 }
 
 impl Session {
@@ -77,6 +117,7 @@ impl Session {
             )),
             request_queue: RequestQueue::new(),
             shutdown_requested: false,
+            cython_dependencies: cython::CythonDependencies::default(),
         })
     }
 
@@ -102,16 +143,74 @@ impl Session {
 
     /// Creates a document snapshot with the URI referencing the document to snapshot.
     pub(crate) fn take_snapshot(&self, uri: Uri) -> Option<DocumentSnapshot> {
+        self.take_snapshot_with_context(uri, None)
+    }
+
+    pub(crate) fn cython_companion_context(&self) -> Arc<CythonCompanionContext> {
+        let open_text_documents = self
+            .index
+            .text_documents()
+            .filter_map(|(uri, document)| {
+                let query = self
+                    .index
+                    .make_document_ref(self.key_from_uri(uri.clone()), &self.global_settings)?;
+                Some((
+                    companion_path_key(&uri.to_file_path().ok()?),
+                    Arc::clone(document),
+                    query.source_type_for_lint(),
+                ))
+            })
+            .collect();
+        Arc::new(CythonCompanionContext::new(open_text_documents))
+    }
+
+    pub(crate) fn take_snapshot_with_cython_context(
+        &self,
+        uri: Uri,
+        context: Arc<CythonCompanionContext>,
+    ) -> Option<DocumentSnapshot> {
+        self.take_snapshot_with_context(uri, Some(context))
+    }
+
+    pub(crate) fn is_cython_document(&self, uri: &Uri) -> bool {
+        let key = self.key_from_uri(uri.clone());
+        self.index
+            .make_document_ref(key, &self.global_settings)
+            .is_some_and(|document| {
+                matches!(
+                    document.source_type_for_lint(),
+                    SourceType::Python(source_type) if source_type.is_cython()
+                )
+            })
+    }
+
+    fn take_snapshot_with_context(
+        &self,
+        uri: Uri,
+        context: Option<Arc<CythonCompanionContext>>,
+    ) -> Option<DocumentSnapshot> {
         let key = self.key_from_uri(uri);
+        let document_ref = self
+            .index
+            .make_document_ref(key.clone(), &self.global_settings)?;
+        let cython_companion_context = if matches!(
+            document_ref.source_type_for_lint(),
+            SourceType::Python(source_type) if source_type.is_cython()
+        ) {
+            Some(context.unwrap_or_else(|| self.cython_companion_context()))
+        } else {
+            None
+        };
         Some(DocumentSnapshot {
             resolved_client_capabilities: self.resolved_client_capabilities.clone(),
             client_settings: self
                 .index
                 .client_settings(&key)
                 .unwrap_or_else(|| self.global_settings.to_settings_arc()),
-            document_ref: self.index.make_document_ref(key, &self.global_settings)?,
+            document_ref,
             position_encoding: self.position_encoding,
             workspace_trust: self.workspace_trust,
+            cython_companion_context,
         })
     }
 
@@ -222,6 +321,63 @@ impl Session {
     }
 }
 
+impl CompanionSource for DocumentSnapshot {
+    fn read(&self, path: &Path) -> io::Result<Cow<'_, str>> {
+        let path = companion_path_key(path);
+        if let Some((_, document, _)) = self.cython_companion_context.as_ref().and_then(|context| {
+            context
+                .open_text_documents
+                .iter()
+                .find(|(document_path, _, _)| document_path == &path)
+        }) {
+            Ok(Cow::Borrowed(document.contents()))
+        } else {
+            DISK_COMPANION_SOURCE.read(&path)
+        }
+    }
+
+    fn includer_names(&self, path: &Path) -> Vec<ruff_python_ast::name::Name> {
+        self.cython_companion_context
+            .as_ref()
+            .map_or_else(Vec::new, |context| context.includers().includer_names(path))
+    }
+
+    fn includer_unresolved(&self, path: &Path) -> bool {
+        self.cython_companion_context
+            .as_ref()
+            .is_some_and(|context| context.includers().includer_unresolved(path))
+    }
+
+    fn includer_wildcard_imports(&self, path: &Path) -> bool {
+        self.cython_companion_context
+            .as_ref()
+            .is_some_and(|context| context.includers().includer_wildcard_imports(path))
+    }
+
+    fn includer_dependencies(&self, path: &Path) -> Vec<PathBuf> {
+        self.cython_companion_context
+            .as_ref()
+            .map_or_else(Vec::new, |context| {
+                context.includers().includer_dependencies(path)
+            })
+    }
+}
+
+fn companion_path_key(path: &Path) -> PathBuf {
+    path.canonicalize()
+        .unwrap_or_else(|_| companion_candidate_key(path))
+}
+
+fn companion_candidate_key(path: &Path) -> PathBuf {
+    if let Some(file_name) = path.file_name()
+        && let Some(parent) = path.parent().and_then(|parent| parent.canonicalize().ok())
+    {
+        parent.join(file_name)
+    } else {
+        path.to_path_buf()
+    }
+}
+
 impl DocumentSnapshot {
     pub(crate) fn format_backend(&self) -> FormatBackend {
         let backend = self.client_settings.editor_settings().format_backend();
@@ -250,6 +406,10 @@ impl DocumentSnapshot {
         &self.document_ref
     }
 
+    pub(crate) fn cython_companion_context(&self) -> Option<&Arc<CythonCompanionContext>> {
+        self.cython_companion_context.as_ref()
+    }
+
     pub(crate) fn encoding(&self) -> PositionEncoding {
         self.position_encoding
     }
@@ -268,10 +428,12 @@ impl DocumentSnapshot {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
     use std::sync::Arc;
 
     use anyhow::{Context, Result};
     use lsp_types::Uri;
+    use ruff_linter::cython_companion::CompanionSource;
     use serde_json::json;
     use test_case::test_case;
 
@@ -299,6 +461,7 @@ mod tests {
             resolved_client_capabilities: Arc::default(),
             request_queue: RequestQueue::new(),
             shutdown_requested: false,
+            cython_dependencies: super::cython::CythonDependencies::default(),
         };
         let uri: Uri = "untitled:test.py".parse()?;
         session.open_text_document(uri.clone(), TextDocument::new(String::new(), 1));
@@ -308,6 +471,169 @@ mod tests {
 
         assert_eq!(snapshot.format_backend(), expected);
 
+        Ok(())
+    }
+
+    #[test_case("parent.pyx")]
+    #[test_case("parent.custom")]
+    fn diagnostic_batch_snapshots_share_cython_companion_context(parent_name: &str) -> Result<()> {
+        let (main_loop_sender, _) = crossbeam::channel::unbounded();
+        let (client_sender, _) = crossbeam::channel::unbounded();
+        let client = Client::new(main_loop_sender, client_sender);
+        let options: GlobalOptions = serde_json::from_value(json!({
+            "configuration": {"extension": {"custom": "cython"}},
+            "lint": {"preview": true},
+        }))?;
+        let mut session = Session {
+            index: Index::default(),
+            position_encoding: PositionEncoding::default(),
+            global_settings: options.into_settings(client.clone(), None),
+            workspace_trust: WorkspaceTrust::Trusted,
+            resolved_client_capabilities: Arc::default(),
+            request_queue: RequestQueue::new(),
+            shutdown_requested: false,
+            cython_dependencies: super::cython::CythonDependencies::default(),
+        };
+        let parent_uri: Uri = format!("file:///workspace/{parent_name}").parse()?;
+        let child_uri: Uri = "file:///workspace/child.pxi".parse()?;
+        session.open_text_document(
+            parent_uri.clone(),
+            TextDocument::new("include \"child.pxi\"\n".to_string(), 1),
+        );
+        session.open_text_document(
+            child_uri.clone(),
+            TextDocument::new("cdef int captured\n".to_string(), 1),
+        );
+
+        let non_lint_snapshot = session
+            .take_snapshot(parent_uri.clone())
+            .context("missing non-lint snapshot")?;
+        assert!(
+            non_lint_snapshot
+                .cython_companion_context
+                .as_ref()
+                .context("non-lint snapshot should have a Cython context")?
+                .includers
+                .get()
+                .is_none()
+        );
+        let context = session.cython_companion_context();
+        let parent = session
+            .take_snapshot_with_cython_context(parent_uri.clone(), Arc::clone(&context))
+            .context("missing parent snapshot")?;
+        let child = session
+            .take_snapshot_with_cython_context(child_uri.clone(), Arc::clone(&context))
+            .context("missing child snapshot")?;
+        let parent_context = parent
+            .cython_companion_context
+            .as_ref()
+            .context("parent should have a Cython context")?;
+        let child_context = child
+            .cython_companion_context
+            .as_ref()
+            .context("child should have a Cython context")?;
+
+        assert!(Arc::ptr_eq(parent_context, child_context));
+        assert!(parent_context.includers.get().is_none());
+        // Reading a dirty buffer does not need to discover include relationships.
+        assert!(
+            child
+                .read(Path::new("/workspace/child.pxi"))?
+                .contains("captured")
+        );
+        assert!(parent_context.includers.get().is_none());
+        assert!(
+            child
+                .includer_names(Path::new("/workspace/child.pxi"))
+                .iter()
+                .any(|name| name == "captured")
+        );
+        let initialized = parent_context
+            .includers
+            .get()
+            .context("lint builds the map")?;
+        parent.includer_dependencies(Path::new("/workspace/child.pxi"));
+        assert!(std::ptr::eq(
+            initialized,
+            child_context.includers.get().context("shared map")?
+        ));
+        assert!(
+            parent_context
+                .includers()
+                .includer_names(Path::new("/workspace/child.pxi"))
+                .iter()
+                .any(|name| name == "captured")
+        );
+        let (updated_context, _) = session.update_cython_dependencies(
+            &client,
+            std::slice::from_ref(&parent_uri),
+            parent.cython_companion_context().cloned(),
+        )?;
+        assert!(Arc::ptr_eq(parent_context, &updated_context));
+        session.close_document(&session.key_from_uri(child_uri.clone()))?;
+        let (closed_context, _) =
+            session.update_cython_dependencies(&client, std::slice::from_ref(&child_uri), None)?;
+        let closed_names = closed_context
+            .includers()
+            .includer_names(Path::new("/workspace/child.pxi"));
+        assert!(!closed_names.iter().any(|name| name == "captured"));
+
+        session.open_text_document(
+            child_uri.clone(),
+            TextDocument::new("cdef int refreshed\n".to_string(), 2),
+        );
+        let (refreshed_context, _) =
+            session.update_cython_dependencies(&client, std::slice::from_ref(&child_uri), None)?;
+        let refreshed_names = refreshed_context
+            .includers()
+            .includer_names(Path::new("/workspace/child.pxi"));
+        assert!(!Arc::ptr_eq(parent_context, &refreshed_context));
+        assert!(refreshed_names.iter().any(|name| name == "refreshed"));
+        assert!(!refreshed_names.iter().any(|name| name == "captured"));
+        assert!(
+            parent_context
+                .includers()
+                .includer_names(Path::new("/workspace/child.pxi"))
+                .iter()
+                .any(|name| name == "captured")
+        );
+        Ok(())
+    }
+
+    #[test_case(false)]
+    #[test_case(true)]
+    fn cython_dependencies_require_lint_preview(preview: bool) -> Result<()> {
+        let (main_loop_sender, _) = crossbeam::channel::unbounded();
+        let (client_sender, _) = crossbeam::channel::unbounded();
+        let client = Client::new(main_loop_sender, client_sender);
+        let options: GlobalOptions = serde_json::from_value(json!({
+            "lint": {"preview": preview},
+        }))?;
+        let mut session = Session {
+            index: Index::default(),
+            position_encoding: PositionEncoding::default(),
+            global_settings: options.into_settings(client.clone(), None),
+            workspace_trust: WorkspaceTrust::Trusted,
+            resolved_client_capabilities: Arc::default(),
+            request_queue: RequestQueue::new(),
+            shutdown_requested: false,
+            cython_dependencies: super::cython::CythonDependencies::default(),
+        };
+        let parent_uri: Uri = "file:///workspace/parent.pyx".parse()?;
+        let child_uri: Uri = "file:///workspace/child.pxi".parse()?;
+        session.open_text_document(
+            parent_uri.clone(),
+            TextDocument::new("include \"child.pxi\"\n".to_string(), 1),
+        );
+        session.open_text_document(
+            child_uri.clone(),
+            TextDocument::new("cdef int captured\n".to_string(), 1),
+        );
+
+        session.update_cython_dependencies(&client, std::slice::from_ref(&parent_uri), None)?;
+
+        assert_eq!(session.is_cython_document(&parent_uri), preview);
+        assert_eq!(session.is_cython_dependency(&child_uri), preview);
         Ok(())
     }
 }

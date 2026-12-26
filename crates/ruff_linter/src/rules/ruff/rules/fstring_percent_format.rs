@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr, Operator};
 use ruff_text_size::Ranged;
@@ -28,7 +29,7 @@ use crate::codes::Category;
 /// f"hello {first} {second}"
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.8", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "0.15.8", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct FStringPercentFormat;
 
 impl Violation for FStringPercentFormat {

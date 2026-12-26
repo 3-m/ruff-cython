@@ -1,6 +1,8 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::visitor::Visitor;
 use ruff_python_ast::{self as ast, Expr, StmtFor};
+use ruff_python_semantic::analyze::cython::name_has_declared_c_type;
 use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
@@ -32,7 +34,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///     print(fruit_count)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryDictIndexLookup;
 
 impl AlwaysFixableViolation for UnnecessaryDictIndexLookup {
@@ -52,6 +54,12 @@ pub(crate) fn unnecessary_dict_index_lookup(checker: &Checker, stmt_for: &StmtFo
     else {
         return;
     };
+
+    if checker.source_type.is_cython()
+        && name_has_declared_c_type(checker.semantic(), &value_name.id)
+    {
+        return;
+    }
 
     let ranges = {
         let mut visitor = SequenceIndexVisitor::new(&dict_name.id, &index_name.id, &value_name.id);
@@ -90,6 +98,12 @@ pub(crate) fn unnecessary_dict_index_lookup_comprehension(checker: &Checker, exp
         let Some((dict_name, index_name, value_name)) = dict_items(&comp.iter, &comp.target) else {
             continue;
         };
+
+        if checker.source_type.is_cython()
+            && name_has_declared_c_type(checker.semantic(), &value_name.id)
+        {
+            continue;
+        }
 
         let ranges = {
             let mut visitor =

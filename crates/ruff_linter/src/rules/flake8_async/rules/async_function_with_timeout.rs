@@ -4,10 +4,10 @@ use ruff_python_semantic::Modules;
 use ruff_python_semantic::analyze::visibility;
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::flake8_async::helpers::AsyncModule;
+use crate::{CythonSupport, Violation};
 use ruff_python_ast::PythonVersion;
 
 #[expect(clippy::doc_link_with_quotes)]
@@ -77,7 +77,7 @@ use ruff_python_ast::PythonVersion;
 /// ["structured concurrency"]: https://vorpus.org/blog/some-thoughts-on-asynchronous-api-design-in-a-post-asyncawait-world/#timeouts-and-cancellation
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct AsyncFunctionWithTimeout {
     module: AsyncModule,
 }

@@ -1,0 +1,147 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0621 Redefining name `os` from outer scope (line 3)
+  --> redefined_outer_name.py:24:22
+   |
+22 |     attr = 1
+23 |
+24 |     def method(self, os):  # PLW0621
+   |                      ^^
+25 |         attr = 2  # Class attributes are not module-level names.
+26 |         return os, attr
+   |
+
+PLW0621 Redefining name `Klass` from outer scope (line 21)
+  --> redefined_outer_name.py:29:16
+   |
+29 | def parameters(Klass, *system, keyword=None, **loads):  # PLW0621 (x3)
+   |                ^^^^^
+30 |     return Klass, system, keyword, loads
+   |
+
+PLW0621 Redefining name `system` from outer scope (line 5)
+  --> redefined_outer_name.py:29:24
+   |
+29 | def parameters(Klass, *system, keyword=None, **loads):  # PLW0621 (x3)
+   |                        ^^^^^^
+30 |     return Klass, system, keyword, loads
+   |
+
+PLW0621 Redefining name `loads` from outer scope (line 6)
+  --> redefined_outer_name.py:29:48
+   |
+29 | def parameters(Klass, *system, keyword=None, **loads):  # PLW0621 (x3)
+   |                                                ^^^^^
+30 |     return Klass, system, keyword, loads
+   |
+
+PLW0621 Redefining name `os` from outer scope (line 3)
+  --> redefined_outer_name.py:34:12
+   |
+33 | def local_bindings():
+34 |     import os  # PLW0621
+   |            ^^
+35 |     helper = 1  # PLW0621
+36 |     CONSTANT: int = 2  # PLW0621
+   |
+
+PLW0621 Redefining name `helper` from outer scope (line 17)
+  --> redefined_outer_name.py:35:5
+   |
+33 | def local_bindings():
+34 |     import os  # PLW0621
+35 |     helper = 1  # PLW0621
+   |     ^^^^^^
+36 |     CONSTANT: int = 2  # PLW0621
+37 |     for loads in range(3):  # PLW0621
+   |
+
+PLW0621 Redefining name `CONSTANT` from outer scope (line 13)
+  --> redefined_outer_name.py:36:5
+   |
+34 |     import os  # PLW0621
+35 |     helper = 1  # PLW0621
+36 |     CONSTANT: int = 2  # PLW0621
+   |     ^^^^^^^^
+37 |     for loads in range(3):  # PLW0621
+38 |         pass
+   |
+
+PLW0621 Redefining name `loads` from outer scope (line 6)
+  --> redefined_outer_name.py:37:9
+   |
+35 |     helper = 1  # PLW0621
+36 |     CONSTANT: int = 2  # PLW0621
+37 |     for loads in range(3):  # PLW0621
+   |         ^^^^^
+38 |         pass
+39 |     with open("file") as system:  # PLW0621
+   |
+
+PLW0621 Redefining name `system` from outer scope (line 5)
+  --> redefined_outer_name.py:39:26
+   |
+37 |     for loads in range(3):  # PLW0621
+38 |         pass
+39 |     with open("file") as system:  # PLW0621
+   |                          ^^^^^^
+40 |         pass
+41 |     try:
+   |
+
+PLW0621 Redefining name `Klass` from outer scope (line 21)
+  --> redefined_outer_name.py:43:26
+   |
+41 |     try:
+42 |         pass
+43 |     except ValueError as Klass:  # PLW0621
+   |                          ^^^^^
+44 |         pass
+45 |     return os, helper, CONSTANT
+   |
+
+PLW0621 Redefining name `helper` from outer scope (line 17)
+  --> redefined_outer_name.py:49:5
+   |
+48 | def reported_once():
+49 |     helper = 1  # PLW0621
+   |     ^^^^^^
+50 |     helper = 2
+51 |     return helper
+   |
+
+PLW0621 Redefining name `helper` from outer scope (line 17)
+  --> redefined_outer_name.py:55:9
+   |
+54 | def nested_definitions():
+55 |     def helper():  # PLW0621
+   |         ^^^^^^
+56 |         pass
+   |
+
+PLW0621 Redefining name `Klass` from outer scope (line 21)
+  --> redefined_outer_name.py:58:11
+   |
+56 |         pass
+57 |
+58 |     class Klass:  # PLW0621
+   |           ^^^^^
+59 |         pass
+   |
+
+PLW0621 Redefining name `LATER` from outer scope (line 121)
+  --> redefined_outer_name.py:64:19
+   |
+64 | def defined_later(LATER):  # PLW0621
+   |                   ^^^^^
+65 |     return LATER
+   |
+
+PLW0621 Redefining name `os` from outer scope (line 3)
+  --> redefined_outer_name.py:68:21
+   |
+68 | async def coroutine(os):  # PLW0621
+   |                     ^^
+69 |     return os
+   |

@@ -3,8 +3,8 @@ use std::fmt;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_parser::semantic_errors::YieldOutsideFunctionKind;
 
-use crate::Violation;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum DeferralKeyword {
@@ -55,7 +55,11 @@ impl From<YieldOutsideFunctionKind> for DeferralKeyword {
 ///
 /// [autoawait]: https://ipython.readthedocs.io/en/stable/interactive/autoawait.html
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.22", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.22",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct YieldOutsideFunction {
     keyword: DeferralKeyword,
 }

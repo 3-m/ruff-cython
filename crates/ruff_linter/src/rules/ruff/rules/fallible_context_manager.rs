@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::map_callable;
 use ruff_python_ast::visitor::{Visitor, walk_expr, walk_stmt};
@@ -50,7 +51,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `contextlib.contextmanager`](https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.14", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "0.15.14", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct FallibleContextManager;
 
 impl Violation for FallibleContextManager {

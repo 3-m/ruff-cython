@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI057 Do not use `typing.ByteString`, which has unclear semantics and is deprecated
+ --> PYI057.pyx:3:20
+  |
+1 | # PYI057: byte-string-usage
+2 | import typing
+3 | from typing import ByteString  # PYI057
+  |                    ^^^^^^^^^^
+4 | from collections.abc import ByteString as ABCByteString  # PYI057
+  |
+
+PYI057 Do not use `collections.abc.ByteString`, which has unclear semantics and is deprecated
+ --> PYI057.pyx:4:29
+  |
+2 | import typing
+3 | from typing import ByteString  # PYI057
+4 | from collections.abc import ByteString as ABCByteString  # PYI057
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | a: typing.ByteString  # PYI057
+  |
+
+PYI057 Do not use `typing.ByteString`, which has unclear semantics and is deprecated
+ --> PYI057.pyx:6:4
+  |
+4 | from collections.abc import ByteString as ABCByteString  # PYI057
+5 |
+6 | a: typing.ByteString  # PYI057
+  |    ^^^^^^^^^^^^^^^^^
+7 |
+8 | b: ByteString
+  |
+
+PYI057 Do not use `typing.ByteString`, which has unclear semantics and is deprecated
+  --> PYI057.pyx:16:8
+   |
+14 | # Test in cdef function
+15 | cdef void cdef_func():
+16 |     x: typing.ByteString  # PYI057
+   |        ^^^^^^^^^^^^^^^^^
+17 |
+18 | # Test in cpdef function
+   |
+
+PYI057 Do not use `typing.ByteString`, which has unclear semantics and is deprecated
+  --> PYI057.pyx:20:8
+   |
+18 | # Test in cpdef function
+19 | cpdef void cpdef_func():
+20 |     x: typing.ByteString  # PYI057
+   |        ^^^^^^^^^^^^^^^^^
+21 |
+22 | # Test in cdef class
+   |
+
+PYI057 Do not use `typing.ByteString`, which has unclear semantics and is deprecated
+  --> PYI057.pyx:24:8
+   |
+22 | # Test in cdef class
+23 | cdef class CdefClass:
+24 |     x: typing.ByteString  # PYI057
+   |        ^^^^^^^^^^^^^^^^^
+25 |     
+26 |     def method(self):
+   |
+
+PYI057 Do not use `typing.ByteString`, which has unclear semantics and is deprecated
+  --> PYI057.pyx:27:12
+   |
+26 |     def method(self):
+27 |         y: typing.ByteString  # PYI057
+   |            ^^^^^^^^^^^^^^^^^

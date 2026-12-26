@@ -1,0 +1,92 @@
+---
+source: crates/ruff_linter/src/rules/pydoclint/mod.rs
+---
+DOC403 Docstring has a "Yields" section but the function doesn't yield anything
+  --> DOC403.pyx:14:5
+   |
+13 |   def foo(num: int) -> str:
+14 | /     """
+15 | |     Do something
+16 | |
+17 | |     Args:
+18 | |         num (int): A number
+19 | |
+20 | |     Yields:
+21 | |         str: A string
+22 | |     """  # ^8 DOC403
+   | |_______^
+23 |       print('test')
+   |
+help: Remove the "Yields" section
+
+DOC403 Docstring has a "Yields" section but the function doesn't yield anything
+  --> DOC403.pyx:29:9
+   |
+28 |       def foo(self) -> str:
+29 | /         """
+30 | |         Do something
+31 | |
+32 | |         Args:
+33 | |             num (int): A number
+34 | |
+35 | |         Yields:
+36 | |             str: A string
+37 | |         """  # ^8 DOC403
+   | |___________^
+38 |           print('test')
+   |
+help: Remove the "Yields" section
+
+DOC403 Docstring has a "Yields" section but the function doesn't yield anything
+   --> DOC403.pyx:101:5
+    |
+ 99 |   # Cython cdef function
+100 |   cdef str cdef_func(int x):
+101 | /     """A function.
+102 | |
+103 | |     Args:
+104 | |         x (int): A number.
+105 | |
+106 | |     Yields:
+107 | |         str: A value.
+108 | |     """  # ^7 DOC403
+    | |_______^
+109 |       print("test")
+    |
+help: Remove the "Yields" section
+
+DOC403 Docstring has a "Yields" section but the function doesn't yield anything
+   --> DOC403.pyx:114:5
+    |
+112 |   # Cython cpdef function
+113 |   cpdef str cpdef_func(int x):
+114 | /     """A function.
+115 | |
+116 | |     Args:
+117 | |         x (int): A number.
+118 | |
+119 | |     Yields:
+120 | |         str: A value.
+121 | |     """  # ^7 DOC403
+    | |_______^
+122 |       print("test")
+    |
+help: Remove the "Yields" section
+
+DOC403 Docstring has a "Yields" section but the function doesn't yield anything
+   --> DOC403.pyx:128:9
+    |
+126 |   cdef class CdefClass:
+127 |       def method_no_yield(self) -> str:
+128 | /         """A method.
+129 | |
+130 | |         Args:
+131 | |             self: The instance.
+132 | |
+133 | |         Yields:
+134 | |             str: Nothing.
+135 | |         """  # ^7 DOC403
+    | |___________^
+136 |           print("test")
+    |
+help: Remove the "Yields" section

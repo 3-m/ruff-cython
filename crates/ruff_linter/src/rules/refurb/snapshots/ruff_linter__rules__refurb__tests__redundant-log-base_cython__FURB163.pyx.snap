@@ -1,0 +1,184 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB163 [*] Prefer `math.log(100)` over `math.log` with a redundant base
+ --> FURB163.pyx:7:9
+  |
+6 | # Python baseline - should fire
+7 | log_e = math.log(100, math.e)  # FURB163
+  |         ^^^^^^^^^^^^^^^^^^^^^
+8 | log_10 = math.log(100, 10)  # FURB163
+9 | log_2 = math.log(100, 2)  # FURB163
+  |
+help: Replace with `math.log(100)`
+  |
+6 | # Python baseline - should fire
+  - log_e = math.log(100, math.e)  # FURB163
+7 + log_e = math.log(100)  # FURB163
+8 | log_10 = math.log(100, 10)  # FURB163
+  |
+
+FURB163 [*] Prefer `math.log10(100)` over `math.log` with a redundant base
+ --> FURB163.pyx:8:10
+  |
+6 | # Python baseline - should fire
+7 | log_e = math.log(100, math.e)  # FURB163
+8 | log_10 = math.log(100, 10)  # FURB163
+  |          ^^^^^^^^^^^^^^^^^
+9 | log_2 = math.log(100, 2)  # FURB163
+  |
+help: Replace with `math.log10(100)`
+  |
+7 | log_e = math.log(100, math.e)  # FURB163
+  - log_10 = math.log(100, 10)  # FURB163
+8 + log_10 = math.log10(100)  # FURB163
+9 | log_2 = math.log(100, 2)  # FURB163
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB163 [*] Prefer `math.log2(100)` over `math.log` with a redundant base
+  --> FURB163.pyx:9:9
+   |
+ 7 | log_e = math.log(100, math.e)  # FURB163
+ 8 | log_10 = math.log(100, 10)  # FURB163
+ 9 | log_2 = math.log(100, 2)  # FURB163
+   |         ^^^^^^^^^^^^^^^^
+10 |
+11 | # cdef function
+   |
+help: Replace with `math.log2(100)`
+   |
+8  | log_10 = math.log(100, 10)  # FURB163
+   - log_2 = math.log(100, 2)  # FURB163
+9  + log_2 = math.log2(100)  # FURB163
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB163 [*] Prefer `math.log(50)` over `math.log` with a redundant base
+  --> FURB163.pyx:13:15
+   |
+11 | # cdef function
+12 | cdef void cdef_log():
+13 |     result1 = math.log(50, math.e)  # FURB163
+   |               ^^^^^^^^^^^^^^^^^^^^
+14 |     result2 = math.log(50, 10)  # FURB163
+15 |     result3 = math.log(50, 2)  # FURB163
+   |
+help: Replace with `math.log(50)`
+   |
+12 | cdef void cdef_log():
+   -     result1 = math.log(50, math.e)  # FURB163
+13 +     result1 = math.log(50)  # FURB163
+14 |     result2 = math.log(50, 10)  # FURB163
+   |
+
+FURB163 [*] Prefer `math.log10(50)` over `math.log` with a redundant base
+  --> FURB163.pyx:14:15
+   |
+12 | cdef void cdef_log():
+13 |     result1 = math.log(50, math.e)  # FURB163
+14 |     result2 = math.log(50, 10)  # FURB163
+   |               ^^^^^^^^^^^^^^^^
+15 |     result3 = math.log(50, 2)  # FURB163
+   |
+help: Replace with `math.log10(50)`
+   |
+13 |     result1 = math.log(50, math.e)  # FURB163
+   -     result2 = math.log(50, 10)  # FURB163
+14 +     result2 = math.log10(50)  # FURB163
+15 |     result3 = math.log(50, 2)  # FURB163
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB163 [*] Prefer `math.log2(50)` over `math.log` with a redundant base
+  --> FURB163.pyx:15:15
+   |
+13 |     result1 = math.log(50, math.e)  # FURB163
+14 |     result2 = math.log(50, 10)  # FURB163
+15 |     result3 = math.log(50, 2)  # FURB163
+   |               ^^^^^^^^^^^^^^^
+16 |
+17 | # cpdef function
+   |
+help: Replace with `math.log2(50)`
+   |
+14 |     result2 = math.log(50, 10)  # FURB163
+   -     result3 = math.log(50, 2)  # FURB163
+15 +     result3 = math.log2(50)  # FURB163
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB163 [*] Prefer `math.log(x)` over `math.log` with a redundant base
+  --> FURB163.pyx:19:12
+   |
+17 | # cpdef function
+18 | cpdef double cpdef_log(double x):
+19 |     return math.log(x, math.e)  # FURB163
+   |            ^^^^^^^^^^^^^^^^^^^
+20 |
+21 | # cdef class with methods
+   |
+help: Replace with `math.log(x)`
+   |
+18 | cpdef double cpdef_log(double x):
+   -     return math.log(x, math.e)  # FURB163
+19 +     return math.log(x)  # FURB163
+20 |
+   |
+
+FURB163 [*] Prefer `math.log10(75)` over `math.log` with a redundant base
+  --> FURB163.pyx:24:16
+   |
+22 | cdef class LogCalculator:
+23 |     def def_method(self):
+24 |         return math.log(75, 10)  # FURB163
+   |                ^^^^^^^^^^^^^^^^
+25 |     
+26 |     cdef double cdef_method(self, double x):
+   |
+help: Replace with `math.log10(75)`
+   |
+23 |     def def_method(self):
+   -         return math.log(75, 10)  # FURB163
+24 +         return math.log10(75)  # FURB163
+25 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB163 [*] Prefer `math.log2(x)` over `math.log` with a redundant base
+  --> FURB163.pyx:27:16
+   |
+26 |     cdef double cdef_method(self, double x):
+27 |         return math.log(x, 2)  # FURB163
+   |                ^^^^^^^^^^^^^^
+28 |     
+29 |     cpdef double cpdef_method(self, double x):
+   |
+help: Replace with `math.log2(x)`
+   |
+26 |     cdef double cdef_method(self, double x):
+   -         return math.log(x, 2)  # FURB163
+27 +         return math.log2(x)  # FURB163
+28 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB163 [*] Prefer `math.log10(x)` over `math.log` with a redundant base
+  --> FURB163.pyx:30:16
+   |
+29 |     cpdef double cpdef_method(self, double x):
+30 |         return math.log(x, 10)  # FURB163
+   |                ^^^^^^^^^^^^^^^
+31 |
+32 | # Negative case - should not fire
+   |
+help: Replace with `math.log10(x)`
+   |
+29 |     cpdef double cpdef_method(self, double x):
+   -         return math.log(x, 10)  # FURB163
+30 +         return math.log10(x)  # FURB163
+31 |
+   |
+note: This is an unsafe fix and may change runtime behavior

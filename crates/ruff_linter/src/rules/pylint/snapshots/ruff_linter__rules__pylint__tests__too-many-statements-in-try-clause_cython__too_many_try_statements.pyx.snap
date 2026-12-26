@@ -1,0 +1,56 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0717 Try clause contains too many statements (6 > 5)
+ --> too_many_try_statements.pyx:4:1
+  |
+2 | # Cython try clause with many statements
+3 |
+4 | try:  # PLW0717
+  | ^^^
+5 |     a = 1
+6 |     b = 2
+  |
+
+PLW0717 Try clause contains too many statements (6 > 5)
+  --> too_many_try_statements.pyx:16:5
+   |
+14 | # Cython: cdef function with try clause
+15 | cdef void c_try_many():
+16 |     try:  # PLW0717
+   |     ^^^
+17 |         a = 1
+18 |         b = 2
+   |
+
+PLW0717 Try clause contains too many statements (6 > 5)
+  --> too_many_try_statements.pyx:28:5
+   |
+26 | # Cython: cpdef function with try clause
+27 | cpdef void c_try_many_cpdef():
+28 |     try:  # PLW0717
+   |     ^^^
+29 |         a = 1
+30 |         b = 2
+   |
+
+PLW0717 Try clause contains too many statements (6 > 5)
+  --> too_many_try_statements.pyx:41:9
+   |
+39 | cdef class TryHandler:
+40 |     def handle_def(self):
+41 |         try:  # PLW0717
+   |         ^^^
+42 |             a = 1
+43 |             b = 2
+   |
+
+PLW0717 Try clause contains too many statements (6 > 5)
+  --> too_many_try_statements.pyx:52:9
+   |
+51 |     cpdef void handle_cpdef(self):
+52 |         try:  # PLW0717
+   |         ^^^
+53 |             a = 1
+54 |             b = 2
+   |

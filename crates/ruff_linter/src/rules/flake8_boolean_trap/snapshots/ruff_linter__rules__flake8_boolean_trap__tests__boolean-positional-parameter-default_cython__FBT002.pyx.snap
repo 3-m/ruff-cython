@@ -1,0 +1,112 @@
+---
+source: crates/ruff_linter/src/rules/flake8_boolean_trap/mod.rs
+---
+FBT002 Boolean default value for positional parameter
+ --> FBT002.pyx:2:21
+  |
+1 | # Python baseline
+2 | def python_baseline(flag=True):  # FBT002
+  |                     ^^^^
+3 |     pass
+  |
+
+FBT002 Boolean default value for positional parameter
+ --> FBT002.pyx:6:18
+  |
+6 | def python_false(flag=False):  # FBT002
+  |                  ^^^^
+7 |     pass
+  |
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:11:23
+   |
+10 | # Cython: C-typed parameters with a boolean default
+11 | def bint_default(bint flag=True):  # FBT002
+   |                       ^^^^
+12 |     pass
+   |
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:15:34
+   |
+15 | def int_with_boolean_default(int flag=False):  # FBT002
+   |                                  ^^^^
+16 |     pass
+   |
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:19:29
+   |
+19 | def mixed(int count=1, bint flag=True):  # FBT002
+   |                             ^^^^
+20 |     pass
+   |
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:38:28
+   |
+37 | # Cython: the parameters of `cdef` and `cpdef` functions are positional too
+38 | cdef int cdef_default(bint flag=True):  # FBT002
+   |                            ^^^^
+39 |     return flag
+   |
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:42:23
+   |
+42 | cdef int cdef_untyped(flag=False):  # FBT002
+   |                       ^^^^
+43 |     return 0
+   |
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:46:43
+   |
+46 | cpdef int cpdef_default(int count=1, bint flag=True):  # FBT002
+   |                                           ^^^^
+47 |     return flag
+   |
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:59:30
+   |
+58 |     # Cython: `def` methods of an extension type
+59 |     def set_state(self, bint flag=True):  # FBT002
+   |                              ^^^^
+60 |         self.state = flag
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:62:23
+   |
+60 |         self.state = flag
+61 |
+62 |     def untyped(self, flag=False):  # FBT002
+   |                       ^^^^
+63 |         self.state = flag
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:65:38
+   |
+63 |         self.state = flag
+64 |
+65 |     cdef void cdef_method(self, bint flag=True):  # FBT002
+   |                                      ^^^^
+66 |         self.state = flag
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+FBT002 Boolean default value for positional parameter
+  --> FBT002.pyx:68:40
+   |
+66 |         self.state = flag
+67 |
+68 |     cpdef void cpdef_method(self, bint flag=True):  # FBT002
+   |                                        ^^^^
+69 |         self.state = flag
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle

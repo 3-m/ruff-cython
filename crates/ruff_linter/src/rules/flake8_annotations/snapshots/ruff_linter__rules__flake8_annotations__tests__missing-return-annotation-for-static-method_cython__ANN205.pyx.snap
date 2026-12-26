@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/flake8_annotations/mod.rs
+---
+ANN205 [*] Missing return type annotation for staticmethod `python_missing`
+ --> ANN205.pyx:6:9
+  |
+4 | class PythonClass:
+5 |     @staticmethod
+6 |     def python_missing():  # ANN205
+  |         ^^^^^^^^^^^^^^
+7 |         pass
+  |
+help: Add return type annotation: `None`
+  |
+5 |     @staticmethod
+  -     def python_missing():  # ANN205
+6 +     def python_missing() -> None:  # ANN205
+7 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN205 Missing return type annotation for staticmethod `python_c_typed_parameter`
+  --> ANN205.pyx:14:9
+   |
+13 |     @staticmethod
+14 |     def python_c_typed_parameter(int x):  # ANN205
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+15 |         return x
+   |
+help: Add return type annotation
+
+ANN205 [*] Missing return type annotation for staticmethod `python_missing`
+  --> ANN205.pyx:32:9
+   |
+31 |     @staticmethod
+32 |     def python_missing():  # ANN205
+   |         ^^^^^^^^^^^^^^
+33 |         pass
+   |
+help: Add return type annotation: `None`
+   |
+31 |     @staticmethod
+   -     def python_missing():  # ANN205
+32 +     def python_missing() -> None:  # ANN205
+33 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN205 Missing return type annotation for staticmethod `cdef_missing`
+  --> ANN205.pyx:40:10
+   |
+39 |     @staticmethod
+40 |     cdef cdef_missing(int x):  # ANN205
+   |          ^^^^^^^^^^^^
+41 |         return x
+   |
+help: Add return type annotation

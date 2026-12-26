@@ -1,0 +1,22 @@
+---
+source: crates/ruff_python_formatter/tests/fixtures.rs
+input_file: crates/ruff_python_formatter/resources/test/fixtures/ruff/cython/compiled/with_template.pyx
+---
+## Input
+```python
+# distutils: language = c++
+# A `with template` block holds exactly one C declaration written without `cdef`.
+with template[T]:
+    int identity(int value):
+        return value
+```
+
+## Output
+```python
+# distutils: language = c++
+# A `with template` block holds exactly one C declaration written without `cdef`.
+with template[T]:
+
+    int identity(int value):
+        return value
+```

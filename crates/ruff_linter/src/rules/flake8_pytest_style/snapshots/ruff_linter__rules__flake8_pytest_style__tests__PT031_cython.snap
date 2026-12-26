@@ -1,0 +1,64 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT031 `pytest.warns()` block should contain a single simple statement
+  --> PT031.pyx:7:5
+   |
+ 5 |   # Python def - should fire
+ 6 |   def test_warns_multiple():
+ 7 | /     with pytest.warns(UserWarning):  # PT031
+ 8 | |         warnings.warn("test", UserWarning)
+ 9 | |         x = 1
+   | |_____________^
+10 |
+11 |   # Python negative case - should not fire
+   |
+
+PT031 `pytest.warns()` block should contain a single simple statement
+  --> PT031.pyx:18:5
+   |
+16 |   # Cython cdef - should fire
+17 |   cdef void test_cdef_warns_multiple():
+18 | /     with pytest.warns(UserWarning):  # PT031
+19 | |         warnings.warn("test", UserWarning)
+20 | |         x = 1
+   | |_____________^
+21 |
+22 |   # Cython cpdef - should fire
+   |
+
+PT031 `pytest.warns()` block should contain a single simple statement
+  --> PT031.pyx:24:5
+   |
+22 |   # Cython cpdef - should fire
+23 |   cpdef void test_cpdef_warns_multiple():
+24 | /     with pytest.warns(UserWarning):  # PT031
+25 | |         warnings.warn("test", UserWarning)
+26 | |         x = 1
+   | |_____________^
+27 |
+28 |   # Cython cdef class with def method - should fire
+   |
+
+PT031 `pytest.warns()` block should contain a single simple statement
+  --> PT031.pyx:31:9
+   |
+29 |   cdef class TestWarns:
+30 |       def test_method_warns_multiple(self):
+31 | /         with pytest.warns(UserWarning):  # PT031
+32 | |             warnings.warn("test", UserWarning)
+33 | |             x = 1
+   | |_________________^
+34 |       
+35 |       @pytest.fixture
+   |
+
+PT031 `pytest.warns()` block should contain a single simple statement
+  --> PT031.pyx:37:9
+   |
+35 |       @pytest.fixture
+36 |       def test_fixture_method(self):
+37 | /         with pytest.warns(UserWarning):  # PT031
+38 | |             warnings.warn("test", UserWarning)
+39 | |             x = 1
+   | |_________________^

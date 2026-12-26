@@ -31,6 +31,7 @@ Module(
                             value: Int(
                                 123456789,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -56,6 +57,7 @@ Module(
                             value: Int(
                                 123456,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -81,6 +83,7 @@ Module(
                             value: Float(
                                 0.1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -106,6 +109,7 @@ Module(
                             value: Float(
                                 1.0,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -131,6 +135,7 @@ Module(
                             value: Float(
                                 10.0,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -156,6 +161,7 @@ Module(
                             value: Float(
                                 0.1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -181,6 +187,7 @@ Module(
                             value: Float(
                                 1.00000001,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -206,6 +213,7 @@ Module(
                             value: Float(
                                 123456789.12345679,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -231,6 +239,7 @@ Module(
                             value: Float(
                                 inf,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -256,6 +265,7 @@ Module(
                             value: Float(
                                 inf,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -282,6 +292,7 @@ Module(
                                 real: 0.0,
                                 imag: 123456789.0,
                             },
+                            suffix: None,
                         },
                     ),
                 },
@@ -308,6 +319,7 @@ Module(
                                 real: 0.0,
                                 imag: 123456789.12345679,
                             },
+                            suffix: None,
                         },
                     ),
                 },
@@ -333,6 +345,7 @@ Module(
                             value: Int(
                                 727756,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -358,6 +371,7 @@ Module(
                             value: Int(
                                 11,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -383,6 +397,7 @@ Module(
                             value: Int(
                                 511,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -408,6 +423,7 @@ Module(
                             value: Float(
                                 6e-9,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -433,6 +449,7 @@ Module(
                             value: Int(
                                 10000,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -458,6 +475,7 @@ Module(
                             value: Int(
                                 133333,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -487,6 +505,7 @@ Module(
                                     value: Float(
                                         1.0,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             attr: Identifier {
@@ -524,6 +543,7 @@ Module(
                                     value: Float(
                                         10.0,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             attr: Identifier {
@@ -561,6 +581,7 @@ Module(
                                     value: Float(
                                         0.1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             attr: Identifier {
@@ -602,6 +623,7 @@ Module(
                                             value: Float(
                                                 123456789.12345679,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     attr: Identifier {
@@ -647,6 +669,7 @@ Module(
                                     value: Float(
                                         inf,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             attr: Identifier {
@@ -688,6 +711,7 @@ Module(
                                             value: Float(
                                                 inf,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     attr: Identifier {
@@ -734,6 +758,7 @@ Module(
                                         real: 0.0,
                                         imag: 123456789.0,
                                     },
+                                    suffix: None,
                                 },
                             ),
                             attr: Identifier {
@@ -776,6 +801,7 @@ Module(
                                                 real: 0.0,
                                                 imag: 123456789.12345679,
                                             },
+                                            suffix: None,
                                         },
                                     ),
                                     attr: Identifier {
@@ -805,6 +831,7 @@ Module(
                                                             value: Int(
                                                                 11,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     attr: Identifier {
@@ -859,6 +886,7 @@ Module(
                                             value: Int(
                                                 727756,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     attr: Identifier {
@@ -908,6 +936,7 @@ Module(
                                             value: Int(
                                                 11,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     attr: Identifier {
@@ -953,6 +982,7 @@ Module(
                                     value: Int(
                                         511,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             attr: Identifier {
@@ -994,6 +1024,7 @@ Module(
                                             value: Float(
                                                 6e-9,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     attr: Identifier {
@@ -1041,6 +1072,7 @@ Module(
                                         real: 0.0,
                                         imag: 100.0,
                                     },
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -1062,6 +1094,7 @@ Module(
                                     value: Int(
                                         10,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             attr: Identifier {
@@ -1114,6 +1147,7 @@ Module(
                                     value: Int(
                                         100,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             slice: Name(
@@ -1154,6 +1188,7 @@ Module(
                                     value: Int(
                                         100,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             arguments: Arguments {

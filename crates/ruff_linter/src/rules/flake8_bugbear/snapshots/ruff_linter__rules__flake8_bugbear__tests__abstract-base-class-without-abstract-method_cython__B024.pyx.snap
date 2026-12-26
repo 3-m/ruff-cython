@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B024 `Base_1` is an abstract base class, but it has no abstract methods or properties
+ --> B024.pyx:5:7
+  |
+4 | # Python case: ABC without abstract method
+5 | class Base_1(ABC):  # B024
+  |       ^^^^^^
+6 |     def method(self):
+7 |         pass
+  |
+
+B024 `CythonBase` is an abstract base class, but it has no abstract methods or properties
+  --> B024.pyx:10:7
+   |
+ 9 | # Cython case: regular class in Cython file
+10 | class CythonBase(ABC):  # B024
+   |       ^^^^^^^^^^
+11 |     def method(self):
+12 |         pass
+   |

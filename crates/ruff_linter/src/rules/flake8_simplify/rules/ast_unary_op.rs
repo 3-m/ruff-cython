@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Arguments, CmpOp, Expr, ExprContext, Stmt, UnaryOp};
 use ruff_text_size::{Ranged, TextRange};
 
@@ -34,7 +35,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.213", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.213", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct NegateEqualOp {
     left: String,
     right: String,
@@ -77,7 +78,7 @@ impl AlwaysFixableViolation for NegateEqualOp {
 /// ## References
 /// - [Python documentation: Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.213", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.213", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct NegateNotEqualOp {
     left: String,
     right: String,
@@ -121,7 +122,7 @@ impl AlwaysFixableViolation for NegateNotEqualOp {
 /// ## References
 /// - [Python documentation: Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.213", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.213", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct DoubleNegation {
     expr: String,
 }

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{ExceptHandler, Expr, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -42,7 +43,7 @@ use crate::rules::flake8_bandit::helpers::is_untyped_exception;
 /// - [Common Weakness Enumeration: CWE-703](https://cwe.mitre.org/data/definitions/703.html)
 /// - [Python documentation: `logging`](https://docs.python.org/3/library/logging.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.237", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.237", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct TryExceptPass;
 
 impl Violation for TryExceptPass {

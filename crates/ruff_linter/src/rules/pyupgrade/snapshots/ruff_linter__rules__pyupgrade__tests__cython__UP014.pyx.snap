@@ -1,0 +1,83 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP014 [*] Convert `Point` from `NamedTuple` functional to class syntax
+ --> UP014.pyx:4:1
+  |
+3 | # Positive case: NamedTuple functional form
+4 | Point = NamedTuple("Point", [("x", int), ("y", int)])  # UP014
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # Cython context: NamedTuple in module scope
+  |
+help: Convert `Point` to class syntax
+  |
+3 | # Positive case: NamedTuple functional form
+  - Point = NamedTuple("Point", [("x", int), ("y", int)])  # UP014
+4 + class Point(NamedTuple):
+5 +     x: int
+6 +     y: int  # UP014
+7 |
+  |
+
+UP014 [*] Convert `Coord` from `NamedTuple` functional to class syntax
+ --> UP014.pyx:7:1
+  |
+6 | # Cython context: NamedTuple in module scope
+7 | Coord = NamedTuple("Coord", [("lat", float), ("lon", float)])  # UP014
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Should not fire: NamedTuple class syntax
+  |
+help: Convert `Coord` to class syntax
+   |
+6  | # Cython context: NamedTuple in module scope
+   - Coord = NamedTuple("Coord", [("lat", float), ("lon", float)])  # UP014
+7  + class Coord(NamedTuple):
+8  +     lat: float
+9  +     lon: float  # UP014
+10 |
+   |
+
+UP014 Convert `BadTuple` from `NamedTuple` functional to class syntax
+  --> UP014.pyx:20:5
+   |
+18 | # cdef function using NamedTuple
+19 | cdef object cdef_named_tuple():
+20 |     BadTuple = NamedTuple("BadTuple", [("a", str)])  # UP014
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     return BadTuple
+   |
+help: Convert `BadTuple` to class syntax
+
+UP014 Convert `AnotherTuple` from `NamedTuple` functional to class syntax
+  --> UP014.pyx:25:5
+   |
+23 | # cpdef function
+24 | cpdef object cpdef_named_tuple():
+25 |     AnotherTuple = NamedTuple("Another", [("b", int)])  # UP014
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     return AnotherTuple
+   |
+help: Convert `AnotherTuple` to class syntax
+
+UP014 Convert `LocalTuple` from `NamedTuple` functional to class syntax
+  --> UP014.pyx:31:9
+   |
+29 | cdef class NamedTupleClass:
+30 |     cdef method(self):
+31 |         LocalTuple = NamedTuple("Local", [("c", float)])  # UP014
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 |         return LocalTuple
+   |
+help: Convert `LocalTuple` to class syntax
+
+UP014 Convert `ClassTuple` from `NamedTuple` functional to class syntax
+  --> UP014.pyx:35:9
+   |
+34 |     cpdef method2(self):
+35 |         ClassTuple = NamedTuple("ClassTuple", [("d", str)])  # UP014
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+36 |         return ClassTuple
+   |
+help: Convert `ClassTuple` to class syntax

@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F633 Use of `>>` is invalid with `print` function
+  --> F633.pyx:9:5
+   |
+ 8 | # Baseline Python case: Python 2 print syntax with future import
+ 9 | x = print >> sys.stderr  # F633
+   |     ^^^^^
+10 |
+11 | # Negative case: normal print function call
+   |
+
+F633 Use of `>>` is invalid with `print` function
+  --> F633.pyx:16:9
+   |
+14 | # cdef function case: Python 2 print syntax
+15 | cdef void test_cdef():
+16 |     y = print >> sys.stderr  # F633
+   |         ^^^^^
+17 |
+18 | # cpdef function case: Python 2 print syntax
+   |
+
+F633 Use of `>>` is invalid with `print` function
+  --> F633.pyx:20:9
+   |
+18 | # cpdef function case: Python 2 print syntax
+19 | cpdef void test_cpdef():
+20 |     z = print >> sys.stderr  # F633
+   |         ^^^^^
+21 |
+22 | # cdef class case: Python 2 print syntax
+   |
+
+F633 Use of `>>` is invalid with `print` function
+  --> F633.pyx:25:13
+   |
+23 | cdef class MyClass:
+24 |     def test_method(self):
+25 |         w = print >> sys.stderr  # F633
+   |             ^^^^^

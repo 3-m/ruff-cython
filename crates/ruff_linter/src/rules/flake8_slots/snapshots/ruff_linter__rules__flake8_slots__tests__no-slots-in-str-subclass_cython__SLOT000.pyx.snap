@@ -1,0 +1,11 @@
+---
+source: crates/ruff_linter/src/rules/flake8_slots/mod.rs
+---
+SLOT000 Subclasses of `str` should define `__slots__`
+ --> SLOT000.pyx:5:7
+  |
+4 | # Python baseline: regular class inheriting from str without __slots__
+5 | class Bad(str):  # SLOT000
+  |       ^^^
+6 |     pass
+  |

@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD013 `.melt` is preferred to `.stack`; provides same functionality
+ --> PD013.pyx:5:1
+  |
+3 | # Python case: .stack call (should fire)
+4 | cities_df = pd.read_csv("cities.csv")
+5 | cities_df.set_index("city").stack()  # PD013
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: good
+  |
+
+PD013 `.melt` is preferred to `.stack`; provides same functionality
+  --> PD013.pyx:14:5
+   |
+12 |     cdef int n
+13 |     cities_df = pd.read_csv("cities.csv")
+14 |     cities_df.stack()  # PD013
+   |     ^^^^^^^^^^^^^^^
+15 |
+16 | # Cython context: cpdef
+   |
+
+PD013 `.melt` is preferred to `.stack`; provides same functionality
+  --> PD013.pyx:20:5
+   |
+18 |     cdef int n
+19 |     cities_df = pd.read_csv("cities.csv")
+20 |     cities_df.stack()  # PD013
+   |     ^^^^^^^^^^^^^^^
+21 |
+22 | # Cython class
+   |
+
+PD013 `.melt` is preferred to `.stack`; provides same functionality
+  --> PD013.pyx:26:9
+   |
+24 |     def method(self):
+25 |         cities_df = pd.read_csv("cities.csv")
+26 |         cities_df.stack()  # PD013
+   |         ^^^^^^^^^^^^^^^
+27 |     
+28 |     cdef void cdef_method(self):
+   |
+
+PD013 `.melt` is preferred to `.stack`; provides same functionality
+  --> PD013.pyx:30:9
+   |
+28 |     cdef void cdef_method(self):
+29 |         cities_df = pd.read_csv("cities.csv")
+30 |         cities_df.stack()  # PD013
+   |         ^^^^^^^^^^^^^^^
+31 |
+32 | # Negative case
+   |

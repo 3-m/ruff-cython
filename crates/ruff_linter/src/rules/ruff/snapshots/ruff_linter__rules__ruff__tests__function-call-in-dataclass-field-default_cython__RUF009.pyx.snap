@@ -1,0 +1,44 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF009 Do not perform function call `get_list` in dataclass defaults
+  --> RUF009.pyx:14:18
+   |
+12 | @dataclass
+13 | class PythonBad:
+14 |     data: list = get_list()  # RUF009
+   |                  ^^^^^^^^^^
+15 |     mapping: dict = get_dict()  # RUF009
+   |
+
+RUF009 Do not perform function call `get_dict` in dataclass defaults
+  --> RUF009.pyx:15:21
+   |
+13 | class PythonBad:
+14 |     data: list = get_list()  # RUF009
+15 |     mapping: dict = get_dict()  # RUF009
+   |                     ^^^^^^^^^^
+16 |
+17 | # Python context: should NOT trigger (field() with default_factory)
+   |
+
+RUF009 Do not perform function call `get_list` in dataclass defaults
+  --> RUF009.pyx:26:15
+   |
+24 | @dataclass
+25 | cdef class CythonDataclass:
+26 |     x: list = get_list()  # RUF009
+   |               ^^^^^^^^^^
+27 |     y: dict = get_dict()  # RUF009
+   |
+
+RUF009 Do not perform function call `get_dict` in dataclass defaults
+  --> RUF009.pyx:27:15
+   |
+25 | cdef class CythonDataclass:
+26 |     x: list = get_list()  # RUF009
+27 |     y: dict = get_dict()  # RUF009
+   |               ^^^^^^^^^^
+28 |
+29 | # No diagnostic: field() or no default
+   |

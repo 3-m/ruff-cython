@@ -6,9 +6,9 @@ use thin_vec::ThinVec;
 use ruff_python_ast::name::Name;
 use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::{
-    self as ast, AnyStringFlags, AtomicNodeIndex, BoolOp, CmpOp, ConversionFlag, Expr, ExprContext,
-    FString, InterpolatedStringElement, InterpolatedStringElements, IpyEscapeKind, Number,
-    Operator, OperatorPrecedence, StringFlags, TString, UnaryOp,
+    self as ast, AnyStringFlags, AtomicNodeIndex, BoolOp, CIntSuffix, CmpOp, ConversionFlag, Expr,
+    ExprContext, FString, InterpolatedStringElement, InterpolatedStringElements, IpyEscapeKind,
+    Number, Operator, OperatorPrecedence, StringFlags, TString, UnaryOp,
 };
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
 
@@ -64,6 +64,11 @@ pub(super) const EXPR_SET: TokenSet = TokenSet::new([
     TokenKind::IpyEscapeCommand,
 ])
 .union(LITERAL_SET);
+
+/// Tokens that start a Cython-only prefix expression: a cast, `<int>x`, and the address-of
+/// operator, `&x`. Both spellings are binary operators in Python, so this is only consulted in
+/// [`Mode::Cython`].
+pub(super) const C_PREFIX_EXPR_SET: TokenSet = TokenSet::new([TokenKind::Less, TokenKind::Amper]);
 
 /// Tokens that can appear after an expression.
 const END_EXPR_SET: TokenSet = TokenSet::new([
@@ -124,7 +129,14 @@ impl<'src> Parser<'src> {
 
     /// Returns `true` if the parser is at an identifier or soft keyword token.
     pub(super) fn at_identifier_or_soft_keyword(&self) -> bool {
-        self.at(TokenKind::Identifier) || self.at_soft_keyword()
+        self.at(TokenKind::Identifier)
+            || self.at_soft_keyword()
+            || self.at_async_keyword_used_as_name()
+    }
+
+    /// Returns `true` if the current Python keyword is an ordinary identifier in Cython.
+    pub(super) fn at_cython_identifier_keyword(&self) -> bool {
+        self.options.mode == Mode::Cython && self.at(TokenKind::As)
     }
 
     /// Returns `true` if the parser is at a soft keyword token.
@@ -134,7 +146,14 @@ impl<'src> Parser<'src> {
 
     /// Returns `true` if the current token is the start of an expression.
     pub(super) fn at_expr(&self) -> bool {
-        self.at_ts(EXPR_SET) || self.at_soft_keyword()
+        self.at_ts(EXPR_SET)
+            || self.at_soft_keyword()
+            // In Cython a cast or an address-of can open an expression where Python has only the
+            // binary operators `<` and `&`, as in `f(<int>a, &b)`.
+            || (self.allows_c_syntax() && self.at_ts(C_PREFIX_EXPR_SET))
+            // `async` is an ordinary name outside an `async def` in Cython, so it can open an
+            // expression, as in `f(async=2)`. `await` is already in `EXPR_SET`.
+            || self.at_async_keyword_used_as_name()
     }
 
     /// Returns `true` if the current token ends a sequence.
@@ -306,7 +325,7 @@ impl<'src> Parser<'src> {
     /// Parses a binary expression using the [Pratt parsing algorithm].
     ///
     /// [Pratt parsing algorithm]: https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing.html
-    fn parse_binary_expression_or_higher(
+    pub(super) fn parse_binary_expression_or_higher(
         &mut self,
         left_precedence: OperatorPrecedence,
         context: ExpressionContext,
@@ -376,7 +395,25 @@ impl<'src> Parser<'src> {
                     self.parse_comparison_expression(left.expr, start, cmp_op, context),
                 ),
                 BinaryLikeOperator::Binary(bin_op) => {
+                    let operator_range = self.current_token_range();
                     self.bump(TokenKind::from(bin_op));
+
+                    // test_err cython_double_ampersand_binary
+                    // # parse_options: {"mode": "cython"}
+                    // def f(a, b):
+                    //     return a && b
+                    if self.options.mode == Mode::Cython
+                        && bin_op == Operator::BitAnd
+                        && self.at(TokenKind::Amper)
+                        && self.current_token_range().start() == operator_range.end()
+                    {
+                        self.add_error(
+                            ParseErrorType::OtherError(
+                                "Cython does not allow `&&` here; use `and` or `& &`".to_string(),
+                            ),
+                            operator_range,
+                        );
+                    }
 
                     let right = self.parse_binary_expression_or_higher(new_precedence, context);
 
@@ -410,6 +447,13 @@ impl<'src> Parser<'src> {
         context: ExpressionContext,
     ) -> ParsedExpr {
         let token = self.current_token_kind();
+
+        // Cython's cast, address-of and `sizeof` take the place of a unary operator, so they are
+        // recognised here, before Python's own prefix forms. `sizeof` is an identifier, so this
+        // check precedes the non-identifier fast path below.
+        if self.allows_c_syntax() && self.at_c_prefix_expression() {
+            return self.parse_c_prefix_expression(context).into();
+        }
 
         if token != TokenKind::Identifier {
             if let Some(unary_op) = token.as_unary_operator() {
@@ -459,7 +503,7 @@ impl<'src> Parser<'src> {
 
                     return Expr::Starred(starred_expr).into();
                 }
-                TokenKind::Await => {
+                TokenKind::Await if !self.at_async_keyword_used_as_name() => {
                     let await_expr = self.parse_await_expression();
 
                     // `await` expressions cannot be nested
@@ -603,10 +647,21 @@ impl<'src> Parser<'src> {
             };
         }
 
-        if self.current_token_kind().is_soft_keyword() {
+        if self.current_token_kind().is_soft_keyword() || self.at_async_keyword_used_as_name() {
             let text = self.src_text(range);
             let id = self.intern_name(text);
             self.bump_soft_keyword_as_identifier();
+            return ast::Identifier {
+                id,
+                range,
+                node_index: AtomicNodeIndex::NONE,
+            };
+        }
+
+        if self.at_cython_identifier_keyword() {
+            let text = self.src_text(range);
+            let id = self.intern_name(text);
+            self.bump(TokenKind::As);
             return ast::Identifier {
                 id,
                 range,
@@ -682,6 +737,7 @@ impl<'src> Parser<'src> {
 
                 Expr::NumberLiteral(ast::ExprNumberLiteral {
                     value: Number::Float(value),
+                    suffix: CIntSuffix::None,
                     range: self.node_range(start),
                     node_index: AtomicNodeIndex::NONE,
                 })
@@ -690,14 +746,39 @@ impl<'src> Parser<'src> {
                 let (real, imag) = self.bump_complex();
                 Expr::NumberLiteral(ast::ExprNumberLiteral {
                     value: Number::Complex { real, imag },
+                    suffix: CIntSuffix::None,
                     range: self.node_range(start),
                     node_index: AtomicNodeIndex::NONE,
                 })
             }
             TokenKind::Int => {
+                // test_ok cython_py2_octal_literal
+                // # parse_options: {"mode": "cython"}
+                // a = 0123
+                // b = 010
+                // c = 000
+                // d = 0123UL
+                let suffix = if self.options.mode == Mode::Cython {
+                    self.current_c_int_suffix()
+                } else {
+                    CIntSuffix::None
+                };
+                // test_err cython_pure_python_mode_int_suffix
+                // # parse_options: {"mode": "cython-pure"}
+                // a = 1L
+                // b = 10UL
+                if suffix != CIntSuffix::None && !self.allows_c_syntax() {
+                    self.add_error(
+                        ParseErrorType::OtherError(
+                            "C integer suffixes are not allowed in pure Python mode".to_string(),
+                        ),
+                        self.current_token_range(),
+                    );
+                }
                 let value = self.bump_int();
                 Expr::NumberLiteral(ast::ExprNumberLiteral {
                     value: Number::Int(value),
+                    suffix,
                     range: self.node_range(start),
                     node_index: AtomicNodeIndex::NONE,
                 })
@@ -732,6 +813,19 @@ impl<'src> Parser<'src> {
                     node_index: AtomicNodeIndex::NONE,
                 })
             }
+            // Cython spells `NULL`, `new T(...)` and the character literal `c'x'` with ordinary
+            // identifiers, so each is recognised from the identifier itself.
+            TokenKind::Identifier if self.allows_c_syntax() && self.at_c_null() => {
+                Expr::CNull(self.parse_c_null())
+            }
+            TokenKind::Identifier if self.allows_c_syntax() && self.at_c_new() => {
+                Expr::CNew(self.parse_c_new())
+            }
+            TokenKind::Identifier
+                if self.options.mode == Mode::Cython && self.at_c_char_literal() =>
+            {
+                Expr::CCharLiteral(self.parse_c_char_literal())
+            }
             TokenKind::Identifier => Expr::Name(self.parse_name(context)),
             TokenKind::IpyEscapeCommand => {
                 Expr::IpyEscapeCommand(self.parse_ipython_escape_command_expression())
@@ -748,6 +842,10 @@ impl<'src> Parser<'src> {
             TokenKind::Lbrace => self.parse_set_or_dict_like_expression(),
 
             kind => {
+                // test_err cython_backquote_repr
+                // # parse_options: {"mode": "cython"}
+                // x = 1
+                // y = `x`
                 if kind.is_keyword() {
                     Expr::Name(self.parse_name(context))
                 } else {
@@ -1091,7 +1189,7 @@ impl<'src> Parser<'src> {
     /// Parses a slice expression.
     ///
     /// See: <https://docs.python.org/3/reference/expressions.html#slicings>
-    fn parse_slice(&mut self) -> Expr {
+    pub(super) fn parse_slice(&mut self) -> Expr {
         const UPPER_END_SET: TokenSet =
             TokenSet::new([TokenKind::Comma, TokenKind::Colon, TokenKind::Rsqb])
                 .union(NEWLINE_EOF_SET);
@@ -1618,7 +1716,7 @@ impl<'src> Parser<'src> {
     /// If the parser isn't positioned at a `String` token.
     ///
     /// See: <https://docs.python.org/3/reference/lexical_analysis.html#string-and-bytes-literals>
-    fn parse_string_or_byte_literal(&mut self) -> StringType {
+    pub(super) fn parse_string_or_byte_literal(&mut self) -> StringType {
         let range = self.current_token_range();
         let flags = self.tokens.current_flags().as_any_string_flags();
 
@@ -2684,6 +2782,7 @@ impl<'src> Parser<'src> {
         let start = self.node_start();
 
         let is_async = self.eat(TokenKind::Async);
+        let is_c_for_from = self.allows_c_syntax() && !is_async && self.at_c_for_from();
 
         if is_async {
             // test_err comprehension_missing_for_after_async
@@ -2694,14 +2793,68 @@ impl<'src> Parser<'src> {
             self.bump(TokenKind::For);
         }
 
-        let mut target =
-            self.parse_expression_list(ExpressionContext::starred_conditional().with_in_excluded());
+        let (target, iter) = if is_c_for_from {
+            let first = self.parse_c_for_from_bit_expression();
+            let (target, bound1, has_from, bounds_start) = if self.at(TokenKind::From) {
+                let from_start = self.current_token_range().start();
+                self.bump(TokenKind::From);
+                (
+                    Some(first),
+                    self.parse_c_for_from_bit_expression(),
+                    true,
+                    from_start,
+                )
+            } else {
+                let bounds_start = first.range().start();
+                (None, first, false, bounds_start)
+            };
 
-        helpers::set_expr_ctx(&mut target.expr, ExprContext::Store);
-        self.validate_assignment_target(&target.expr);
+            let relation1 = self.parse_c_for_from_relation();
+            let name = self.parse_identifier();
+            let relation2_range = self.current_token_range();
+            let relation2 = self.parse_c_for_from_relation();
+            let bound2 = self.parse_c_for_from_bit_expression();
+            let step = self.at_cython_keyword("by").then(|| {
+                self.bump(TokenKind::Identifier);
+                self.parse_c_for_from_bit_expression()
+            });
 
-        self.expect(TokenKind::In);
-        let iter = self.parse_simple_expression(ExpressionContext::default());
+            let mut target = target.unwrap_or_else(|| {
+                Expr::Name(ast::ExprName {
+                    id: name.id.clone(),
+                    ctx: ExprContext::Load,
+                    range: name.range(),
+                    node_index: AtomicNodeIndex::NONE,
+                })
+            });
+            self.validate_c_for_from_header(&target, &name, relation1, relation2, relation2_range);
+            helpers::set_expr_ctx(&mut target, ExprContext::Store);
+
+            let iter = Expr::CForFromBounds(ast::ExprCForFromBounds {
+                payload: Box::new(ast::CForFromBounds {
+                    bound1: Box::new(bound1),
+                    relation1,
+                    name,
+                    relation2,
+                    bound2: Box::new(bound2),
+                    step: step.map(Box::new),
+                    has_from,
+                }),
+                range: self.node_range(bounds_start),
+                node_index: AtomicNodeIndex::NONE,
+            });
+            (target, iter)
+        } else {
+            let mut target = self
+                .parse_expression_list(ExpressionContext::starred_conditional().with_in_excluded());
+
+            helpers::set_expr_ctx(&mut target.expr, ExprContext::Store);
+            self.validate_assignment_target(&target.expr);
+
+            self.expect(TokenKind::In);
+            let iter = self.parse_simple_expression(ExpressionContext::default());
+            (target.expr, iter.expr)
+        };
 
         let ifs_snapshot = self.expr_scratch.snapshot();
         let mut progress = ParserProgress::default();
@@ -2717,8 +2870,8 @@ impl<'src> Parser<'src> {
         ast::Comprehension {
             range: self.node_range(start),
             node_index: AtomicNodeIndex::NONE,
-            target: target.expr,
-            iter: iter.expr,
+            target,
+            iter,
             ifs: self.expr_scratch.take(ifs_snapshot),
             is_async,
         }

@@ -1,0 +1,112 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM220 [*] Use `False` instead of `x and not x`
+ --> SIM220.pyx:6:14
+  |
+4 | def test1():
+5 |     x = True
+6 |     result = x and not x  # SIM220
+  |              ^^^^^^^^^^^
+7 |
+8 | # Python case - correct usage - should not trigger
+  |
+help: Replace with `False`
+  |
+5 |     x = True
+  -     result = x and not x  # SIM220
+6 +     result = False  # SIM220
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM220 [*] Use `False` instead of `x and not x`
+  --> SIM220.pyx:16:14
+   |
+14 | cdef void cdef_func():
+15 |     cdef bint x = True
+16 |     result = x and not x  # SIM220
+   |              ^^^^^^^^^^^
+17 |
+18 | # cpdef function
+   |
+help: Replace with `False`
+   |
+15 |     cdef bint x = True
+   -     result = x and not x  # SIM220
+16 +     result = False  # SIM220
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM220 [*] Use `False` instead of `x and not x`
+  --> SIM220.pyx:21:14
+   |
+19 | cpdef void cpdef_func():
+20 |     x = True
+21 |     result = x and not x  # SIM220
+   |              ^^^^^^^^^^^
+22 |
+23 | # cdef class with methods
+   |
+help: Replace with `False`
+   |
+20 |     x = True
+   -     result = x and not x  # SIM220
+21 +     result = False  # SIM220
+22 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM220 [*] Use `False` instead of `x and not x`
+  --> SIM220.pyx:27:18
+   |
+25 |     def def_method(self):
+26 |         x = True
+27 |         result = x and not x  # SIM220
+   |                  ^^^^^^^^^^^
+28 |     
+29 |     cdef void cdef_method(self):
+   |
+help: Replace with `False`
+   |
+26 |         x = True
+   -         result = x and not x  # SIM220
+27 +         result = False  # SIM220
+28 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM220 [*] Use `False` instead of `x and not x`
+  --> SIM220.pyx:31:18
+   |
+29 |     cdef void cdef_method(self):
+30 |         cdef bint x = True
+31 |         result = x and not x  # SIM220
+   |                  ^^^^^^^^^^^
+32 |     
+33 |     cpdef void cpdef_method(self):
+   |
+help: Replace with `False`
+   |
+30 |         cdef bint x = True
+   -         result = x and not x  # SIM220
+31 +         result = False  # SIM220
+32 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM220 [*] Use `False` instead of `x and not x`
+  --> SIM220.pyx:35:18
+   |
+33 |     cpdef void cpdef_method(self):
+34 |         x = True
+35 |         result = x and not x  # SIM220
+   |                  ^^^^^^^^^^^
+help: Replace with `False`
+   |
+34 |         x = True
+   -         result = x and not x  # SIM220
+35 +         result = False  # SIM220
+   |
+note: This is an unsafe fix and may change runtime behavior

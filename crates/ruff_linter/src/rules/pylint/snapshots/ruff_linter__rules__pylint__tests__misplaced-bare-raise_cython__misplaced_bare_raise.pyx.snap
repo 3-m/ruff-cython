@@ -1,0 +1,82 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0704 Bare `raise` statement is not inside an exception handler
+  --> misplaced_bare_raise.pyx:17:13
+   |
+15 |     def method(self):
+16 |         if True:
+17 |             raise  # PLE0704
+   |             ^^^^^
+18 |
+19 | # A C function can re-raise the error set by a failing C-API call.
+   |
+
+PLE0704 Bare `raise` statement is not inside an exception handler
+  --> misplaced_bare_raise.pyx:33:5
+   |
+32 | cdef int test_noexcept() noexcept:
+33 |     raise  # PLE0704
+   |     ^^^^^
+34 |
+35 | cdef int* test_pointer_noexcept() noexcept:
+   |
+
+PLE0704 Bare `raise` statement is not inside an exception handler
+  --> misplaced_bare_raise.pyx:36:5
+   |
+35 | cdef int* test_pointer_noexcept() noexcept:
+36 |     raise  # PLE0704
+   |     ^^^^^
+37 |
+38 | ctypedef int IntAlias
+   |
+
+PLE0704 Bare `raise` statement is not inside an exception handler
+  --> misplaced_bare_raise.pyx:41:5
+   |
+40 | cdef IntAlias test_typedef_noexcept() noexcept:
+41 |     raise  # PLE0704
+   |     ^^^^^
+42 |
+43 | cdef int test_except_plus() except +:
+   |
+
+PLE0704 Bare `raise` statement is not inside an exception handler
+  --> misplaced_bare_raise.pyx:55:9
+   |
+53 | cdef int test_nested_def():
+54 |     def nested():
+55 |         raise  # PLE0704
+   |         ^^^^^
+56 |     raise
+   |
+
+PLE0704 Bare `raise` statement is not inside an exception handler
+  --> misplaced_bare_raise.pyx:86:9
+   |
+84 | def bad_func():
+85 |     if True:
+86 |         raise  # PLE0704
+   |         ^^^^^
+87 |
+88 | # Bare raise inside exception handler - Correct
+   |
+
+PLE0704 Bare `raise` statement is not inside an exception handler
+   --> misplaced_bare_raise.pyx:98:5
+    |
+ 96 | # Qualified and implicit-`int` C returns are C values, so `noexcept` stops propagation.
+ 97 | cdef const int const_int_noexcept() noexcept:
+ 98 |     raise  # PLE0704
+    |     ^^^^^
+ 99 |
+100 | cdef unsigned long unsigned_long_noexcept() noexcept:
+    |
+
+PLE0704 Bare `raise` statement is not inside an exception handler
+   --> misplaced_bare_raise.pyx:101:5
+    |
+100 | cdef unsigned long unsigned_long_noexcept() noexcept:
+101 |     raise  # PLE0704
+    |     ^^^^^

@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E274 [*] Tab before keyword
+ --> E274.pyx:4:6
+  |
+3 | # Python baseline
+4 | x = 1    and 2  # E274
+  |      ^^^^
+5 | y = 1 and 2
+  |
+help: Replace with single space
+  |
+3 | # Python baseline
+  - x = 1	and 2  # E274
+4 + x = 1 and 2  # E274
+5 | y = 1 and 2
+  |
+
+E274 [*] Tab before keyword
+  --> E274.pyx:9:10
+   |
+ 7 | # cdef function
+ 8 | cdef int cdef_func():
+ 9 |     a = 1    and 2  # E274
+   |          ^^^^
+10 |     b = 1 and 2
+11 |     return a
+   |
+help: Replace with single space
+   |
+8  | cdef int cdef_func():
+   -     a = 1	and 2  # E274
+9  +     a = 1 and 2  # E274
+10 |     b = 1 and 2
+   |
+
+E274 [*] Tab before keyword
+  --> E274.pyx:15:10
+   |
+13 | # cpdef function
+14 | cpdef int cpdef_func():
+15 |     c = 1    and 2  # E274
+   |          ^^^^
+16 |     d = 1 and 2
+17 |     return c
+   |
+help: Replace with single space
+   |
+14 | cpdef int cpdef_func():
+   -     c = 1	and 2  # E274
+15 +     c = 1 and 2  # E274
+16 |     d = 1 and 2
+   |
+
+E274 [*] Tab before keyword
+  --> E274.pyx:24:23
+   |
+23 |     def __init__(self):
+24 |         self.value = 1    and 2  # E274
+   |                       ^^^^
+25 |         self.x = 1 and 2
+   |
+help: Replace with single space
+   |
+23 |     def __init__(self):
+   -         self.value = 1	and 2  # E274
+24 +         self.value = 1 and 2  # E274
+25 |         self.x = 1 and 2
+   |

@@ -1,0 +1,39 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT026 [*] Useless `pytest.mark.usefixtures` without arguments
+ --> PT026.pyx:6:1
+  |
+5 | # Python def - should fire
+6 | @pytest.mark.usefixtures()  # PT026
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 | def test_no_params():
+8 |     pass
+  |
+help: Remove `usefixtures` decorator or pass arguments
+  |
+5 | # Python def - should fire
+  - @pytest.mark.usefixtures()  # PT026
+6 +   # PT026
+7 | def test_no_params():
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PT026 [*] Useless `pytest.mark.usefixtures` without arguments
+  --> PT026.pyx:17:5
+   |
+15 | # Cython cdef class with def method - should fire
+16 | cdef class TestUsefixuresNoParams:
+17 |     @pytest.mark.usefixtures()  # PT026
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |     def test_method_no_params(self):
+19 |         pass
+   |
+help: Remove `usefixtures` decorator or pass arguments
+   |
+16 | cdef class TestUsefixuresNoParams:
+   -     @pytest.mark.usefixtures()  # PT026
+17 +       # PT026
+18 |     def test_method_no_params(self):
+   |
+note: This is an unsafe fix and may change runtime behavior

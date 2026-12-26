@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::string::ToString;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -34,7 +35,7 @@ use crate::codes::Category;
 ///     x += 1
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.24", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.24", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct UndefinedLocal {
     name: String,
 }

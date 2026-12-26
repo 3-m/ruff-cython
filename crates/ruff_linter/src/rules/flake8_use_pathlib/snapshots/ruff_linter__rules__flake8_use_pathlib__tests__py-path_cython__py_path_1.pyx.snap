@@ -1,0 +1,44 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH124 `py.path` is in maintenance mode, use `pathlib` instead
+ --> py_path_1.pyx:5:5
+  |
+4 | # py.path.local usage (should fire)
+5 | p = py.path.local("../foo")  # PTH124
+  |     ^^^^^^^^^^^^^
+6 |
+7 | # In a cdef function
+  |
+
+PTH124 `py.path` is in maintenance mode, use `pathlib` instead
+  --> py_path_1.pyx:9:9
+   |
+ 7 | # In a cdef function
+ 8 | cdef void path_test():
+ 9 |     p = py.path.local("file.txt")  # PTH124
+   |         ^^^^^^^^^^^^^
+10 |
+11 | # In a cpdef function
+   |
+
+PTH124 `py.path` is in maintenance mode, use `pathlib` instead
+  --> py_path_1.pyx:13:12
+   |
+11 | # In a cpdef function
+12 | cpdef object path_test_cpdef(str path):
+13 |     return py.path.local(path)  # PTH124
+   |            ^^^^^^^^^^^^^
+14 |
+15 | # In a cdef class
+   |
+
+PTH124 `py.path` is in maintenance mode, use `pathlib` instead
+  --> py_path_1.pyx:18:13
+   |
+16 | cdef class FileManager:
+17 |     def get_path(self):
+18 |         p = py.path.local("data")  # PTH124
+   |             ^^^^^^^^^^^^^
+19 |         return p
+   |

@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF101 [*] `PGH001` is a redirect to `S307`
+ --> RUF101.pyx:3:28
+  |
+1 | # Python case - should fire (if PGH001 is redirected)
+2 | command = "1"
+3 | x = eval(command)  # noqa: PGH001
+  |                            ^^^^^^
+4 | # ^ RUF101
+  |
+help: Replace with `S307`
+  |
+2 | command = "1"
+  - x = eval(command)  # noqa: PGH001
+3 + x = eval(command)  # noqa: S307
+4 | # ^ RUF101
+  |
+
+RUF101 [*] `PGH001` is a redirect to `S307`
+ --> RUF101.pyx:8:32
+  |
+6 | # Cython function - should fire
+7 | def cython_function():
+8 |     y = eval("1 + 1")  # noqa: PGH001
+  |                                ^^^^^^
+9 |     # ^ RUF101
+  |
+help: Replace with `S307`
+  |
+7 | def cython_function():
+  -     y = eval("1 + 1")  # noqa: PGH001
+8 +     y = eval("1 + 1")  # noqa: S307
+9 |     # ^ RUF101
+  |
+
+RUF101 [*] `PGH001` is a redirect to `S307`
+  --> RUF101.pyx:13:30
+   |
+11 | # Inside cdef function - should fire
+12 | cpdef cython_cdef_test():
+13 |     z = eval("'x'")  # noqa: PGH001
+   |                              ^^^^^^
+14 |     # ^ RUF101
+   |
+help: Replace with `S307`
+   |
+12 | cpdef cython_cdef_test():
+   -     z = eval("'x'")  # noqa: PGH001
+13 +     z = eval("'x'")  # noqa: S307
+14 |     # ^ RUF101
+   |
+
+RUF101 [*] `PGH001` is a redirect to `S307`
+  --> RUF101.pyx:18:32
+   |
+17 | cdef void cdef_test():
+18 |     a = eval("1 + 2")  # noqa: PGH001
+   |                                ^^^^^^
+19 |     # ^ RUF101
+   |
+help: Replace with `S307`
+   |
+17 | cdef void cdef_test():
+   -     a = eval("1 + 2")  # noqa: PGH001
+18 +     a = eval("1 + 2")  # noqa: S307
+19 |     # ^ RUF101
+   |
+
+RUF101 [*] `PGH001` is a redirect to `S307`
+  --> RUF101.pyx:24:36
+   |
+22 | cdef class CythonClass:
+23 |     def method(self):
+24 |         b = eval("2 + 2")  # noqa: PGH001
+   |                                    ^^^^^^
+25 |         # ^ RUF101
+   |
+help: Replace with `S307`
+   |
+23 |     def method(self):
+   -         b = eval("2 + 2")  # noqa: PGH001
+24 +         b = eval("2 + 2")  # noqa: S307
+25 |         # ^ RUF101
+   |

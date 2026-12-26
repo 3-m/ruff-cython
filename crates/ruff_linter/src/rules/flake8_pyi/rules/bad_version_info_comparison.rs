@@ -3,11 +3,11 @@ use ruff_python_ast::{CmpOp, Expr};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::preview::is_bad_version_info_in_non_stub_enabled;
 use crate::registry::Rule;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for uses of comparators other than `<` and `>=` for
@@ -52,7 +52,7 @@ use crate::registry::Rule;
 ///
 /// [preview]: https://docs.astral.sh/ruff/preview/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.254", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.254", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct BadVersionInfoComparison;
 
 impl Violation for BadVersionInfoComparison {
@@ -102,7 +102,7 @@ impl Violation for BadVersionInfoComparison {
 ///
 /// [preview]: https://docs.astral.sh/ruff/preview/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Style)]
+#[violation_metadata(stable_since = "0.8.0", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct BadVersionInfoOrder;
 
 impl Violation for BadVersionInfoOrder {

@@ -1,0 +1,176 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF037 [*] Unnecessary empty iterable within a deque call
+ --> RUF037.pyx:4:9
+  |
+3 | # Python case
+4 | queue = deque([])  # RUF037
+  |         ^^^^^^^^^
+5 | queue = deque(())  # RUF037
+6 | queue = deque({})  # RUF037
+  |
+help: Replace with `deque()`
+  |
+3 | # Python case
+  - queue = deque([])  # RUF037
+4 + queue = deque()  # RUF037
+5 | queue = deque(())  # RUF037
+  |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+ --> RUF037.pyx:5:9
+  |
+3 | # Python case
+4 | queue = deque([])  # RUF037
+5 | queue = deque(())  # RUF037
+  |         ^^^^^^^^^
+6 | queue = deque({})  # RUF037
+  |
+help: Replace with `deque()`
+  |
+4 | queue = deque([])  # RUF037
+  - queue = deque(())  # RUF037
+5 + queue = deque()  # RUF037
+6 | queue = deque({})  # RUF037
+  |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+ --> RUF037.pyx:6:9
+  |
+4 | queue = deque([])  # RUF037
+5 | queue = deque(())  # RUF037
+6 | queue = deque({})  # RUF037
+  |         ^^^^^^^^^
+7 |
+8 | # Okay - with initial items
+  |
+help: Replace with `deque()`
+  |
+5 | queue = deque(())  # RUF037
+  - queue = deque({})  # RUF037
+6 + queue = deque()  # RUF037
+7 |
+  |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+  --> RUF037.pyx:13:13
+   |
+11 | # cdef function
+12 | cdef void deque_in_cdef():
+13 |     queue = deque([])  # RUF037
+   |             ^^^^^^^^^
+14 |     queue = deque({})  # RUF037
+   |
+help: Replace with `deque()`
+   |
+12 | cdef void deque_in_cdef():
+   -     queue = deque([])  # RUF037
+13 +     queue = deque()  # RUF037
+14 |     queue = deque({})  # RUF037
+   |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+  --> RUF037.pyx:14:13
+   |
+12 | cdef void deque_in_cdef():
+13 |     queue = deque([])  # RUF037
+14 |     queue = deque({})  # RUF037
+   |             ^^^^^^^^^
+15 |
+16 | # cpdef function
+   |
+help: Replace with `deque()`
+   |
+13 |     queue = deque([])  # RUF037
+   -     queue = deque({})  # RUF037
+14 +     queue = deque()  # RUF037
+15 |
+   |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+  --> RUF037.pyx:18:13
+   |
+16 | # cpdef function
+17 | cpdef void deque_in_cpdef():
+18 |     queue = deque([])  # RUF037
+   |             ^^^^^^^^^
+19 |     queue = deque({})  # RUF037
+   |
+help: Replace with `deque()`
+   |
+17 | cpdef void deque_in_cpdef():
+   -     queue = deque([])  # RUF037
+18 +     queue = deque()  # RUF037
+19 |     queue = deque({})  # RUF037
+   |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+  --> RUF037.pyx:19:13
+   |
+17 | cpdef void deque_in_cpdef():
+18 |     queue = deque([])  # RUF037
+19 |     queue = deque({})  # RUF037
+   |             ^^^^^^^^^
+20 |
+21 | # cdef class
+   |
+help: Replace with `deque()`
+   |
+18 |     queue = deque([])  # RUF037
+   -     queue = deque({})  # RUF037
+19 +     queue = deque()  # RUF037
+20 |
+   |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+  --> RUF037.pyx:24:17
+   |
+22 | cdef class CythonClass:
+23 |     def method(self):
+24 |         queue = deque([])  # RUF037
+   |                 ^^^^^^^^^
+25 |         queue = deque(())  # RUF037
+   |
+help: Replace with `deque()`
+   |
+23 |     def method(self):
+   -         queue = deque([])  # RUF037
+24 +         queue = deque()  # RUF037
+25 |         queue = deque(())  # RUF037
+   |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+  --> RUF037.pyx:25:17
+   |
+23 |     def method(self):
+24 |         queue = deque([])  # RUF037
+25 |         queue = deque(())  # RUF037
+   |                 ^^^^^^^^^
+26 |     
+27 |     cpdef cdef_method(self):
+   |
+help: Replace with `deque()`
+   |
+24 |         queue = deque([])  # RUF037
+   -         queue = deque(())  # RUF037
+25 +         queue = deque()  # RUF037
+26 |     
+   |
+
+RUF037 [*] Unnecessary empty iterable within a deque call
+  --> RUF037.pyx:28:17
+   |
+27 |     cpdef cdef_method(self):
+28 |         queue = deque([])  # RUF037
+   |                 ^^^^^^^^^
+29 |
+30 | # Okay
+   |
+help: Replace with `deque()`
+   |
+27 |     cpdef cdef_method(self):
+   -         queue = deque([])  # RUF037
+28 +         queue = deque()  # RUF037
+29 |
+   |

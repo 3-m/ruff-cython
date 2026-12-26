@@ -16,6 +16,12 @@ mod tests {
 
     #[test_case(Rule::ManualListComprehension, Path::new("PERF401.py"))]
     #[test_case(Rule::ManualDictComprehension, Path::new("PERF403.py"))]
+    #[test_case(Rule::UnnecessaryListCast, Path::new("cython/PERF101.pyx"))]
+    #[test_case(Rule::IncorrectDictIterator, Path::new("cython/PERF102.pyx"))]
+    #[test_case(Rule::TryExceptInLoop, Path::new("cython/PERF203.pyx"))]
+    #[test_case(Rule::ManualListComprehension, Path::new("cython/PERF401.pyx"))]
+    #[test_case(Rule::ManualListCopy, Path::new("cython/PERF402.pyx"))]
+    #[test_case(Rule::ManualDictComprehension, Path::new("cython/PERF403.pyx"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(

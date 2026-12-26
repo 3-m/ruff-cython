@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_return/mod.rs
+---
+RET505 [*] Unnecessary `else` after `return` statement
+ --> RET505.pyx:8:5
+  |
+6 |     if x:
+7 |         return 1
+8 |     else:  # RET505
+  |     ^^^^
+9 |         return 2
+  |
+help: Remove unnecessary `else`
+   |
+7  |         return 1
+   -     else:  # RET505
+   -         return 2
+8  +     # RET505
+9  +     return 2
+10 |
+   |
+
+RET505 [*] Unnecessary `else` after `return` statement
+  --> RET505.pyx:15:5
+   |
+13 |     if flag:
+14 |         return 1
+15 |     else:  # RET505
+   |     ^^^^
+16 |         return 2
+   |
+help: Remove unnecessary `else`
+   |
+14 |         return 1
+   -     else:  # RET505
+   -         return 2
+15 +     # RET505
+16 +     return 2
+17 |
+   |
+
+RET505 [*] Unnecessary `else` after `return` statement
+  --> RET505.pyx:22:5
+   |
+20 |     if flag:
+21 |         return 1
+22 |     else:  # RET505
+   |     ^^^^
+23 |         return 2
+   |
+help: Remove unnecessary `else`
+   |
+21 |         return 1
+   -     else:  # RET505
+   -         return 2
+22 +     # RET505
+23 +     return 2
+24 |
+   |
+
+RET505 [*] Unnecessary `else` after `return` statement
+  --> RET505.pyx:31:9
+   |
+29 |         if x:
+30 |             return 1
+31 |         else:  # RET505
+   |         ^^^^
+32 |             return 2
+   |
+help: Remove unnecessary `else`
+   |
+30 |             return 1
+   -         else:  # RET505
+   -             return 2
+31 +         # RET505
+32 +         return 2
+   |

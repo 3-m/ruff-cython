@@ -487,7 +487,10 @@ mod indexed {
     impl IndexedNodes {
         const ALIGNMENT: usize = std::mem::align_of::<AtomicNodeIndex>();
         const CHUNK_LEN: usize = 64;
-        const KIND_BITS: u8 = 5;
+        /// Number of bits needed to store a [`RootNodeKind`] discriminant. The assertion below
+        /// keeps this in sync with the number of node kinds, which grows as new AST nodes are
+        /// added.
+        const KIND_BITS: u8 = 6;
         const KIND_MASK: u64 = (1 << Self::KIND_BITS) - 1;
         const REPORTED_ENTRY_BITS: usize = 32;
 
@@ -1051,11 +1054,29 @@ class C[T](Base, metaclass=Meta):
                 assert_eq!(node.node_index().load(), index);
             }
             for kind in RootNodeKind::ALL {
+                // The source above is Python, so it cannot produce any of the node kinds that
+                // only Cython syntax creates. `Stmt` and `Expr` are not in this list: those
+                // groups have Cython variants, but Python produces the groups themselves.
+                if matches!(
+                    kind,
+                    RootNodeKind::CType
+                        | RootNodeKind::CDeclarator
+                        | RootNodeKind::CTypeId
+                        | RootNodeKind::CTypeKeyword
+                        | RootNodeKind::CParameter
+                        | RootNodeKind::CParameterType
+                        | RootNodeKind::CExceptionSpec
+                        | RootNodeKind::CEnumItem
+                        | RootNodeKind::CTemplateParam
+                        | RootNodeKind::CClassOptions
+                ) {
+                    continue;
+                }
                 let is_indexed = !matches!(
                     kind,
                     RootNodeKind::Mod | RootNodeKind::InterpolatedStringFormatSpec
                 );
-                assert_eq!(seen_kinds[usize::from(*kind as u8)], is_indexed);
+                assert_eq!(seen_kinds[usize::from(*kind as u8)], is_indexed, "{kind:?}");
             }
         }
     }

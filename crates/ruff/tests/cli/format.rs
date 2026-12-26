@@ -3027,3 +3027,354 @@ print( 'hello' )
     "#);
     Ok(())
 }
+
+/// Cython sources read from stdin are formatted in preview.
+#[test]
+fn format_cython_from_stdin() {
+    let test = CliTest::new().unwrap();
+
+    assert_cmd_snapshot!(
+        test.format_command()
+            .args(["--preview", "--stdin-filename", "module.pyx", "-"])
+            .pass_stdin("value=1\n"),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    value = 1
+
+    ----- stderr -----
+    ");
+}
+
+/// Outside preview, Cython sources read from stdin are formatted as Python.
+#[test]
+fn format_cython_from_stdin_outside_preview() {
+    let test = CliTest::new().unwrap();
+
+    assert_cmd_snapshot!(
+        test.format_command()
+            .args(["--stdin-filename", "module.pyx", "-"])
+            .pass_stdin("value=1\n"),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    value = 1
+
+    ----- stderr -----
+    ");
+}
+
+/// `--check` reports a Cython file that is not formatted.
+#[test]
+fn format_cython_from_stdin_check() {
+    let test = CliTest::new().unwrap();
+
+    assert_cmd_snapshot!(
+        test.format_command()
+            .args([
+                "--preview",
+                "--check",
+                "--stdin-filename",
+                "module.pyx",
+                "-",
+            ])
+            .pass_stdin("value=1\n"),
+        @"
+    success: false
+    exit_code: 1
+    ----- stdout -----
+
+    ----- stderr -----
+    ");
+}
+
+/// A Cython file named explicitly on the command line is formatted in preview, just like one
+/// that was discovered by traversing a directory.
+#[test]
+fn format_cython_explicit_path() -> Result<()> {
+    let test = CliTest::with_files([("module.pyx", "value=1\n")])?;
+
+    assert_cmd_snapshot!(
+        test.format_command().args(["--preview", "module.pyx"]),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    1 file reformatted
+
+    ----- stderr -----
+    ");
+
+    assert_eq!(test.read_file("module.pyx")?, "value = 1\n");
+
+    Ok(())
+}
+
+/// Cython and Python files in the same project are both formatted.
+#[test]
+fn format_mixed_python_and_cython_project() -> Result<()> {
+    let test = CliTest::with_files([("module.pyx", "value=1\n"), ("module.py", "value=1\n")])?;
+
+    assert_cmd_snapshot!(
+        test.format_command().args(["--preview", "."]),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    2 files reformatted
+
+    ----- stderr -----
+    ");
+
+    assert_eq!(test.read_file("module.py")?, "value = 1\n");
+    assert_eq!(test.read_file("module.pyx")?, "value = 1\n");
+
+    Ok(())
+}
+
+/// A `def` with a Python 2 tuple parameter is reported as an error and the file is left alone,
+/// because its body's indentation could not follow the formatter's.
+#[test]
+fn format_cython_python2_tuple_parameter() -> Result<()> {
+    let source = "def unpack((left, right)):\n    return left + right\n";
+    let test = CliTest::with_files([("module.pyx", source)])?;
+
+    assert_cmd_snapshot!(
+        test.format_command().args(["--preview", "module.pyx"]),
+        @"
+    success: false
+    exit_code: 2
+    ----- stdout -----
+
+    ----- stderr -----
+    error: Failed to format module.pyx: syntax error: Python 2 tuple parameters are not supported
+    ");
+
+    assert_eq!(test.read_file("module.pyx")?, source);
+
+    Ok(())
+}
+
+/// Range formatting works on Cython in preview.
+#[test]
+fn format_cython_range_in_preview() -> Result<()> {
+    let test = CliTest::with_files([("module.pyx", "x=1\ncdef int  y=2\n")])?;
+
+    assert_cmd_snapshot!(
+        test.format_command()
+            .args(["--preview", "--range", "2:1-2:5", "module.pyx"]),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    1 file reformatted
+
+    ----- stderr -----
+    "
+    );
+
+    assert_eq!(test.read_file("module.pyx")?, "x=1\ncdef int y = 2\n");
+
+    Ok(())
+}
+
+/// A file's cached "already formatted" result is not reused when preview changes whether it is
+/// Cython.
+#[test]
+fn format_cython_cache_tracks_preview() -> Result<()> {
+    let test = CliTest::with_files([("module.pyx", "cdef int y = 2\n")])?;
+
+    // Inline `format_command` to keep the cache enabled.
+    let format = |preview: bool| {
+        let mut command = test.command();
+        command.args(["format", "--isolated", "--check", "module.pyx"]);
+        if preview {
+            command.arg("--preview");
+        }
+        command
+    };
+
+    for (preview, expected) in [(true, 0), (false, 2), (true, 0), (false, 2)] {
+        let (code, _, stderr) = run(&mut format(preview))?;
+        assert_eq!(code, Some(expected), "preview={preview}: {stderr}");
+    }
+    Ok(())
+}
+
+/// Runs `command`, returning its exit code, stdout and stderr.
+fn run(command: &mut std::process::Command) -> Result<(Option<i32>, String, String)> {
+    let output = command.output()?;
+    Ok((
+        output.status.code(),
+        String::from_utf8(output.stdout)?,
+        String::from_utf8(output.stderr)?,
+    ))
+}
+
+const CYTHON_EXTENSIONS: [&str; 3] = ["module.pyx", "definition.pxd", "include.pxi"];
+
+/// Outside preview, explicit Cython files are formatted as Python: valid but unformatted Python is
+/// formatted, and Cython-only syntax is a parse error.
+#[test]
+fn format_explicit_cython_is_python_outside_preview() -> Result<()> {
+    for file in CYTHON_EXTENSIONS {
+        let test = CliTest::with_files([(file, "value=1\n")])?;
+        let (code, _, _) = run(test.format_command().args(["--isolated", file]))?;
+        assert_eq!(code, Some(0), "{file}");
+        assert_eq!(test.read_file(file)?, "value = 1\n", "{file}");
+
+        let source = "cdef int  y=2\n";
+        let test = CliTest::with_files([(file, source)])?;
+        let (code, _, stderr) = run(test.format_command().args(["--isolated", file]))?;
+        assert_eq!(code, Some(2), "{file}");
+        assert!(stderr.contains("Failed to parse"), "{file}: {stderr}");
+        assert_eq!(test.read_file(file)?, source, "{file}");
+
+        let (code, _, _) = run(test
+            .format_command()
+            .args(["--isolated", "--preview", file]))?;
+        assert_eq!(code, Some(0), "{file}");
+        assert_eq!(test.read_file(file)?, "cdef int y = 2\n", "{file}");
+    }
+    Ok(())
+}
+
+/// Only the formatter's preview mode enables Cython for `ruff format`.
+#[test]
+fn format_cython_requires_format_preview() -> Result<()> {
+    let source = "cdef int  y=2\n";
+    let test = CliTest::with_files([("module.pyx", source)])?;
+
+    let (code, _, _) = run(test.format_command().args([
+        "--isolated",
+        "--config",
+        "lint.preview = true",
+        "module.pyx",
+    ]))?;
+    assert_eq!(code, Some(2));
+    assert_eq!(test.read_file("module.pyx")?, source);
+
+    let (code, _, _) = run(test.format_command().args([
+        "--isolated",
+        "--config",
+        "format.preview = true",
+        "module.pyx",
+    ]))?;
+    assert_eq!(code, Some(0));
+    assert_eq!(test.read_file("module.pyx")?, "cdef int y = 2\n");
+    Ok(())
+}
+
+/// Cython syntax on stdin is a parse error outside preview and formatted in preview.
+#[test]
+fn format_cython_stdin_requires_preview() -> Result<()> {
+    let test = CliTest::new()?;
+    let source = "cdef int  y=2\n";
+
+    assert_cmd_snapshot!(
+        test.format_command()
+            .args(["--isolated", "--stdin-filename", "module.pyx", "-"])
+            .pass_stdin(source),
+        @"
+    success: false
+    exit_code: 2
+    ----- stdout -----
+
+    ----- stderr -----
+    error: Failed to parse module.pyx:1:6: Simple statements must be separated by newlines or semicolons
+    ");
+
+    assert_cmd_snapshot!(
+        test.format_command()
+            .args(["--isolated", "--preview", "--stdin-filename", "module.pyx", "-"])
+            .pass_stdin(source),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    cdef int y = 2
+
+    ----- stderr -----
+    ");
+    Ok(())
+}
+
+/// Extension mappings to Cython need preview, and an explicit non-Cython mapping of `.pyx` wins.
+#[test]
+fn format_cython_extension_mappings_require_preview() -> Result<()> {
+    let source = "cdef int  y=2\n";
+    let test = CliTest::with_files([("module.foo", source), ("module.pyx", source)])?;
+
+    let (code, _, _) =
+        run(test
+            .format_command()
+            .args(["--isolated", "--extension", "foo:cython", "module.foo"]))?;
+    assert_eq!(code, Some(2));
+
+    let (code, _, _) = run(test.format_command().args([
+        "--isolated",
+        "--preview",
+        "--extension",
+        "foo:cython",
+        "module.foo",
+    ]))?;
+    assert_eq!(code, Some(0));
+    assert_eq!(test.read_file("module.foo")?, "cdef int y = 2\n");
+
+    let (code, _, _) = run(test.format_command().args([
+        "--isolated",
+        "--preview",
+        "--extension",
+        "pyx:python",
+        "module.pyx",
+    ]))?;
+    assert_eq!(code, Some(2));
+    assert_eq!(test.read_file("module.pyx")?, source);
+    Ok(())
+}
+
+/// Every Cython extension is formatted in preview.
+#[test]
+fn format_cython_extensions_in_preview() -> Result<()> {
+    let test = CliTest::with_files([
+        ("module.pyx", "value=1\n"),
+        ("definition.pxd", "value=1\n"),
+        ("include.pxi", "value=1\n"),
+    ])?;
+
+    assert_cmd_snapshot!(
+        test.format_command().args(["--preview", "--check", "."]),
+        @"
+    success: false
+    exit_code: 1
+    ----- stdout -----
+    unformatted: File would be reformatted
+     --> definition.pxd:1:6
+      |
+      - value=1
+    1 + value = 1
+      |
+
+    unformatted: File would be reformatted
+     --> include.pxi:1:6
+      |
+      - value=1
+    1 + value = 1
+      |
+
+    unformatted: File would be reformatted
+     --> module.pyx:1:6
+      |
+      - value=1
+    1 + value = 1
+      |
+
+    3 files would be reformatted
+
+    ----- stderr -----
+    ");
+
+    Ok(())
+}

@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE2514 [*] Invalid unescaped character NUL, use "\0" instead
+ --> PLE2514.pyx:5:16
+  |
+4 | # Python string with control character NUL (should fire)
+5 | x: str = "hello␀world"  # PLE2514
+  |                ^
+6 |
+7 | # Cython C string - raw NUL character (should fire)
+  |
+help: Replace with escape sequence
+  |
+4 | # Python string with control character NUL (should fire)
+  - x: str = "hello␀world"  # PLE2514
+5 + x: str = "hello\0world"  # PLE2514
+6 |
+  |
+
+PLE2514 [*] Invalid unescaped character NUL, use "\0" instead
+  --> PLE2514.pyx:8:21
+   |
+ 7 | # Cython C string - raw NUL character (should fire)
+ 8 | cdef str c_x = "test␀value"  # PLE2514
+   |                     ^
+ 9 |
+10 | # Cython inside cdef function with C-typed locals
+   |
+help: Replace with escape sequence
+  |
+7 | # Cython C string - raw NUL character (should fire)
+  - cdef str c_x = "test␀value"  # PLE2514
+8 + cdef str c_x = "test\0value"  # PLE2514
+9 |
+  |
+
+PLE2514 [*] Invalid unescaped character NUL, use "\0" instead
+  --> PLE2514.pyx:13:31
+   |
+11 | cdef void test_func():
+12 |     # Should fire
+13 |     cdef str local_str = "data␀"  # PLE2514
+   |                               ^
+14 |
+15 | # Cython inside cpdef function
+   |
+help: Replace with escape sequence
+   |
+12 |     # Should fire
+   -     cdef str local_str = "data␀"  # PLE2514
+13 +     cdef str local_str = "data\0"  # PLE2514
+14 |
+   |
+
+PLE2514 [*] Invalid unescaped character NUL, use "\0" instead
+  --> PLE2514.pyx:17:19
+   |
+15 | # Cython inside cpdef function
+16 | cpdef str cpdef_func(str arg):
+17 |     return "result␀"  # PLE2514
+   |                   ^
+18 |
+19 | # Cython with properly escaped NUL (should not fire)
+   |
+help: Replace with escape sequence
+   |
+16 | cpdef str cpdef_func(str arg):
+   -     return "result␀"  # PLE2514
+17 +     return "result\0"  # PLE2514
+18 |
+   |
+
+PLE2514 [*] Invalid unescaped character NUL, use "\0" instead
+  --> PLE2514.pyx:28:26
+   |
+27 |     def __cinit__(self):
+28 |         self.attr = "attr␀"  # PLE2514
+   |                          ^
+help: Replace with escape sequence
+   |
+27 |     def __cinit__(self):
+   -         self.attr = "attr␀"  # PLE2514
+28 +         self.attr = "attr\0"  # PLE2514
+   |

@@ -1,0 +1,38 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N804 [*] First argument of a class method should be named `cls`
+ --> N804.pyx:8:16
+  |
+6 | class MyClass:
+7 |     @classmethod
+8 |     def method(klass):  # N804
+  |                ^^^^^
+9 |         pass
+  |
+help: Rename `klass` to `cls`
+  |
+7 |     @classmethod
+  -     def method(klass):  # N804
+8 +     def method(cls):  # N804
+9 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+N804 [*] First argument of a class method should be named `cls`
+  --> N804.pyx:28:26
+   |
+26 | cdef class CythonClass:
+27 |     @classmethod
+28 |     def cdef_classmethod(klass):  # N804
+   |                          ^^^^^
+29 |         pass
+   |
+help: Rename `klass` to `cls`
+   |
+27 |     @classmethod
+   -     def cdef_classmethod(klass):  # N804
+28 +     def cdef_classmethod(cls):  # N804
+29 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior

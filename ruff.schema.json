@@ -178,7 +178,7 @@
       }
     },
     "extension": {
-      "description": "A mapping of custom file extensions to known file types (overridden\nby the `--extension` command-line flag).\n\nSupported file types include `python`, `pyi`, `ipynb`, and `markdown`.\n\nAny file extensions listed here will be automatically added to the\ndefault `include` list as a `*.{ext}` glob, so that they are linted\nand formatted without needing any additional configuration settings.",
+      "description": "A mapping of custom file extensions to known file types (overridden\nby the `--extension` command-line flag).\n\nSupported file types include `python`, `cython`, `pyi`, `ipynb`, and `markdown`.\n\nAny file extensions listed here will be automatically added to the\ndefault `include` list as a `*.{ext}` glob, so that they are linted\nand formatted without needing any additional configuration settings.",
       "type": [
         "object",
         "null"
@@ -2124,6 +2124,7 @@
       "type": "string",
       "enum": [
         "python",
+        "cython",
         "pyi",
         "ipynb",
         "markdown"
@@ -4040,6 +4041,7 @@
         "PLW0",
         "PLW01",
         "PLW010",
+        "PLW0105",
         "PLW0108",
         "PLW012",
         "PLW0120",
@@ -4065,6 +4067,8 @@
         "PLW0602",
         "PLW0603",
         "PLW0604",
+        "PLW062",
+        "PLW0621",
         "PLW064",
         "PLW0642",
         "PLW07",
@@ -5203,6 +5207,7 @@
         "percent-format-unsupported-format-character",
         "percent-format-unused-named-arguments",
         "performance",
+        "pointless-string-statement",
         "possibly-missing-f-string-prefix",
         "possibly-undefined-name-with-star-import",
         "post-init-default",
@@ -5267,6 +5272,7 @@
         "readlines-in-for",
         "redeclared-assigned-name",
         "redefined-for-or-with-target",
+        "redefined-outer-name",
         "redefined-parameter-from-local",
         "redefined-slots-in-subclass",
         "redefined-while-unused",

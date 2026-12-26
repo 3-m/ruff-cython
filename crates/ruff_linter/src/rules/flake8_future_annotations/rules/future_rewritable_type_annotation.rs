@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Expr;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -69,7 +70,7 @@ use crate::{AlwaysFixableViolation, Fix};
 /// ## Options
 /// - `target-version`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.269", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct FutureRewritableTypeAnnotation {
     name: String,
 }

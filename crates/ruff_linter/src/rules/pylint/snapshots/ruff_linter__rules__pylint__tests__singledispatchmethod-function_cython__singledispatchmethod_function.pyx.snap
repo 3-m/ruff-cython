@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1520 [*] `@singledispatchmethod` decorator should not be used on non-method functions
+  --> singledispatchmethod_function.pyx:9:1
+   |
+ 8 | # Python baseline: Should fire: singledispatchmethod on function
+ 9 | @singledispatchmethod  # PLE1520
+   | ^^^^^^^^^^^^^^^^^^^^^
+10 | def my_func(arg):
+11 |     pass
+   |
+help: Replace with `@singledispatch`
+   |
+8  | # Python baseline: Should fire: singledispatchmethod on function
+   - @singledispatchmethod  # PLE1520
+9  + @singledispatch  # PLE1520
+10 | def my_func(arg):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE1520 [*] `@singledispatchmethod` decorator should not be used on non-method functions
+  --> singledispatchmethod_function.pyx:25:1
+   |
+24 | # Cython: singledispatchmethod on module-level function
+25 | @singledispatchmethod  # PLE1520
+   | ^^^^^^^^^^^^^^^^^^^^^
+26 | def my_cython_func(arg):
+27 |     pass
+   |
+help: Replace with `@singledispatch`
+   |
+24 | # Cython: singledispatchmethod on module-level function
+   - @singledispatchmethod  # PLE1520
+25 + @singledispatch  # PLE1520
+26 | def my_cython_func(arg):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE1520 [*] `@singledispatchmethod` decorator should not be used on non-method functions
+  --> singledispatchmethod_function.pyx:37:9
+   |
+35 |     # Cython: singledispatchmethod on a function nested in a method of a cdef class
+36 |     def factory(self):
+37 |         @singledispatchmethod  # PLE1520
+   |         ^^^^^^^^^^^^^^^^^^^^^
+38 |         def helper(arg):
+39 |             pass
+   |
+help: Replace with `@singledispatch`
+   |
+36 |     def factory(self):
+   -         @singledispatchmethod  # PLE1520
+37 +         @singledispatch  # PLE1520
+38 |         def helper(arg):
+   |
+note: This is an unsafe fix and may change runtime behavior

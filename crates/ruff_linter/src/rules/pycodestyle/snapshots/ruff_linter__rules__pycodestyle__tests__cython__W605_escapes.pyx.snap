@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+W605 [*] Invalid escape sequence: `\d`
+ --> W605_escapes.pyx:5:23
+  |
+3 | # W605: an invalid escape sequence in a string literal means the same thing in Cython as
+4 | # in Python, and the fix (raw-stringing or escaping the backslash) is valid Cython.
+5 | PATTERN = re.compile("\d+")  # W605
+  |                       ^^
+6 |
+7 | cdef str C_PATTERN = "\w+"  # W605
+  |
+help: Use a raw string literal
+  |
+4 | # in Python, and the fix (raw-stringing or escaping the backslash) is valid Cython.
+  - PATTERN = re.compile("\d+")  # W605
+5 + PATTERN = re.compile(r"\d+")  # W605
+6 |
+  |
+
+W605 [*] Invalid escape sequence: `\w`
+ --> W605_escapes.pyx:7:23
+  |
+5 | PATTERN = re.compile("\d+")  # W605
+6 |
+7 | cdef str C_PATTERN = "\w+"  # W605
+  |                       ^^
+help: Use a raw string literal
+  |
+6 |
+  - cdef str C_PATTERN = "\w+"  # W605
+7 + cdef str C_PATTERN = r"\w+"  # W605
+8 |
+  |
+
+W605 [*] Invalid escape sequence: `\p`
+  --> W605_escapes.pyx:11:14
+   |
+10 | cpdef void test_cpdef_escapes():
+11 |     s = "test\path"  # W605
+   |              ^^
+12 |     return
+   |
+help: Use a raw string literal
+   |
+10 | cpdef void test_cpdef_escapes():
+   -     s = "test\path"  # W605
+11 +     s = r"test\path"  # W605
+12 |     return
+   |
+
+W605 [*] Invalid escape sequence: `\.`
+  --> W605_escapes.pyx:19:26
+   |
+18 |     def __init__(self):
+19 |         self.pattern = "a\.b"  # W605
+   |                          ^^
+20 |
+21 |     def search(self, text):
+   |
+help: Use a raw string literal
+   |
+18 |     def __init__(self):
+   -         self.pattern = "a\.b"  # W605
+19 +         self.pattern = r"a\.b"  # W605
+20 |
+   |

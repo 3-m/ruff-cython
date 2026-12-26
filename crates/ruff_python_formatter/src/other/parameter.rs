@@ -4,6 +4,7 @@ use ruff_python_ast::{Parameter, ParameterKind};
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::comments::trailing_comments;
+use crate::other::c_parameter_type::format_c_parameter_type;
 use crate::prelude::*;
 
 #[derive(Default)]
@@ -18,6 +19,7 @@ impl FormatNodeRule<Parameter> for FormatParameter {
             name,
             annotation,
             default,
+            cython,
         } = item;
 
         match kind {
@@ -28,7 +30,11 @@ impl FormatNodeRule<Parameter> for FormatParameter {
             | ParameterKind::KeywordOnly => {}
         }
 
-        name.format().fmt(f)?;
+        if let Some(cython) = cython {
+            format_c_parameter_type(cython, name, f)?;
+        } else {
+            name.format().fmt(f)?;
+        }
 
         if let Some(annotation) = annotation.as_deref() {
             token(":").fmt(f)?;

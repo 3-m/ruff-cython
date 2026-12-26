@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_semantic::SemanticModel;
 use rustc_hash::FxHashSet;
 
@@ -42,7 +43,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `enum.Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.224", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.224", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct NonUniqueEnums {
     value: String,
 }

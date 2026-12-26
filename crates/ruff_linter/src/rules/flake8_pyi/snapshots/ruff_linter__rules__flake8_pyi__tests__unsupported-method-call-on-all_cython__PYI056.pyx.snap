@@ -1,0 +1,66 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI056 Calling `.append()` on `__all__` may not be supported by all type checkers (use `+=` instead)
+ --> PYI056.pyx:6:5
+  |
+4 | # Python baseline - reported
+5 | def py_func():
+6 |     __all__.append("b")  # PYI056
+  |     ^^^^^^^^^^^^^^
+7 |
+8 | # Cdef function - reported
+  |
+
+PYI056 Calling `.extend()` on `__all__` may not be supported by all type checkers (use `+=` instead)
+  --> PYI056.pyx:10:5
+   |
+ 8 | # Cdef function - reported
+ 9 | cdef void cdef_func():
+10 |     __all__.extend(["c"])  # PYI056
+   |     ^^^^^^^^^^^^^^
+11 |
+12 | # Cpdef function - reported
+   |
+
+PYI056 Calling `.remove()` on `__all__` may not be supported by all type checkers (use `+=` instead)
+  --> PYI056.pyx:14:5
+   |
+12 | # Cpdef function - reported
+13 | cpdef void cpdef_func():
+14 |     __all__.remove("a")  # PYI056
+   |     ^^^^^^^^^^^^^^
+15 |
+16 | # Cdef class - reported
+   |
+
+PYI056 Calling `.append()` on `__all__` may not be supported by all type checkers (use `+=` instead)
+  --> PYI056.pyx:19:9
+   |
+17 | cdef class Holder:
+18 |     def method(self):
+19 |         __all__.append("d")  # PYI056
+   |         ^^^^^^^^^^^^^^
+20 |
+21 |     cdef void c_method(self):
+   |
+
+PYI056 Calling `.extend()` on `__all__` may not be supported by all type checkers (use `+=` instead)
+  --> PYI056.pyx:22:9
+   |
+21 |     cdef void c_method(self):
+22 |         __all__.extend(["e"])  # PYI056
+   |         ^^^^^^^^^^^^^^
+23 |
+24 | # Module-level - reported
+   |
+
+PYI056 Calling `.append()` on `__all__` may not be supported by all type checkers (use `+=` instead)
+  --> PYI056.pyx:25:1
+   |
+24 | # Module-level - reported
+25 | __all__.append("f")  # PYI056
+   | ^^^^^^^^^^^^^^
+26 |
+27 | # Negative cases
+   |

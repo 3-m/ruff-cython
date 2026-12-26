@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use rustc_hash::FxHashMap;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -34,8 +35,12 @@ use crate::rules::flake8_import_conventions::settings::BannedAliases;
 ///
 /// ## Options
 /// - `lint.flake8-import-conventions.banned-aliases`
+///
+/// In Cython files, this check also applies to `cimport` aliases. These aliases
+/// are project-specific choices, unlike the Python import conventions enforced
+/// by ICN001.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.262", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.262", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct BannedImportAlias {
     name: String,
     asname: String,

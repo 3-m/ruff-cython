@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Result;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -33,7 +34,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `math` constants](https://docs.python.org/3/library/math.html#constants)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.6", category = Category::Suspicious)]
+#[violation_metadata(
+    preview_since = "v0.1.6",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct HardcodedMathConstant {
     literal: String,
     constant: &'static str,
@@ -56,6 +61,10 @@ impl Violation for HardcodedMathConstant {
 
 /// FURB152
 pub(crate) fn hardcoded_math_constant(checker: &Checker, literal: &ast::ExprNumberLiteral) {
+    if checker.in_cython_exception_value() {
+        return;
+    }
+
     let Number::Float(value) = literal.value else {
         return;
     };

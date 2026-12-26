@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/flake8_gettext/mod.rs
+---
+INT002 `format` method argument is resolved before function call; consider `_("string %s") % arg`
+ --> INT002.pyx:5:17
+  |
+4 | # Python def baseline cases
+5 | gettext.gettext("Hello {}".format("world"))  # INT002
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | gettext.ngettext("One {}".format("item"), "Many {}".format("items"), 1)  # INT002
+  |
+
+INT002 `format` method argument is resolved before function call; consider `_("string %s") % arg`
+ --> INT002.pyx:6:18
+  |
+4 | # Python def baseline cases
+5 | gettext.gettext("Hello {}".format("world"))  # INT002
+6 | gettext.ngettext("One {}".format("item"), "Many {}".format("items"), 1)  # INT002
+  |                  ^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # cdef function with .format()
+  |
+
+INT002 `format` method argument is resolved before function call; consider `_("string %s") % arg`
+  --> INT002.pyx:10:21
+   |
+ 8 | # cdef function with .format()
+ 9 | cdef void check_cdef_format(str name):
+10 |     gettext.gettext("Hello {}".format(name))  # INT002
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^
+11 |     gettext.ngettext("One {}".format(name), "Many {}".format(name), 1)  # INT002
+   |
+
+INT002 `format` method argument is resolved before function call; consider `_("string %s") % arg`
+  --> INT002.pyx:11:22
+   |
+ 9 | cdef void check_cdef_format(str name):
+10 |     gettext.gettext("Hello {}".format(name))  # INT002
+11 |     gettext.ngettext("One {}".format(name), "Many {}".format(name), 1)  # INT002
+   |                      ^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function with .format()
+   |
+
+INT002 `format` method argument is resolved before function call; consider `_("string %s") % arg`
+  --> INT002.pyx:15:21
+   |
+13 | # cpdef function with .format()
+14 | cpdef check_cpdef_format(str name):
+15 |     gettext.gettext("Hello {}".format(name))  # INT002
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^
+16 |     gettext.ngettext("One {}".format(name), "Many {}".format(name), 1)  # INT002
+   |
+
+INT002 `format` method argument is resolved before function call; consider `_("string %s") % arg`
+  --> INT002.pyx:16:22
+   |
+14 | cpdef check_cpdef_format(str name):
+15 |     gettext.gettext("Hello {}".format(name))  # INT002
+16 |     gettext.ngettext("One {}".format(name), "Many {}".format(name), 1)  # INT002
+   |                      ^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # cdef class method with .format()
+   |
+
+INT002 `format` method argument is resolved before function call; consider `_("string %s") % arg`
+  --> INT002.pyx:21:25
+   |
+19 | cdef class TestClass:
+20 |     def test_method(self, str name):
+21 |         gettext.gettext("Hello {}".format(name))  # INT002
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^
+22 |         gettext.ngettext("One {}".format(name), "Many {}".format(name), 1)  # INT002
+   |
+
+INT002 `format` method argument is resolved before function call; consider `_("string %s") % arg`
+  --> INT002.pyx:22:26
+   |
+20 |     def test_method(self, str name):
+21 |         gettext.gettext("Hello {}".format(name))  # INT002
+22 |         gettext.ngettext("One {}".format(name), "Many {}".format(name), 1)  # INT002
+   |                          ^^^^^^^^^^^^^^^^^^^^^
+23 |
+24 | # Baseline Python case: regular string (no violation)
+   |

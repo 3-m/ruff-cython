@@ -6,6 +6,7 @@ use ruff_text_size::Ranged;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for `jinja2` templates that use `autoescape=False`.
@@ -37,7 +38,7 @@ use crate::codes::Category;
 /// - [Jinja documentation: API](https://jinja.palletsprojects.com/en/latest/api/#autoescaping)
 /// - [Common Weakness Enumeration: CWE-94](https://cwe.mitre.org/data/definitions/94.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.220", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.220", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct Jinja2AutoescapeFalse {
     value: bool,
 }

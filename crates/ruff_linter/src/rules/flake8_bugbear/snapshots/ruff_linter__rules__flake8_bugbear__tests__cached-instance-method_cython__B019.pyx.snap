@@ -1,0 +1,24 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B019 Use of `functools.lru_cache` or `functools.cache` on methods can lead to memory leaks
+ --> B019.pyx:6:5
+  |
+4 | # Python case: instance method with @cache
+5 | class Foo:
+6 |     @functools.cache  # B019
+  |     ^^^^^^^^^^^^^^^^
+7 |     def cached_instance_method(self, y):
+8 |         return y
+  |
+
+B019 Use of `functools.lru_cache` or `functools.cache` on methods can lead to memory leaks
+  --> B019.pyx:12:5
+   |
+10 | # Cython case: cdef class with cached instance method
+11 | cdef class CythonFoo:
+12 |     @functools.cache  # B019
+   |     ^^^^^^^^^^^^^^^^
+13 |     def cached_instance_method(self, y):
+14 |         return y
+   |

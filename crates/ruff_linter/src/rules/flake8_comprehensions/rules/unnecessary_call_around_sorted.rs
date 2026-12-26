@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr};
 use ruff_text_size::Ranged;
@@ -51,7 +52,7 @@ use crate::{AlwaysFixableViolation, Applicability, Fix};
 /// [preview]: https://docs.astral.sh/ruff/preview/
 /// [`unnecessary-reversed-call-around-sorted`]: https://docs.astral.sh/ruff/rules/unnecessary-reversed-call-around-sorted/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.73", category = Category::Performance)]
+#[violation_metadata(stable_since = "v0.0.73", category = Category::Performance, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryListCallAroundSorted {
     func: UnnecessaryFunction,
 }

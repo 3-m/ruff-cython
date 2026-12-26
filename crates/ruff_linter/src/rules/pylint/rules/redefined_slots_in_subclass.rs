@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::hash::Hash;
 
 use ruff_python_semantic::analyze::class::iter_super_class;
@@ -39,7 +40,7 @@ use crate::codes::Category;
 ///     __slots__ = "d"
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.9.3", category = Category::Correctness)]
+#[violation_metadata(preview_since = "0.9.3", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct RedefinedSlotsInSubclass {
     base: String,
     slot_name: String,

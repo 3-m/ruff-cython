@@ -12,7 +12,7 @@ use crate::{
     DIAGNOSTIC_NAME, PositionEncoding, TextDocument,
     edit::{NotebookDocument, NotebookRange, ToRangeExt},
     resolve::is_document_excluded_for_linting,
-    session::DocumentQuery,
+    session::{DocumentQuery, DocumentSnapshot},
 };
 use ruff_db::diagnostic::{Annotation, Diagnostic, Span, SubDiagnostic};
 use ruff_diagnostics::{Applicability, Edit, Fix};
@@ -74,11 +74,12 @@ pub(crate) struct DiagnosticFix {
 pub(crate) type DiagnosticsMap = FxHashMap<lsp_types::Uri, Vec<lsp_types::Diagnostic>>;
 
 pub(crate) fn check(
-    query: &DocumentQuery,
+    snapshot: &DocumentSnapshot,
     encoding: PositionEncoding,
     show_syntax_errors: bool,
     supports_related_information: bool,
 ) -> DiagnosticsMap {
+    let query = snapshot.query();
     let project_settings = query.project_settings();
     let document_path = query.virtual_file_path();
 
@@ -93,7 +94,7 @@ pub(crate) fn check(
     }
 
     let result = match query.source_type_for_lint() {
-        SourceType::Python(source_type) => check_python(query, source_type),
+        SourceType::Python(source_type) => check_python(snapshot, source_type),
         SourceType::Toml(source_type @ (TomlSourceType::Pyproject | TomlSourceType::Ruff)) => {
             let Ok(document) = query.as_single_document() else {
                 return DiagnosticsMap::default();
@@ -167,9 +168,10 @@ pub(crate) fn check(
 }
 
 fn check_python(
-    query: &DocumentQuery,
+    snapshot: &DocumentSnapshot,
     source_type: ruff_python_ast::PySourceType,
 ) -> CheckResult<'_> {
+    let query = snapshot.query();
     let document_path = query.virtual_file_path();
     let source_kind = query.make_python_source_kind(source_type);
     let settings = match query.settings() {
@@ -239,6 +241,7 @@ fn check_python(
         &parsed,
         target_version,
         &suppressions,
+        snapshot,
     );
 
     let suppression_edits = generate_suppression_edits(
@@ -675,7 +678,7 @@ mod tests {
 
         let source_kind = SourceKind::Python {
             code: source.to_string(),
-            is_stub: false,
+            source_type: ruff_python_ast::PySourceType::Python,
         };
         let index = LineIndex::from_source_text(source);
         let uri = lsp_types::Uri::parse("file:///test.py").expect("URI to be valid");

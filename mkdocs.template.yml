@@ -89,6 +89,8 @@ plugins:
         Formatter:
           - formatter.md
           - formatter/black.md
+        Cython:
+          - cython.md
         Editors:
           - editors/index.md
           - editors/setup.md

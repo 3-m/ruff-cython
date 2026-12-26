@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI049 Private TypedDict `_PrivateDict` is never used
+ --> PYI049.pyx:5:7
+  |
+4 | # Module-level - reported
+5 | class _PrivateDict(TypedDict):  # PYI049
+  |       ^^^^^^^^^^^^
+6 |     name: str
+7 |     age: int
+  |
+
+PYI049 Private TypedDict `_LocalDict` is never used
+  --> PYI049.pyx:20:11
+   |
+18 | # Cdef function - gap (rule doesn't report on classes defined inside functions)
+19 | cdef void cdef_func():
+20 |     class _LocalDict(TypedDict):  # PYI049
+   |           ^^^^^^^^^^
+21 |         name: str
+   |

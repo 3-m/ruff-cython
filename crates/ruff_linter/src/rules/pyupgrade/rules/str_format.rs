@@ -15,6 +15,7 @@ use ruff_python_stdlib::identifiers::is_identifier;
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -42,7 +43,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: f-strings](https://docs.python.org/3/reference/lexical_analysis.html#f-strings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.224", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.224",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StrFormat;
 
 impl Violation for StrFormat {

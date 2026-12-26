@@ -1,0 +1,30 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N801 Class name `my_class` should use CapWords convention
+ --> N801.pyx:5:7
+  |
+4 | # Python case: snake_case class (should fire)
+5 | class my_class:  # N801
+  |       ^^^^^^^^
+6 |     pass
+  |
+
+N801 Class name `my_inner_class` should use CapWords convention
+  --> N801.pyx:10:11
+   |
+ 8 | # Python case inside cdef function (should fire)
+ 9 | cdef void test():
+10 |     class my_inner_class:  # N801
+   |           ^^^^^^^^^^^^^^
+11 |         pass
+   |
+
+N801 Class name `invalid_cdef_class` should use CapWords convention
+  --> N801.pyx:14:12
+   |
+13 | # cdef class with invalid name (should fire)
+14 | cdef class invalid_cdef_class:  # N801
+   |            ^^^^^^^^^^^^^^^^^^
+15 |     pass
+   |

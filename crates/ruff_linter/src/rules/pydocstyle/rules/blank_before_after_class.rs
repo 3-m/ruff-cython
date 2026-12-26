@@ -1,4 +1,6 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
+use ruff_python_semantic::{Definition, Member, MemberKind};
 use ruff_python_trivia::{PythonWhitespace, indentation_at_offset};
 use ruff_source_file::{Line, LineRanges, UniversalNewlineIterator};
 use ruff_text_size::Ranged;
@@ -50,7 +52,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// [D211]: https://docs.astral.sh/ruff/rules/blank-line-before-class-docstring
 /// [formatter]: https://docs.astral.sh/ruff/formatter
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.70",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IncorrectBlankLineBeforeClassDocstring;
 
 impl AlwaysFixableViolation for IncorrectBlankLineBeforeClassDocstring {
@@ -103,7 +109,11 @@ impl AlwaysFixableViolation for IncorrectBlankLineBeforeClassDocstring {
 ///
 /// [PEP 257]: https://peps.python.org/pep-0257/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.70",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IncorrectBlankLineAfterClassDocstring;
 
 impl AlwaysFixableViolation for IncorrectBlankLineAfterClassDocstring {
@@ -151,7 +161,11 @@ impl AlwaysFixableViolation for IncorrectBlankLineAfterClassDocstring {
 ///
 /// [D203]: https://docs.astral.sh/ruff/rules/incorrect-blank-line-before-class-docstring
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.70",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BlankLineBeforeClassDocstring;
 
 impl AlwaysFixableViolation for BlankLineBeforeClassDocstring {
@@ -167,7 +181,17 @@ impl AlwaysFixableViolation for BlankLineBeforeClassDocstring {
 
 /// D203, D204, D211
 pub(crate) fn blank_before_after_class(checker: &Checker, docstring: &Docstring) {
-    let Some(class) = docstring.definition.as_class_def() else {
+    let Definition::Member(
+        class @ Member {
+            kind:
+                MemberKind::Class(_)
+                | MemberKind::NestedClass(_)
+                | MemberKind::CClass(_)
+                | MemberKind::NestedCClass(_),
+            ..
+        },
+    ) = docstring.definition
+    else {
         return;
     };
 

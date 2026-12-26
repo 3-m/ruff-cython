@@ -3,7 +3,7 @@ use ruff_python_ast::name::{QualifiedName, UnqualifiedName};
 use ruff_python_ast::{Decorator, Expr, Stmt, StmtExpr, StmtFunctionDef, StmtRaise};
 
 use crate::model::SemanticModel;
-use crate::scope::Scope;
+use crate::scope::{Scope, ScopeKind};
 
 #[derive(Debug, Copy, Clone)]
 pub enum FunctionType {
@@ -25,9 +25,26 @@ pub fn classify(
     classmethod_decorators: &[String],
     staticmethod_decorators: &[String],
 ) -> FunctionType {
-    if !parent_scope.kind.is_class() {
+    if !parent_scope.kind.is_method_container() {
         return FunctionType::Function;
     }
+    classify_in_class(
+        name,
+        decorator_list,
+        semantic,
+        classmethod_decorators,
+        staticmethod_decorators,
+    )
+}
+
+/// Classify a function known to be defined in a Python or Cython class body.
+pub fn classify_in_class(
+    name: &str,
+    decorator_list: &[Decorator],
+    semantic: &SemanticModel,
+    classmethod_decorators: &[String],
+    staticmethod_decorators: &[String],
+) -> FunctionType {
     if decorator_list
         .iter()
         .any(|decorator| is_static_method(decorator, semantic, staticmethod_decorators))
@@ -45,6 +62,24 @@ pub fn classify(
             _ => FunctionType::Method, // Default to instance method.
         }
     }
+}
+
+/// Return `true` if a Cython method may need to keep its inherited vtable signature.
+///
+/// A `cdef` or `cpdef` method of an extension type with a base class can override a vtable entry
+/// of the base and can't be marked with `@typing.override`, so lint rules should conservatively
+/// avoid suggesting signature or naming changes. Every C function directly in the body of such a
+/// class is a candidate, including the methods declared in a class-level `cdef:` block.
+///
+/// This is a conservative approximation: it doesn't check that a base class actually declares a
+/// method of the same name. A base list declared only in a companion `.pxd` file is also treated
+/// as sufficient, since the semantic model carries that inheritance metadata into the class scope.
+pub fn is_cython_vtable_override_candidate(parent_scope: &Scope) -> bool {
+    parent_scope.is_cython_vtable_override_candidate()
+        || matches!(
+            parent_scope.kind,
+            ScopeKind::CClass(class_def) if !class_def.payload.bases.is_empty()
+        )
 }
 
 /// Return `true` if this function is subject to the Liskov Substitution Principle.
@@ -163,7 +198,12 @@ pub fn is_class_method(
 /// A function body is considered to be empty if it contains only `pass` statements, `...` literals,
 /// `NotImplementedError` raises, or string literal statements (docstrings).
 pub fn is_stub(function_def: &StmtFunctionDef, semantic: &SemanticModel) -> bool {
-    function_def.body.iter().all(|stmt| match stmt {
+    is_stub_body(&function_def.body, semantic)
+}
+
+/// Returns `true` if a function body is empty, as defined by [`is_stub`].
+pub fn is_stub_body(body: &[Stmt], semantic: &SemanticModel) -> bool {
+    body.iter().all(|stmt| match stmt {
         Stmt::Pass(_) => true,
         Stmt::Expr(StmtExpr {
             value,

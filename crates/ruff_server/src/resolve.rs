@@ -18,7 +18,7 @@ pub(crate) fn is_document_excluded_for_linting(
         resolver_settings,
         Some(linter_settings),
         None,
-        language_id,
+        gate_cython_language_id(language_id, linter_settings.preview.is_enabled()),
     )
 }
 
@@ -34,8 +34,17 @@ pub(crate) fn is_document_excluded_for_formatting(
         resolver_settings,
         None,
         Some(formatter_settings),
-        language_id,
+        gate_cython_language_id(language_id, formatter_settings.preview.is_enabled()),
     )
+}
+
+/// Outside preview, a `cython` language ID is treated like any unknown language, as before
+/// Cython support existed.
+fn gate_cython_language_id(language_id: Option<LanguageId>, preview: bool) -> Option<LanguageId> {
+    match language_id {
+        Some(LanguageId::Cython) if !preview => Some(LanguageId::Other),
+        _ => language_id,
+    }
 }
 
 /// Return `true` if the document at the given [`Path`] should be excluded.
@@ -48,7 +57,7 @@ pub(crate) fn is_document_excluded_for_formatting(
 /// 1. Check for global `exclude` and `extend-exclude` options along with tool specific `exclude`
 ///    option (`lint.exclude`, `format.exclude`).
 /// 2. Check for global `include` and `extend-include` options.
-/// 3. Check if the language ID is Python, in which case the document is included.
+/// 3. Check if the language ID is Python or Cython, in which case the document is included.
 /// 4. If none of the above conditions are met, the document is excluded.
 fn is_document_excluded(
     path: &Path,
@@ -70,8 +79,11 @@ fn is_document_excluded(
     if let Some(inclusion) = match_any_inclusion(path, resolver_settings) {
         tracing::debug!("Included path via `{}`: {}", inclusion, path.display());
         false
-    } else if let Some(LanguageId::Python) = language_id {
-        tracing::debug!("Included path via Python language ID: {}", path.display());
+    } else if let Some(LanguageId::Python | LanguageId::Cython) = language_id {
+        tracing::debug!(
+            "Included path via Python-compatible language ID: {}",
+            path.display()
+        );
         false
     } else if let Some(LanguageId::Markdown) = language_id
         && formatter_settings.is_some()

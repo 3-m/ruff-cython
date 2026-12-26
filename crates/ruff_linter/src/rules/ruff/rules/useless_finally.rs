@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::cmp::Ordering;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -60,7 +61,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///   so RUF072 must remove it first
 /// - [`useless-try-except`][TRY203]: Flags `try/except` that only re-raises
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.8", category = Category::Complexity)]
+#[violation_metadata(preview_since = "0.15.8", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UselessFinally;
 
 impl Violation for UselessFinally {

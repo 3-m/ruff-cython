@@ -1,0 +1,111 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM212 [*] Use `a if a else b` instead of `b if not a else a`
+ --> SIM212.pyx:7:5
+  |
+6 | # Python context
+7 | c = b if not a else a  # SIM212
+  |     ^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+help: Replace with `a if a else b`
+  |
+6 | # Python context
+  - c = b if not a else a  # SIM212
+7 + c = a if a else b  # SIM212
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM212 [*] Use `x if x else y` instead of `y if not x else x`
+  --> SIM212.pyx:13:23
+   |
+11 |     cdef int x = 1
+12 |     cdef int y = 2
+13 |     cdef int result = y if not x else x  # SIM212
+   |                       ^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+help: Replace with `x if x else y`
+   |
+12 |     cdef int y = 2
+   -     cdef int result = y if not x else x  # SIM212
+13 +     cdef int result = x if x else y  # SIM212
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM212 [*] Use `x if x else y` instead of `y if not x else x`
+  --> SIM212.pyx:19:14
+   |
+17 |     x = 1
+18 |     y = 2
+19 |     result = y if not x else x  # SIM212
+   |              ^^^^^^^^^^^^^^^^^
+20 |
+21 | # cdef class with methods
+   |
+help: Replace with `x if x else y`
+   |
+18 |     y = 2
+   -     result = y if not x else x  # SIM212
+19 +     result = x if x else y  # SIM212
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM212 [*] Use `x if x else y` instead of `y if not x else x`
+  --> SIM212.pyx:26:13
+   |
+24 |         x = True
+25 |         y = 5
+26 |         z = y if not x else x  # SIM212
+   |             ^^^^^^^^^^^^^^^^^
+27 |     
+28 |     cdef void cdef_method(self):
+   |
+help: Replace with `x if x else y`
+   |
+25 |         y = 5
+   -         z = y if not x else x  # SIM212
+26 +         z = x if x else y  # SIM212
+27 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM212 [*] Use `x if x else y` instead of `y if not x else x`
+  --> SIM212.pyx:31:27
+   |
+29 |         cdef int x = 1
+30 |         cdef int y = 2
+31 |         cdef int result = y if not x else x  # SIM212
+   |                           ^^^^^^^^^^^^^^^^^
+32 |     
+33 |     cpdef void cpdef_method(self):
+   |
+help: Replace with `x if x else y`
+   |
+30 |         cdef int y = 2
+   -         cdef int result = y if not x else x  # SIM212
+31 +         cdef int result = x if x else y  # SIM212
+32 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM212 [*] Use `x if x else y` instead of `y if not x else x`
+  --> SIM212.pyx:36:18
+   |
+34 |         x = 1
+35 |         y = 2
+36 |         result = y if not x else x  # SIM212
+   |                  ^^^^^^^^^^^^^^^^^
+help: Replace with `x if x else y`
+   |
+35 |         y = 2
+   -         result = y if not x else x  # SIM212
+36 +         result = x if x else y  # SIM212
+   |
+note: This is an unsafe fix and may change runtime behavior

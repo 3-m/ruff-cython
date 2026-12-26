@@ -1,0 +1,44 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_compile_time_if_missing_colon.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..56,
+        body: [
+            CompileTimeIf(
+                StmtCompileTimeIf {
+                    node_index: NodeIndex(None),
+                    range: 36..55,
+                    test: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 39..46,
+                            id: Name("WINDOWS"),
+                            ctx: Load,
+                        },
+                    ),
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 51..55,
+                            },
+                        ),
+                    ],
+                    elif_else_clauses: [],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | IF WINDOWS
+  |           ^ Syntax Error: Expected `:`, found newline

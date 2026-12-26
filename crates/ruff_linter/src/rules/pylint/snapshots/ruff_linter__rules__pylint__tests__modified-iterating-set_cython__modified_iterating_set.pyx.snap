@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE4703 [*] Iterated set `s` is modified within the `for` loop
+ --> modified_iterating_set.pyx:4:1
+  |
+2 |   # Modified iterating set (should fire)
+3 |   s = {1, 2, 3, 4}
+4 | / for item in s:  # PLE4703
+5 | |     if item > 2:
+6 | |         s.remove(item)  # should fire
+  | |______________________^
+7 |
+8 |   # Cython: cdef function
+  |
+help: Iterate over a copy of `s`
+  |
+3 | s = {1, 2, 3, 4}
+  - for item in s:  # PLE4703
+4 + for item in s.copy():  # PLE4703
+5 |     if item > 2:
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE4703 [*] Iterated set `data` is modified within the `for` loop
+  --> modified_iterating_set.pyx:11:5
+   |
+ 9 |   cdef void cdef_func():
+10 |       data = {1, 2, 3}
+11 | /     for item in data:  # PLE4703
+12 | |         if item == 1:
+13 | |             data.discard(item)  # should fire
+   | |______________________________^
+14 |
+15 |   # Cython: cdef class - iterating and modifying a local set
+   |
+help: Iterate over a copy of `data`
+   |
+10 |     data = {1, 2, 3}
+   -     for item in data:  # PLE4703
+11 +     for item in data.copy():  # PLE4703
+12 |         if item == 1:
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE4703 [*] Iterated set `data_copy` is modified within the `for` loop
+  --> modified_iterating_set.pyx:20:9
+   |
+18 |       def modify_during_iter(self):
+19 |           data_copy = {1, 2, 3}
+20 | /         for item in data_copy:  # PLE4703
+21 | |             if item < 2:
+22 | |                 data_copy.remove(item)  # should fire
+   | |______________________________________^
+23 |
+24 |   # Cython: cpdef function
+   |
+help: Iterate over a copy of `data_copy`
+   |
+19 |         data_copy = {1, 2, 3}
+   -         for item in data_copy:  # PLE4703
+20 +         for item in data_copy.copy():  # PLE4703
+21 |             if item < 2:
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE4703 [*] Iterated set `s` is modified within the `for` loop
+  --> modified_iterating_set.pyx:26:5
+   |
+24 |   # Cython: cpdef function
+25 |   cpdef void cpdef_modify_set(set s):
+26 | /     for item in s:  # PLE4703
+27 | |         if item == 1:
+28 | |             s.remove(item)  # should fire
+   | |__________________________^
+29 |           
+30 |   # OK: cpdef function with separate iteration and modification
+   |
+help: Iterate over a copy of `s`
+   |
+25 | cpdef void cpdef_modify_set(set s):
+   -     for item in s:  # PLE4703
+26 +     for item in s.copy():  # PLE4703
+27 |         if item == 1:
+   |
+note: This is an unsafe fix and may change runtime behavior

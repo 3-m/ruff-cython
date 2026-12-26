@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::borrow::Cow;
 use std::fmt::{Debug, Display, Formatter};
 
@@ -9,6 +10,7 @@ use ruff_python_ast::helpers::any_over_expr;
 use ruff_python_ast::identifier::Identifier;
 use ruff_python_ast::{self as ast, Expr, ExprSlice, ExprSubscript, ExprTuple, Parameters, Stmt};
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::is_c_type_annotation;
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::Locator;
@@ -70,7 +72,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// [descriptors]: https://docs.python.org/3/howto/descriptor.html
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.9", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "v0.1.9", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct ReimplementedOperator {
     operator: Operator,
     target: FunctionLikeKind,
@@ -116,6 +118,19 @@ pub(crate) fn reimplemented_operator(checker: &Checker, target: &FunctionLike) {
     let Some(params) = target.parameters() else {
         return;
     };
+    if checker.source_type.is_cython()
+        && params.iter().any(|parameter| {
+            let is_variadic = parameter.is_variadic();
+            parameter.cython.is_some()
+                || (!is_variadic
+                    && checker.cython_annotation_typing_enabled()
+                    && parameter.annotation.as_deref().is_some_and(|annotation| {
+                        is_c_type_annotation(checker.semantic(), annotation)
+                    }))
+        })
+    {
+        return;
+    }
     let Some(body) = target.body() else { return };
     let Some(operator) = get_operator(body, params, checker.locator()) else {
         return;

@@ -1,0 +1,31 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N818 Exception name `MyException` should be named with an Error suffix
+ --> N818.pyx:5:7
+  |
+4 | # Python exception classes
+5 | class MyException(Exception):  # N818
+  |       ^^^^^^^^^^^
+6 |     pass
+  |
+
+N818 Exception name `CythonException` should be named with an Error suffix
+  --> N818.pyx:13:11
+   |
+11 | # cdef function - can define Python classes inside
+12 | cdef void test_cdef():
+13 |     class CythonException(Exception):  # N818
+   |           ^^^^^^^^^^^^^^^
+14 |         pass
+   |
+
+N818 Exception name `InnerException` should be named with an Error suffix
+  --> N818.pyx:19:15
+   |
+17 | cdef class WrapperClass:
+18 |     def method_with_exception(self):
+19 |         class InnerException(Exception):  # N818
+   |               ^^^^^^^^^^^^^^
+20 |             pass
+   |

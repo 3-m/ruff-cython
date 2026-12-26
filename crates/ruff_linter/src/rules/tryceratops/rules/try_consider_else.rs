@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, ExceptHandler, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -52,7 +53,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.229", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.229", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct TryConsiderElse;
 
 impl Violation for TryConsiderElse {

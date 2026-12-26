@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::TokenKind;
 use ruff_text_size::TextRange;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -37,7 +38,11 @@ use super::LogicalLine;
 /// [PEP 8]: https://peps.python.org/pep-0008/#indentation
 /// [formatter]:https://docs.astral.sh/ruff/formatter/
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IndentationWithInvalidMultiple {
     indent_width: usize,
 }
@@ -81,7 +86,11 @@ impl Violation for IndentationWithInvalidMultiple {
 /// [PEP 8]: https://peps.python.org/pep-0008/#indentation
 /// [formatter]:https://docs.astral.sh/ruff/formatter/
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IndentationWithInvalidMultipleComment {
     indent_width: usize,
 }
@@ -115,7 +124,11 @@ impl Violation for IndentationWithInvalidMultipleComment {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#indentation
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NoIndentedBlock;
 
 impl Violation for NoIndentedBlock {
@@ -148,7 +161,11 @@ impl Violation for NoIndentedBlock {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#indentation
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NoIndentedBlockComment;
 
 impl Violation for NoIndentedBlockComment {
@@ -178,7 +195,11 @@ impl Violation for NoIndentedBlockComment {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#indentation
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnexpectedIndentation;
 
 impl Violation for UnexpectedIndentation {
@@ -208,7 +229,11 @@ impl Violation for UnexpectedIndentation {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#indentation
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnexpectedIndentationComment;
 
 impl Violation for UnexpectedIndentationComment {
@@ -245,7 +270,11 @@ impl Violation for UnexpectedIndentationComment {
 /// [PEP 8]: https://peps.python.org/pep-0008/#indentation
 /// [formatter]:https://docs.astral.sh/ruff/formatter/
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct OverIndented {
     is_comment: bool,
 }

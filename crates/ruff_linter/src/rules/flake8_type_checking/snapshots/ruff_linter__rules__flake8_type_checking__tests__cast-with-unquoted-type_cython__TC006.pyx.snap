@@ -1,0 +1,119 @@
+---
+source: crates/ruff_linter/src/rules/flake8_type_checking/mod.rs
+---
+TC006 [*] Add quotes to type expression in `typing.cast()`
+ --> TC006.pyx:4:10
+  |
+3 | # TC006: runtime-cast-value
+4 | x = cast(int, "5")  # TC006
+  |          ^^^
+5 | y = cast(str, 42)  # TC006
+  |
+help: Add quotes
+  |
+3 | # TC006: runtime-cast-value
+  - x = cast(int, "5")  # TC006
+4 + x = cast("int", "5")  # TC006
+5 | y = cast(str, 42)  # TC006
+  |
+
+TC006 [*] Add quotes to type expression in `typing.cast()`
+ --> TC006.pyx:5:10
+  |
+3 | # TC006: runtime-cast-value
+4 | x = cast(int, "5")  # TC006
+5 | y = cast(str, 42)  # TC006
+  |          ^^^
+6 |
+7 | # Negative case: cast with string type (OK)
+  |
+help: Add quotes
+  |
+4 | x = cast(int, "5")  # TC006
+  - y = cast(str, 42)  # TC006
+5 + y = cast("str", 42)  # TC006
+6 |
+  |
+
+TC006 [*] Add quotes to type expression in `typing.cast()`
+  --> TC006.pyx:13:28
+   |
+11 | cdef test_cast():
+12 |     from typing import cast
+13 |     cdef object val = cast(int, "5")  # TC006
+   |                            ^^^
+14 |     cdef object val2 = cast(str, 42.0)  # TC006
+15 |     return val
+   |
+help: Add quotes
+   |
+12 |     from typing import cast
+   -     cdef object val = cast(int, "5")  # TC006
+13 +     cdef object val = cast("int", "5")  # TC006
+14 |     cdef object val2 = cast(str, 42.0)  # TC006
+   |
+
+TC006 [*] Add quotes to type expression in `typing.cast()`
+  --> TC006.pyx:14:29
+   |
+12 |     from typing import cast
+13 |     cdef object val = cast(int, "5")  # TC006
+14 |     cdef object val2 = cast(str, 42.0)  # TC006
+   |                             ^^^
+15 |     return val
+   |
+help: Add quotes
+   |
+13 |     cdef object val = cast(int, "5")  # TC006
+   -     cdef object val2 = cast(str, 42.0)  # TC006
+14 +     cdef object val2 = cast("str", 42.0)  # TC006
+15 |     return val
+   |
+
+TC006 [*] Add quotes to type expression in `typing.cast()`
+  --> TC006.pyx:20:28
+   |
+18 | cpdef cpdef_cast():
+19 |     from typing import cast
+20 |     cdef object val = cast(int, "5")  # TC006
+   |                            ^^^
+21 |     return val
+   |
+help: Add quotes
+   |
+19 |     from typing import cast
+   -     cdef object val = cast(int, "5")  # TC006
+20 +     cdef object val = cast("int", "5")  # TC006
+21 |     return val
+   |
+
+TC006 [*] Add quotes to type expression in `typing.cast()`
+  --> TC006.pyx:27:18
+   |
+25 |     def method(self):
+26 |         from typing import cast
+27 |         x = cast(int, "5")  # TC006
+   |                  ^^^
+28 |         return x
+   |
+help: Add quotes
+   |
+26 |         from typing import cast
+   -         x = cast(int, "5")  # TC006
+27 +         x = cast("int", "5")  # TC006
+28 |         return x
+   |
+
+TC006 [*] Add quotes to type expression in `typing.cast()`
+  --> TC006.pyx:35:17
+   |
+33 | def ok_cast(obj) -> int:
+34 |     # This is OK
+35 |     return cast(int, obj)  # TC006
+   |                 ^^^
+help: Add quotes
+   |
+34 |     # This is OK
+   -     return cast(int, obj)  # TC006
+35 +     return cast("int", obj)  # TC006
+   |

@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::TokenKind;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
+use crate::CythonSupport;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::rules::pycodestyle::rules::logical_lines::{DefinitionState, LogicalLine};
@@ -33,7 +34,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#whitespace-in-expressions-and-statements
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnexpectedSpacesAroundArgumentOrParameterEquals;
 
 impl AlwaysFixableViolation for UnexpectedSpacesAroundArgumentOrParameterEquals {
@@ -73,7 +78,11 @@ impl AlwaysFixableViolation for UnexpectedSpacesAroundArgumentOrParameterEquals 
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#whitespace-in-expressions-and-statements
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingWhitespaceAroundParameterEquals;
 
 impl AlwaysFixableViolation for MissingWhitespaceAroundParameterEquals {
@@ -122,8 +131,12 @@ pub(crate) fn whitespace_around_argument_or_parameter_equals(
             TokenKind::Comma if parens == 1 => {
                 annotated_func_arg = false;
             }
+            // A C-typed parameter spells its default the C way, as in `def f(int x=1)`, and
+            // `int x = 1` is just as valid. Neither spelling is a keyword argument, so this rule
+            // has nothing to say about that `=`.
             TokenKind::Equal
-                if definition_state.in_type_params() || (parens > 0 && fstrings == 0) =>
+                if !token.is_c_syntax()
+                    && (definition_state.in_type_params() || (parens > 0 && fstrings == 0)) =>
             {
                 if definition_state.in_type_params() || (annotated_func_arg && parens == 1) {
                     let start = token.start();

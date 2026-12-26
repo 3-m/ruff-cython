@@ -1,0 +1,48 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F401 [*] `sys` imported but unused
+  --> F401_header.pxd:14:12
+   |
+12 | # this header can reach it, so it is not part of the header's interface and is still unused.
+13 | cdef inline int cdef_local_import():
+14 |     import sys  # F401
+   |            ^^^
+15 |     return 0
+   |
+help: Remove unused import: `sys`
+   |
+13 | cdef inline int cdef_local_import():
+   -     import sys  # F401
+14 |     return 0
+   |
+
+F401 [*] `sys` imported but unused
+  --> F401_header.pxd:19:12
+   |
+18 | cpdef inline int cpdef_local_import():
+19 |     import sys  # F401
+   |            ^^^
+20 |     return 0
+   |
+help: Remove unused import: `sys`
+   |
+18 | cpdef inline int cpdef_local_import():
+   -     import sys  # F401
+19 |     return 0
+   |
+
+F401 [*] `sys` imported but unused
+  --> F401_header.pxd:27:16
+   |
+26 |     cdef inline int method_local_import(self):
+27 |         import sys  # F401
+   |                ^^^
+28 |         return 0
+   |
+help: Remove unused import: `sys`
+   |
+26 |     cdef inline int method_local_import(self):
+   -         import sys  # F401
+27 |         return 0
+   |

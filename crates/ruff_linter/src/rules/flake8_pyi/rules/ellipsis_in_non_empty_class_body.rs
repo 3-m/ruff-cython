@@ -5,6 +5,7 @@ use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 use crate::fix;
 use crate::{Edit, Fix, FixAvailability, Violation};
 
@@ -29,7 +30,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///     value: int
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.270", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.270",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct EllipsisInNonEmptyClassBody;
 
 impl Violation for EllipsisInNonEmptyClassBody {

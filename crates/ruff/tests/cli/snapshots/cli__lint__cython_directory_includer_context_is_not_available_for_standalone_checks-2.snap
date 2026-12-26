@@ -1,0 +1,23 @@
+---
+source: crates/ruff/tests/cli/lint.rs
+info:
+  program: ruff
+  args:
+    - check
+    - "--isolated"
+    - "--preview"
+    - "--select"
+    - F821
+    - "--output-format"
+    - concise
+    - "--quiet"
+    - b.pyx
+---
+success: false
+exit_code: 1
+----- stdout -----
+b.pyx:1:9: undefined-name: Undefined name `from_a`
+b.pyx:1:18: undefined-name: Undefined name `from_pxd`
+b.pyx:1:29: undefined-name: Undefined name `missing`
+
+----- stderr -----

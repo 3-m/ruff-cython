@@ -26,9 +26,18 @@ pub(crate) fn annotate_imports<'a>(
                 Stmt::Import(ast::StmtImport {
                     names,
                     range,
-                    is_lazy,
+                    is_lazy: _,
+                    node_index: _,
+                })
+                | Stmt::CImport(ast::StmtCImport {
+                    names,
+                    range,
                     node_index: _,
                 }) => {
+                    let is_lazy =
+                        matches!(import, Stmt::Import(ast::StmtImport { is_lazy: true, .. }));
+                    let is_cimport = matches!(import, Stmt::CImport(_));
+
                     // Find comments above.
                     let mut atop = vec![];
                     while let Some(comment) =
@@ -53,7 +62,8 @@ pub(crate) fn annotate_imports<'a>(
                             .map(|alias| AliasData {
                                 name: locator.slice(&alias.name),
                                 asname: alias.asname.as_ref().map(|asname| locator.slice(asname)),
-                                is_lazy: *is_lazy,
+                                is_lazy,
+                                is_cimport,
                             })
                             .collect(),
                         atop,
@@ -64,10 +74,23 @@ pub(crate) fn annotate_imports<'a>(
                     module,
                     names,
                     level,
-                    is_lazy,
+                    is_lazy: _,
+                    range: _,
+                    node_index: _,
+                })
+                | Stmt::CImportFrom(ast::StmtCImportFrom {
+                    module,
+                    names,
+                    level,
                     range: _,
                     node_index: _,
                 }) => {
+                    let is_lazy = matches!(
+                        import,
+                        Stmt::ImportFrom(ast::StmtImportFrom { is_lazy: true, .. })
+                    );
+                    let is_cimport = matches!(import, Stmt::CImportFrom(_));
+
                     // Find comments above.
                     let mut atop = vec![];
                     while let Some(comment) =
@@ -159,7 +182,8 @@ pub(crate) fn annotate_imports<'a>(
                         module: module.as_ref().map(|module| locator.slice(module)),
                         names: aliases,
                         level: *level,
-                        is_lazy: *is_lazy,
+                        is_lazy,
+                        is_cimport,
                         trailing_comma: if split_on_trailing_comma {
                             trailing_comma(import, tokens)
                         } else {
@@ -170,7 +194,9 @@ pub(crate) fn annotate_imports<'a>(
                         trailing,
                     }
                 }
-                _ => panic!("Expected Stmt::Import | Stmt::ImportFrom"),
+                _ => panic!(
+                    "Expected Stmt::Import | Stmt::CImport | Stmt::ImportFrom | Stmt::CImportFrom"
+                ),
             }
         })
         .collect()

@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+ --> magic_value_comparison.pyx:3:8
+  |
+1 | # Magic number comparison
+2 | x = 10
+3 | if x > 5:  # PLR2004
+  |        ^
+4 |     pass
+  |
+
+PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+  --> magic_value_comparison.pyx:8:16
+   |
+ 6 | # Cython version
+ 7 | cdef bint check_magic(int x):
+ 8 |     return x > 5  # PLR2004
+   |                ^
+ 9 |
+10 | # Cython cpdef version
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+  --> magic_value_comparison.pyx:12:16
+   |
+10 | # Cython cpdef version
+11 | cpdef bint check_magic_cpdef(int x):
+12 |     return x > 5  # PLR2004
+   |                ^
+13 |
+14 | # Cython cdef class
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+  --> magic_value_comparison.pyx:17:16
+   |
+15 | cdef class MagicChecker:
+16 |     def check(self, int x):
+17 |         if x > 5:  # PLR2004
+   |                ^
+18 |             return True
+19 |         return False
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `10` with a constant variable
+  --> magic_value_comparison.pyx:23:14
+   |
+21 | # Cdef function magic number
+22 | cdef check_in_cdef(int val):
+23 |     if val > 10:  # PLR2004
+   |              ^^
+24 |         pass
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `42` with a constant variable
+  --> magic_value_comparison.pyx:28:15
+   |
+26 | # Cpdef magic check
+27 | cpdef check_in_cpdef(int val):
+28 |     if val == 42:  # PLR2004
+   |               ^^
+29 |         pass
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `100` with a constant variable
+  --> magic_value_comparison.pyx:34:20
+   |
+32 | cdef class MagicClass:
+33 |     def check_magic(self, int n):
+34 |         return n > 100  # PLR2004
+   |                    ^^^

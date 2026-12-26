@@ -1,0 +1,195 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_for_from.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..116,
+        body: [
+            CForFrom(
+                StmtCForFrom {
+                    node_index: NodeIndex(None),
+                    range: 36..87,
+                    payload: CForFromPayload {
+                        target: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 40..41,
+                                id: Name("i"),
+                                ctx: Store,
+                            },
+                        ),
+                        bound1: NumberLiteral(
+                            ExprNumberLiteral {
+                                node_index: NodeIndex(None),
+                                range: 47..48,
+                                value: Int(
+                                    0,
+                                ),
+                                suffix: None,
+                            },
+                        ),
+                        relation1: LtE,
+                        bound2: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 56..57,
+                                id: Name("n"),
+                                ctx: Load,
+                            },
+                        ),
+                        relation2: Lt,
+                        step: None,
+                        has_from: true,
+                    },
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 63..70,
+                                value: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 63..70,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 63..67,
+                                                id: Name("work"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 67..70,
+                                            node_index: NodeIndex(None),
+                                            args: [
+                                                Name(
+                                                    ExprName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 68..69,
+                                                        id: Name("i"),
+                                                        ctx: Load,
+                                                    },
+                                                ),
+                                            ],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                    orelse: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 81..87,
+                                value: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 81..87,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 81..85,
+                                                id: Name("done"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 85..87,
+                                            node_index: NodeIndex(None),
+                                            args: [],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CForFrom(
+                StmtCForFrom {
+                    node_index: NodeIndex(None),
+                    range: 88..115,
+                    payload: CForFromPayload {
+                        target: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 97..98,
+                                id: Name("i"),
+                                ctx: Store,
+                            },
+                        ),
+                        bound1: NumberLiteral(
+                            ExprNumberLiteral {
+                                node_index: NodeIndex(None),
+                                range: 92..93,
+                                value: Int(
+                                    0,
+                                ),
+                                suffix: None,
+                            },
+                        ),
+                        relation1: LtE,
+                        bound2: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 101..102,
+                                id: Name("n"),
+                                ctx: Load,
+                            },
+                        ),
+                        relation2: Lt,
+                        step: None,
+                        has_from: false,
+                    },
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 108..115,
+                                value: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 108..115,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 108..112,
+                                                id: Name("work"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 112..115,
+                                            node_index: NodeIndex(None),
+                                            args: [
+                                                Name(
+                                                    ExprName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 113..114,
+                                                        id: Name("i"),
+                                                        ctx: Load,
+                                                    },
+                                                ),
+                                            ],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                    orelse: [],
+                },
+            ),
+        ],
+    },
+)
+```

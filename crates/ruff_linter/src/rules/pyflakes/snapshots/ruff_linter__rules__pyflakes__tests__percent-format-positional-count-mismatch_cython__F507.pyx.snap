@@ -1,0 +1,65 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F507 `%`-format string has 2 placeholder(s) but 1 substitution(s)
+ --> F507.pyx:4:5
+  |
+3 | # Python baseline
+4 | _ = "%s %s" % (1,)  # F507
+  |     ^^^^^^^^^^^^^^
+5 |
+6 | # cdef function
+  |
+
+F507 `%`-format string has 2 placeholder(s) but 1 substitution(s)
+  --> F507.pyx:8:9
+   |
+ 6 | # cdef function
+ 7 | cdef cdef_f507():
+ 8 |     _ = "%s %s" % (1,)  # F507
+   |         ^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+
+F507 `%`-format string has 2 placeholder(s) but 1 substitution(s)
+  --> F507.pyx:12:9
+   |
+10 | # cpdef function
+11 | cpdef cpdef_f507():
+12 |     _ = "%s %s" % (1,)  # F507
+   |         ^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+
+F507 `%`-format string has 2 placeholder(s) but 1 substitution(s)
+  --> F507.pyx:17:13
+   |
+15 | cdef class F507Class:
+16 |     def py_method(self):
+17 |         _ = "%s %s" % (1,)  # F507
+   |             ^^^^^^^^^^^^^^
+18 |
+19 |     cdef cdef_method(self):
+   |
+
+F507 `%`-format string has 2 placeholder(s) but 1 substitution(s)
+  --> F507.pyx:20:13
+   |
+19 |     cdef cdef_method(self):
+20 |         _ = "%s %s" % (1,)  # F507
+   |             ^^^^^^^^^^^^^^
+21 |
+22 |     cpdef cpdef_method(self):
+   |
+
+F507 `%`-format string has 2 placeholder(s) but 1 substitution(s)
+  --> F507.pyx:23:13
+   |
+22 |     cpdef cpdef_method(self):
+23 |         _ = "%s %s" % (1,)  # F507
+   |             ^^^^^^^^^^^^^^
+24 |
+25 | # Negative case - should not report
+   |

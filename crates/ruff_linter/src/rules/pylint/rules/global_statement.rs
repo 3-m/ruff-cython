@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use crate::Violation;
@@ -41,7 +42,7 @@ use crate::codes::Category;
 /// print(var)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.253", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.253", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct GlobalStatement {
     name: String,
 }

@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/flake8_unused_arguments/mod.rs
+---
+ARG003 Unused class method parameter: `x`
+ --> ARG003.pyx:4:31
+  |
+2 | class MyClass:
+3 |     @classmethod
+4 |     def classmethod_func(cls, x):  # ARG003
+  |                               ^
+5 |         print("Hello")
+  |
+
+ARG003 Unused class method parameter: `x`
+  --> ARG003.pyx:12:31
+   |
+10 | cdef class CythonClass:
+11 |     @classmethod
+12 |     def classmethod_func(cls, x):  # ARG003
+   |                               ^
+13 |         print("Hello from classmethod")
+   |

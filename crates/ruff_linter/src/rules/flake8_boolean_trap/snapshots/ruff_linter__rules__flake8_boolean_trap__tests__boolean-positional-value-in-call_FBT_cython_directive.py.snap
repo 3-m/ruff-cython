@@ -1,0 +1,9 @@
+---
+source: crates/ruff_linter/src/rules/flake8_boolean_trap/mod.rs
+---
+FBT003 Boolean positional value in function call
+ --> FBT_cython_directive.py:4:20
+  |
+3 | # `cython.*` calls are only exempt in Cython files.
+4 | cython.boundscheck(False)  # FBT003
+  |                    ^^^^^

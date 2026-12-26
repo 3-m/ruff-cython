@@ -215,3 +215,21 @@ help: Add missing whitespace
 96 + i = i+1
 97 | #: E225 E226
    |
+
+E225 [*] Missing whitespace around operator
+   --> E22.py:228:5
+    |
+226 | # This is a comparison, not a debug expression.
+227 | #: E225
+228 | f"{a==b}"
+    |     ^^
+229 |
+230 | # T-string equivalents preserve debug expressions too.
+    |
+help: Add missing whitespace
+    |
+227 | #: E225
+    - f"{a==b}"
+228 + f"{a == b}"
+229 |
+    |

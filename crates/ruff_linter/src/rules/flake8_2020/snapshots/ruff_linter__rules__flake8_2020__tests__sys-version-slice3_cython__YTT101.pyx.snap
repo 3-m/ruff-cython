@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/flake8_2020/mod.rs
+---
+YTT101 `sys.version[:3]` referenced (python3.10), use `sys.version_info`
+ --> YTT101.pyx:7:11
+  |
+6 | # Python baseline - should be flagged
+7 | version = sys.version[:3]  # YTT101
+  |           ^^^^^^^^^^^
+8 |
+9 | # Python negative case - valid alternative
+  |
+
+YTT101 `sys.version[:3]` referenced (python3.10), use `sys.version_info`
+  --> YTT101.pyx:14:12
+   |
+12 | # Cython cdef function - should be flagged
+13 | cdef str cdef_get_version():
+14 |     return sys.version[:3]  # YTT101
+   |            ^^^^^^^^^^^
+15 |
+16 | # Cython cpdef function - should be flagged
+   |
+
+YTT101 `sys.version[:3]` referenced (python3.10), use `sys.version_info`
+  --> YTT101.pyx:18:12
+   |
+16 | # Cython cpdef function - should be flagged
+17 | cpdef str cpdef_get_version():
+18 |     return sys.version[:3]  # YTT101
+   |            ^^^^^^^^^^^
+19 |
+20 | # Cython cdef class with methods
+   |
+
+YTT101 `sys.version[:3]` referenced (python3.10), use `sys.version_info`
+  --> YTT101.pyx:23:16
+   |
+21 | cdef class CythonClass:
+22 |     def regular_method(self):
+23 |         return sys.version[:3]  # YTT101
+   |                ^^^^^^^^^^^
+24 |     
+25 |     cdef cdef_method(self):
+   |
+
+YTT101 `sys.version[:3]` referenced (python3.10), use `sys.version_info`
+  --> YTT101.pyx:26:16
+   |
+25 |     cdef cdef_method(self):
+26 |         return sys.version[:3]  # YTT101
+   |                ^^^^^^^^^^^
+27 |     
+28 |     cpdef cpdef_method(self):
+   |
+
+YTT101 `sys.version[:3]` referenced (python3.10), use `sys.version_info`
+  --> YTT101.pyx:29:16
+   |
+28 |     cpdef cpdef_method(self):
+29 |         return sys.version[:3]  # YTT101
+   |                ^^^^^^^^^^^

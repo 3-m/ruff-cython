@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> SIM117.pyx:17:5
+   |
+15 |   # Python case - should trigger
+16 |   def test1():
+17 | /     with A():  # SIM117
+18 | |         with B():
+   | |_________________^
+19 |               pass
+   |
+help: Combine `with` statements
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> SIM117.pyx:28:5
+   |
+26 |   # Cython function - should trigger
+27 |   def with_statements():
+28 | /     with A():  # SIM117
+29 | |         with B():
+   | |_________________^
+30 |               pass
+   |
+help: Combine `with` statements
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> SIM117.pyx:34:5
+   |
+32 |   # Cython cdef function - should trigger
+33 |   cdef with_statements_cdef():
+34 | /     with A():  # SIM117
+35 | |         with B():
+   | |_________________^
+36 |               pass
+   |
+help: Combine `with` statements
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> SIM117.pyx:40:5
+   |
+38 |   # Cython cpdef function - should trigger
+39 |   cpdef with_statements_cpdef():
+40 | /     with A():  # SIM117
+41 | |         with B():
+   | |_________________^
+42 |               pass
+   |
+help: Combine `with` statements
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> SIM117.pyx:47:9
+   |
+45 |   cdef class WithHandler:
+46 |       def handle(self):
+47 | /         with A():  # SIM117
+48 | |             with B():
+   | |_____________________^
+49 |                   pass
+   |
+help: Combine `with` statements
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> SIM117.pyx:52:9
+   |
+51 |       cdef handle_cdef(self):
+52 | /         with A():  # SIM117
+53 | |             with B():
+   | |_____________________^
+54 |                   pass
+   |
+help: Combine `with` statements

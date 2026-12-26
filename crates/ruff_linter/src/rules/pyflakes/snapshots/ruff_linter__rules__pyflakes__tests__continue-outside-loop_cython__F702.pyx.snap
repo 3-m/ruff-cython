@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F702 `continue` not properly in loop
+ --> F702.pyx:6:5
+  |
+4 | # Baseline Python case: continue outside loop
+5 | def f():
+6 |     continue  # F702
+  |     ^^^^^^^^
+7 |
+8 | # Negative case: continue inside loop
+  |
+
+F702 `continue` not properly in loop
+  --> F702.pyx:15:5
+   |
+13 | # cdef function case: continue outside loop
+14 | cdef void test_cdef():
+15 |     continue  # F702
+   |     ^^^^^^^^
+16 |
+17 | # cpdef function case: continue outside loop
+   |
+
+F702 `continue` not properly in loop
+  --> F702.pyx:19:5
+   |
+17 | # cpdef function case: continue outside loop
+18 | cpdef void test_cpdef():
+19 |     continue  # F702
+   |     ^^^^^^^^
+20 |
+21 | # cdef class case: continue outside loop
+   |
+
+F702 `continue` not properly in loop
+  --> F702.pyx:24:9
+   |
+22 | cdef class MyClass:
+23 |     def test_method(self):
+24 |         continue  # F702
+   |         ^^^^^^^^

@@ -1,5 +1,6 @@
+use crate::CythonSupport;
 use ruff_python_ast as ast;
-use ruff_python_ast::{Parameter, Parameters, Stmt, StmtExpr, StmtFunctionDef, StmtRaise};
+use ruff_python_ast::{CParameter, Parameters, Stmt, StmtExpr, StmtFunctionDef, StmtRaise};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::analyze::{function_type, visibility};
@@ -37,7 +38,11 @@ use crate::registry::Rule;
 /// ## Options
 /// - `lint.dummy-variable-rgx`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.168", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.168",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedFunctionParameter {
     name: String,
 }
@@ -90,7 +95,11 @@ impl Violation for UnusedFunctionParameter {
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.168", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.168",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedMethodParameter {
     name: String,
 }
@@ -145,7 +154,11 @@ impl Violation for UnusedMethodParameter {
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.168", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.168",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedClassMethodParameter {
     name: String,
 }
@@ -200,7 +213,11 @@ impl Violation for UnusedClassMethodParameter {
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.168", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.168",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedStaticMethodParameter {
     name: String,
 }
@@ -240,7 +257,11 @@ impl Violation for UnusedStaticMethodParameter {
 /// ## Options
 /// - `lint.dummy-variable-rgx`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.168", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.168",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedLambdaParameter {
     name: String,
 }
@@ -308,32 +329,14 @@ fn method(callable_kind: CallableKind, parameters: &Parameters, scope: &Scope, c
     call(callable_kind, params, scope, checker);
 }
 
-/// Check a function, method, or lambda for unused parameters.
 fn call(
     callable_kind: CallableKind,
     mut parameters: ast::SplitVariadic<'_>,
     scope: &Scope,
     checker: &Checker,
 ) {
-    let semantic = checker.semantic();
-    let dummy_variable_rgx = &checker.settings().dummy_variable_rgx;
-    let check_argument = |parameter: &Parameter| {
-        let Some(binding) = scope
-            .get(parameter.name())
-            .map(|binding_id| semantic.binding(binding_id))
-        else {
-            return;
-        };
-        if binding.kind.is_argument()
-            && binding.is_unused()
-            && !dummy_variable_rgx.is_match(parameter.name())
-        {
-            callable_kind.check_for(checker, parameter.name.to_string(), binding.range());
-        }
-    };
-
     for parameter in &mut parameters {
-        check_argument(parameter);
+        check_argument(callable_kind, parameter.name(), scope, checker);
     }
     if !checker
         .settings()
@@ -341,7 +344,43 @@ fn call(
         .ignore_variadic_names
     {
         let (vararg, kwarg) = parameters.into_variadics();
-        vararg.into_iter().chain(kwarg).for_each(check_argument);
+        for parameter in vararg.into_iter().chain(kwarg) {
+            check_argument(callable_kind, parameter.name(), scope, checker);
+        }
+    }
+}
+
+fn c_function(
+    callable_kind: CallableKind,
+    parameters: &[CParameter],
+    scope: &Scope,
+    checker: &Checker,
+) {
+    for name in parameters.iter().filter_map(CParameter::name) {
+        check_argument(callable_kind, name, scope, checker);
+    }
+}
+
+fn c_method(
+    callable_kind: CallableKind,
+    parameters: &[CParameter],
+    scope: &Scope,
+    checker: &Checker,
+) {
+    for name in parameters.iter().filter_map(CParameter::name).skip(1) {
+        check_argument(callable_kind, name, scope, checker);
+    }
+}
+
+fn check_argument(callable_kind: CallableKind, name: &str, scope: &Scope, checker: &Checker) {
+    let semantic = checker.semantic();
+    let dummy_variable_rgx = &checker.settings().dummy_variable_rgx;
+    if let Some(binding) = scope.get(name).map(|id| semantic.binding(id))
+        && binding.kind.is_argument()
+        && binding.is_unused()
+        && !dummy_variable_rgx.is_match(name)
+    {
+        callable_kind.check_for(checker, name.to_string(), binding.range());
     }
 }
 
@@ -362,10 +401,19 @@ pub(crate) fn is_not_implemented_stub_with_variable(
     function_def: &StmtFunctionDef,
     semantic: &SemanticModel,
 ) -> bool {
+    is_not_implemented_stub_body_with_variable(&function_def.body, semantic)
+}
+
+/// Like [`is_not_implemented_stub_with_variable`], for a function body that isn't a
+/// [`StmtFunctionDef`], such as that of a Cython `cdef` function.
+pub(crate) fn is_not_implemented_stub_body_with_variable(
+    body: &[Stmt],
+    semantic: &SemanticModel,
+) -> bool {
     // Ignore doc-strings.
-    let statements = match function_def.body.as_slice() {
+    let statements = match body {
         [Stmt::Expr(StmtExpr { value, .. }), rest @ ..] if value.is_string_literal_expr() => rest,
-        _ => &function_def.body,
+        _ => body,
     };
 
     let [
@@ -505,6 +553,88 @@ pub(crate) fn unused_parameters(checker: &Checker, scope: &Scope) {
                 }
             }
         }
-        _ => panic!("Expected ScopeKind::Function | ScopeKind::Lambda"),
+        ScopeKind::CFunction(c_function_def) => {
+            let Some(parameters) = c_function_def.payload.declarator.parameters() else {
+                return;
+            };
+
+            if parent.kind.is_method_container() {
+                if function_type::is_cython_vtable_override_candidate(parent) {
+                    return;
+                }
+
+                let Some(name) = c_function_def.payload.declarator.name() else {
+                    return;
+                };
+                let decorator_list = &c_function_def.payload.decorator_list;
+                let semantic = checker.semantic();
+
+                if function_type::is_stub_body(&c_function_def.body, semantic)
+                    || is_not_implemented_stub_body_with_variable(&c_function_def.body, semantic)
+                    || visibility::is_abstract(decorator_list, semantic)
+                    || visibility::is_override(decorator_list, semantic)
+                    || visibility::is_overload(decorator_list, semantic)
+                {
+                    return;
+                }
+
+                match function_type::classify_in_class(
+                    name,
+                    decorator_list,
+                    semantic,
+                    &checker.settings().pep8_naming.classmethod_decorators,
+                    &checker.settings().pep8_naming.staticmethod_decorators,
+                ) {
+                    function_type::FunctionType::Method => {
+                        if checker.is_rule_enabled(CallableKind::Method.rule_code())
+                            && (!visibility::is_magic(name)
+                                || visibility::is_init(name)
+                                || visibility::is_call(name))
+                        {
+                            c_method(CallableKind::Method, parameters, scope, checker);
+                        }
+                    }
+                    function_type::FunctionType::ClassMethod => {
+                        if checker.is_rule_enabled(CallableKind::ClassMethod.rule_code())
+                            && (!visibility::is_magic(name)
+                                || visibility::is_init(name)
+                                || visibility::is_call(name))
+                        {
+                            c_method(CallableKind::ClassMethod, parameters, scope, checker);
+                        }
+                    }
+                    function_type::FunctionType::StaticMethod => {
+                        if checker.is_rule_enabled(CallableKind::StaticMethod.rule_code())
+                            && (!visibility::is_magic(name)
+                                || visibility::is_init(name)
+                                || visibility::is_call(name))
+                        {
+                            c_function(CallableKind::StaticMethod, parameters, scope, checker);
+                        }
+                    }
+                    function_type::FunctionType::NewMethod => {
+                        if checker.is_rule_enabled(CallableKind::StaticMethod.rule_code()) {
+                            // Like Python `__new__`, Cython `__new__` is an implicit staticmethod
+                            // that still requires a first parameter.
+                            c_method(CallableKind::StaticMethod, parameters, scope, checker);
+                        }
+                    }
+                    function_type::FunctionType::Function => {}
+                }
+            } else if checker.is_rule_enabled(CallableKind::Function.rule_code())
+                && !function_type::is_stub_body(&c_function_def.body, checker.semantic())
+                && !is_not_implemented_stub_body_with_variable(
+                    &c_function_def.body,
+                    checker.semantic(),
+                )
+                && !visibility::is_overload(
+                    &c_function_def.payload.decorator_list,
+                    checker.semantic(),
+                )
+            {
+                c_function(CallableKind::Function, parameters, scope, checker);
+            }
+        }
+        _ => {}
     }
 }

@@ -1,0 +1,26 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0308 `__bytes__` does not return `bytes`
+ --> invalid_return_type_bytes.pyx:6:16
+  |
+4 | class PyClass:
+5 |     def __bytes__(self):
+6 |         return 2  # PLE0308
+  |                ^
+
+PLE0308 `__bytes__` does not return `bytes`
+  --> invalid_return_type_bytes.pyx:13:20
+   |
+11 |     class DefClass:
+12 |         def __bytes__(self):
+13 |             return 2  # PLE0308
+   |                    ^
+
+PLE0308 `__bytes__` does not return `bytes`
+  --> invalid_return_type_bytes.pyx:23:16
+   |
+21 | cdef class CythonClass:
+22 |     def __bytes__(self):
+23 |         return "bytes"  # PLE0308
+   |                ^^^^^^^

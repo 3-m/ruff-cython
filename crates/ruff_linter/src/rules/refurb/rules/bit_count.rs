@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::PythonVersion;
 use ruff_python_ast::{self as ast, Expr, ExprAttribute, ExprCall};
@@ -40,7 +41,7 @@ use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
 /// ## References
 /// - [Python documentation:`int.bit_count`](https://docs.python.org/3/library/stdtypes.html#int.bit_count)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct BitCount {
     existing: SourceCodeSnippet,
     replacement: SourceCodeSnippet,
@@ -157,7 +158,14 @@ pub(crate) fn bit_count(checker: &Checker, call: &ExprCall) {
         | Expr::Compare(_)
         | Expr::Tuple(_)
         | Expr::Generator(_)
-        | Expr::IpyEscapeCommand(_) => true,
+        | Expr::IpyEscapeCommand(_)
+        | Expr::CCast(_)
+        | Expr::CSizeof(_)
+        | Expr::CAddressOf(_)
+        | Expr::CNew(_)
+        | Expr::CNull(_)
+        | Expr::CGil(_)
+        | Expr::CCharLiteral(_) => true,
 
         Expr::Call(_)
         | Expr::Dict(_)
@@ -169,7 +177,8 @@ pub(crate) fn bit_count(checker: &Checker, call: &ExprCall) {
         | Expr::NoneLiteral(_)
         | Expr::EllipsisLiteral(_)
         | Expr::Attribute(_)
-        | Expr::Subscript(_) => false,
+        | Expr::Subscript(_)
+        | Expr::CForFromBounds(_) => false,
     };
 
     // check if the fix is safe or not

@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF045 Assignment without annotation found in dataclass body
+  --> RUF045.pyx:11:5
+   |
+ 9 | class C:
+10 |     # Error: no annotation, should use ClassVar
+11 |     no_annotation = "foo"  # RUF045
+   |     ^^^^^^^^^^^^^
+12 |     missing = None  # RUF045
+13 |     field_attr = field()  # RUF045
+   |
+help: Use `ClassVar[...]`
+
+RUF045 Assignment without annotation found in dataclass body
+  --> RUF045.pyx:12:5
+   |
+10 |     # Error: no annotation, should use ClassVar
+11 |     no_annotation = "foo"  # RUF045
+12 |     missing = None  # RUF045
+   |     ^^^^^^^
+13 |     field_attr = field()  # RUF045
+   |
+help: Use `ClassVar[...]`
+
+RUF045 Assignment without annotation found in dataclass body
+  --> RUF045.pyx:13:5
+   |
+11 |     no_annotation = "foo"  # RUF045
+12 |     missing = None  # RUF045
+13 |     field_attr = field()  # RUF045
+   |     ^^^^^^^^^^
+14 |
+15 |     # OK: with annotation
+   |
+help: Use `ClassVar[...]`
+
+RUF045 Assignment without annotation found in dataclass body
+  --> RUF045.pyx:23:5
+   |
+21 | class CythonDataclass:
+22 |     # Error: implicit class var
+23 |     implicit_var = 10  # RUF045
+   |     ^^^^^^^^^^^^
+24 |     
+25 |     # OK: type annotated
+   |
+help: Use `ClassVar[...]`
+
+RUF045 Assignment without annotation found in dataclass body
+  --> RUF045.pyx:35:5
+   |
+33 | @dataclass
+34 | cdef class CythonOnlyClass:
+35 |     implicit_var = 10  # RUF045
+   |     ^^^^^^^^^^^^
+36 |     cdef str c
+37 |     c = "hello"
+   |
+help: Use `ClassVar[...]`
+
+RUF045 Assignment without annotation found in dataclass body
+  --> RUF045.pyx:44:5
+   |
+42 | @dataclass
+43 | cdef class ModuleFieldClass:
+44 |     module_field = "class field"  # RUF045
+   |     ^^^^^^^^^^^^
+45 |
+46 | # A declaration in another extension type does not annotate this class body.
+   |
+help: Use `ClassVar[...]`
+
+RUF045 Assignment without annotation found in dataclass body
+  --> RUF045.pyx:52:5
+   |
+50 | @dataclass
+51 | cdef class SeparateClass:
+52 |     shared = "separate class field"  # RUF045
+   |     ^^^^^^
+53 |
+54 | # Decorator-based extension types retain ordinary annotation behaviour.
+   |
+help: Use `ClassVar[...]`

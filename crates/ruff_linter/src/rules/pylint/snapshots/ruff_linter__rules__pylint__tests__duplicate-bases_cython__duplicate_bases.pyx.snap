@@ -1,0 +1,35 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0241 [*] Duplicate base `list` for class `Example`
+ --> duplicate_bases.pyx:4:21
+  |
+3 | # Module-level Python: should fire
+4 | class Example(list, list):  # PLE0241
+  |                     ^^^^
+5 |     pass
+  |
+help: Remove duplicate base
+  |
+3 | # Module-level Python: should fire
+  - class Example(list, list):  # PLE0241
+4 + class Example(list):  # PLE0241
+5 |     pass
+  |
+
+PLE0241 [*] Duplicate base `list` for class `DefClass`
+  --> duplicate_bases.pyx:10:26
+   |
+ 8 | # Cython: fire in cdef function body
+ 9 | cdef void cdef_case():
+10 |     class DefClass(list, list):  # PLE0241
+   |                          ^^^^
+11 |         pass
+   |
+help: Remove duplicate base
+   |
+9  | cdef void cdef_case():
+   -     class DefClass(list, list):  # PLE0241
+10 +     class DefClass(list):  # PLE0241
+11 |         pass
+   |

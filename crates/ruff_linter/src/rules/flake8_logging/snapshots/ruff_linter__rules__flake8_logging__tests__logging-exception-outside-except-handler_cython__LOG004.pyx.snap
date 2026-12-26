@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging/mod.rs
+---
+LOG004 [*] `.exception()` call outside exception handlers
+  --> LOG004.pyx:8:1
+   |
+ 7 | # Python baseline: should fire
+ 8 | logging.exception("foo")  # LOG004
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Cython cpdef case: should fire
+   |
+help: Replace with `.error()`
+  |
+7 | # Python baseline: should fire
+  - logging.exception("foo")  # LOG004
+8 + logging.error("foo")  # LOG004
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG004 [*] `.exception()` call outside exception handlers
+  --> LOG004.pyx:12:5
+   |
+10 | # Cython cpdef case: should fire
+11 | cpdef void cython_log_exception():
+12 |     logging.exception("foo")  # LOG004
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Cython cdef case: should fire
+   |
+help: Replace with `.error()`
+   |
+11 | cpdef void cython_log_exception():
+   -     logging.exception("foo")  # LOG004
+12 +     logging.error("foo")  # LOG004
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG004 [*] `.exception()` call outside exception handlers
+  --> LOG004.pyx:16:5
+   |
+14 | # Cython cdef case: should fire
+15 | cdef void cython_cdef_log_exception():
+16 |     logging.exception("foo")  # LOG004
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # In cdef class
+   |
+help: Replace with `.error()`
+   |
+15 | cdef void cython_cdef_log_exception():
+   -     logging.exception("foo")  # LOG004
+16 +     logging.error("foo")  # LOG004
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG004 [*] `.exception()` call outside exception handlers
+  --> LOG004.pyx:21:9
+   |
+19 | cdef class ExceptionLogger:
+20 |     def log_error(self):
+21 |         logging.exception("error")  # LOG004
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |
+23 | # OK: inside except handler
+   |
+help: Replace with `.error()`
+   |
+20 |     def log_error(self):
+   -         logging.exception("error")  # LOG004
+21 +         logging.error("error")  # LOG004
+22 |
+   |
+note: This is an unsafe fix and may change runtime behavior

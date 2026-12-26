@@ -1,9 +1,13 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::any_over_expr;
 use ruff_python_ast::name::Name;
 use ruff_python_ast::traversal;
 use ruff_python_ast::{self as ast, Arguments, Comprehension, Expr, ExprContext, Stmt, UnaryOp};
 use ruff_python_codegen::Generator;
+use ruff_python_semantic::analyze::cython::{
+    in_nogil_context, is_prange_call, may_be_cpdef_function,
+};
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange};
 
@@ -51,7 +55,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `any`](https://docs.python.org/3/library/functions.html#any)
 /// - [Python documentation: `all`](https://docs.python.org/3/library/functions.html#all)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.211", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.211", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct ReimplementedBuiltin {
     replacement: String,
 }
@@ -73,7 +77,13 @@ impl Violation for ReimplementedBuiltin {
 
 /// SIM110, SIM111
 pub(crate) fn convert_for_loop_to_any_all(checker: &Checker, stmt: &Stmt) {
-    if !checker.semantic().current_scope().kind.is_function() {
+    if !checker.semantic().current_scope().kind.is_function_body() {
+        return;
+    }
+
+    // The fix creates a generator expression, which is a closure. Cython rejects closures in
+    // `cpdef` functions, and Python object operations in code that runs without the GIL.
+    if may_be_cpdef_function(checker.semantic()) || in_nogil_context(checker.semantic()) {
         return;
     }
 
@@ -81,6 +91,11 @@ pub(crate) fn convert_for_loop_to_any_all(checker: &Checker, stmt: &Stmt) {
     let Some(loop_) = match_loop(stmt) else {
         return;
     };
+
+    // `prange` is only valid as the iterator of a `for` loop, so the fix would produce invalid code.
+    if is_prange_call(loop_.iter, checker.semantic()) {
+        return;
+    }
 
     // Afterwards, there are two cases to consider:
     // - `for` loop with an `else: return True` or `else: return False`.

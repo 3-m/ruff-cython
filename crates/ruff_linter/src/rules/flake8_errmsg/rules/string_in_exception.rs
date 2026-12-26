@@ -1,8 +1,10 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::whitespace;
 use ruff_python_ast::{self as ast, Arguments, Expr, Stmt};
 use ruff_python_codegen::Stylist;
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::in_nogil_context;
 use ruff_source_file::LineRanges;
 use ruff_text_size::Ranged;
 
@@ -55,7 +57,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// - `lint.flake8-errmsg.max-string-length`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.183", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.183",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StringLiteralInException;
 
 impl Violation for StringLiteralInException {
@@ -111,7 +117,7 @@ impl Violation for StringLiteralInException {
 /// RuntimeError: 'Some value' is incorrect
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.183", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.183", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct FStringInException;
 
 impl Violation for FStringInException {
@@ -168,7 +174,11 @@ impl Violation for FStringInException {
 /// RuntimeError: 'Some value' is incorrect
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.183", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.183",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StrFormatInException;
 
 impl Violation for StrFormatInException {
@@ -208,15 +218,17 @@ pub(crate) fn string_in_exception(checker: &Checker, stmt: &Stmt, exc: &Expr) {
             {
                 let mut diagnostic =
                     checker.report_diagnostic(StringLiteralInException, first.range());
-                if let Some(indentation) = whitespace::indentation(checker.source(), stmt) {
-                    diagnostic.set_fix(generate_fix(
+                if let Some(indentation) = whitespace::indentation(checker.source(), stmt)
+                    && let Some(fix) = generate_fix(
                         stmt,
                         first,
                         indentation,
                         checker.stylist(),
                         checker.locator(),
                         checker.semantic(),
-                    ));
+                    )
+                {
+                    diagnostic.set_fix(fix);
                 }
             }
             // Check for byte string literals.
@@ -229,29 +241,33 @@ pub(crate) fn string_in_exception(checker: &Checker, stmt: &Stmt, exc: &Expr) {
             {
                 let mut diagnostic =
                     checker.report_diagnostic(StringLiteralInException, first.range());
-                if let Some(indentation) = whitespace::indentation(checker.source(), stmt) {
-                    diagnostic.set_fix(generate_fix(
+                if let Some(indentation) = whitespace::indentation(checker.source(), stmt)
+                    && let Some(fix) = generate_fix(
                         stmt,
                         first,
                         indentation,
                         checker.stylist(),
                         checker.locator(),
                         checker.semantic(),
-                    ));
+                    )
+                {
+                    diagnostic.set_fix(fix);
                 }
             }
             // Check for f-strings.
             Expr::FString(_) if checker.is_rule_enabled(Rule::FStringInException) => {
                 let mut diagnostic = checker.report_diagnostic(FStringInException, first.range());
-                if let Some(indentation) = whitespace::indentation(checker.source(), stmt) {
-                    diagnostic.set_fix(generate_fix(
+                if let Some(indentation) = whitespace::indentation(checker.source(), stmt)
+                    && let Some(fix) = generate_fix(
                         stmt,
                         first,
                         indentation,
                         checker.stylist(),
                         checker.locator(),
                         checker.semantic(),
-                    ));
+                    )
+                {
+                    diagnostic.set_fix(fix);
                 }
             }
             // Check for .format() calls.
@@ -262,15 +278,17 @@ pub(crate) fn string_in_exception(checker: &Checker, stmt: &Stmt, exc: &Expr) {
                     if attr == "format" && value.is_literal_expr() {
                         let mut diagnostic =
                             checker.report_diagnostic(StrFormatInException, first.range());
-                        if let Some(indentation) = whitespace::indentation(checker.source(), stmt) {
-                            diagnostic.set_fix(generate_fix(
+                        if let Some(indentation) = whitespace::indentation(checker.source(), stmt)
+                            && let Some(fix) = generate_fix(
                                 stmt,
                                 first,
                                 indentation,
                                 checker.stylist(),
                                 checker.locator(),
                                 checker.semantic(),
-                            ));
+                            )
+                        {
+                            diagnostic.set_fix(fix);
                         }
                     }
                 }
@@ -297,9 +315,14 @@ fn generate_fix(
     stylist: &Stylist,
     locator: &Locator,
     semantic: &SemanticModel,
-) -> Fix {
-    let msg_name = fresh_binding_name(semantic, "msg");
-    Fix::unsafe_edits(
+) -> Option<Fix> {
+    // In Cython `nogil` code, a `raise` statement runs with the GIL held, including its arguments,
+    // but a separate assignment of the message to a Python variable does not compile.
+    if in_nogil_context(semantic) {
+        return None;
+    }
+    let msg_name = fresh_binding_name(semantic, "msg")?;
+    Some(Fix::unsafe_edits(
         Edit::insertion(
             if locator.contains_line_break(exc_arg.range()) {
                 format!(
@@ -324,5 +347,5 @@ fn generate_fix(
             msg_name.to_string(),
             exc_arg.range(),
         )],
-    )
+    ))
 }

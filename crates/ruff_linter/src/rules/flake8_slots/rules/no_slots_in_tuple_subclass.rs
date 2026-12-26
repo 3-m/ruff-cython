@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{Arguments, Stmt, StmtClassDef};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -41,7 +42,7 @@ use crate::rules::flake8_slots::helpers::has_slots;
 /// ## References
 /// - [Python documentation: `__slots__`](https://docs.python.org/3/reference/datamodel.html#slots)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.273", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.273", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct NoSlotsInTupleSubclass;
 
 impl Violation for NoSlotsInTupleSubclass {

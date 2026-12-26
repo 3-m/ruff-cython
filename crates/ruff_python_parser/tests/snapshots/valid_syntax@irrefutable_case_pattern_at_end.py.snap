@@ -37,6 +37,7 @@ Module(
                                             value: Int(
                                                 2,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -120,6 +121,7 @@ Module(
                                             value: Int(
                                                 2,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -238,6 +240,7 @@ Module(
                                             value: Int(
                                                 2,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },

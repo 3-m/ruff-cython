@@ -146,6 +146,7 @@ Module(
                                                     },
                                                     annotation: None,
                                                     default: None,
+                                                    cython: None,
                                                 },
                                             ],
                                         },

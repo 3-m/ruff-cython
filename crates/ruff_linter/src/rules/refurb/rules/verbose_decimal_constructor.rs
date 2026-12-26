@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::borrow::Cow;
 
 use itertools::Itertools;
@@ -53,7 +54,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `decimal`](https://docs.python.org/3/library/decimal.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct VerboseDecimalConstructor {
     replacement: String,
 }

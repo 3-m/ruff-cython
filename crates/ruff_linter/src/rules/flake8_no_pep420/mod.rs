@@ -44,4 +44,27 @@ mod tests {
         });
         Ok(())
     }
+
+    #[test_case(Path::new("test_fail"), Path::new("example.pyx"))]
+    #[test_case(Path::new("test_pass_init_pxd"), Path::new("example.pyx"))]
+    #[test_case(Path::new("test_pass_init_py"), Path::new("example.pyx"))]
+    #[test_case(Path::new("test_pass_init_pyx"), Path::new("example.pyx"))]
+    #[test_case(Path::new("test_pass_pxd"), Path::new("example.pxd"))]
+    #[test_case(Path::new("test_pass_shebang"), Path::new("example.pyx"))]
+    fn cython(path: &Path, filename: &Path) -> Result<()> {
+        let snapshot = format!("cython_{}", path.to_string_lossy());
+        let p = PathBuf::from(format!(
+            "flake8_no_pep420/cython/{}/{}",
+            path.display(),
+            filename.display()
+        ));
+        let diagnostics = test_path(
+            p.as_path(),
+            &LinterSettings::for_rule(Rule::ImplicitNamespacePackage),
+        )?;
+        insta::with_settings!({filters => vec![(r"\\", "/")]}, {
+            assert_diagnostics!(snapshot, diagnostics);
+        });
+        Ok(())
+    }
 }

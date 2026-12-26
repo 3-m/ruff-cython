@@ -1,0 +1,37 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E305 [*] Expected 2 blank lines after class or function definition, found (0)
+  --> E3_declarations.pxd:12:1
+   |
+10 | @cython.locals(total=cython.int)
+11 | cpdef int summed(int n)
+12 | cdef int third(int n)  # E305
+   | ^^^^
+13 | @cython.locals(total=cython.int)  # E302
+14 | cpdef int fourth(int n)
+   |
+help: Add missing blank line(s)
+   |
+11 | cpdef int summed(int n)
+12 +
+13 +
+14 | cdef int third(int n)  # E305
+   |
+
+E302 [*] Expected 2 blank lines, found 0
+  --> E3_declarations.pxd:13:1
+   |
+11 | cpdef int summed(int n)
+12 | cdef int third(int n)  # E305
+13 | @cython.locals(total=cython.int)  # E302
+   | ^
+14 | cpdef int fourth(int n)
+   |
+help: Add missing blank line(s)
+   |
+12 | cdef int third(int n)  # E305
+13 +
+14 +
+15 | @cython.locals(total=cython.int)  # E302
+   |

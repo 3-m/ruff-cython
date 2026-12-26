@@ -1,0 +1,88 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP020 [*] Use builtin `open`
+ --> UP020.pyx:7:6
+  |
+6 | # Python case: should fire
+7 | with io.open("file.txt") as f:  # UP020
+  |      ^^^^^^^^^^^^^^^^^^^
+8 |     pass
+  |
+help: Replace with builtin `open`
+  |
+6 | # Python case: should fire
+  - with io.open("file.txt") as f:  # UP020
+7 + with open("file.txt") as f:  # UP020
+8 |     pass
+  |
+
+UP020 [*] Use builtin `open`
+  --> UP020.pyx:13:10
+   |
+11 | cdef object cdef_func():
+12 |     import io
+13 |     with io.open("file1.txt") as f:  # UP020
+   |          ^^^^^^^^^^^^^^^^^^^^
+14 |         pass
+15 |     return None
+   |
+help: Replace with builtin `open`
+   |
+12 |     import io
+   -     with io.open("file1.txt") as f:  # UP020
+13 +     with open("file1.txt") as f:  # UP020
+14 |         pass
+   |
+
+UP020 [*] Use builtin `open`
+  --> UP020.pyx:20:10
+   |
+18 | cpdef object cpdef_func():
+19 |     import io
+20 |     with io.open("file2.txt") as f:  # UP020
+   |          ^^^^^^^^^^^^^^^^^^^^
+21 |         pass
+22 |     return None
+   |
+help: Replace with builtin `open`
+   |
+19 |     import io
+   -     with io.open("file2.txt") as f:  # UP020
+20 +     with open("file2.txt") as f:  # UP020
+21 |         pass
+   |
+
+UP020 [*] Use builtin `open`
+  --> UP020.pyx:28:14
+   |
+26 |     cdef method(self):
+27 |         import io
+28 |         with io.open("file3.txt") as f:  # UP020
+   |              ^^^^^^^^^^^^^^^^^^^^
+29 |             pass
+   |
+help: Replace with builtin `open`
+   |
+27 |         import io
+   -         with io.open("file3.txt") as f:  # UP020
+28 +         with open("file3.txt") as f:  # UP020
+29 |             pass
+   |
+
+UP020 [*] Use builtin `open`
+  --> UP020.pyx:33:14
+   |
+31 |     cpdef method2(self):
+32 |         import io
+33 |         with io.open("file4.txt") as f:  # UP020
+   |              ^^^^^^^^^^^^^^^^^^^^
+34 |             pass
+   |
+help: Replace with builtin `open`
+   |
+32 |         import io
+   -         with io.open("file4.txt") as f:  # UP020
+33 +         with open("file4.txt") as f:  # UP020
+34 |             pass
+   |

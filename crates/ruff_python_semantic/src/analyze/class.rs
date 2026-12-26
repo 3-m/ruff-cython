@@ -162,9 +162,10 @@ pub enum ClassMemberKind<'a> {
     Assign(&'a ast::StmtAssign),
     AnnAssign(&'a ast::StmtAnnAssign),
     FunctionDef(&'a ast::StmtFunctionDef),
+    CFunctionDef(&'a ast::StmtCFunctionDef),
 }
 
-pub fn any_member_declaration<F>(class: &ast::StmtClassDef, mut func: F) -> bool
+pub fn any_member_declaration<F>(body: &[Stmt], mut func: F) -> bool
 where
     F: FnMut(ClassMemberDeclaration) -> bool,
 {
@@ -176,6 +177,9 @@ where
         body.iter().any(|stmt| {
             let kind = match stmt {
                 Stmt::FunctionDef(function_def) => Some(ClassMemberKind::FunctionDef(function_def)),
+                Stmt::CFunctionDef(function_def) => {
+                    Some(ClassMemberKind::CFunctionDef(function_def))
+                }
                 Stmt::Assign(assign) => Some(ClassMemberKind::Assign(assign)),
                 Stmt::AnnAssign(assign) => Some(ClassMemberKind::AnnAssign(assign)),
                 Stmt::With(StmtWith { body, .. }) => {
@@ -263,6 +267,24 @@ where
                 | Stmt::Assert(_)
                 | Stmt::Import(_)
                 | Stmt::ImportFrom(_)
+                | Stmt::CImport(_)
+                | Stmt::CImportFrom(_)
+                | Stmt::COpaque(_)
+                | Stmt::CDecl(_)
+                | Stmt::CDefBlock(_)
+                | Stmt::CExtern(_)
+                | Stmt::CTypedef(_)
+                | Stmt::CStruct(_)
+                | Stmt::CEnum(_)
+                | Stmt::CFused(_)
+                | Stmt::CppClass(_)
+                | Stmt::CClassDef(_)
+                | Stmt::CProperty(_)
+                | Stmt::CInclude(_)
+                | Stmt::CompileTimeDef(_)
+                | Stmt::CompileTimeIf(_)
+                | Stmt::CForFrom(_)
+                | Stmt::CWithTemplate(_)
                 | Stmt::Global(_)
                 | Stmt::Nonlocal(_)
                 | Stmt::Expr(_)
@@ -282,7 +304,7 @@ where
         })
     }
 
-    any_stmt_in_body(&class.body, &mut func, ClassMemberBoundness::Bound)
+    any_stmt_in_body(body, &mut func, ClassMemberBoundness::Bound)
 }
 
 /// Return `true` if `class_def` is a class that has one or more enum classes in its mro

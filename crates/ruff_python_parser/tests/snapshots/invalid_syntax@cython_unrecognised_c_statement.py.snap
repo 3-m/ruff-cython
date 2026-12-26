@@ -1,0 +1,55 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_unrecognised_c_statement.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..49,
+        body: [
+            COpaque(
+                StmtCOpaque {
+                    node_index: NodeIndex(None),
+                    range: 36..42,
+                    value: "cdef 1",
+                    operands: [],
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 43..48,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 43..44,
+                                id: Name("x"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: NumberLiteral(
+                        ExprNumberLiteral {
+                            node_index: NodeIndex(None),
+                            range: 47..48,
+                            value: Int(
+                                1,
+                            ),
+                            suffix: None,
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | cdef 1
+  | ^^^^ Syntax Error: Expected a C declaration or definition after `cdef`

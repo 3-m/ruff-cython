@@ -1,0 +1,107 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F522 [*] `.format` call has unused keyword argument(s): b
+ --> F522.pyx:4:5
+  |
+3 | # Python baseline
+4 | _ = "{a}".format(a=1, b=2)  # F522
+  |     ^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # cdef function
+  |
+help: Remove unused keyword arguments: b
+  |
+3 | # Python baseline
+  - _ = "{a}".format(a=1, b=2)  # F522
+4 + _ = "{a}".format(a=1, )  # F522
+5 |
+  |
+
+F522 [*] `.format` call has unused keyword argument(s): b
+  --> F522.pyx:8:9
+   |
+ 6 | # cdef function
+ 7 | cdef cdef_f522():
+ 8 |     _ = "{a}".format(a=1, b=2)  # F522
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+help: Remove unused keyword arguments: b
+  |
+7 | cdef cdef_f522():
+  -     _ = "{a}".format(a=1, b=2)  # F522
+8 +     _ = "{a}".format(a=1, )  # F522
+9 |
+  |
+
+F522 [*] `.format` call has unused keyword argument(s): b
+  --> F522.pyx:12:9
+   |
+10 | # cpdef function
+11 | cpdef cpdef_f522():
+12 |     _ = "{a}".format(a=1, b=2)  # F522
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+help: Remove unused keyword arguments: b
+   |
+11 | cpdef cpdef_f522():
+   -     _ = "{a}".format(a=1, b=2)  # F522
+12 +     _ = "{a}".format(a=1, )  # F522
+13 |
+   |
+
+F522 [*] `.format` call has unused keyword argument(s): b
+  --> F522.pyx:17:13
+   |
+15 | cdef class F522Class:
+16 |     def py_method(self):
+17 |         _ = "{a}".format(a=1, b=2)  # F522
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 |     cdef cdef_method(self):
+   |
+help: Remove unused keyword arguments: b
+   |
+16 |     def py_method(self):
+   -         _ = "{a}".format(a=1, b=2)  # F522
+17 +         _ = "{a}".format(a=1, )  # F522
+18 |
+   |
+
+F522 [*] `.format` call has unused keyword argument(s): b
+  --> F522.pyx:20:13
+   |
+19 |     cdef cdef_method(self):
+20 |         _ = "{a}".format(a=1, b=2)  # F522
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 |     cpdef cpdef_method(self):
+   |
+help: Remove unused keyword arguments: b
+   |
+19 |     cdef cdef_method(self):
+   -         _ = "{a}".format(a=1, b=2)  # F522
+20 +         _ = "{a}".format(a=1, )  # F522
+21 |
+   |
+
+F522 [*] `.format` call has unused keyword argument(s): b
+  --> F522.pyx:23:13
+   |
+22 |     cpdef cpdef_method(self):
+23 |         _ = "{a}".format(a=1, b=2)  # F522
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+24 |
+25 | # Negative case - should not report
+   |
+help: Remove unused keyword arguments: b
+   |
+22 |     cpdef cpdef_method(self):
+   -         _ = "{a}".format(a=1, b=2)  # F522
+23 +         _ = "{a}".format(a=1, )  # F522
+24 |
+   |

@@ -1,0 +1,44 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1132 Repeated keyword argument: `c`
+ --> repeated_keyword_argument.pyx:3:33
+  |
+1 | # Cython construct tests
+2 | cdef void test_cdef():
+3 |     result = func(1, 2, c=3, **{"c": 4})  # PLE1132
+  |                                 ^^^
+4 |
+5 | cpdef void test_cpdef():
+  |
+
+PLE1132 Repeated keyword argument: `c`
+ --> repeated_keyword_argument.pyx:6:33
+  |
+5 | cpdef void test_cpdef():
+6 |     result = func(1, 2, c=3, **{"c": 4})  # PLE1132
+  |                                 ^^^
+7 |
+8 | cdef class TestClass:
+  |
+
+PLE1132 Repeated keyword argument: `c`
+  --> repeated_keyword_argument.pyx:10:37
+   |
+ 8 | cdef class TestClass:
+ 9 |     def method(self):
+10 |         result = func(1, 2, c=3, **{"c": 4})  # PLE1132
+   |                                     ^^^
+11 |
+12 | def func(a, b, c):
+   |
+
+PLE1132 Repeated keyword argument: `c`
+  --> repeated_keyword_argument.pyx:18:29
+   |
+17 | # Repeated keyword argument - Wrong
+18 | result = func(1, 2, c=3, **{"c": 4})  # PLE1132
+   |                             ^^^
+19 |
+20 | # Valid call - Correct
+   |

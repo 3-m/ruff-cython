@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr, ExprCall};
@@ -60,7 +61,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// [PEP 8: Programming Recommendations](https://peps.python.org/pep-0008/#programming-recommendations)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct LenTest {
     expression: SourceCodeSnippet,
 }

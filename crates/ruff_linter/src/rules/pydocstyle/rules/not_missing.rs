@@ -1,14 +1,19 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::identifier::Identifier;
+use ruff_python_ast::{CDefKind, Decorator, StmtCClassDef};
 use ruff_python_semantic::analyze::visibility::{
     Visibility, is_call, is_init, is_magic, is_new, is_overload, is_override,
 };
-use ruff_python_semantic::{Definition, Member, MemberKind, Module, ModuleKind};
+use ruff_python_semantic::{
+    BindingKind, Definition, Member, MemberKind, Module, ModuleKind, ScopeKind, SemanticModel,
+};
 use ruff_text_size::TextRange;
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::rules::pep8_naming;
 
 /// ## What it does
 /// Checks for undocumented public module definitions.
@@ -66,7 +71,7 @@ use crate::codes::Category;
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct UndocumentedPublicModule;
 
 impl Violation for UndocumentedPublicModule {
@@ -154,7 +159,7 @@ impl Violation for UndocumentedPublicModule {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct UndocumentedPublicClass;
 
 impl Violation for UndocumentedPublicClass {
@@ -246,7 +251,7 @@ impl Violation for UndocumentedPublicClass {
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct UndocumentedPublicMethod;
 
 impl Violation for UndocumentedPublicMethod {
@@ -337,7 +342,7 @@ impl Violation for UndocumentedPublicMethod {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Style Python Docstrings](https://google.github.io/styleguide/pyguide.html#s3.8-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct UndocumentedPublicFunction;
 
 impl Violation for UndocumentedPublicFunction {
@@ -385,7 +390,7 @@ impl Violation for UndocumentedPublicFunction {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Style Python Docstrings](https://google.github.io/styleguide/pyguide.html#s3.8-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct UndocumentedPublicPackage;
 
 impl Violation for UndocumentedPublicPackage {
@@ -443,7 +448,7 @@ impl Violation for UndocumentedPublicPackage {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Style Python Docstrings](https://google.github.io/styleguide/pyguide.html#s3.8-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct UndocumentedMagicMethod;
 
 impl Violation for UndocumentedMagicMethod {
@@ -503,7 +508,7 @@ impl Violation for UndocumentedMagicMethod {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Style Python Docstrings](https://google.github.io/styleguide/pyguide.html#s3.8-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct UndocumentedPublicNestedClass;
 
 impl Violation for UndocumentedPublicNestedClass {
@@ -552,7 +557,7 @@ impl Violation for UndocumentedPublicNestedClass {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Style Python Docstrings](https://google.github.io/styleguide/pyguide.html#s3.8-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct UndocumentedPublicInit;
 
 impl Violation for UndocumentedPublicInit {
@@ -626,27 +631,112 @@ pub(crate) fn not_missing(
         Definition::Member(Member {
             kind: MemberKind::Method(function),
             ..
+        }) => not_missing_method(
+            checker,
+            &function.name,
+            &function.decorator_list,
+            function.identifier(),
+        ),
+        // A forward declaration (`cdef class C`) has no body to document, and an `extern` class is
+        // defined in C code rather than here.
+        Definition::Member(Member {
+            kind: MemberKind::CClass(class),
+            ..
         }) => {
-            if is_overload(&function.decorator_list, checker.semantic())
-                || is_override(&function.decorator_list, checker.semantic())
-            {
-                true
-            } else if is_init(&function.name) {
-                checker.report_diagnostic_if_enabled(UndocumentedPublicInit, function.identifier());
-                true
-            } else if is_new(&function.name) || is_call(&function.name) {
-                checker
-                    .report_diagnostic_if_enabled(UndocumentedPublicMethod, function.identifier());
-                true
-            } else if is_magic(&function.name) {
-                checker
-                    .report_diagnostic_if_enabled(UndocumentedMagicMethod, function.identifier());
+            if class.body.is_empty() || is_extern_c_class(checker.semantic(), class) {
                 true
             } else {
-                checker
-                    .report_diagnostic_if_enabled(UndocumentedPublicMethod, function.identifier());
+                checker.report_diagnostic_if_enabled(UndocumentedPublicClass, class.identifier());
+                false
+            }
+        }
+        // Only `cpdef` functions and methods are callable from Python.
+        Definition::Member(Member {
+            kind: MemberKind::CFunction(function),
+            ..
+        }) => {
+            if function.payload.kind == CDefKind::Cpdef && !function.body.is_empty() {
+                checker.report_diagnostic_if_enabled(
+                    UndocumentedPublicFunction,
+                    function.identifier(),
+                );
+                false
+            } else {
                 true
             }
         }
+        Definition::Member(Member {
+            kind: MemberKind::CMethod(function),
+            ..
+        }) => match function.payload.declarator.name() {
+            Some(name) if function.payload.kind == CDefKind::Cpdef && !function.body.is_empty() => {
+                not_missing_method(
+                    checker,
+                    name,
+                    &function.payload.decorator_list,
+                    function.identifier(),
+                )
+            }
+            _ => true,
+        },
+        Definition::Member(Member {
+            kind: MemberKind::NestedCClass(_) | MemberKind::NestedCFunction(_),
+            ..
+        }) => true,
+    }
+}
+
+/// Returns `true` if the `cdef class` has `extern` visibility or is inside a `cdef extern from`
+/// block.
+///
+/// Docstring checks run after the traversal, so the semantic model's current statement is no longer
+/// the class's. The class's own binding records the statement it was declared in, which gives its
+/// ancestors.
+fn is_extern_c_class(semantic: &SemanticModel, class: &StmtCClassDef) -> bool {
+    let declaration = semantic
+        .bindings
+        .iter()
+        .find(|binding| {
+            matches!(
+                binding.kind,
+                BindingKind::CClassDefinition(scope_id)
+                    if matches!(
+                        semantic.scopes[scope_id].kind,
+                        ScopeKind::CClass(scoped) if std::ptr::eq(scoped, class)
+                    )
+            )
+        })
+        .and_then(|binding| binding.source);
+    pep8_naming::helpers::is_extern_c_class(
+        class,
+        declaration
+            .into_iter()
+            .flat_map(|node_id| semantic.statements(node_id)),
+    )
+}
+
+/// D102, D105, D107, for a `def` or `cpdef` method.
+fn not_missing_method(
+    checker: &Checker,
+    name: &str,
+    decorator_list: &[Decorator],
+    range: TextRange,
+) -> bool {
+    if is_overload(decorator_list, checker.semantic())
+        || is_override(decorator_list, checker.semantic())
+    {
+        true
+    } else if is_init(name) {
+        checker.report_diagnostic_if_enabled(UndocumentedPublicInit, range);
+        true
+    } else if is_new(name) || is_call(name) {
+        checker.report_diagnostic_if_enabled(UndocumentedPublicMethod, range);
+        true
+    } else if is_magic(name) {
+        checker.report_diagnostic_if_enabled(UndocumentedMagicMethod, range);
+        true
+    } else {
+        checker.report_diagnostic_if_enabled(UndocumentedPublicMethod, range);
+        true
     }
 }

@@ -1,0 +1,93 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF016 Indexed access to type `str` uses type `str` instead of an integer or slice
+ --> RUF016.pyx:4:13
+  |
+3 | # Python context: should trigger (invalid index types)
+4 | var = "abc"["x"]  # RUF016
+  |             ^^^
+5 | var = [1, 2, 3]["x"]  # RUF016
+6 | var = [1, 2, 3][0.25]  # RUF016
+  |
+
+RUF016 Indexed access to type `list` uses type `str` instead of an integer or slice
+ --> RUF016.pyx:5:17
+  |
+3 | # Python context: should trigger (invalid index types)
+4 | var = "abc"["x"]  # RUF016
+5 | var = [1, 2, 3]["x"]  # RUF016
+  |                 ^^^
+6 | var = [1, 2, 3][0.25]  # RUF016
+  |
+
+RUF016 Indexed access to type `list` uses type `float` instead of an integer or slice
+ --> RUF016.pyx:6:17
+  |
+4 | var = "abc"["x"]  # RUF016
+5 | var = [1, 2, 3]["x"]  # RUF016
+6 | var = [1, 2, 3][0.25]  # RUF016
+  |                 ^^^^
+7 |
+8 | # Python def function with literals - should trigger
+  |
+
+RUF016 Indexed access to type `str` uses type `str` instead of an integer or slice
+  --> RUF016.pyx:10:19
+   |
+ 8 | # Python def function with literals - should trigger
+ 9 | def python_func():
+10 |     val = "hello"["x"]  # RUF016
+   |                   ^^^
+11 |     return val
+   |
+
+RUF016 Indexed access to type `str` uses type `str` instead of an integer or slice
+  --> RUF016.pyx:15:19
+   |
+13 | # cdef function with literals - should trigger
+14 | cdef str cdef_index():
+15 |     val = "hello"["x"]  # RUF016
+   |                   ^^^
+16 |     return val
+   |
+
+RUF016 Indexed access to type `str` uses type `str` instead of an integer or slice
+  --> RUF016.pyx:20:19
+   |
+18 | # cpdef function with literals - should trigger
+19 | cpdef str cpdef_index():
+20 |     val = "hello"["x"]  # RUF016
+   |                   ^^^
+21 |     return val
+   |
+
+RUF016 Indexed access to type `str` uses type `str` instead of an integer or slice
+  --> RUF016.pyx:26:23
+   |
+24 | cdef class MyClass:
+25 |     def method(self):
+26 |         val = "hello"["x"]  # RUF016
+   |                       ^^^
+27 |         return val
+   |
+
+RUF016 Indexed access to type `str` uses type `str` instead of an integer or slice
+  --> RUF016.pyx:30:24
+   |
+29 | # Module-level cases that should trigger (using literals for type inference)
+30 | module_result = "test"["x"]  # RUF016
+   |                        ^^^
+31 | module_result2 = [1, 2, 3]["x"]  # RUF016
+   |
+
+RUF016 Indexed access to type `list` uses type `str` instead of an integer or slice
+  --> RUF016.pyx:31:28
+   |
+29 | # Module-level cases that should trigger (using literals for type inference)
+30 | module_result = "test"["x"]  # RUF016
+31 | module_result2 = [1, 2, 3]["x"]  # RUF016
+   |                            ^^^
+32 |
+33 | # No diagnostic: valid integer and slice indices
+   |

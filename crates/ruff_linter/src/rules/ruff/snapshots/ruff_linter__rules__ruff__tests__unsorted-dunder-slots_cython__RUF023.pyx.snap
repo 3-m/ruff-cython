@@ -1,0 +1,56 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF023 [*] `PythonClass.__slots__` is not sorted
+ --> RUF023.pyx:5:17
+  |
+3 | # Python context: unsorted slots
+4 | class PythonClass:
+5 |     __slots__ = ("zebra", "ant")  # RUF023
+  |                 ^^^^^^^^^^^^^^^^
+6 |
+7 | # Regular Python class in Cython context
+  |
+help: Apply a natural sort to `PythonClass.__slots__`
+  |
+4 | class PythonClass:
+  -     __slots__ = ("zebra", "ant")  # RUF023
+5 +     __slots__ = ("ant", "zebra")  # RUF023
+6 |
+  |
+
+RUF023 [*] `CythonPythonClass.__slots__` is not sorted
+  --> RUF023.pyx:9:17
+   |
+ 7 | # Regular Python class in Cython context
+ 8 | class CythonPythonClass:
+ 9 |     __slots__ = ("z", "b", "a")  # RUF023
+   |                 ^^^^^^^^^^^^^^^
+10 |
+11 | # cdef class with unsorted __slots__ - also reports
+   |
+help: Apply a natural sort to `CythonPythonClass.__slots__`
+   |
+8  | class CythonPythonClass:
+   -     __slots__ = ("z", "b", "a")  # RUF023
+9  +     __slots__ = ("a", "b", "z")  # RUF023
+10 |
+   |
+
+RUF023 [*] `CythonClass.__slots__` is not sorted
+  --> RUF023.pyx:13:17
+   |
+11 | # cdef class with unsorted __slots__ - also reports
+12 | cdef class CythonClass:
+13 |     __slots__ = ("z", "x", "a")  # RUF023
+   |                 ^^^^^^^^^^^^^^^
+14 |
+15 | # Sorted slots (no diagnostic)
+   |
+help: Apply a natural sort to `CythonClass.__slots__`
+   |
+12 | cdef class CythonClass:
+   -     __slots__ = ("z", "x", "a")  # RUF023
+13 +     __slots__ = ("a", "x", "z")  # RUF023
+14 |
+   |

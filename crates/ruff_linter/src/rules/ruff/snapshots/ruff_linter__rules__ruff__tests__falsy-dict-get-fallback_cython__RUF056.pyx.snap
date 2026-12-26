@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF056 [*] Avoid providing a falsy fallback to `dict.get()` in boolean test positions. The default fallback `None` is already falsy.
+ --> RUF056.pyx:2:17
+  |
+1 | d = {"key": "value"}
+2 | if d.get("key", False):  # RUF056
+  |                 ^^^^^
+3 |     pass
+  |
+help: Remove falsy fallback from `dict.get()`
+  |
+1 | d = {"key": "value"}
+  - if d.get("key", False):  # RUF056
+2 + if d.get("key"):  # RUF056
+3 |     pass
+  |
+
+RUF056 [*] Avoid providing a falsy fallback to `dict.get()` in boolean test positions. The default fallback `None` is already falsy.
+ --> RUF056.pyx:8:21
+  |
+6 | cdef void cdef_dict():
+7 |     cdef dict d = {"x": 1}
+8 |     if d.get("key", None):  # RUF056
+  |                     ^^^^
+9 |         pass
+  |
+help: Remove falsy fallback from `dict.get()`
+  |
+7 |     cdef dict d = {"x": 1}
+  -     if d.get("key", None):  # RUF056
+8 +     if d.get("key"):  # RUF056
+9 |         pass
+  |
+
+RUF056 [*] Avoid providing a falsy fallback to `dict.get()` in boolean test positions. The default fallback `None` is already falsy.
+  --> RUF056.pyx:14:25
+   |
+12 | cpdef void cpdef_dict():
+13 |     d = {}
+14 |     if not d.get("key", ""):  # RUF056
+   |                         ^^
+15 |         pass
+   |
+help: Remove falsy fallback from `dict.get()`
+   |
+13 |     d = {}
+   -     if not d.get("key", ""):  # RUF056
+14 +     if not d.get("key"):  # RUF056
+15 |         pass
+   |
+
+RUF056 [*] Avoid providing a falsy fallback to `dict.get()` in boolean test positions. The default fallback `None` is already falsy.
+  --> RUF056.pyx:21:25
+   |
+19 |     def check(self):
+20 |         d = {}
+21 |         if d.get("key", False):  # RUF056
+   |                         ^^^^^
+22 |             pass
+   |
+help: Remove falsy fallback from `dict.get()`
+   |
+20 |         d = {}
+   -         if d.get("key", False):  # RUF056
+21 +         if d.get("key"):  # RUF056
+22 |             pass
+   |

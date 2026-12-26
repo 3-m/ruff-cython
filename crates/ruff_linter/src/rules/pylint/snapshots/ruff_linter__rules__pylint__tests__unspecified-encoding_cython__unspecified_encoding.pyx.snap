@@ -1,0 +1,152 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW1514 [*] `open` in text mode without explicit `encoding` argument
+ --> unspecified_encoding.pyx:7:1
+  |
+6 | # Missing encoding - should fire
+7 | open("test.txt")  # PLW1514
+  | ^^^^
+8 | io.TextIOWrapper(io.FileIO("test.txt"))  # PLW1514
+9 | Path("test.txt").open()  # PLW1514
+  |
+help: Add explicit `encoding` argument
+  |
+6 | # Missing encoding - should fire
+  - open("test.txt")  # PLW1514
+7 + open("test.txt", encoding="utf-8")  # PLW1514
+8 | io.TextIOWrapper(io.FileIO("test.txt"))  # PLW1514
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1514 [*] `io.TextIOWrapper` without explicit `encoding` argument
+  --> unspecified_encoding.pyx:8:1
+   |
+ 6 | # Missing encoding - should fire
+ 7 | open("test.txt")  # PLW1514
+ 8 | io.TextIOWrapper(io.FileIO("test.txt"))  # PLW1514
+   | ^^^^^^^^^^^^^^^^
+ 9 | Path("test.txt").open()  # PLW1514
+10 | Path("test.txt").read_text()  # PLW1514
+   |
+help: Add explicit `encoding` argument
+  |
+7 | open("test.txt")  # PLW1514
+  - io.TextIOWrapper(io.FileIO("test.txt"))  # PLW1514
+8 + io.TextIOWrapper(io.FileIO("test.txt"), encoding="utf-8")  # PLW1514
+9 | Path("test.txt").open()  # PLW1514
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1514 [*] `pathlib.Path(...).open` in text mode without explicit `encoding` argument
+  --> unspecified_encoding.pyx:9:1
+   |
+ 7 | open("test.txt")  # PLW1514
+ 8 | io.TextIOWrapper(io.FileIO("test.txt"))  # PLW1514
+ 9 | Path("test.txt").open()  # PLW1514
+   | ^^^^^^^^^^^^^^^^^^^^^
+10 | Path("test.txt").read_text()  # PLW1514
+   |
+help: Add explicit `encoding` argument
+   |
+8  | io.TextIOWrapper(io.FileIO("test.txt"))  # PLW1514
+   - Path("test.txt").open()  # PLW1514
+9  + Path("test.txt").open(encoding="utf-8")  # PLW1514
+10 | Path("test.txt").read_text()  # PLW1514
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1514 [*] `pathlib.Path(...).read_text` without explicit `encoding` argument
+  --> unspecified_encoding.pyx:10:1
+   |
+ 8 | io.TextIOWrapper(io.FileIO("test.txt"))  # PLW1514
+ 9 | Path("test.txt").open()  # PLW1514
+10 | Path("test.txt").read_text()  # PLW1514
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # Cython context: in a cdef function
+   |
+help: Add explicit `encoding` argument
+   |
+9  | Path("test.txt").open()  # PLW1514
+   - Path("test.txt").read_text()  # PLW1514
+10 + Path("test.txt").read_text(encoding="utf-8")  # PLW1514
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1514 [*] `open` in text mode without explicit `encoding` argument
+  --> unspecified_encoding.pyx:14:12
+   |
+12 | # Cython context: in a cdef function
+13 | cdef str read_file_c():
+14 |     return open("test.txt").read()  # PLW1514
+   |            ^^^^
+15 |
+16 | # Cython: function with default arg
+   |
+help: Add explicit `encoding` argument
+   |
+13 | cdef str read_file_c():
+   -     return open("test.txt").read()  # PLW1514
+14 +     return open("test.txt", encoding="utf-8").read()  # PLW1514
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1514 [*] `open` in text mode without explicit `encoding` argument
+  --> unspecified_encoding.pyx:18:12
+   |
+16 | # Cython: function with default arg
+17 | cpdef str read_file_cpdef(str filename = "test.txt"):
+18 |     return open(filename).read()  # PLW1514
+   |            ^^^^
+19 |
+20 | # Cython: cdef class method
+   |
+help: Add explicit `encoding` argument
+   |
+17 | cpdef str read_file_cpdef(str filename = "test.txt"):
+   -     return open(filename).read()  # PLW1514
+18 +     return open(filename, encoding="utf-8").read()  # PLW1514
+19 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1514 [*] `open` in text mode without explicit `encoding` argument
+  --> unspecified_encoding.pyx:23:16
+   |
+21 | cdef class FileReader:
+22 |     def read_def(self):
+23 |         return open("test.txt").read()  # PLW1514
+   |                ^^^^
+24 |     
+25 |     cpdef void read_cpdef(self):
+   |
+help: Add explicit `encoding` argument
+   |
+22 |     def read_def(self):
+   -         return open("test.txt").read()  # PLW1514
+23 +         return open("test.txt", encoding="utf-8").read()  # PLW1514
+24 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1514 [*] `open` in text mode without explicit `encoding` argument
+  --> unspecified_encoding.pyx:27:19
+   |
+25 |     cpdef void read_cpdef(self):
+26 |         cdef object content
+27 |         content = open("test.txt").read()  # PLW1514
+   |                   ^^^^
+28 |
+29 | # Non-errors - should not fire
+   |
+help: Add explicit `encoding` argument
+   |
+26 |         cdef object content
+   -         content = open("test.txt").read()  # PLW1514
+27 +         content = open("test.txt", encoding="utf-8").read()  # PLW1514
+28 |
+   |
+note: This is an unsafe fix and may change runtime behavior

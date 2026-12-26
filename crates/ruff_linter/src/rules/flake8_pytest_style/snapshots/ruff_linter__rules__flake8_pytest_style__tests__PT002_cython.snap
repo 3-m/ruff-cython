@@ -1,0 +1,33 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT002 Configuration for fixture `error_positional` specified via positional args, use kwargs
+  --> PT002.pyx:17:1
+   |
+16 | # Error: positional args in Python
+17 | @pytest.fixture("module")  # PT002
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+18 | def error_positional():
+19 |     return 0
+   |
+
+PT002 Configuration for fixture `error_positional_method` specified via positional args, use kwargs
+  --> PT002.pyx:23:5
+   |
+21 | # Error: positional args in Cython class method
+22 | cdef class CythonClass:
+23 |     @pytest.fixture("module")  # PT002
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     def error_positional_method(self):
+25 |         return 0
+   |
+
+PT002 Configuration for fixture `error_mixed` specified via positional args, use kwargs
+  --> PT002.pyx:28:1
+   |
+27 | # Error: positional args
+28 | @pytest.fixture("module", autouse=True)  # PT002
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 | def error_mixed():
+30 |     return 0
+   |

@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/flake8_builtins/mod.rs
+---
+A006 Lambda parameter `list` is shadowing a Python builtin
+ --> A006.pyx:2:12
+  |
+1 | # Python baseline case - should fire
+2 | x = lambda list: list  # A006
+  |            ^^^^
+3 |
+4 | # Cython module level case
+  |
+
+A006 Lambda parameter `type` is shadowing a Python builtin
+ --> A006.pyx:5:12
+  |
+4 | # Cython module level case
+5 | y = lambda type: type  # A006
+  |            ^^^^
+6 |
+7 | # Cython cdef function case
+  |
+
+A006 Lambda parameter `max` is shadowing a Python builtin
+  --> A006.pyx:9:16
+   |
+ 7 | # Cython cdef function case
+ 8 | cdef void cdef_lambda():
+ 9 |     f = lambda max: max  # A006
+   |                ^^^
+10 |     return
+   |
+
+A006 Lambda parameter `str` is shadowing a Python builtin
+  --> A006.pyx:18:23
+   |
+16 | cdef class LambdaClass:
+17 |     def get_lambda(self):
+18 |         return lambda str: str  # A006
+   |                       ^^^
+19 |
+20 | # Negative case - no builtin shadowing
+   |

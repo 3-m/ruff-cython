@@ -1,0 +1,83 @@
+---
+source: crates/ruff_linter/src/rules/flake8_quotes/mod.rs
+---
+Q000 [*] Single quotes found but double quotes preferred
+ --> Q000.pyx:5:5
+  |
+4 | # Python baseline - bad quote (single when double expected)
+5 | x = 'single quoted'  # Q000
+  |     ^^^^^^^^^^^^^^^
+6 | y = "double quoted"  # Correct
+  |
+help: Replace single quotes with double quotes
+  |
+4 | # Python baseline - bad quote (single when double expected)
+  - x = 'single quoted'  # Q000
+5 + x = "single quoted"  # Q000
+6 | y = "double quoted"  # Correct
+  |
+
+Q000 [*] Single quotes found but double quotes preferred
+  --> Q000.pyx:10:11
+   |
+ 8 | # cdef function
+ 9 | cdef int c_func():
+10 |     msg = 'single quoted message'  # Q000
+   |           ^^^^^^^^^^^^^^^^^^^^^^^
+11 |     return 0
+   |
+help: Replace single quotes with double quotes
+   |
+9  | cdef int c_func():
+   -     msg = 'single quoted message'  # Q000
+10 +     msg = "single quoted message"  # Q000
+11 |     return 0
+   |
+
+Q000 [*] Single quotes found but double quotes preferred
+  --> Q000.pyx:15:11
+   |
+13 | # cpdef function
+14 | cpdef int cp_func():
+15 |     msg = 'single quoted in cpdef'  # Q000
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^
+16 |     return 0
+   |
+help: Replace single quotes with double quotes
+   |
+14 | cpdef int cp_func():
+   -     msg = 'single quoted in cpdef'  # Q000
+15 +     msg = "single quoted in cpdef"  # Q000
+16 |     return 0
+   |
+
+Q000 [*] Single quotes found but double quotes preferred
+  --> Q000.pyx:22:15
+   |
+20 |     def method(self):
+21 |         # def method in cdef class
+22 |         msg = 'single quoted'  # Q000
+   |               ^^^^^^^^^^^^^^^
+23 |         return msg
+   |
+help: Replace single quotes with double quotes
+   |
+21 |         # def method in cdef class
+   -         msg = 'single quoted'  # Q000
+22 +         msg = "single quoted"  # Q000
+23 |         return msg
+   |
+
+Q000 [*] Single quotes found but double quotes preferred
+  --> Q000.pyx:27:16
+   |
+25 |     cdef str c_method(self):
+26 |         # cdef method in cdef class
+27 |         return 'single quoted'  # Q000
+   |                ^^^^^^^^^^^^^^^
+help: Replace single quotes with double quotes
+   |
+26 |         # cdef method in cdef class
+   -         return 'single quoted'  # Q000
+27 +         return "single quoted"  # Q000
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::Truthiness;
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
@@ -68,7 +69,11 @@ use crate::rules::flake8_logging::helpers::is_logger_method_name;
 /// - [Python documentation: Exception hierarchy](https://docs.python.org/3/library/exceptions.html#exception-hierarchy)
 /// - [PEP 8: Programming Recommendations on bare `except`](https://peps.python.org/pep-0008/#programming-recommendations)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.127", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.127",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct CatchExceptionOrBaseException {
     name: String,
 }
@@ -181,7 +186,12 @@ impl<'a> StatementVisitor<'a> for ReraiseVisitor<'a> {
                     self.seen = true;
                 }
             }
-            Stmt::Try(_) | Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
+            Stmt::Try(_)
+            | Stmt::FunctionDef(_)
+            | Stmt::ClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_) => {}
             _ => walk_stmt(self, stmt),
         }
     }
@@ -262,7 +272,12 @@ impl<'a> StatementVisitor<'a> for LogExceptionVisitor<'a> {
                     }
                 }
             }
-            Stmt::Try(_) | Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
+            Stmt::Try(_)
+            | Stmt::FunctionDef(_)
+            | Stmt::ClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_) => {}
             _ => walk_stmt(self, stmt),
         }
     }

@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0915 Too many statements (51 > 50)
+ --> too_many_statements.pyx:2:5
+  |
+1 | # Too many statements - default is 50
+2 | def many_statements():  # PLR0915
+  |     ^^^^^^^^^^^^^^^
+3 |     x = 1
+4 |     x = 2
+  |
+
+PLR0915 Too many statements (51 > 50)
+  --> too_many_statements.pyx:56:11
+   |
+55 | # cdef function with many statements
+56 | cdef void cdef_many_statements():  # PLR0915
+   |           ^^^^^^^^^^^^^^^^^^^^
+57 |     cdef int x = 1
+58 |     x = 2
+   |
+
+PLR0915 Too many statements (51 > 50)
+   --> too_many_statements.pyx:110:12
+    |
+109 | # cpdef function with many statements
+110 | cpdef void cpdef_many_statements():  # PLR0915
+    |            ^^^^^^^^^^^^^^^^^^^^^
+111 |     cdef int x = 1
+112 |     x = 2
+    |
+
+PLR0915 Too many statements (51 > 50)
+   --> too_many_statements.pyx:165:9
+    |
+163 | # cdef class with method having many statements
+164 | cdef class CdefManyStmtClass:
+165 |     def method_many_statements(self):  # PLR0915
+    |         ^^^^^^^^^^^^^^^^^^^^^^
+166 |         x = 1
+167 |         x = 2
+    |
+
+PLR0915 Too many statements (51 > 50)
+   --> too_many_statements.pyx:219:5
+    |
+218 | # Cython-specific statements contribute to the statement limit.
+219 | def cython_control_flow_statements():  # PLR0915
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+220 |     x = 1
+221 |     x = 2
+    |

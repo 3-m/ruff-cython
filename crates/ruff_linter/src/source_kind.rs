@@ -18,8 +18,11 @@ use crate::text_helpers::ShowNonprinting;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum SourceKind {
-    /// The source contains Python source code, and whether it's a stub.
-    Python { code: String, is_stub: bool },
+    /// The source contains Python or Cython source code.
+    Python {
+        code: String,
+        source_type: PySourceType,
+    },
     /// The source contains a Jupyter notebook.
     IpyNotebook(Box<Notebook>),
     /// The source contains Markdown text.
@@ -57,7 +60,7 @@ impl SourceKind {
 
     pub fn expect_python(self) -> String {
         match self {
-            SourceKind::Python { code, is_stub: _ } => code,
+            SourceKind::Python { code, .. } => code,
             _ => panic!("expected python code"),
         }
     }
@@ -79,8 +82,7 @@ impl SourceKind {
     pub fn py_source_type(&self) -> PySourceType {
         match self {
             Self::IpyNotebook(_) => PySourceType::Ipynb,
-            Self::Python { is_stub: true, .. } => PySourceType::Stub,
-            Self::Python { is_stub: false, .. } => PySourceType::Python,
+            Self::Python { source_type, .. } => *source_type,
             Self::Markdown(_) => PySourceType::Python,
         }
     }
@@ -93,10 +95,13 @@ impl SourceKind {
                 cloned.update(source_map, new_source);
                 SourceKind::IpyNotebook(cloned)
             }
-            SourceKind::Python { is_stub, .. } => SourceKind::Python {
-                code: new_source,
-                is_stub: *is_stub,
-            },
+            SourceKind::Python { source_type, .. } => {
+                debug_assert!(!source_type.is_ipynb());
+                SourceKind::Python {
+                    code: new_source,
+                    source_type: *source_type,
+                }
+            }
             SourceKind::Markdown(_) => SourceKind::Markdown(new_source),
         }
     }
@@ -119,10 +124,11 @@ impl SourceKind {
                     .then_some(Self::IpyNotebook(Box::new(notebook))))
             }
             SourceType::Python(py_source_type) => {
+                debug_assert!(!py_source_type.is_ipynb());
                 let contents = std::fs::read_to_string(path)?;
                 Ok(Some(Self::Python {
                     code: contents,
-                    is_stub: py_source_type.is_stub(),
+                    source_type: py_source_type,
                 }))
             }
             SourceType::Markdown => {
@@ -146,10 +152,13 @@ impl SourceKind {
                     .is_python_notebook()
                     .then_some(Self::IpyNotebook(Box::new(notebook))))
             }
-            SourceType::Python(py_source_type) => Ok(Some(Self::Python {
-                code: source_code,
-                is_stub: py_source_type.is_stub(),
-            })),
+            SourceType::Python(py_source_type) => {
+                debug_assert!(!py_source_type.is_ipynb());
+                Ok(Some(Self::Python {
+                    code: source_code,
+                    source_type: py_source_type,
+                }))
+            }
             SourceType::Toml(_) => Ok(None),
             SourceType::Markdown => Ok(Some(Self::Markdown(source_code))),
         }

@@ -7,6 +7,7 @@ mod tests {
     use std::path::Path;
 
     use anyhow::Result;
+    use test_case::test_case;
 
     use crate::registry::Rule;
     use crate::test::test_path;
@@ -42,6 +43,19 @@ mod tests {
             },
         )?;
         assert_diagnostics!("custom", diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::StringLiteralInException, Path::new("EM101.pyx"))]
+    #[test_case(Rule::FStringInException, Path::new("EM102.pyx"))]
+    #[test_case(Rule::StrFormatInException, Path::new("EM103.pyx"))]
+    fn cython(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_cython__{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("flake8_errmsg/cython").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule_code),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
         Ok(())
     }
 }

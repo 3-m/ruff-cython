@@ -1,0 +1,21 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC240 Async functions should not perform blocking pathlib.Path operations
+  --> ASYNC240.pyx:9:14
+   |
+ 7 |     # Should trigger - blocking I/O
+ 8 |     p = Path("file.txt")
+ 9 |     exists = p.exists()  # ASYNC240
+   |              ^^^^^^^^
+10 |     
+11 | # Negative case - not async
+   |
+
+ASYNC240 Async functions should not perform blocking pathlib.Path operations
+  --> ASYNC240.pyx:21:18
+   |
+19 |     async def async_method(self):
+20 |         p = Path("file.txt")
+21 |         exists = p.exists()  # ASYNC240
+   |                  ^^^^^^^^

@@ -1,6 +1,8 @@
 use crate::server::Result;
 use crate::server::api::LSPResult;
-use crate::server::api::diagnostics::publish_diagnostics_for_document;
+use crate::server::api::diagnostics::{
+    publish_diagnostics_for_document, refresh_cython_diagnostics,
+};
 use crate::session::{Client, Session};
 use lsp_server::ErrorCode;
 use lsp_types::{self as types, DidChangeTextDocumentNotification, TextDocumentIdentifier};
@@ -24,17 +26,21 @@ impl super::SyncNotificationHandler for DidChange {
             content_changes,
         }: types::DidChangeTextDocumentParams,
     ) -> Result<()> {
-        let key = session.key_from_uri(uri);
+        let key = session.key_from_uri(uri.clone());
 
         session
             .update_text_document(&key, content_changes, new_version)
             .with_failure_code(ErrorCode::InternalError)?;
 
         // Publish diagnostics if the client doesn't support pull diagnostics
-        if !session.resolved_client_capabilities().pull_diagnostics {
+        let context = if !session.resolved_client_capabilities().pull_diagnostics {
             let snapshot = session.take_snapshot(key.into_uri()).unwrap();
             publish_diagnostics_for_document(&snapshot, client)?;
-        }
+            snapshot.cython_companion_context().cloned()
+        } else {
+            None
+        };
+        refresh_cython_diagnostics(session, client, &uri, context)?;
 
         Ok(())
     }

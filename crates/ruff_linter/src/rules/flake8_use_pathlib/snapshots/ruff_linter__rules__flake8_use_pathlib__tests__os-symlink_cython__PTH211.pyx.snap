@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH211 `os.symlink` should be replaced by `Path.symlink_to`
+ --> PTH211.pyx:6:1
+  |
+4 | target = "target"
+5 | link = "link"
+6 | os.symlink(target, link)  # PTH211
+  | ^^^^^^^^^^
+7 |
+8 | cdef void test_symlink():
+  |
+help: Replace with `Path(...).symlink_to(...)`
+
+PTH211 `os.symlink` should be replaced by `Path.symlink_to`
+  --> PTH211.pyx:11:5
+   |
+ 9 |     cdef str target = "target"
+10 |     cdef str link = "link"
+11 |     os.symlink(target, link)  # PTH211
+   |     ^^^^^^^^^^
+12 |
+13 | cpdef void test_symlink_cpdef(str target, str link):
+   |
+help: Replace with `Path(...).symlink_to(...)`
+
+PTH211 `os.symlink` should be replaced by `Path.symlink_to`
+  --> PTH211.pyx:14:5
+   |
+13 | cpdef void test_symlink_cpdef(str target, str link):
+14 |     os.symlink(target, link)  # PTH211
+   |     ^^^^^^^^^^
+15 |
+16 | # cdef class with method calling symlink
+   |
+help: Replace with `Path(...).symlink_to(...)`
+
+PTH211 `os.symlink` should be replaced by `Path.symlink_to`
+  --> PTH211.pyx:19:9
+   |
+17 | cdef class SymlinkCreator:
+18 |     def create(self, target, link):
+19 |         os.symlink(target, link)  # PTH211
+   |         ^^^^^^^^^^
+help: Replace with `Path(...).symlink_to(...)`

@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+--- Linter settings ---
+-linter.preview = disabled
++linter.preview = enabled
+
+--- Summary ---
+Removed: 0
+Added: 3
+
+--- Added ---
+PYI033 Don't use type comments
+ --> PYI033.pyx:3:15
+  |
+1 | # PYI033: legacy-type-comment
+2 | # Python baseline - reported
+3 | def func(x):  # type: (int) -> str  # PYI033
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |     return str(x)
+  |
+
+
+PYI033 Don't use type comments
+  --> PYI033.pyx:16:12
+   |
+14 | # cdef class - reported
+15 | cdef class CdefClass:
+16 |     x = 5  # type: int  # PYI033
+   |            ^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # Module-level - reported
+   |
+
+
+PYI033 Don't use type comments
+  --> PYI033.pyx:19:8
+   |
+18 | # Module-level - reported
+19 | y = 5  # type: int  # PYI033
+   |        ^^^^^^^^^^^^^^^^^^^^^

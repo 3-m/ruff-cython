@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N806 Variable `MyVar` in function should be lowercase
+ --> N806.pyx:5:5
+  |
+3 | # Python case: CamelCase variable (should fire)
+4 | def function():
+5 |     MyVar = 1  # N806
+  |     ^^^^^
+6 |     AnotherBadVar = 2  # N806
+  |
+
+N806 Variable `AnotherBadVar` in function should be lowercase
+ --> N806.pyx:6:5
+  |
+4 | def function():
+5 |     MyVar = 1  # N806
+6 |     AnotherBadVar = 2  # N806
+  |     ^^^^^^^^^^^^^
+7 |
+8 | # Python case: correct lowercase (should not fire)
+  |
+
+N806 Variable `MyVar` in function should be lowercase
+  --> N806.pyx:19:14
+   |
+17 | # cdef function with bad variable names - should fire
+18 | cdef int cdef_function():
+19 |     cdef int MyVar = 1  # N806
+   |              ^^^^^
+20 |     cdef int AnotherBad = 2  # N806
+21 |     return MyVar + AnotherBad
+   |
+
+N806 Variable `AnotherBad` in function should be lowercase
+  --> N806.pyx:20:14
+   |
+18 | cdef int cdef_function():
+19 |     cdef int MyVar = 1  # N806
+20 |     cdef int AnotherBad = 2  # N806
+   |              ^^^^^^^^^^
+21 |     return MyVar + AnotherBad
+   |
+
+N806 Variable `CamelCase` in function should be lowercase
+  --> N806.pyx:25:14
+   |
+23 | # cpdef function with bad variable names - should fire
+24 | cpdef int cpdef_function():
+25 |     cdef int CamelCase = 5  # N806
+   |              ^^^^^^^^^
+26 |     return CamelCase
+   |
+
+N806 Variable `BadName` in function should be lowercase
+  --> N806.pyx:31:18
+   |
+29 | cdef class MyClass:
+30 |     cdef int class_method(self):
+31 |         cdef int BadName = 10  # N806
+   |                  ^^^^^^^
+32 |         return BadName
+   |
+
+N806 Variable `LocalVar` in function should be lowercase
+  --> N806.pyx:35:18
+   |
+34 |     cpdef int cpdef_method(self):
+35 |         cdef int LocalVar = 20  # N806
+   |                  ^^^^^^^^
+36 |         return LocalVar
+   |
+
+N806 Variable `BadB` in function should be lowercase
+  --> N806.pyx:40:20
+   |
+38 | # Every declarator of a declaration is checked
+39 | cdef int multiple_declarators():
+40 |     cdef int ok_a, BadB  # N806
+   |                    ^^^^
+41 |     cdef int lower = 0
+42 |     return ok_a + BadB + lower
+   |
+
+N806 Variable `UntypedLocal` in function should be lowercase
+  --> N806.pyx:46:5
+   |
+44 | # An assignment to an untyped local in a cdef function is checked like one in a def function
+45 | cdef int untyped_local():
+46 |     UntypedLocal = 1  # N806
+   |     ^^^^^^^^^^^^
+47 |     return UntypedLocal
+   |
+
+N806 Variable `BadCallback` in function should be lowercase
+  --> N806.pyx:52:16
+   |
+50 | # Function pointers are variables, even though their declarators contain parameters.
+51 | cdef void callbacks():
+52 |     cdef int (*BadCallback)(int)  # N806
+   |                ^^^^^^^^^^^
+53 |     cdef int (*good_callback)(int)
+   |

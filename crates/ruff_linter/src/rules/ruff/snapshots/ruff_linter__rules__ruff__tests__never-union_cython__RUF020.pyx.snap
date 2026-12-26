@@ -1,0 +1,120 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF020 [*] `Union[Never, T]` is equivalent to `T`
+ --> RUF020.pyx:6:10
+  |
+5 | # Python context: should trigger
+6 | x: Union[Never, int]  # RUF020
+  |          ^^^^^
+7 | y: Never | int  # RUF020
+  |
+help: Remove `Never`
+  |
+5 | # Python context: should trigger
+  - x: Union[Never, int]  # RUF020
+6 + x: int  # RUF020
+7 | y: Never | int  # RUF020
+  |
+
+RUF020 [*] `Never | T` is equivalent to `T`
+ --> RUF020.pyx:7:4
+  |
+5 | # Python context: should trigger
+6 | x: Union[Never, int]  # RUF020
+7 | y: Never | int  # RUF020
+  |    ^^^^^
+8 |
+9 | # Cython context: Python-level type annotations
+  |
+help: Remove `Never`
+  |
+6 | x: Union[Never, int]  # RUF020
+  - y: Never | int  # RUF020
+7 + y: int  # RUF020
+8 |
+  |
+
+RUF020 [*] `Union[Never, T]` is equivalent to `T`
+  --> RUF020.pyx:10:29
+   |
+ 9 | # Cython context: Python-level type annotations
+10 | def python_types() -> Union[Never, str]:  # RUF020
+   |                             ^^^^^
+11 |     pass
+   |
+help: Remove `Never`
+   |
+9  | # Cython context: Python-level type annotations
+   - def python_types() -> Union[Never, str]:  # RUF020
+10 + def python_types() -> str:  # RUF020
+11 |     pass
+   |
+
+RUF020 [*] `Never | T` is equivalent to `T`
+  --> RUF020.pyx:13:22
+   |
+11 |     pass
+12 |
+13 | def cython_type() -> Never | int:  # RUF020
+   |                      ^^^^^
+14 |     pass
+   |
+help: Remove `Never`
+   |
+12 |
+   - def cython_type() -> Never | int:  # RUF020
+13 + def cython_type() -> int:  # RUF020
+14 |     pass
+   |
+
+RUF020 [*] `Union[Never, T]` is equivalent to `T`
+  --> RUF020.pyx:18:14
+   |
+16 | # cdef function - also reports local annotations
+17 | cdef void cdef_types():
+18 |     z: Union[Never, str]  # RUF020
+   |              ^^^^^
+19 |     pass
+   |
+help: Remove `Never`
+   |
+17 | cdef void cdef_types():
+   -     z: Union[Never, str]  # RUF020
+18 +     z: str  # RUF020
+19 |     pass
+   |
+
+RUF020 [*] `Never | T` is equivalent to `T`
+  --> RUF020.pyx:23:8
+   |
+21 | # cpdef function - also reports local annotations
+22 | cpdef void cpdef_types():
+23 |     z: Never | int  # RUF020
+   |        ^^^^^
+24 |     pass
+   |
+help: Remove `Never`
+   |
+22 | cpdef void cpdef_types():
+   -     z: Never | int  # RUF020
+23 +     z: int  # RUF020
+24 |     pass
+   |
+
+RUF020 [*] `Never | T` is equivalent to `T`
+  --> RUF020.pyx:28:25
+   |
+26 | # Cython context: cdef class method with type annotation
+27 | cdef class MyClass:
+28 |     def method(self) -> Never | str:  # RUF020
+   |                         ^^^^^
+29 |         pass
+   |
+help: Remove `Never`
+   |
+27 | cdef class MyClass:
+   -     def method(self) -> Never | str:  # RUF020
+28 +     def method(self) -> str:  # RUF020
+29 |         pass
+   |

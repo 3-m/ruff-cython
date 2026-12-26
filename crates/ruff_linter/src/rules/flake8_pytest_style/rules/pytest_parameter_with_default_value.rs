@@ -1,9 +1,10 @@
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::flake8_pytest_style::helpers::is_likely_pytest_test;
 use crate::{Edit, Fix, Violation};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::StmtFunctionDef;
+use ruff_python_ast::{CDefKind, StmtCFunctionDef, StmtFunctionDef};
 use ruff_text_size::Ranged;
 
 /// ## What it does
@@ -32,7 +33,11 @@ use ruff_text_size::Ranged;
 /// ## References
 /// - [Original Pytest issue](https://github.com/pytest-dev/pytest/issues/12693)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "0.12.0",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PytestParameterWithDefaultValue {
     parameter_name: String,
 }
@@ -56,7 +61,7 @@ pub(crate) fn pytest_parameter_with_default_value(
     checker: &Checker,
     function_def: &StmtFunctionDef,
 ) {
-    if !is_likely_pytest_test(function_def, checker) {
+    if !is_likely_pytest_test(&function_def.name, checker) {
         return;
     }
 
@@ -74,5 +79,44 @@ pub(crate) fn pytest_parameter_with_default_value(
         checker
             .report_diagnostic(kind, default.range())
             .set_fix(fix);
+    }
+}
+
+/// PT028
+pub(crate) fn parameter_with_default_argument_c_function(
+    checker: &Checker,
+    c_function_def: &StmtCFunctionDef,
+) {
+    // A `cdef` function is invisible to Python, so Pytest can't collect it as a test.
+    if c_function_def.payload.kind != CDefKind::Cpdef {
+        return;
+    }
+    let Some(name) = c_function_def.payload.declarator.name() else {
+        return;
+    };
+    if !is_likely_pytest_test(name, checker) {
+        return;
+    }
+    let Some(parameters) = c_function_def.payload.declarator.parameters() else {
+        return;
+    };
+
+    for parameter in parameters {
+        let (Some(default), Some(parameter_name)) =
+            (parameter.default.as_deref(), parameter.name())
+        else {
+            continue;
+        };
+        let kind = PytestParameterWithDefaultValue {
+            parameter_name: parameter_name.to_string(),
+        };
+        let name_end = parameter
+            .annotation
+            .as_deref()
+            .map_or_else(|| parameter_name.end(), Ranged::end);
+        let edit = Edit::deletion(name_end, default.end());
+        checker
+            .report_diagnostic(kind, default.range())
+            .set_fix(Fix::display_only_edit(edit));
     }
 }

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_text_size::TextLen;
 use strum::IntoEnumIterator;
 
@@ -11,7 +12,7 @@ use crate::docstrings::Docstring;
 use crate::docstrings::sections::SectionKind;
 use crate::{Edit, Fix, FixAvailability, Violation};
 
-use crate::rules::pydocstyle::helpers::logical_line;
+use crate::rules::pydocstyle::helpers::{logical_line, starts_with_doctest_prompt};
 
 /// ## What it does
 /// Checks for docstrings in which the first line does not end in a punctuation
@@ -45,7 +46,11 @@ use crate::rules::pydocstyle::helpers::logical_line;
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.69", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.69",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct DocstringSummaryWithoutTerminalPunctuation;
 
 impl Violation for DocstringSummaryWithoutTerminalPunctuation {
@@ -68,6 +73,10 @@ pub(crate) fn docstring_summary_without_terminal_punctuation(
     checker: &Checker,
     docstring: &Docstring,
 ) {
+    if starts_with_doctest_prompt(docstring) {
+        return;
+    }
+
     let body = docstring.body();
 
     if let Some(first_line) = body.trim().universal_newlines().next() {

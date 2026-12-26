@@ -1,9 +1,9 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
-use crate::Violation;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::directives::{TodoComment, TodoDirectiveKind};
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for "TODO" comments.
@@ -24,7 +24,11 @@ use crate::directives::{TodoComment, TodoDirectiveKind};
 ///     return f"Hello, {name}!"  # TODO: Add support for custom greetings.
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.272", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.272",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LineContainsTodo;
 impl Violation for LineContainsTodo {
     #[derive_message_formats]
@@ -51,7 +55,11 @@ impl Violation for LineContainsTodo {
 ///     return distance / time  # FIXME: Raises ZeroDivisionError for time = 0.
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.272", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.272",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LineContainsFixme;
 impl Violation for LineContainsFixme {
     #[derive_message_formats]
@@ -75,7 +83,11 @@ impl Violation for LineContainsFixme {
 ///     return distance / time  # XXX: Raises ZeroDivisionError for time = 0.
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.272", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.272",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LineContainsXxx;
 impl Violation for LineContainsXxx {
     #[derive_message_formats]
@@ -111,7 +123,11 @@ impl Violation for LineContainsXxx {
 ///         return False
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.272", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.272",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LineContainsHack;
 impl Violation for LineContainsHack {
     #[derive_message_formats]

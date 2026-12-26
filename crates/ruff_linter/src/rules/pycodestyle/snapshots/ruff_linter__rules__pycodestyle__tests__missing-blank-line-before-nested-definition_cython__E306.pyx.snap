@@ -1,0 +1,50 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E306 [*] Expected 1 blank line before a nested definition, found 0
+ --> E306.pyx:4:5
+  |
+2 | def a():
+3 |     x = 1
+4 |     def b():  # E306
+  |     ^^^
+5 |         pass
+  |
+help: Add missing blank line
+  |
+3 |     x = 1
+4 +
+5 |     def b():  # E306
+  |
+
+E306 [*] Expected 1 blank line before a nested definition, found 0
+  --> E306.pyx:18:5
+   |
+16 | cdef int cdef_a():
+17 |     x = 1
+18 |     def nested_b():  # E306
+   |     ^^^
+19 |         pass
+   |
+help: Add missing blank line
+   |
+17 |     x = 1
+18 +
+19 |     def nested_b():  # E306
+   |
+
+E306 [*] Expected 1 blank line before a nested definition, found 0
+  --> E306.pyx:35:9
+   |
+33 |     def method_a(self):
+34 |         x = 1
+35 |         def nested_b():  # E306
+   |         ^^^
+36 |             pass
+   |
+help: Add missing blank line
+   |
+34 |         x = 1
+35 +
+36 |         def nested_b():  # E306
+   |

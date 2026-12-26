@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/pygrep_hooks/mod.rs
+---
+PGH003 Use specific rule codes when ignoring type issues
+ --> PGH003.pyx:2:8
+  |
+1 | # Python baseline - blanket type:ignore
+2 | x = 1  # type: ignore
+  |        ^^^^^^^^^^^^^^
+3 | # ^ PGH003
+  |
+
+PGH003 Use specific rule codes when ignoring type issues
+  --> PGH003.pyx:13:25
+   |
+11 | # Cython cdef function with blanket type:ignore
+12 | cdef int cdef_func():
+13 |     cdef int value = 1  # type: ignore
+   |                         ^^^^^^^^^^^^^^
+14 |     # ^ PGH003
+15 |     return value
+   |
+
+PGH003 Use specific rule codes when ignoring type issues
+  --> PGH003.pyx:19:25
+   |
+17 | # Cython cpdef function with blanket type:ignore
+18 | cpdef int cpdef_func():
+19 |     cdef int value = 1  # type: ignore
+   |                         ^^^^^^^^^^^^^^
+20 |     # ^ PGH003
+21 |     return value
+   |
+
+PGH003 Use specific rule codes when ignoring type issues
+  --> PGH003.pyx:28:25
+   |
+27 |     def __init__(self):
+28 |         self.field = 1  # type: ignore
+   |                         ^^^^^^^^^^^^^^
+29 |         # ^ PGH003
+   |
+
+PGH003 Use specific rule codes when ignoring type issues
+  --> PGH003.pyx:32:25
+   |
+31 |     cdef cdef_method(self):
+32 |         cdef int x = 2  # type: ignore
+   |                         ^^^^^^^^^^^^^^
+33 |         # ^ PGH003
+34 |         return x
+   |
+
+PGH003 Use specific rule codes when ignoring type issues
+  --> PGH003.pyx:37:25
+   |
+36 |     cpdef cpdef_method(self):
+37 |         cdef int y = 3  # type: ignore
+   |                         ^^^^^^^^^^^^^^
+38 |         # ^ PGH003
+39 |         return y
+   |

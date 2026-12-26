@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B909 Mutation to loop iterable `items` during iteration
+ --> B909.pyx:4:5
+  |
+2 | items = [1, 2, 3]
+3 | for item in items:
+4 |     items.append(item)  # B909
+  |     ^^^^^^^^^^^^
+5 |
+6 | # Cython case with C list and Python loop
+  |
+
+B909 Mutation to loop iterable `items` during iteration
+  --> B909.pyx:10:9
+   |
+ 8 |     cdef list items = [1, 2, 3]
+ 9 |     for item in items:
+10 |         items.append(item)  # B909
+   |         ^^^^^^^^^^^^
+11 |
+12 | # Cython case - mutating in cdef function
+   |
+
+B909 Mutation to loop iterable `items` during iteration
+  --> B909.pyx:16:9
+   |
+14 |     items = [1, 2, 3]
+15 |     for item in items:
+16 |         items.remove(0)  # B909
+   |         ^^^^^^^^^^^^
+17 |
+18 | # Cython cpdef function
+   |
+
+B909 Mutation to loop iterable `items` during iteration
+  --> B909.pyx:22:9
+   |
+20 |     items = [1, 2, 3]
+21 |     for item in items:
+22 |         items.pop()  # B909
+   |         ^^^^^^^^^
+23 |
+24 | # Cython cdef class
+   |
+
+B909 Mutation to loop iterable `items` during iteration
+  --> B909.pyx:29:13
+   |
+27 |         items = [1, 2, 3]
+28 |         for item in items:
+29 |             items.append(item)  # B909
+   |             ^^^^^^^^^^^^
+30 |
+31 | # Cython with C integer but Python list
+   |

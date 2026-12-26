@@ -1,0 +1,248 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_complex_literal_pattern.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..187,
+        body: [
+            Match(
+                StmtMatch {
+                    node_index: NodeIndex(None),
+                    range: 62..186,
+                    subject: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 68..69,
+                            id: Name("x"),
+                            ctx: Load,
+                        },
+                    ),
+                    cases: [
+                        MatchCase {
+                            range: 75..99,
+                            node_index: NodeIndex(None),
+                            pattern: MatchValue(
+                                PatternMatchValue {
+                                    node_index: NodeIndex(None),
+                                    range: 80..93,
+                                    value: BinOp(
+                                        ExprBinOp {
+                                            node_index: NodeIndex(None),
+                                            range: 80..93,
+                                            left: NumberLiteral(
+                                                ExprNumberLiteral {
+                                                    node_index: NodeIndex(None),
+                                                    range: 80..84,
+                                                    value: Float(
+                                                        0.25,
+                                                    ),
+                                                    suffix: None,
+                                                },
+                                            ),
+                                            op: Sub,
+                                            right: UnaryOp(
+                                                ExprUnaryOp {
+                                                    node_index: NodeIndex(None),
+                                                    range: 87..93,
+                                                    op: UAdd,
+                                                    operand: NumberLiteral(
+                                                        ExprNumberLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 88..93,
+                                                            value: Complex {
+                                                                real: 0.0,
+                                                                imag: 1.75,
+                                                            },
+                                                            suffix: None,
+                                                        },
+                                                    ),
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                            guard: None,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 95..99,
+                                    },
+                                ),
+                            ],
+                        },
+                        MatchCase {
+                            range: 104..128,
+                            node_index: NodeIndex(None),
+                            pattern: MatchValue(
+                                PatternMatchValue {
+                                    node_index: NodeIndex(None),
+                                    range: 109..122,
+                                    value: BinOp(
+                                        ExprBinOp {
+                                            node_index: NodeIndex(None),
+                                            range: 109..122,
+                                            left: NumberLiteral(
+                                                ExprNumberLiteral {
+                                                    node_index: NodeIndex(None),
+                                                    range: 109..113,
+                                                    value: Float(
+                                                        0.25,
+                                                    ),
+                                                    suffix: None,
+                                                },
+                                            ),
+                                            op: Add,
+                                            right: UnaryOp(
+                                                ExprUnaryOp {
+                                                    node_index: NodeIndex(None),
+                                                    range: 116..122,
+                                                    op: UAdd,
+                                                    operand: NumberLiteral(
+                                                        ExprNumberLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 117..122,
+                                                            value: Complex {
+                                                                real: 0.0,
+                                                                imag: 1.75,
+                                                            },
+                                                            suffix: None,
+                                                        },
+                                                    ),
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                            guard: None,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 124..128,
+                                    },
+                                ),
+                            ],
+                        },
+                        MatchCase {
+                            range: 133..158,
+                            node_index: NodeIndex(None),
+                            pattern: MatchValue(
+                                PatternMatchValue {
+                                    node_index: NodeIndex(None),
+                                    range: 138..152,
+                                    value: BinOp(
+                                        ExprBinOp {
+                                            node_index: NodeIndex(None),
+                                            range: 138..152,
+                                            left: UnaryOp(
+                                                ExprUnaryOp {
+                                                    node_index: NodeIndex(None),
+                                                    range: 138..143,
+                                                    op: UAdd,
+                                                    operand: NumberLiteral(
+                                                        ExprNumberLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 139..143,
+                                                            value: Float(
+                                                                0.25,
+                                                            ),
+                                                            suffix: None,
+                                                        },
+                                                    ),
+                                                },
+                                            ),
+                                            op: Sub,
+                                            right: UnaryOp(
+                                                ExprUnaryOp {
+                                                    node_index: NodeIndex(None),
+                                                    range: 146..152,
+                                                    op: UAdd,
+                                                    operand: NumberLiteral(
+                                                        ExprNumberLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 147..152,
+                                                            value: Complex {
+                                                                real: 0.0,
+                                                                imag: 1.75,
+                                                            },
+                                                            suffix: None,
+                                                        },
+                                                    ),
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                            guard: None,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 154..158,
+                                    },
+                                ),
+                            ],
+                        },
+                        MatchCase {
+                            range: 163..186,
+                            node_index: NodeIndex(None),
+                            pattern: MatchValue(
+                                PatternMatchValue {
+                                    node_index: NodeIndex(None),
+                                    range: 168..180,
+                                    value: BinOp(
+                                        ExprBinOp {
+                                            node_index: NodeIndex(None),
+                                            range: 168..180,
+                                            left: NumberLiteral(
+                                                ExprNumberLiteral {
+                                                    node_index: NodeIndex(None),
+                                                    range: 168..172,
+                                                    value: Float(
+                                                        0.25,
+                                                    ),
+                                                    suffix: None,
+                                                },
+                                            ),
+                                            op: Sub,
+                                            right: NumberLiteral(
+                                                ExprNumberLiteral {
+                                                    node_index: NodeIndex(None),
+                                                    range: 175..180,
+                                                    value: Complex {
+                                                        real: 0.0,
+                                                        imag: 1.75,
+                                                    },
+                                                    suffix: None,
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                            guard: None,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 182..186,
+                                    },
+                                ),
+                            ],
+                        },
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

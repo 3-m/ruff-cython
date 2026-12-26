@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Decorator, Expr};
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::{AlwaysFixableViolation, Edit, Fix};
@@ -40,7 +41,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// - [Python documentation: `@functools.lru_cache`](https://docs.python.org/3/library/functools.html#functools.lru_cache)
 /// - [Let lru_cache be used as a decorator with no arguments](https://github.com/python/cpython/issues/80953)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.155", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.155",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LRUCacheCallWithoutArguments;
 
 impl AlwaysFixableViolation for LRUCacheCallWithoutArguments {

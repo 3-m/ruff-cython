@@ -1,0 +1,122 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D212 [*] Multi-line docstring summary should start at the first line
+ --> D212.pyx:4:5
+  |
+2 |   def python_function():
+3 |       # v D212
+4 | /     """
+5 | |     Summary on the second line.
+6 | |
+7 | |     Description.
+8 | |     """
+  | |_______^
+9 |       pass
+  |
+help: Remove whitespace after opening quotes
+  |
+3 |     # v D212
+  -     """
+  -     Summary on the second line.
+4 +     """Summary on the second line.
+5 |
+  |
+
+D212 [*] Multi-line docstring summary should start at the first line
+  --> D212.pyx:14:5
+   |
+12 |   cdef void cdef_func():
+13 |       # v D212
+14 | /     """
+15 | |     Summary on the second line.
+16 | |
+17 | |     Description.
+18 | |     """
+   | |_______^
+19 |       pass
+   |
+help: Remove whitespace after opening quotes
+   |
+13 |     # v D212
+   -     """
+   -     Summary on the second line.
+14 +     """Summary on the second line.
+15 |
+   |
+
+D212 [*] Multi-line docstring summary should start at the first line
+  --> D212.pyx:24:5
+   |
+22 |   cpdef int cython_function():
+23 |       # v D212
+24 | /     """
+25 | |     Summary on the second line.
+26 | |
+27 | |     Description.
+28 | |     """
+   | |_______^
+29 |       return 0
+   |
+help: Remove whitespace after opening quotes
+   |
+23 |     # v D212
+   -     """
+   -     Summary on the second line.
+24 +     """Summary on the second line.
+25 |
+   |
+
+D212 [*] Multi-line docstring summary should start at the first line
+  --> D212.pyx:34:5
+   |
+32 |   cdef class CythonClass:
+33 |       # v D212
+34 | /     """
+35 | |     Summary on the second line.
+36 | |
+37 | |     Description.
+38 | |     """
+   | |_______^
+39 |       pass
+   |
+help: Remove whitespace after opening quotes
+   |
+33 |     # v D212
+   -     """
+   -     Summary on the second line.
+34 +     """Summary on the second line.
+35 |
+   |
+
+D212 Multi-line docstring summary should start at the first line
+  --> D212.pyx:44:5
+   |
+42 |   def doctest_as_first_content_line():
+43 |       # v D212
+44 | /     """
+45 | |     >>> 1 + 1
+46 | |     2
+47 | |     """
+   | |_______^
+48 |       return 1
+   |
+help: Remove whitespace after opening quotes
+
+D212 [*] Multi-line docstring summary should start at the first line
+  --> D212.pyx:53:5
+   |
+51 |   def doctest_prompt_like_text():
+52 |       # v D212
+53 | /     """
+54 | |     >>>and
+55 | |     """
+   | |_______^
+help: Remove whitespace after opening quotes
+   |
+52 |     # v D212
+   -     """
+   -     >>>and
+53 +     """>>>and
+54 |     """
+   |

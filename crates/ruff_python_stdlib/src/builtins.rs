@@ -543,3 +543,130 @@ pub fn is_exception(name: &str, minor_version: u8) -> bool {
             | (15.., "ImportCycleError")
     )
 }
+
+/// C type keywords Cython accepts as base types, from `modifiers_and_name_to_type` in
+/// `Cython/Compiler/PyrexTypes.py`.
+const BASIC_C_TYPE_NAMES: &[&str] = &[
+    "bint", "char", "complex", "double", "float", "int", "long", "short", "signed", "unsigned",
+    "void",
+];
+
+/// Typedefs Cython provides without a `cimport`, from `fixed_sign_int_types` and
+/// `modifiers_and_name_to_type` in `Cython/Compiler/PyrexTypes.py`.
+const SPECIAL_BASIC_C_TYPE_NAMES: &[&str] = &[
+    "Py_UCS4",
+    "Py_UNICODE",
+    "Py_hash_t",
+    "Py_ssize_t",
+    "Py_tss_t",
+    "ptrdiff_t",
+    "size_t",
+    "ssize_t",
+];
+
+/// C structs in Cython's builtin scope, from `builtin_structs_table` in
+/// `Cython/Compiler/Builtin.py`.
+const BUILTIN_STRUCT_NAMES: &[&str] = &["Py_buffer", "Py_complex"];
+
+/// Python types Cython declares at every target version, from `builtin_types_table` in
+/// `Cython/Compiler/Builtin.py`.
+const EXTRA_BUILTIN_TYPE_NAMES: &[&str] = &["frozendict"];
+
+/// Python 2 names that Cython still resolves at `language_level=3`, from `BuiltinScope.lookup` in
+/// `Cython/Compiler/Symtab.py` and `builtin_function_table` in `Cython/Compiler/Builtin.py`.
+///
+/// `long` is omitted because Cython only resolves it at `language_level=2`. It is still accepted as
+/// a C type keyword via [`BASIC_C_TYPE_NAMES`].
+const LEGACY_BUILTIN_NAMES: &[&str] = &[
+    "basestring",
+    "getattr3",
+    "intern",
+    "reload",
+    "unichr",
+    "unicode",
+    "xrange",
+];
+
+/// Packages of declarations bundled with Cython, which a `cimport` resolves against
+/// `Cython/Includes/` rather than the Python import path.
+const CIMPORT_ROOTS: &[&str] = &["cpython", "cython", "libc", "libcpp", "numpy", "posix"];
+
+/// Returns `true` if `name` resolves in a Cython source without a declaration.
+///
+/// `NULL` and `sizeof` are absent because Cython's parser handles them, and `address`, `typeof`
+/// and the `cython` pseudo-module need an explicit `cimport cython` or semantic companion binding.
+pub fn is_cython_builtin(name: &str) -> bool {
+    BASIC_C_TYPE_NAMES.contains(&name)
+        || SPECIAL_BASIC_C_TYPE_NAMES.contains(&name)
+        || BUILTIN_STRUCT_NAMES.contains(&name)
+        || EXTRA_BUILTIN_TYPE_NAMES.contains(&name)
+        || LEGACY_BUILTIN_NAMES.contains(&name)
+}
+
+/// Returns `true` if `name` is a C type Cython provides without a declaration.
+///
+/// This intentionally excludes Python types and builtin functions that
+/// [`is_cython_builtin`] also recognizes.
+pub fn is_cython_c_type(name: &str) -> bool {
+    BASIC_C_TYPE_NAMES.contains(&name)
+        || SPECIAL_BASIC_C_TYPE_NAMES.contains(&name)
+        || BUILTIN_STRUCT_NAMES.contains(&name)
+}
+
+/// Returns `true` if `name` is the root of a package of declarations bundled with Cython.
+pub fn is_cython_cimport_root(name: &str) -> bool {
+    CIMPORT_ROOTS.contains(&name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_cython_builtin, is_cython_cimport_root};
+
+    #[test]
+    fn c_type_names_are_builtins() {
+        assert!(is_cython_builtin("int"));
+        assert!(is_cython_builtin("bint"));
+        assert!(is_cython_builtin("Py_ssize_t"));
+        assert!(is_cython_builtin("size_t"));
+        assert!(is_cython_builtin("unsigned"));
+        assert!(is_cython_builtin("void"));
+    }
+
+    #[test]
+    fn parser_level_constructs_are_not_builtins() {
+        assert!(!is_cython_builtin("NULL"));
+        assert!(!is_cython_builtin("sizeof"));
+        assert!(!is_cython_builtin("cython"));
+        assert!(!is_cython_builtin("address"));
+        assert!(!is_cython_builtin("typeof"));
+    }
+
+    #[test]
+    fn legacy_python_2_names_resolve_at_language_level_3() {
+        assert!(is_cython_builtin("unicode"));
+        assert!(is_cython_builtin("basestring"));
+        assert!(is_cython_builtin("unichr"));
+        assert!(is_cython_builtin("xrange"));
+        assert!(is_cython_builtin("getattr3"));
+        assert!(is_cython_builtin("intern"));
+        assert!(is_cython_builtin("reload"));
+    }
+
+    #[test]
+    fn builtin_structs_need_no_cimport() {
+        assert!(is_cython_builtin("Py_buffer"));
+        assert!(is_cython_builtin("Py_complex"));
+        assert!(is_cython_builtin("frozendict"));
+    }
+
+    #[test]
+    fn cimport_roots_are_recognized() {
+        assert!(is_cython_cimport_root("libc"));
+        assert!(is_cython_cimport_root("libcpp"));
+        assert!(is_cython_cimport_root("cpython"));
+        assert!(is_cython_cimport_root("posix"));
+        assert!(is_cython_cimport_root("numpy"));
+        assert!(is_cython_cimport_root("cython"));
+        assert!(!is_cython_cimport_root("collections"));
+    }
+}

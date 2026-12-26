@@ -1,0 +1,97 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N815 Variable `myVariable` in class scope should not be mixedCase
+ --> N815.pyx:5:5
+  |
+3 | # Python case: mixedCase in class (should fire)
+4 | class MyClass:
+5 |     myVariable = 1  # N815
+  |     ^^^^^^^^^^
+6 |     anotherMixed = 2  # N815
+  |
+
+N815 Variable `anotherMixed` in class scope should not be mixedCase
+ --> N815.pyx:6:5
+  |
+4 | class MyClass:
+5 |     myVariable = 1  # N815
+6 |     anotherMixed = 2  # N815
+  |     ^^^^^^^^^^^^
+7 |
+8 | # Python case: correct all-lowercase (should not fire)
+  |
+
+N815 Variable `myAttribute` in class scope should not be mixedCase
+  --> N815.pyx:21:9
+   |
+19 | cdef void cdef_func():
+20 |     class LocalClass:
+21 |         myAttribute = 1  # N815
+   |         ^^^^^^^^^^^
+22 |         ok_var = 2
+23 |     pass
+   |
+
+N815 Variable `myAttribute` in class scope should not be mixedCase
+  --> N815.pyx:30:14
+   |
+28 | # cdef class with mixed case attributes - should fire
+29 | cdef class CythonClass:
+30 |     cdef int myAttribute  # N815
+   |              ^^^^^^^^^^^
+31 |     cdef public int anotherBad  # N815
+32 |     cdef readonly int readonlyAttribute  # N815
+   |
+
+N815 Variable `anotherBad` in class scope should not be mixedCase
+  --> N815.pyx:31:21
+   |
+29 | cdef class CythonClass:
+30 |     cdef int myAttribute  # N815
+31 |     cdef public int anotherBad  # N815
+   |                     ^^^^^^^^^^
+32 |     cdef readonly int readonlyAttribute  # N815
+   |
+
+N815 Variable `readonlyAttribute` in class scope should not be mixedCase
+  --> N815.pyx:32:23
+   |
+30 |     cdef int myAttribute  # N815
+31 |     cdef public int anotherBad  # N815
+32 |     cdef readonly int readonlyAttribute  # N815
+   |                       ^^^^^^^^^^^^^^^^^
+33 |     
+34 |     def setup(self):
+   |
+
+N815 Variable `blockAttribute` in class scope should not be mixedCase
+  --> N815.pyx:43:13
+   |
+41 |     # Declarations in a `cdef:` block and assignments in the class body are checked too
+42 |     cdef:
+43 |         int blockAttribute  # N815
+   |             ^^^^^^^^^^^^^^
+44 |         int ok_block_attribute
+   |
+
+N815 Variable `pyAttribute` in class scope should not be mixedCase
+  --> N815.pyx:46:5
+   |
+44 |         int ok_block_attribute
+45 |
+46 |     pyAttribute = 1  # N815
+   |     ^^^^^^^^^^^
+47 |
+48 |     cdef void method(self):
+   |
+
+N815 Variable `badCallback` in class scope should not be mixedCase
+  --> N815.pyx:61:16
+   |
+60 | cdef class Callbacks:
+61 |     cdef int (*badCallback)(int)  # N815
+   |                ^^^^^^^^^^^
+62 |     cdef int (*good_callback)(int)
+63 |     cdef int *goodMethod(self)  # no diagnostic: a function returning a pointer
+   |

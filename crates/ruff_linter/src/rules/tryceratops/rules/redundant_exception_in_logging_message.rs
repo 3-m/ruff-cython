@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, ExceptHandler, Expr};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -39,7 +40,11 @@ use crate::rules::tryceratops::helpers::LoggerCandidateVisitor;
 ///
 /// - `lint.logger-objects`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.250", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.250",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RedundantExceptionInLoggingMessage;
 
 impl Violation for RedundantExceptionInLoggingMessage {

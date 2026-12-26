@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B022 No arguments passed to `contextlib.suppress`. No exceptions will be suppressed and therefore this context manager is redundant
+ --> B022.pyx:5:6
+  |
+4 | # Python case: suppress with no arguments
+5 | with contextlib.suppress():  # B022
+  |      ^^^^^^^^^^^^^^^^^^^^^
+6 |     raise ValueError
+  |
+
+B022 No arguments passed to `contextlib.suppress`. No exceptions will be suppressed and therefore this context manager is redundant
+  --> B022.pyx:10:10
+   |
+ 8 | # Cython cdef function
+ 9 | cdef void cdef_test_suppress():
+10 |     with suppress():  # B022
+   |          ^^^^^^^^^^
+11 |         raise ValueError("Cython error")
+   |
+
+B022 No arguments passed to `contextlib.suppress`. No exceptions will be suppressed and therefore this context manager is redundant
+  --> B022.pyx:15:10
+   |
+13 | # Cython cpdef function
+14 | cpdef void cpdef_test_suppress():
+15 |     with suppress():  # B022
+   |          ^^^^^^^^^^
+16 |         raise ValueError("cpdef context")
+   |
+
+B022 No arguments passed to `contextlib.suppress`. No exceptions will be suppressed and therefore this context manager is redundant
+  --> B022.pyx:21:14
+   |
+19 | cdef class SuppressChecker:
+20 |     def check_suppress(self):
+21 |         with suppress():  # B022
+   |              ^^^^^^^^^^
+22 |             raise ValueError("class method")
+   |

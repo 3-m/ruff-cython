@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1519 [*] `@singledispatch` decorator should not be used on methods
+  --> singledispatch_method.pyx:8:5
+   |
+ 6 | # Should fire: singledispatch on method
+ 7 | class MyClass:
+ 8 |     @singledispatch  # PLE1519
+   |     ^^^^^^^^^^^^^^^
+ 9 |     def method(self, arg):
+10 |         pass
+   |
+help: Replace with `@singledispatchmethod`
+  |
+7 | class MyClass:
+  -     @singledispatch  # PLE1519
+8 +     @singledispatchmethod  # PLE1519
+9 |     def method(self, arg):
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE1519 [*] `@singledispatch` decorator should not be used on methods
+  --> singledispatch_method.pyx:25:5
+   |
+23 | # Cython: cdef class with singledispatch method
+24 | cdef class CythonClass:
+25 |     @singledispatch  # PLE1519
+   |     ^^^^^^^^^^^^^^^
+26 |     def method(self, arg):
+27 |         pass
+   |
+help: Replace with `@singledispatchmethod`
+   |
+24 | cdef class CythonClass:
+   -     @singledispatch  # PLE1519
+25 +     @singledispatchmethod  # PLE1519
+26 |     def method(self, arg):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE1519 [*] `@singledispatch` decorator should not be used on methods
+  --> singledispatch_method.pyx:35:5
+   |
+33 | # Cython: Python class with singledispatch method (should fire)
+34 | class AnotherClass:
+35 |     @singledispatch  # PLE1519
+   |     ^^^^^^^^^^^^^^^
+36 |     def another_method(self, arg):
+37 |         pass
+   |
+help: Replace with `@singledispatchmethod`
+   |
+34 | class AnotherClass:
+   -     @singledispatch  # PLE1519
+35 +     @singledispatchmethod  # PLE1519
+36 |     def another_method(self, arg):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE1519 [*] `@singledispatch` decorator should not be used on methods
+  --> singledispatch_method.pyx:40:5
+   |
+39 |     # cpdef method - Python-level method decorated with singledispatch (should fire)
+40 |     @singledispatch  # PLE1519
+   |     ^^^^^^^^^^^^^^^
+41 |     def cpdef_method(self, arg):
+42 |         pass
+   |
+help: Replace with `@singledispatchmethod`
+   |
+39 |     # cpdef method - Python-level method decorated with singledispatch (should fire)
+   -     @singledispatch  # PLE1519
+40 +     @singledispatchmethod  # PLE1519
+41 |     def cpdef_method(self, arg):
+   |
+note: This is an unsafe fix and may change runtime behavior

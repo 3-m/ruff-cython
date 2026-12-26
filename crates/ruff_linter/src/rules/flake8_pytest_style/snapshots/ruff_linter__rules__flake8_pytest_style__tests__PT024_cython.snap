@@ -1,0 +1,36 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT024 [*] `pytest.mark.asyncio` is unnecessary for fixtures
+ --> PT024.pyx:7:1
+  |
+5 | # Python def - should fire
+6 | @pytest.fixture
+7 | @pytest.mark.asyncio  # PT024
+  | ^^^^^^^^^^^^^^^^^^^^
+8 | def test_fixture_asyncio():
+9 |     return 42
+  |
+help: Remove `pytest.mark.asyncio`
+  |
+6 | @pytest.fixture
+  - @pytest.mark.asyncio  # PT024
+7 | def test_fixture_asyncio():
+  |
+
+PT024 [*] `pytest.mark.asyncio` is unnecessary for fixtures
+  --> PT024.pyx:13:1
+   |
+11 | # Python case - also fires (asyncio on fixture is always unnecessary)
+12 | @pytest.fixture
+13 | @pytest.mark.asyncio  # PT024
+   | ^^^^^^^^^^^^^^^^^^^^
+14 | async def async_test_fixture():
+15 |     return 100
+   |
+help: Remove `pytest.mark.asyncio`
+   |
+12 | @pytest.fixture
+   - @pytest.mark.asyncio  # PT024
+13 | async def async_test_fixture():
+   |

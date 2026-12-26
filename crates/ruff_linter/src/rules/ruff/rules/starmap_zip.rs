@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::PythonVersion;
 use ruff_python_ast::name::QualifiedName;
@@ -43,7 +44,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// This rule will emit a diagnostic but not suggest a fix if `map` has been shadowed from its
 /// builtin binding.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct StarmapZip;
 
 impl Violation for StarmapZip {

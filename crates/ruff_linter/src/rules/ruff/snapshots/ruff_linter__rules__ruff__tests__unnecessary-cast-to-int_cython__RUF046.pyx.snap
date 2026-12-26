@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF046 Value being cast to `int` is already an integer
+ --> RUF046.pyx:1:1
+  |
+1 | int(len([]))  # RUF046
+  | ^^^^^^^^^^^^
+2 | int(id())  # RUF046
+3 | int(ord("a"))  # RUF046
+  |
+help: Remove unnecessary `int` call
+
+RUF046 Value being cast to `int` is already an integer
+ --> RUF046.pyx:2:1
+  |
+1 | int(len([]))  # RUF046
+2 | int(id())  # RUF046
+  | ^^^^^^^^^
+3 | int(ord("a"))  # RUF046
+  |
+help: Remove unnecessary `int` call
+
+RUF046 Value being cast to `int` is already an integer
+ --> RUF046.pyx:3:1
+  |
+1 | int(len([]))  # RUF046
+2 | int(id())  # RUF046
+3 | int(ord("a"))  # RUF046
+  | ^^^^^^^^^^^^^
+4 |
+5 | # OK
+  |
+help: Remove unnecessary `int` call
+
+RUF046 Value being cast to `int` is already an integer
+  --> RUF046.pyx:14:12
+   |
+12 | # cdef function
+13 | cdef int cdef_int():
+14 |     return int(len([]))  # RUF046
+   |            ^^^^^^^^^^^^
+15 |
+16 | # cpdef function
+   |
+help: Remove unnecessary `int` call
+
+RUF046 Value being cast to `int` is already an integer
+  --> RUF046.pyx:18:12
+   |
+16 | # cpdef function
+17 | cpdef int cpdef_int():
+18 |     return int(id())  # RUF046
+   |            ^^^^^^^^^
+19 |
+20 | # cdef class
+   |
+help: Remove unnecessary `int` call
+
+RUF046 Value being cast to `int` is already an integer
+  --> RUF046.pyx:23:13
+   |
+21 | cdef class IntClass:
+22 |     def get_int(self):
+23 |         x = int(len([]))  # RUF046
+   |             ^^^^^^^^^^^^
+24 |         return x
+   |
+help: Remove unnecessary `int` call

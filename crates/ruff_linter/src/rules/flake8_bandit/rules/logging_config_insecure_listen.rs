@@ -6,6 +6,7 @@ use ruff_text_size::Ranged;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for insecure `logging.config.listen` calls.
@@ -26,7 +27,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `logging.config.listen()`](https://docs.python.org/3/library/logging.config.html#logging.config.listen)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.231", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.231", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct LoggingConfigInsecureListen;
 
 impl Violation for LoggingConfigInsecureListen {

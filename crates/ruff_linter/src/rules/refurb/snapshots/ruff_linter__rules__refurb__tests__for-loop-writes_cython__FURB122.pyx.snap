@@ -1,0 +1,61 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB122 [*] Use of `f.write` in a for loop
+  --> FURB122.pyx:8:9
+   |
+ 6 |       lines = ["cdef_line 1", "cdef_line 2"]
+ 7 |       with open("cdef_file", "w") as f:
+ 8 | /         for line in lines:  # FURB122
+ 9 | |             f.write(line)
+   | |_________________________^
+10 |
+11 |   # Negative case - no write call
+   |
+help: Replace with `f.writelines`
+  |
+7 |     with open("cdef_file", "w") as f:
+  -         for line in lines:  # FURB122
+  -             f.write(line)
+8 +         f.writelines(lines)
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB122 [*] Use of `f.write` in a for loop
+  --> FURB122.pyx:22:9
+   |
+20 |       lines_cpdef = ["cpdef_line 1", "cpdef_line 2"]
+21 |       with open("cpdef_file", "w") as f:
+22 | /         for line in lines_cpdef:  # FURB122
+23 | |             f.write(line)
+   | |_________________________^
+24 |
+25 |   # Cython cdef class with def method
+   |
+help: Replace with `f.writelines`
+   |
+21 |     with open("cpdef_file", "w") as f:
+   -         for line in lines_cpdef:  # FURB122
+   -             f.write(line)
+22 +         f.writelines(lines_cpdef)
+23 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB122 [*] Use of `f.write` in a for loop
+  --> FURB122.pyx:30:13
+   |
+28 |           lines_method = ["method_line 1", "method_line 2"]
+29 |           with open("method_file", "w") as f:
+30 | /             for line in lines_method:  # FURB122
+31 | |                 f.write(line)
+   | |_____________________________^
+help: Replace with `f.writelines`
+   |
+29 |         with open("method_file", "w") as f:
+   -             for line in lines_method:  # FURB122
+   -                 f.write(line)
+30 +             f.writelines(lines_method)
+   |
+note: This is an unsafe fix and may change runtime behavior

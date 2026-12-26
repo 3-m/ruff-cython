@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{Expr, ExprNumberLiteral, ExprSlice, ExprSubscript, Number};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -27,7 +28,7 @@ use crate::codes::Category;
 /// var = [1, 2, 3][0]
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.278", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.278", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidIndexType {
     value_type: String,
     index_type: String,

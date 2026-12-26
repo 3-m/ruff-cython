@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/flake8_quotes/mod.rs
+---
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> Q002.pyx:17:5
+   |
+15 | # Python baseline - bad single quote docstring
+16 | def bad_func():
+17 |     'Single quote function docstring'  # Q002
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |     pass
+   |
+help: Replace single quotes docstring with double quotes
+   |
+16 | def bad_func():
+   -     'Single quote function docstring'  # Q002
+17 +     "Single quote function docstring"  # Q002
+18 |     pass
+   |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> Q002.pyx:27:5
+   |
+25 | # Cython: cdef function with bad single quote docstring
+26 | cdef void bad_c_func():
+27 |     'Single quote cdef docstring'  # Q002
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |     pass
+   |
+help: Replace single quotes docstring with double quotes
+   |
+26 | cdef void bad_c_func():
+   -     'Single quote cdef docstring'  # Q002
+27 +     "Single quote cdef docstring"  # Q002
+28 |     pass
+   |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> Q002.pyx:32:5
+   |
+30 | # Cython: cpdef function with bad single quote docstring
+31 | cpdef void bad_cp_func():
+32 |     'Single quote cpdef docstring'  # Q002
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 |     pass
+   |
+help: Replace single quotes docstring with double quotes
+   |
+31 | cpdef void bad_cp_func():
+   -     'Single quote cpdef docstring'  # Q002
+32 +     "Single quote cpdef docstring"  # Q002
+33 |     pass
+   |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> Q002.pyx:44:9
+   |
+43 |     def bad_method(self):
+44 |         'Method docstring with single quote'  # Q002
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+45 |         pass
+   |
+help: Replace single quotes docstring with double quotes
+   |
+43 |     def bad_method(self):
+   -         'Method docstring with single quote'  # Q002
+44 +         "Method docstring with single quote"  # Q002
+45 |         pass
+   |
+
+Q002 [*] Single quote docstring found but double quotes preferred
+  --> Q002.pyx:52:9
+   |
+51 |     cdef void bad_c_method(self):
+52 |         'Cdef method with single quote'  # Q002
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+53 |         pass
+   |
+help: Replace single quotes docstring with double quotes
+   |
+51 |     cdef void bad_c_method(self):
+   -         'Cdef method with single quote'  # Q002
+52 +         "Cdef method with single quote"  # Q002
+53 |         pass
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_source_file::UniversalNewlines;
 use ruff_text_size::Ranged;
@@ -42,7 +43,7 @@ use crate::docstrings::Docstring;
 ///
 /// [PEP 257]: https://peps.python.org/pep-0257/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.70", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct SignatureInDocstring;
 
 impl Violation for SignatureInDocstring {
@@ -54,7 +55,11 @@ impl Violation for SignatureInDocstring {
 
 /// D402
 pub(crate) fn no_signature(checker: &Checker, docstring: &Docstring) {
-    let Some(function) = docstring.definition.as_function_def() else {
+    let definition = docstring.definition;
+    if definition.as_function_def().is_none() && definition.as_c_function_def().is_none() {
+        return;
+    }
+    let Some(name) = definition.name() else {
         return;
     };
 
@@ -66,23 +71,19 @@ pub(crate) fn no_signature(checker: &Checker, docstring: &Docstring) {
 
     // Search for occurrences of the function name followed by an open parenthesis (e.g., `foo(` for
     // a function named `foo`).
-    if first_line
-        .match_indices(function.name.as_str())
-        .any(|(index, _)| {
-            // The function name must be preceded by a word boundary.
-            let preceded_by_word_boundary = first_line[..index]
-                .chars()
-                .next_back()
-                .is_none_or(|c| matches!(c, ' ' | '\t' | ';' | ','));
-            if !preceded_by_word_boundary {
-                return false;
-            }
+    if first_line.match_indices(name).any(|(index, _)| {
+        // The function name must be preceded by a word boundary.
+        let preceded_by_word_boundary = first_line[..index]
+            .chars()
+            .next_back()
+            .is_none_or(|c| matches!(c, ' ' | '\t' | ';' | ','));
+        if !preceded_by_word_boundary {
+            return false;
+        }
 
-            // The function name must be followed by an open parenthesis.
-
-            first_line[index + function.name.len()..].starts_with('(')
-        })
-    {
+        // The function name must be followed by an open parenthesis.
+        first_line[index + name.len()..].starts_with('(')
+    }) {
         checker.report_diagnostic(SignatureInDocstring, docstring.range());
     }
 }

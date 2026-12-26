@@ -4,9 +4,9 @@ use ruff_python_ast::{self as ast, Expr, Stmt};
 use ruff_python_semantic::ScopeKind;
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for `yield` inside a context manager in an async generator.
@@ -67,7 +67,7 @@ use crate::codes::Category;
 /// - [`contextlib.aclosing`](https://docs.python.org/3/library/contextlib.html#contextlib.aclosing)
 /// - [trio.as_safe_channel](https://trio.readthedocs.io/en/latest/reference-core.html#trio.as_safe_channel)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.16", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "0.15.16", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct YieldInContextManagerInAsyncGenerator;
 
 impl Violation for YieldInContextManagerInAsyncGenerator {

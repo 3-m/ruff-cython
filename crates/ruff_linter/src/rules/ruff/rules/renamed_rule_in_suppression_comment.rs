@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
@@ -32,7 +33,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// x = eval(command)  # noqa: S307
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "0.6.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RenamedRuleInSuppressionComment {
     pub(crate) original: &'static str,
     pub(crate) target: &'static str,

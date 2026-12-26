@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI019 [*] Use `Self` instead of custom TypeVar `_S`
+ --> PYI019.pyx:8:28
+  |
+6 | # Python baseline - reported
+7 | class PyClass:
+8 |     def bad_instance_method(self: _S, arg: bytes) -> _S:  # PYI019
+  |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 |         return self
+  |
+help: Replace TypeVar `_S` with `Self`
+  |
+1 | # PYI019: custom-type-var-for-self
+  - from typing import TypeVar
+2 + from typing import TypeVar, Self
+3 |
+--------------------------------------------------------------------------------
+7 | class PyClass:
+  -     def bad_instance_method(self: _S, arg: bytes) -> _S:  # PYI019
+8 +     def bad_instance_method(self, arg: bytes) -> Self:  # PYI019
+9 |         return self
+  |
+
+PYI019 [*] Use `Self` instead of custom TypeVar `_S`
+  --> PYI019.pyx:12:25
+   |
+11 |     @classmethod
+12 |     def bad_class_method(cls: type[_S], arg: int) -> _S:  # PYI019
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |         return cls()
+   |
+help: Replace TypeVar `_S` with `Self`
+   |
+1  | # PYI019: custom-type-var-for-self
+   - from typing import TypeVar
+2  + from typing import TypeVar, Self
+3  |
+--------------------------------------------------------------------------------
+11 |     @classmethod
+   -     def bad_class_method(cls: type[_S], arg: int) -> _S:  # PYI019
+12 +     def bad_class_method(cls, arg: int) -> Self:  # PYI019
+13 |         return cls()
+   |
+
+PYI019 [*] Use `Self` instead of custom TypeVar `_S`
+  --> PYI019.pyx:18:32
+   |
+16 | cdef void cdef_func():
+17 |     class LocalClass:
+18 |         def bad_instance_method(self: _S) -> _S:  # PYI019
+   |                                ^^^^^^^^^^^^^^^^
+19 |             return self
+   |
+help: Replace TypeVar `_S` with `Self`
+   |
+1  | # PYI019: custom-type-var-for-self
+   - from typing import TypeVar
+2  + from typing import TypeVar, Self
+3  |
+--------------------------------------------------------------------------------
+17 |     class LocalClass:
+   -         def bad_instance_method(self: _S) -> _S:  # PYI019
+18 +         def bad_instance_method(self) -> Self:  # PYI019
+19 |             return self
+   |
+
+PYI019 [*] Use `Self` instead of custom TypeVar `_S`
+  --> PYI019.pyx:26:28
+   |
+24 | # Cdef class - reported
+25 | cdef class Holder:
+26 |     def bad_instance_method(self: _S, arg: bytes) -> _S:  # PYI019
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+27 |         return self
+   |
+help: Replace TypeVar `_S` with `Self`
+   |
+1  | # PYI019: custom-type-var-for-self
+   - from typing import TypeVar
+2  + from typing import TypeVar, Self
+3  |
+--------------------------------------------------------------------------------
+25 | cdef class Holder:
+   -     def bad_instance_method(self: _S, arg: bytes) -> _S:  # PYI019
+26 +     def bad_instance_method(self, arg: bytes) -> Self:  # PYI019
+27 |         return self
+   |
+
+PYI019 [*] Use `Self` instead of custom TypeVar `_S`
+  --> PYI019.pyx:30:25
+   |
+29 |     @classmethod
+30 |     def bad_class_method(cls: type[_S]) -> _S:  # PYI019
+   |                         ^^^^^^^^^^^^^^^^^^^^^
+31 |         return cls()
+   |
+help: Replace TypeVar `_S` with `Self`
+   |
+1  | # PYI019: custom-type-var-for-self
+   - from typing import TypeVar
+2  + from typing import TypeVar, Self
+3  |
+--------------------------------------------------------------------------------
+29 |     @classmethod
+   -     def bad_class_method(cls: type[_S]) -> _S:  # PYI019
+30 +     def bad_class_method(cls) -> Self:  # PYI019
+31 |         return cls()
+   |

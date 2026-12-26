@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD003 `.isna` is preferred to `.isnull`; functionality is equivalent
+ --> PD003.pyx:5:10
+  |
+3 | # pandas .isnull() usage (should fire - prefer .isna())
+4 | df = pd.DataFrame()
+5 | result = df.isnull()  # PD003
+  |          ^^^^^^^^^
+6 |
+7 | # Python baseline: good
+  |
+
+PD003 `.isna` is preferred to `.isnull`; functionality is equivalent
+  --> PD003.pyx:13:12
+   |
+11 | cdef void pandas_test():
+12 |     df = pd.DataFrame()
+13 |     mask = df.isnull()  # PD003
+   |            ^^^^^^^^^
+14 |
+15 | # In a cpdef function
+   |
+
+PD003 `.isna` is preferred to `.isnull`; functionality is equivalent
+  --> PD003.pyx:18:12
+   |
+16 | cpdef void pandas_test_cpdef():
+17 |     df = pd.DataFrame()
+18 |     mask = df.isnull()  # PD003
+   |            ^^^^^^^^^
+19 |
+20 | # In a cdef class
+   |
+
+PD003 `.isna` is preferred to `.isnull`; functionality is equivalent
+  --> PD003.pyx:24:21
+   |
+22 |     def check_nulls(self):
+23 |         df = pd.DataFrame()
+24 |         null_mask = df.isnull()  # PD003
+   |                     ^^^^^^^^^
+25 |         return null_mask
+   |
+
+PD003 `.isna` is preferred to `.isnull`; functionality is equivalent
+  --> PD003.pyx:29:16
+   |
+27 |     cdef void cdef_method(self):
+28 |         df = pd.DataFrame()
+29 |         mask = df.isnull()  # PD003
+   |                ^^^^^^^^^
+30 |
+31 | # With variables
+   |
+
+PD003 `.isna` is preferred to `.isnull`; functionality is equivalent
+  --> PD003.pyx:33:11
+   |
+31 | # With variables
+32 | series = pd.Series([1, None, 3])
+33 | is_null = series.isnull()  # PD003
+   |           ^^^^^^^^^^^^^
+34 |
+35 | # Pandas function-level usage
+   |
+
+PD003 `.isna` is preferred to `.isnull`; functionality is equivalent
+  --> PD003.pyx:36:1
+   |
+35 | # Pandas function-level usage
+36 | pd.isnull(df)  # PD003
+   | ^^^^^^^^^

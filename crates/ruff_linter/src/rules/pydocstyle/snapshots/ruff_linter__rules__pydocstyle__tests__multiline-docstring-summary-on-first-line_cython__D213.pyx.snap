@@ -1,0 +1,122 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D213 [*] Multi-line docstring summary should start at the second line
+ --> D213.pyx:5:5
+  |
+4 |   def python_baseline():
+5 | /     """Summary.
+6 | |     Continuation on second line."""  # ^ D213
+  | |___________________________________^
+7 |       pass
+  |
+help: Insert line break and indentation after opening quotes
+  |
+4 | def python_baseline():
+  -     """Summary.
+5 +     """
+6 +     Summary.
+7 |     Continuation on second line."""  # ^ D213
+  |
+
+D213 [*] Multi-line docstring summary should start at the second line
+  --> D213.pyx:11:5
+   |
+10 |   cdef void cdef_func():
+11 | /     """Summary.
+12 | |     Continuation on second line."""  # ^ D213
+   | |___________________________________^
+13 |       pass
+   |
+help: Insert line break and indentation after opening quotes
+   |
+10 | cdef void cdef_func():
+   -     """Summary.
+11 +     """
+12 +     Summary.
+13 |     Continuation on second line."""  # ^ D213
+   |
+
+D213 [*] Multi-line docstring summary should start at the second line
+  --> D213.pyx:17:5
+   |
+16 |   cpdef void cpdef_func():
+17 | /     """Summary.
+18 | |     Continuation on second line."""  # ^ D213
+   | |___________________________________^
+19 |       pass
+   |
+help: Insert line break and indentation after opening quotes
+   |
+16 | cpdef void cpdef_func():
+   -     """Summary.
+17 +     """
+18 +     Summary.
+19 |     Continuation on second line."""  # ^ D213
+   |
+
+D213 [*] Multi-line docstring summary should start at the second line
+  --> D213.pyx:24:9
+   |
+22 |   cdef class MyClass:
+23 |       cdef void cdef_method(self):
+24 | /         """Summary.
+25 | |         Continuation on second line."""  # ^ D213
+   | |_______________________________________^
+26 |           pass
+   |
+help: Insert line break and indentation after opening quotes
+   |
+23 |     cdef void cdef_method(self):
+   -         """Summary.
+24 +         """
+25 +         Summary.
+26 |         Continuation on second line."""  # ^ D213
+   |
+
+D213 [*] Multi-line docstring summary should start at the second line
+  --> D213.pyx:29:9
+   |
+28 |       def def_method(self):
+29 | /         """Summary.
+30 | |         Continuation on second line."""  # ^ D213
+   | |_______________________________________^
+31 |           pass
+   |
+help: Insert line break and indentation after opening quotes
+   |
+28 |     def def_method(self):
+   -         """Summary.
+29 +         """
+30 +         Summary.
+31 |         Continuation on second line."""  # ^ D213
+   |
+
+D213 [*] Multi-line docstring summary should start at the second line
+  --> D213.pyx:34:9
+   |
+33 |       cpdef void cpdef_method(self):
+34 | /         """Summary.
+35 | |         Continuation on second line."""  # ^ D213
+   | |_______________________________________^
+36 |           pass
+   |
+help: Insert line break and indentation after opening quotes
+   |
+33 |     cpdef void cpdef_method(self):
+   -         """Summary.
+34 +         """
+35 +         Summary.
+36 |         Continuation on second line."""  # ^ D213
+   |
+
+D213 Multi-line docstring summary should start at the second line
+  --> D213.pyx:59:5
+   |
+57 |   def doctest_prompt_on_opening_line():
+58 |       # v D213
+59 | /     """>>> 1 + 1
+60 | |     2
+61 | |     """
+   | |_______^
+help: Insert line break and indentation after opening quotes

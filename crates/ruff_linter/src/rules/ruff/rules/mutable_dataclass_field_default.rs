@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Expr, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -61,7 +62,11 @@ use crate::rules::ruff::helpers::{dataclass_kind, is_class_var_annotation, is_da
 ///     mutable_default: ClassVar[list[int]] = []
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.262", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.262",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MutableDataclassFieldDefault;
 
 impl Violation for MutableDataclassFieldDefault {
@@ -73,13 +78,29 @@ impl Violation for MutableDataclassFieldDefault {
 
 /// RUF008
 pub(crate) fn mutable_dataclass_field_default(checker: &Checker, class_def: &ast::StmtClassDef) {
+    mutable_dataclass_field_default_in(checker, &class_def.decorator_list, &class_def.body);
+}
+
+/// RUF008, for a Cython `cdef class`.
+pub(crate) fn mutable_dataclass_field_default_c_class(
+    checker: &Checker,
+    class_def: &ast::StmtCClassDef,
+) {
+    mutable_dataclass_field_default_in(checker, &class_def.payload.decorator_list, &class_def.body);
+}
+
+fn mutable_dataclass_field_default_in(
+    checker: &Checker,
+    decorator_list: &[ast::Decorator],
+    body: &[Stmt],
+) {
     let semantic = checker.semantic();
 
-    let Some((dataclass_kind, _)) = dataclass_kind(class_def, semantic) else {
+    let Some((dataclass_kind, _)) = dataclass_kind(decorator_list, semantic) else {
         return;
     };
 
-    for statement in &class_def.body {
+    for statement in body {
         let Stmt::AnnAssign(ast::StmtAnnAssign {
             annotation,
             value: Some(value),

@@ -1,0 +1,15 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B903 Class could be dataclass or namedtuple
+ --> class_as_data_structure.pyx:2:1
+  |
+1 |   # Python case that should fire - class with only __init__
+2 | / class Point:  # B903
+3 | |     def __init__(self, x: float, y: float) -> None:
+4 | |         self.x = x
+5 | |         self.y = y
+  | |__________________^
+6 |
+7 |   # not-applicable(cdef, cpdef): B903 applies to class definitions, not cdef/cpdef function definitions.
+  |

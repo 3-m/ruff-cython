@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -27,7 +28,7 @@ use crate::codes::Category;
 ///
 /// [PEP 672]: https://peps.python.org/pep-0672/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Restriction)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct NonAsciiName {
     name: String,
     kind: Kind,
@@ -64,7 +65,9 @@ pub(crate) fn non_ascii_name(checker: &Checker, binding: &Binding) {
         BindingKind::Global(_) => Kind::Global,
         BindingKind::Nonlocal(_, _) => Kind::Nonlocal,
         BindingKind::ClassDefinition(_) => Kind::ClassDefinition,
+        BindingKind::CClassDefinition(_) => Kind::ClassDefinition,
         BindingKind::FunctionDefinition(_) => Kind::FunctionDefinition,
+        BindingKind::CFunctionDefinition(_) => Kind::FunctionDefinition,
         BindingKind::BoundException => Kind::BoundException,
 
         BindingKind::Builtin
@@ -75,7 +78,13 @@ pub(crate) fn non_ascii_name(checker: &Checker, binding: &Binding) {
         | BindingKind::SubmoduleImport(_)
         | BindingKind::Deletion
         | BindingKind::UnboundException(_)
-        | BindingKind::DunderClassCell => {
+        | BindingKind::DunderClassCell
+        // PLC2401 names the Python construct that introduced the binding. Keep these C-only
+        // constructs excluded until we have wording for them.
+        | BindingKind::CDeclaration
+        | BindingKind::CTypeDefinition
+        | BindingKind::CEnumMember
+        | BindingKind::CCompileTimeConstant => {
             return;
         }
     };

@@ -1,0 +1,681 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_sizeof.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..268,
+        body: [
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 36..51,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 36..37,
+                                id: Name("a"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 40..51,
+                            operand: Type(
+                                CTypeId {
+                                    range: 47..50,
+                                    node_index: NodeIndex(None),
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 47..50,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 47..50,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarator: Name(
+                                        CDeclaratorName {
+                                            node_index: NodeIndex(None),
+                                            range: 50..50,
+                                            name: None,
+                                            cname: None,
+                                            default: None,
+                                            calling_convention: Unspecified,
+                                        },
+                                    ),
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 52..65,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 52..53,
+                                id: Name("b"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 56..65,
+                            operand: Value(
+                                Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 63..64,
+                                        id: Name("x"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 66..82,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 66..67,
+                                id: Name("c"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 70..82,
+                            operand: Type(
+                                CTypeId {
+                                    range: 77..81,
+                                    node_index: NodeIndex(None),
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 77..80,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 77..80,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarator: Pointer(
+                                        CDeclaratorPointer {
+                                            node_index: NodeIndex(None),
+                                            range: 80..81,
+                                            base: Name(
+                                                CDeclaratorName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 81..81,
+                                                    name: None,
+                                                    cname: None,
+                                                    default: None,
+                                                    calling_convention: Unspecified,
+                                                },
+                                            ),
+                                            written_as_double: false,
+                                            calling_convention: Unspecified,
+                                        },
+                                    ),
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 83..113,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 83..84,
+                                id: Name("d"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 87..113,
+                            operand: Type(
+                                CTypeId {
+                                    range: 94..112,
+                                    node_index: NodeIndex(None),
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 94..112,
+                                                path: [],
+                                                name: None,
+                                                signedness: Unsigned,
+                                                longness: LongLong,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarator: Name(
+                                        CDeclaratorName {
+                                            node_index: NodeIndex(None),
+                                            range: 112..112,
+                                            name: None,
+                                            cname: None,
+                                            default: None,
+                                            calling_convention: Unspecified,
+                                        },
+                                    ),
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 114..132,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 114..115,
+                                id: Name("e"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 118..132,
+                            operand: Value(
+                                Subscript(
+                                    ExprSubscript {
+                                        node_index: NodeIndex(None),
+                                        range: 125..131,
+                                        value: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 125..128,
+                                                id: Name("arr"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        slice: NumberLiteral(
+                                            ExprNumberLiteral {
+                                                node_index: NodeIndex(None),
+                                                range: 129..130,
+                                                value: Int(
+                                                    0,
+                                                ),
+                                                suffix: None,
+                                            },
+                                        ),
+                                        ctx: Load,
+                                    },
+                                ),
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 133..153,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 133..134,
+                                id: Name("f"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 137..153,
+                            operand: Value(
+                                Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 144..152,
+                                        id: Name("MyStruct"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 154..177,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 154..155,
+                                id: Name("g"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 158..177,
+                            operand: Type(
+                                CTypeId {
+                                    range: 165..176,
+                                    node_index: NodeIndex(None),
+                                    base_type: Some(
+                                        Templated(
+                                            CTypeTemplated {
+                                                node_index: NodeIndex(None),
+                                                range: 165..176,
+                                                base_type: Name(
+                                                    CTypeName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 165..171,
+                                                        path: [],
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("vector"),
+                                                                range: 165..171,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        signedness: Unspecified,
+                                                        longness: Unspecified,
+                                                        is_complex: false,
+                                                        is_basic: false,
+                                                    },
+                                                ),
+                                                arguments: [
+                                                    Type(
+                                                        CTypeId {
+                                                            range: 172..175,
+                                                            node_index: NodeIndex(None),
+                                                            base_type: Some(
+                                                                Name(
+                                                                    CTypeName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 172..175,
+                                                                        path: [],
+                                                                        name: Some(
+                                                                            Identifier {
+                                                                                id: Name("int"),
+                                                                                range: 172..175,
+                                                                                node_index: NodeIndex(None),
+                                                                            },
+                                                                        ),
+                                                                        signedness: Unspecified,
+                                                                        longness: Unspecified,
+                                                                        is_complex: false,
+                                                                        is_basic: true,
+                                                                    },
+                                                                ),
+                                                            ),
+                                                            declarator: Name(
+                                                                CDeclaratorName {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 175..175,
+                                                                    name: None,
+                                                                    cname: None,
+                                                                    default: None,
+                                                                    calling_convention: Unspecified,
+                                                                },
+                                                            ),
+                                                        },
+                                                    ),
+                                                ],
+                                                keywords: [],
+                                            },
+                                        ),
+                                    ),
+                                    declarator: Name(
+                                        CDeclaratorName {
+                                            node_index: NodeIndex(None),
+                                            range: 176..176,
+                                            name: None,
+                                            cname: None,
+                                            default: None,
+                                            calling_convention: Unspecified,
+                                        },
+                                    ),
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 178..208,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 178..179,
+                                id: Name("h"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: BinOp(
+                        ExprBinOp {
+                            node_index: NodeIndex(None),
+                            range: 182..208,
+                            left: CSizeof(
+                                ExprCSizeof {
+                                    node_index: NodeIndex(None),
+                                    range: 182..193,
+                                    operand: Type(
+                                        CTypeId {
+                                            range: 189..192,
+                                            node_index: NodeIndex(None),
+                                            base_type: Some(
+                                                Name(
+                                                    CTypeName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 189..192,
+                                                        path: [],
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("int"),
+                                                                range: 189..192,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        signedness: Unspecified,
+                                                        longness: Unspecified,
+                                                        is_complex: false,
+                                                        is_basic: true,
+                                                    },
+                                                ),
+                                            ),
+                                            declarator: Name(
+                                                CDeclaratorName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 192..192,
+                                                    name: None,
+                                                    cname: None,
+                                                    default: None,
+                                                    calling_convention: Unspecified,
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                            op: Add,
+                            right: CSizeof(
+                                ExprCSizeof {
+                                    node_index: NodeIndex(None),
+                                    range: 196..208,
+                                    operand: Type(
+                                        CTypeId {
+                                            range: 203..207,
+                                            node_index: NodeIndex(None),
+                                            base_type: Some(
+                                                Name(
+                                                    CTypeName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 203..207,
+                                                        path: [],
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("char"),
+                                                                range: 203..207,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        signedness: Unspecified,
+                                                        longness: Unspecified,
+                                                        is_complex: false,
+                                                        is_basic: true,
+                                                    },
+                                                ),
+                                            ),
+                                            declarator: Name(
+                                                CDeclaratorName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 207..207,
+                                                    name: None,
+                                                    cname: None,
+                                                    default: None,
+                                                    calling_convention: Unspecified,
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 209..224,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 209..210,
+                                id: Name("i"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 213..224,
+                            operand: Value(
+                                Attribute(
+                                    ExprAttribute {
+                                        node_index: NodeIndex(None),
+                                        range: 220..223,
+                                        value: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 220..221,
+                                                id: Name("x"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        attr: Identifier {
+                                            id: Name("y"),
+                                            range: 222..223,
+                                            node_index: NodeIndex(None),
+                                        },
+                                        ctx: Load,
+                                    },
+                                ),
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 225..241,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 225..226,
+                                id: Name("j"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CSizeof(
+                        ExprCSizeof {
+                            node_index: NodeIndex(None),
+                            range: 229..241,
+                            operand: Value(
+                                Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 236..240,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 236..237,
+                                                id: Name("f"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 237..240,
+                                            node_index: NodeIndex(None),
+                                            args: [
+                                                NumberLiteral(
+                                                    ExprNumberLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 238..239,
+                                                        value: Int(
+                                                            1,
+                                                        ),
+                                                        suffix: None,
+                                                    },
+                                                ),
+                                            ],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 242..252,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 242..248,
+                                id: Name("sizeof"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: NumberLiteral(
+                        ExprNumberLiteral {
+                            node_index: NodeIndex(None),
+                            range: 251..252,
+                            value: Int(
+                                3,
+                            ),
+                            suffix: None,
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 253..267,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 253..254,
+                                id: Name("k"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: BinOp(
+                        ExprBinOp {
+                            node_index: NodeIndex(None),
+                            range: 257..267,
+                            left: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 257..263,
+                                    id: Name("sizeof"),
+                                    ctx: Load,
+                                },
+                            ),
+                            op: Add,
+                            right: NumberLiteral(
+                                ExprNumberLiteral {
+                                    node_index: NodeIndex(None),
+                                    range: 266..267,
+                                    value: Int(
+                                        1,
+                                    ),
+                                    suffix: None,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```

@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_return/mod.rs
+---
+RET508 [*] Unnecessary `else` after `break` statement
+ --> RET508.pyx:8:9
+  |
+6 |         if i > y:
+7 |             break
+8 |         else:  # RET508
+  |         ^^^^
+9 |             a = z
+  |
+help: Remove unnecessary `else`
+   |
+7  |             break
+   -         else:  # RET508
+   -             a = z
+8  +         # RET508
+9  +         a = z
+10 |
+   |
+
+RET508 [*] Unnecessary `else` after `break` statement
+  --> RET508.pyx:17:9
+   |
+15 |         if i > 5:
+16 |             break
+17 |         else:  # RET508
+   |         ^^^^
+18 |             print(i)
+   |
+help: Remove unnecessary `else`
+   |
+16 |             break
+   -         else:  # RET508
+   -             print(i)
+17 +         # RET508
+18 +         print(i)
+19 |
+   |
+
+RET508 [*] Unnecessary `else` after `break` statement
+  --> RET508.pyx:26:9
+   |
+24 |         if i > 5:
+25 |             break
+26 |         else:  # RET508
+   |         ^^^^
+27 |             print(i)
+   |
+help: Remove unnecessary `else`
+   |
+25 |             break
+   -         else:  # RET508
+   -             print(i)
+26 +         # RET508
+27 +         print(i)
+28 |
+   |
+
+RET508 [*] Unnecessary `else` after `break` statement
+  --> RET508.pyx:35:13
+   |
+33 |             if i > 5:
+34 |                 break
+35 |             else:  # RET508
+   |             ^^^^
+36 |                 print(i)
+   |
+help: Remove unnecessary `else`
+   |
+34 |                 break
+   -             else:  # RET508
+   -                 print(i)
+35 +             # RET508
+36 +             print(i)
+   |

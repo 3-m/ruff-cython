@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP042 [*] Class StrEnumPython inherits from both `str` and `enum.Enum`
+ --> UP042.pyx:6:7
+  |
+5 | # Python baseline: Simple Python class inheriting from str and Enum (should fire)
+6 | class StrEnumPython(str, Enum):  # UP042
+  |       ^^^^^^^^^^^^^
+7 |     pass
+  |
+help: Inherit from `enum.StrEnum`
+  |
+2 |
+  - from enum import Enum
+3 + from enum import Enum, StrEnum
+4 |
+5 | # Python baseline: Simple Python class inheriting from str and Enum (should fire)
+  - class StrEnumPython(str, Enum):  # UP042
+6 + class StrEnumPython(StrEnum):  # UP042
+7 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+UP042 [*] Class LocalStrEnumDef inherits from both `str` and `enum.Enum`
+  --> UP042.pyx:11:11
+   |
+ 9 | # Python class with nested definition inside def function
+10 | def process_enums_def() -> None:
+11 |     class LocalStrEnumDef(str, Enum):  # UP042
+   |           ^^^^^^^^^^^^^^^
+12 |         X = "x"
+   |
+help: Inherit from `enum.StrEnum`
+   |
+2  |
+   - from enum import Enum
+3  + from enum import Enum, StrEnum
+4  |
+--------------------------------------------------------------------------------
+10 | def process_enums_def() -> None:
+   -     class LocalStrEnumDef(str, Enum):  # UP042
+11 +     class LocalStrEnumDef(StrEnum):  # UP042
+12 |         X = "x"
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP042 [*] Class LocalStrEnumCdef inherits from both `str` and `enum.Enum`
+  --> UP042.pyx:16:11
+   |
+14 | # Cython: class definition inside cdef function
+15 | cdef void process_enums_cdef():
+16 |     class LocalStrEnumCdef(str, Enum):  # UP042
+   |           ^^^^^^^^^^^^^^^^
+17 |         X = "x"
+   |
+help: Inherit from `enum.StrEnum`
+   |
+2  |
+   - from enum import Enum
+3  + from enum import Enum, StrEnum
+4  |
+--------------------------------------------------------------------------------
+15 | cdef void process_enums_cdef():
+   -     class LocalStrEnumCdef(str, Enum):  # UP042
+16 +     class LocalStrEnumCdef(StrEnum):  # UP042
+17 |         X = "x"
+   |
+note: This is an unsafe fix and may change runtime behavior

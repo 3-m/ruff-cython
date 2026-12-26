@@ -1,0 +1,151 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF024 [*] Do not pass mutable objects as values to `dict.fromkeys`
+ --> RUF024.pyx:3:1
+  |
+1 | # Python case - should fire
+2 | pierogi_fillings = ["cabbage", "strawberry"]
+3 | dict.fromkeys(pierogi_fillings, [])  # RUF024
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | # Cython cdef function - should fire
+  |
+help: Replace with comprehension
+  |
+2 | pierogi_fillings = ["cabbage", "strawberry"]
+  - dict.fromkeys(pierogi_fillings, [])  # RUF024
+3 + {key: [] for key in pierogi_fillings}  # RUF024
+4 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF024 [*] Do not pass mutable objects as values to `dict.fromkeys`
+ --> RUF024.pyx:7:5
+  |
+5 | # Cython cdef function - should fire
+6 | cdef void cdef_fromkeys():
+7 |     dict.fromkeys(pierogi_fillings, [])  # RUF024
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |     dict.fromkeys(pierogi_fillings, {})  # RUF024
+9 |     dict.fromkeys(pierogi_fillings, list())  # RUF024
+  |
+help: Replace with comprehension
+  |
+6 | cdef void cdef_fromkeys():
+  -     dict.fromkeys(pierogi_fillings, [])  # RUF024
+7 +     {key: [] for key in pierogi_fillings}  # RUF024
+8 |     dict.fromkeys(pierogi_fillings, {})  # RUF024
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF024 [*] Do not pass mutable objects as values to `dict.fromkeys`
+ --> RUF024.pyx:8:5
+  |
+6 | cdef void cdef_fromkeys():
+7 |     dict.fromkeys(pierogi_fillings, [])  # RUF024
+8 |     dict.fromkeys(pierogi_fillings, {})  # RUF024
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 |     dict.fromkeys(pierogi_fillings, list())  # RUF024
+  |
+help: Replace with comprehension
+  |
+7 |     dict.fromkeys(pierogi_fillings, [])  # RUF024
+  -     dict.fromkeys(pierogi_fillings, {})  # RUF024
+8 +     {key: {} for key in pierogi_fillings}  # RUF024
+9 |     dict.fromkeys(pierogi_fillings, list())  # RUF024
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF024 [*] Do not pass mutable objects as values to `dict.fromkeys`
+  --> RUF024.pyx:9:5
+   |
+ 7 |     dict.fromkeys(pierogi_fillings, [])  # RUF024
+ 8 |     dict.fromkeys(pierogi_fillings, {})  # RUF024
+ 9 |     dict.fromkeys(pierogi_fillings, list())  # RUF024
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |
+11 | # Cython cpdef function - should fire
+   |
+help: Replace with comprehension
+   |
+8  |     dict.fromkeys(pierogi_fillings, {})  # RUF024
+   -     dict.fromkeys(pierogi_fillings, list())  # RUF024
+9  +     {key: list() for key in pierogi_fillings}  # RUF024
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF024 [*] Do not pass mutable objects as values to `dict.fromkeys`
+  --> RUF024.pyx:13:5
+   |
+11 | # Cython cpdef function - should fire
+12 | cpdef void cpdef_fromkeys():
+13 |     dict.fromkeys(pierogi_fillings, [])  # RUF024
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |     dict.fromkeys(pierogi_fillings, {})  # RUF024
+   |
+help: Replace with comprehension
+   |
+12 | cpdef void cpdef_fromkeys():
+   -     dict.fromkeys(pierogi_fillings, [])  # RUF024
+13 +     {key: [] for key in pierogi_fillings}  # RUF024
+14 |     dict.fromkeys(pierogi_fillings, {})  # RUF024
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF024 [*] Do not pass mutable objects as values to `dict.fromkeys`
+  --> RUF024.pyx:14:5
+   |
+12 | cpdef void cpdef_fromkeys():
+13 |     dict.fromkeys(pierogi_fillings, [])  # RUF024
+14 |     dict.fromkeys(pierogi_fillings, {})  # RUF024
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # Cython class method - should fire
+   |
+help: Replace with comprehension
+   |
+13 |     dict.fromkeys(pierogi_fillings, [])  # RUF024
+   -     dict.fromkeys(pierogi_fillings, {})  # RUF024
+14 +     {key: {} for key in pierogi_fillings}  # RUF024
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF024 [*] Do not pass mutable objects as values to `dict.fromkeys`
+  --> RUF024.pyx:19:9
+   |
+17 | cdef class CythonClass:
+18 |     def method(self):
+19 |         dict.fromkeys(pierogi_fillings, [])  # RUF024
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |         dict.fromkeys(pierogi_fillings, {})  # RUF024
+   |
+help: Replace with comprehension
+   |
+18 |     def method(self):
+   -         dict.fromkeys(pierogi_fillings, [])  # RUF024
+19 +         {key: [] for key in pierogi_fillings}  # RUF024
+20 |         dict.fromkeys(pierogi_fillings, {})  # RUF024
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF024 [*] Do not pass mutable objects as values to `dict.fromkeys`
+  --> RUF024.pyx:20:9
+   |
+18 |     def method(self):
+19 |         dict.fromkeys(pierogi_fillings, [])  # RUF024
+20 |         dict.fromkeys(pierogi_fillings, {})  # RUF024
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Okay - should not fire
+   |
+help: Replace with comprehension
+   |
+19 |         dict.fromkeys(pierogi_fillings, [])  # RUF024
+   -         dict.fromkeys(pierogi_fillings, {})  # RUF024
+20 +         {key: {} for key in pierogi_fillings}  # RUF024
+21 |
+   |
+note: This is an unsafe fix and may change runtime behavior

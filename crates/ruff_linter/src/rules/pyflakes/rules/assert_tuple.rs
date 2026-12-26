@@ -3,6 +3,7 @@ use ruff_python_ast::{Expr, Stmt};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -29,7 +30,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: The `assert` statement](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.28", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.28",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct AssertTuple;
 
 impl Violation for AssertTuple {

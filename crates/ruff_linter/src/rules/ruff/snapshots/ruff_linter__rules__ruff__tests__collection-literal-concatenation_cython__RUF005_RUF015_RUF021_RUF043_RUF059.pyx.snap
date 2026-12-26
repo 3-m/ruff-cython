@@ -1,0 +1,47 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF005 Consider `[0, *items]` instead of concatenation
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:8:16
+   |
+ 6 | def python_ruf005():
+ 7 |     items = [1, 2]
+ 8 |     combined = [0] + items  # RUF005
+   |                ^^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+help: Replace with `[0, *items]`
+
+RUF005 Consider `[0, *items]` instead of concatenation
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:13:16
+   |
+11 | cdef list cdef_ruf005():
+12 |     items = [1, 2]
+13 |     combined = [0] + items  # RUF005
+   |                ^^^^^^^^^^^
+14 |     return combined
+   |
+help: Replace with `[0, *items]`
+
+RUF005 Consider `[0, *items]` instead of concatenation
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:19:16
+   |
+17 | cpdef list cpdef_ruf005():
+18 |     items = [1, 2]
+19 |     combined = [0] + items  # RUF005
+   |                ^^^^^^^^^^^
+20 |     return combined
+   |
+help: Replace with `[0, *items]`
+
+RUF005 Consider `[0, *items]` instead of concatenation
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:26:20
+   |
+24 |     def method(self):
+25 |         items = [1, 2]
+26 |         combined = [0] + items  # RUF005
+   |                    ^^^^^^^^^^^
+27 |         return combined
+   |
+help: Replace with `[0, *items]`

@@ -11,7 +11,7 @@ use crate::server::Result;
 use crate::server::SupportedCodeAction;
 use crate::server::api::LSPResult;
 use crate::session::Client;
-use crate::session::{DocumentQuery, DocumentSnapshot, ResolvedClientCapabilities, Session};
+use crate::session::{DocumentSnapshot, ResolvedClientCapabilities, Session};
 
 pub(crate) struct CodeActionResolve;
 
@@ -92,7 +92,7 @@ impl super::BackgroundRequestHandler for CodeActionResolve {
         action.edit = match action_kind {
             SupportedCodeAction::SourceFixAll | SupportedCodeAction::NotebookSourceFixAll => Some(
                 resolve_edit_for_fix_all(
-                    query,
+                    &snapshot,
                     snapshot.resolved_client_capabilities(),
                     snapshot.encoding(),
                 )
@@ -101,7 +101,7 @@ impl super::BackgroundRequestHandler for CodeActionResolve {
             SupportedCodeAction::SourceOrganizeImports
             | SupportedCodeAction::NotebookSourceOrganizeImports => Some(
                 resolve_edit_for_organize_imports(
-                    query,
+                    &snapshot,
                     snapshot.resolved_client_capabilities(),
                     snapshot.encoding(),
                 )
@@ -119,39 +119,42 @@ impl super::BackgroundRequestHandler for CodeActionResolve {
 }
 
 pub(super) fn resolve_edit_for_fix_all(
-    query: &DocumentQuery,
+    snapshot: &DocumentSnapshot,
     client_capabilities: &ResolvedClientCapabilities,
     encoding: PositionEncoding,
 ) -> crate::Result<types::WorkspaceEdit> {
+    let query = snapshot.query();
     let mut tracker = WorkspaceEditTracker::new(client_capabilities);
-    tracker.set_fixes_for_document(fix_all_edit(query, encoding)?, query.version())?;
+    tracker.set_fixes_for_document(fix_all_edit(snapshot, encoding)?, query.version())?;
     Ok(tracker.into_workspace_edit())
 }
 
 pub(super) fn fix_all_edit(
-    query: &DocumentQuery,
+    snapshot: &DocumentSnapshot,
     encoding: PositionEncoding,
 ) -> crate::Result<Fixes> {
-    let Ok(settings) = query.settings() else {
+    let Ok(settings) = snapshot.query().settings() else {
         return Ok(Fixes::default());
     };
-    crate::fix::fix_all(query, &settings.linter, encoding)
+    crate::fix::fix_all(snapshot, &settings.linter, encoding)
 }
 
 pub(super) fn resolve_edit_for_organize_imports(
-    query: &DocumentQuery,
+    snapshot: &DocumentSnapshot,
     client_capabilities: &ResolvedClientCapabilities,
     encoding: PositionEncoding,
 ) -> crate::Result<types::WorkspaceEdit> {
+    let query = snapshot.query();
     let mut tracker = WorkspaceEditTracker::new(client_capabilities);
-    tracker.set_fixes_for_document(organize_imports_edit(query, encoding)?, query.version())?;
+    tracker.set_fixes_for_document(organize_imports_edit(snapshot, encoding)?, query.version())?;
     Ok(tracker.into_workspace_edit())
 }
 
 pub(super) fn organize_imports_edit(
-    query: &DocumentQuery,
+    snapshot: &DocumentSnapshot,
     encoding: PositionEncoding,
 ) -> crate::Result<Fixes> {
+    let query = snapshot.query();
     let Ok(settings) = query.settings() else {
         return Ok(Fixes::default());
     };
@@ -170,5 +173,5 @@ pub(super) fn organize_imports_edit(
     .into_iter()
     .collect();
 
-    crate::fix::fix_all(query, &linter_settings, encoding)
+    crate::fix::fix_all(snapshot, &linter_settings, encoding)
 }

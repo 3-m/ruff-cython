@@ -1,0 +1,87 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E211 [*] Whitespace before '('
+ --> E211.pyx:4:6
+  |
+3 | # Python baseline
+4 | print (1)  # E211
+  |      ^
+5 |
+6 | # cdef function call with space before paren
+  |
+help: Removed whitespace before '('
+  |
+3 | # Python baseline
+  - print (1)  # E211
+4 + print(1)  # E211
+5 |
+  |
+
+E211 [*] Whitespace before '('
+ --> E211.pyx:8:10
+  |
+6 | # cdef function call with space before paren
+7 | cdef int cdef_func():
+8 |     print (1)  # E211
+  |          ^
+9 |     return 0
+  |
+help: Removed whitespace before '('
+  |
+7 | cdef int cdef_func():
+  -     print (1)  # E211
+8 +     print(1)  # E211
+9 |     return 0
+  |
+
+E211 [*] Whitespace before '('
+  --> E211.pyx:13:10
+   |
+11 | # cpdef function call with space before paren
+12 | cpdef int cpdef_func():
+13 |     print (2)  # E211
+   |          ^
+14 |     return 0
+   |
+help: Removed whitespace before '('
+   |
+12 | cpdef int cpdef_func():
+   -     print (2)  # E211
+13 +     print(2)  # E211
+14 |     return 0
+   |
+
+E211 [*] Whitespace before '('
+  --> E211.pyx:18:15
+   |
+16 | # cdef class
+17 | cdef class MyClass:
+18 |     def method (self):  # E211
+   |               ^
+19 |         pass
+   |
+help: Removed whitespace before '('
+   |
+17 | cdef class MyClass:
+   -     def method (self):  # E211
+18 +     def method(self):  # E211
+19 |         pass
+   |
+
+E211 [*] Whitespace before '('
+  --> E211.pyx:22:14
+   |
+21 |     def call_with_space(self):
+22 |         print (3)  # E211
+   |              ^
+23 |
+24 | # Negative case
+   |
+help: Removed whitespace before '('
+   |
+21 |     def call_with_space(self):
+   -         print (3)  # E211
+22 +         print(3)  # E211
+23 |
+   |

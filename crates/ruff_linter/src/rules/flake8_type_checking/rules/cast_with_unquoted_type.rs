@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Expr;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -44,7 +45,11 @@ use crate::{AlwaysFixableViolation, Fix};
 /// This fix is safe as long as the type expression doesn't span multiple
 /// lines and includes comments on any of the lines apart from the last one.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "0.10.0",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct CastWithUnquotedType;
 
 impl AlwaysFixableViolation for CastWithUnquotedType {

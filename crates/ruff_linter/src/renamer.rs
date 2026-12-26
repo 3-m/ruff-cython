@@ -332,6 +332,12 @@ impl Renamer {
 
     /// Rename a [`Binding`] reference.
     fn rename_binding(binding: &Binding, name: &str, target: &str) -> Option<Edit> {
+        // A `cimport` reuses the import binding kinds, but none of the rewrites below produce
+        // valid Cython: `cimport numpy` cannot be turned into `import numpy as np`.
+        if binding.is_cimport() {
+            return None;
+        }
+
         match &binding.kind {
             BindingKind::Import(_) | BindingKind::FromImport(_) => {
                 if binding.is_alias() {
@@ -372,7 +378,15 @@ impl Renamer {
             | BindingKind::ClassDefinition(_)
             | BindingKind::FunctionDefinition(_)
             | BindingKind::Deletion
-            | BindingKind::UnboundException(_) => {
+            | BindingKind::UnboundException(_)
+            // Every Cython binding's range is exactly its name, so a plain replacement is
+            // correct for them too.
+            | BindingKind::CDeclaration
+            | BindingKind::CFunctionDefinition(_)
+            | BindingKind::CClassDefinition(_)
+            | BindingKind::CTypeDefinition
+            | BindingKind::CEnumMember
+            | BindingKind::CCompileTimeConstant => {
                 Some(Edit::range_replacement(target.to_string(), binding.range()))
             }
         }

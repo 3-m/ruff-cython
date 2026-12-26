@@ -1283,8 +1283,11 @@ impl Session {
 
     /// Returns whether requests may target this file while it is closed.
     fn is_supported_closed_file(&self, path: &SystemPath) -> bool {
-        // Closed notebooks lack the client's cell URI and position mappings.
-        if PySourceType::try_from_path(path) == Some(PySourceType::Ipynb) {
+        // Closed notebooks lack the client's cell URI and position mappings, and ty does not check
+        // Cython files.
+        if let Some(source_type) = PySourceType::try_from_path(path)
+            && (source_type == PySourceType::Ipynb || source_type.is_cython())
+        {
             return false;
         }
 
@@ -2240,7 +2243,7 @@ impl OpenDocumentHandle {
                 && system_path
                     .extension()
                     .and_then(PySourceType::try_from_extension)
-                    .is_none()
+                    .is_none_or(PySourceType::is_cython)
             {
                 db.project().remove_file(db, file);
             }

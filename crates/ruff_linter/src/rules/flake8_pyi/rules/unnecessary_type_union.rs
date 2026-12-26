@@ -8,7 +8,7 @@ use ruff_text_size::{Ranged, TextRange};
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
+use crate::{Applicability, CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for the presence of multiple `type`s in a union.
@@ -33,7 +33,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// Note that while the fix may flatten nested unions into a single top-level union,
 /// the semantics of the annotation will remain unchanged.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.283", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.283", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryTypeUnion {
     members: Vec<Name>,
     union_kind: UnionKind,

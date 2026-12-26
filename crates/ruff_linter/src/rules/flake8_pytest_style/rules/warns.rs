@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::is_compound_statement;
 use ruff_python_ast::name::QualifiedName;
@@ -53,7 +54,7 @@ const PYTEST_WARNS: &[&str] = &["pytest", "warns"];
 /// ## References
 /// - [`pytest` documentation: `pytest.warns`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-warns)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct PytestWarnsWithMultipleStatements;
 
 impl Violation for PytestWarnsWithMultipleStatements {
@@ -105,7 +106,7 @@ impl Violation for PytestWarnsWithMultipleStatements {
 /// ## References
 /// - [`pytest` documentation: `pytest.warns`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-warns)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct PytestWarnsTooBroad {
     warning: String,
 }

@@ -1,0 +1,44 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC109 Async function definition with a `timeout` parameter
+ --> ASYNC109.pyx:7:27
+  |
+6 | # Python baseline
+7 | async def python_baseline(timeout):  # ASYNC109
+  |                           ^^^^^^^
+8 |     pass
+  |
+help: Use `asyncio.timeout` instead
+
+ASYNC109 Async function definition with a `timeout` parameter
+  --> ASYNC109.pyx:12:25
+   |
+11 | # C-typed parameters of an `async def` are still timeout parameters
+12 | async def typed_timeout(double timeout):  # ASYNC109
+   |                         ^^^^^^^^^^^^^^
+13 |     pass
+   |
+help: Use `asyncio.timeout` instead
+
+ASYNC109 Async function definition with a `timeout` parameter
+  --> ASYNC109.pyx:37:34
+   |
+35 | cdef class TimeoutClass:
+36 |     # Cython: `async def` methods of an extension type
+37 |     async def async_method(self, timeout):  # ASYNC109
+   |                                  ^^^^^^^
+38 |         pass
+   |
+help: Use `asyncio.timeout` instead
+
+ASYNC109 Async function definition with a `timeout` parameter
+  --> ASYNC109.pyx:40:40
+   |
+38 |         pass
+39 |
+40 |     async def typed_async_method(self, double timeout):  # ASYNC109
+   |                                        ^^^^^^^^^^^^^^
+41 |         pass
+   |
+help: Use `asyncio.timeout` instead

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S409 `xml.dom.pulldom` is vulnerable to XML attacks
+ --> S409.pyx:5:12
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     import xml.dom.pulldom  # S409
+  |            ^^^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S409 `xml.dom.pulldom` is vulnerable to XML attacks
+  --> S409.pyx:9:12
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     import xml.dom.pulldom  # S409
+   |            ^^^^^^^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S409 `xml.dom.pulldom` is vulnerable to XML attacks
+  --> S409.pyx:13:12
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     import xml.dom.pulldom  # S409
+   |            ^^^^^^^^^^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S409 `xml.dom.pulldom` is vulnerable to XML attacks
+  --> S409.pyx:18:16
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         import xml.dom.pulldom  # S409
+   |                ^^^^^^^^^^^^^^^
+19 |
+20 | # Negative
+   |

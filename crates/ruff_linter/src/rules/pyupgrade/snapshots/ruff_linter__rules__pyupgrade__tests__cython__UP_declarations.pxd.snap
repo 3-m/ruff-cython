@@ -1,0 +1,16 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP034 [*] Avoid extraneous parentheses
+  --> UP_declarations.pxd:16:24
+   |
+15 | # UP034: the redundant parentheses in a default argument are still redundant here.
+16 | cdef int scaled(int n=((2)))  # UP034
+   |                        ^^^
+help: Remove extraneous parentheses
+   |
+15 | # UP034: the redundant parentheses in a default argument are still redundant here.
+   - cdef int scaled(int n=((2)))  # UP034
+16 + cdef int scaled(int n=(2))  # UP034
+17 |
+   |

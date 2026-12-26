@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 
 use ruff_python_ast::AnyNodeRef;
-use ruff_python_ast::{ExprNumberLiteral, Number};
-use ruff_text_size::{Ranged, TextSize, TextSlice};
+use ruff_python_ast::{CIntSuffix, ExprNumberLiteral, Number};
+use ruff_text_size::{Ranged, TextLen, TextRange, TextSize, TextSlice};
 
 use crate::expression::parentheses::{NeedsParentheses, OptionalParentheses};
 use crate::prelude::*;
@@ -15,12 +15,22 @@ impl FormatNodeRule<ExprNumberLiteral> for FormatExprNumberLiteral {
         match item.value {
             Number::Int(_) => {
                 let content = f.context().source().slice(item);
-                let normalized = normalize_integer(content);
-
-                match normalized {
-                    Cow::Borrowed(_) => source_text_slice(item.range()).fmt(f),
-                    Cow::Owned(normalized) => text(&normalized).fmt(f),
+                if item.suffix == CIntSuffix::None {
+                    return match normalize_integer(content) {
+                        Cow::Borrowed(_) => source_text_slice(item.range()).fmt(f),
+                        Cow::Owned(normalized) => text(&normalized).fmt(f),
+                    };
                 }
+
+                // A Cython suffix only records its meaning, so `10lu` prints as `10UL`.
+                let digits = content.trim_end_matches(['u', 'U', 'l', 'L']);
+                match normalize_integer(digits) {
+                    Cow::Borrowed(_) => {
+                        source_text_slice(TextRange::at(item.start(), digits.text_len())).fmt(f)?;
+                    }
+                    Cow::Owned(normalized) => text(&normalized).fmt(f)?,
+                }
+                token(item.suffix.as_str()).fmt(f)
             }
             Number::Float(_) => {
                 let content = f.context().source().slice(item);

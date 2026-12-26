@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1507 Invalid type for initial `os.getenv` argument; expected `str`
+ --> invalid_envvar_value.pyx:6:11
+  |
+5 | # Should fire: invalid type for getenv key
+6 | os.getenv(1)  # PLE1507
+  |           ^
+7 | os.getenv(x=1)
+  |
+
+PLE1507 Invalid type for initial `os.getenv` argument; expected `str`
+  --> invalid_envvar_value.pyx:15:15
+   |
+13 | # Cython: cdef function
+14 | cdef void get_env_cdef():
+15 |     os.getenv(1)  # PLE1507
+   |               ^
+16 |     cdef int key = 1
+17 |     os.getenv(key)
+   |
+
+PLE1507 Invalid type for initial `os.getenv` argument; expected `str`
+  --> invalid_envvar_value.pyx:21:15
+   |
+19 | # Cython: cpdef function
+20 | cpdef get_env_cpdef(int x):
+21 |     os.getenv(1)  # PLE1507
+   |               ^
+22 |     os.getenv(x)
+23 |     os.getenv("PATH")  # should not fire
+   |
+
+PLE1507 Invalid type for initial `os.getenv` argument; expected `str`
+  --> invalid_envvar_value.pyx:31:19
+   |
+30 |     def check_method(self):
+31 |         os.getenv(1)  # PLE1507
+   |                   ^
+32 |         os.getenv("KEY")  # should not fire
+   |

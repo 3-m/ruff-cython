@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/flake8_debugger/mod.rs
+---
+T100 Trace found: `breakpoint` used
+ --> T100.pyx:4:1
+  |
+3 | # Python-level debugger call
+4 | breakpoint()  # T100
+  | ^^^^^^^^^^^^
+5 |
+6 | # Python-level imports
+  |
+
+T100 Import for `pdb` found
+ --> T100.pyx:7:1
+  |
+6 | # Python-level imports
+7 | import pdb  # T100
+  | ^^^^^^^^^^
+8 | from pdb import set_trace  # T100
+  |
+
+T100 Import for `pdb.set_trace` found
+  --> T100.pyx:8:1
+   |
+ 6 | # Python-level imports
+ 7 | import pdb  # T100
+ 8 | from pdb import set_trace  # T100
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Inside a cdef function (should still detect Python debugger calls)
+   |
+
+T100 Trace found: `breakpoint` used
+  --> T100.pyx:12:5
+   |
+10 | # Inside a cdef function (should still detect Python debugger calls)
+11 | cdef void check_debugger():
+12 |     breakpoint()  # T100
+   |     ^^^^^^^^^^^^
+13 |     pdb.set_trace()  # T100
+   |
+
+T100 Trace found: `pdb.set_trace` used
+  --> T100.pyx:13:5
+   |
+11 | cdef void check_debugger():
+12 |     breakpoint()  # T100
+13 |     pdb.set_trace()  # T100
+   |     ^^^^^^^^^^^^^^^
+14 |
+15 | # Inside a cpdef function
+   |
+
+T100 Trace found: `breakpoint` used
+  --> T100.pyx:17:5
+   |
+15 | # Inside a cpdef function
+16 | cpdef void cpdef_debug():
+17 |     breakpoint()  # T100
+   |     ^^^^^^^^^^^^
+18 |
+19 | # Inside a cdef class
+   |
+
+T100 Trace found: `breakpoint` used
+  --> T100.pyx:22:9
+   |
+20 | cdef class DebugClass:
+21 |     def method(self):
+22 |         breakpoint()  # T100
+   |         ^^^^^^^^^^^^
+23 |     
+24 |     cpdef void cpdef_method(self):
+   |
+
+T100 Trace found: `breakpoint` used
+  --> T100.pyx:25:9
+   |
+24 |     cpdef void cpdef_method(self):
+25 |         breakpoint()  # T100
+   |         ^^^^^^^^^^^^
+26 |
+27 | # C-level declarations with different names should NOT trigger false positives
+   |

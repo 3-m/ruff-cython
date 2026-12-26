@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/flake8_return/mod.rs
+---
+RET501 [*] Do not explicitly `return None` in function if it is the only possible return value
+ --> RET501.pyx:7:5
+  |
+5 |     if not flag:
+6 |         return
+7 |     return None  # RET501
+  |     ^^^^^^^^^^^
+8 |
+9 | # Negative case
+  |
+help: Remove explicit `return None`
+  |
+6 |         return
+  -     return None  # RET501
+7 +     return  # RET501
+8 |
+  |
+
+RET501 [*] Do not explicitly `return None` in function if it is the only possible return value
+  --> RET501.pyx:32:9
+   |
+30 |         if not flag:
+31 |             return
+32 |         return None  # RET501
+   |         ^^^^^^^^^^^
+33 |
+34 | # An untyped `cdef` function returns a Python object, so `return None` is redundant.
+   |
+help: Remove explicit `return None`
+   |
+31 |             return
+   -         return None  # RET501
+32 +         return  # RET501
+33 |
+   |
+
+RET501 [*] Do not explicitly `return None` in function if it is the only possible return value
+  --> RET501.pyx:38:5
+   |
+36 |     if flag:
+37 |         return
+38 |     return None  # RET501
+   |     ^^^^^^^^^^^
+39 |
+40 | # An untyped `cpdef` function also returns a Python object.
+   |
+help: Remove explicit `return None`
+   |
+37 |         return
+   -     return None  # RET501
+38 +     return  # RET501
+39 |
+   |
+
+RET501 [*] Do not explicitly `return None` in function if it is the only possible return value
+  --> RET501.pyx:44:5
+   |
+42 |     if flag:
+43 |         return
+44 |     return None  # RET501
+   |     ^^^^^^^^^^^
+help: Remove explicit `return None`
+   |
+43 |         return
+   -     return None  # RET501
+44 +     return  # RET501
+   |

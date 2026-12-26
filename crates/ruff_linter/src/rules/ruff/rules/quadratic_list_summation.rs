@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Result;
 use itertools::Itertools;
 
@@ -70,7 +71,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///
 /// [microbenchmarks]: https://github.com/astral-sh/ruff/issues/5073#issuecomment-1591836349
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.285", category = Category::Performance)]
+#[violation_metadata(stable_since = "v0.0.285", category = Category::Performance, cython = CythonSupport::Supported)]
 pub(crate) struct QuadraticListSummation {
     fix_style: QuadraticListSummationFixStyle,
 }

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{Expr, ExprLambda};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -41,7 +42,7 @@ use crate::{FixAvailability, Violation};
 /// - [Python documentation: `list`](https://docs.python.org/3/builtins/functions.html#func-list)
 /// - [Python documentation: `dict`](https://docs.python.org/3/builtins/functions.html#func-dict)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct ReimplementedContainerBuiltin {
     container: Container,
 }

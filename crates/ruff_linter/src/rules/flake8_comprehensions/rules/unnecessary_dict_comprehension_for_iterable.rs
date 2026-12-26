@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ast::ExprName;
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -50,7 +51,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `dict.fromkeys`](https://docs.python.org/3/library/stdtypes.html#dict.fromkeys)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryDictComprehensionForIterable {
     is_value_none_literal: bool,
 }
@@ -90,6 +91,9 @@ pub(crate) fn unnecessary_dict_comprehension_for_iterable(
         return;
     }
     if generator.is_async {
+        return;
+    }
+    if generator.iter.is_c_for_from_bounds_expr() {
         return;
     }
 

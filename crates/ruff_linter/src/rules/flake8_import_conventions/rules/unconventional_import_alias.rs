@@ -1,7 +1,8 @@
+use crate::CythonSupport;
 use rustc_hash::FxHashMap;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_semantic::{Binding, Imported};
+use ruff_python_semantic::{Binding, BindingId, Imported};
 use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
@@ -36,7 +37,7 @@ use crate::renamer::{Renamer, ShadowedKind};
 /// - `lint.flake8-import-conventions.aliases`
 /// - `lint.flake8-import-conventions.extend-aliases`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.166", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.166", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct UnconventionalImportAlias {
     name: String,
     asname: String,
@@ -60,9 +61,15 @@ impl Violation for UnconventionalImportAlias {
 /// ICN001
 pub(crate) fn unconventional_import_alias(
     checker: &Checker,
+    binding_id: BindingId,
     binding: &Binding,
     conventions: &FxHashMap<String, String>,
 ) {
+    // Cython's compile-time namespaces have conventions that differ from Python
+    // runtime imports (for example, `cimport numpy as cnp`).
+    if binding.is_cimport() {
+        return;
+    }
     let Some(import) = binding.as_any_import() else {
         return;
     };
@@ -84,7 +91,9 @@ pub(crate) fn unconventional_import_alias(
         binding.range(),
     );
     if !import.is_submodule_import() {
-        if !ShadowedKind::new(binding, expected_alias, checker).shadows_any() {
+        if !ShadowedKind::new(binding, expected_alias, checker).shadows_any()
+            && !checker.semantic().is_cython_companion_reference(binding_id)
+        {
             diagnostic.try_set_fix(|| {
                 let scope = &checker.semantic().scopes[binding.scope];
                 let (edit, rest) = Renamer::rename(

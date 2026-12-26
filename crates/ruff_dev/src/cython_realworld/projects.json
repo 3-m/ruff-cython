@@ -1,0 +1,113 @@
+{
+  "cython": {
+    "url": "https://github.com/cython/cython.git",
+    "rev": "418acffa8c56b1b8767ab9993a5cdfb81d9e766f"
+  },
+  "dependencies": {
+    "numpy": "2.5.4",
+    "thinc": "9.1.1",
+    "cymem": "2.0.13",
+    "preshed": "3.0.13",
+    "murmurhash": "1.0.15"
+  },
+  "projects": [
+    {
+      "name": "lxml",
+      "url": "https://github.com/lxml/lxml.git",
+      "rev": "0117cfefe3dec30cede602ddda70dd6eb1e98f35",
+      "include_dirs": ["src", "src/lxml", "src/lxml/includes"],
+      "cython_args": [],
+      "expected_invalid_syntax": ["src/lxml/builder.pxd", "src/lxml/sax.pxd"],
+      "expected_original_failures": []
+    },
+    {
+      "name": "pandas",
+      "url": "https://github.com/pandas-dev/pandas.git",
+      "rev": "3089acd7e70850fd545bfa9b3aebd8d57dd75757",
+      "include_dirs": [".", "pandas/_libs", "pandas/_libs/tslibs"],
+      "cython_args": [],
+      "expected_invalid_syntax": [],
+      "expected_original_failures": [
+        "pandas/_libs/algos.pyx",
+        "pandas/_libs/hashtable.pyx",
+        "pandas/_libs/index.pyx",
+        "pandas/_libs/interval.pyx",
+        "pandas/_libs/join.pyx",
+        "pandas/_libs/parsers.pyx",
+        "pandas/_libs/sparse.pyx"
+      ],
+      "expected_unparsable_originals": ["pandas/_libs/khash.pxd"]
+    },
+    {
+      "name": "scikit-learn",
+      "url": "https://github.com/scikit-learn/scikit-learn.git",
+      "rev": "718eedb7af8678255de080d4748d9f67e321ba41",
+      "include_dirs": ["."],
+      "cython_args": [],
+      "expected_invalid_syntax": [],
+      "expected_original_failures": [
+        "sklearn/cluster/_hdbscan/_linkage.pyx",
+        "sklearn/cluster/_hierarchical_fast.pyx",
+        "sklearn/ensemble/_hist_gradient_boosting/_binning.pyx",
+        "sklearn/neighbors/_partition_nodes.pyx",
+        "sklearn/preprocessing/_csr_polynomial_expansion.pyx",
+        "sklearn/tree/_criterion.pyx",
+        "sklearn/tree/_partitioner.pyx",
+        "sklearn/tree/_utils.pyx",
+        "sklearn/utils/_cython_blas.pyx",
+        "sklearn/utils/_sorting.pyx"
+      ]
+    },
+    {
+      "name": "spaCy",
+      "url": "https://github.com/explosion/spaCy.git",
+      "rev": "c2dabfce56ad2991685ec85783cd59637a5d7b8f",
+      "include_dirs": ["."],
+      "cython_args": [],
+      "expected_invalid_syntax": [],
+      "expected_original_failures": [
+        "spacy/ml/parser_model.pyx",
+        "spacy/pipeline/_parser_internals/_beam_utils.pyx",
+        "spacy/pipeline/_parser_internals/arc_eager.pyx",
+        "spacy/pipeline/_parser_internals/ner.pyx",
+        "spacy/pipeline/_parser_internals/transition_system.pyx",
+        "spacy/pipeline/dep_parser.pyx",
+        "spacy/pipeline/ner.pyx",
+        "spacy/strings.pyx",
+        "spacy/tokens/doc.pyx"
+      ]
+    },
+    {
+      "name": "uvloop",
+      "url": "https://github.com/MagicStack/uvloop.git",
+      "rev": "9719743d32d16dc187ebf7918f7e7302e8bc6753",
+      "include_dirs": [".", "uvloop", "uvloop/includes"],
+      "cython_args": ["-E", "DEFAULT_FREELIST_SIZE=250"],
+      "expected_invalid_syntax": [],
+      "expected_original_failures": [
+        "uvloop/cbhandles.pyx",
+        "uvloop/dns.pyx",
+        "uvloop/errors.pyx",
+        "uvloop/handles/async_.pyx",
+        "uvloop/handles/basetransport.pyx",
+        "uvloop/handles/check.pyx",
+        "uvloop/handles/fsevent.pyx",
+        "uvloop/handles/handle.pyx",
+        "uvloop/handles/idle.pyx",
+        "uvloop/handles/pipe.pyx",
+        "uvloop/handles/poll.pyx",
+        "uvloop/handles/process.pyx",
+        "uvloop/handles/stream.pyx",
+        "uvloop/handles/streamserver.pyx",
+        "uvloop/handles/tcp.pyx",
+        "uvloop/handles/timer.pyx",
+        "uvloop/handles/udp.pyx",
+        "uvloop/lru.pyx",
+        "uvloop/pseudosock.pyx",
+        "uvloop/request.pyx",
+        "uvloop/server.pyx",
+        "uvloop/sslproto.pyx"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH208 [*] Use `pathlib.Path.iterdir()` instead.
+ --> PTH208.pyx:5:1
+  |
+4 | dirname = "."
+5 | os.listdir(dirname)  # PTH208
+  | ^^^^^^^^^^
+6 | os.listdir(".")  # PTH208
+  |
+help: Replace with `Path(...).iterdir()`
+  |
+2 | import os
+3 + import pathlib
+4 |
+5 | dirname = "."
+  - os.listdir(dirname)  # PTH208
+6 + pathlib.Path(dirname).iterdir()  # PTH208
+7 | os.listdir(".")  # PTH208
+  |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PTH208 [*] Use `pathlib.Path.iterdir()` instead.
+ --> PTH208.pyx:6:1
+  |
+4 | dirname = "."
+5 | os.listdir(dirname)  # PTH208
+6 | os.listdir(".")  # PTH208
+  | ^^^^^^^^^^
+7 |
+8 | cdef void test_listdir():
+  |
+help: Replace with `Path(...).iterdir()`
+  |
+2 | import os
+3 + import pathlib
+4 |
+5 | dirname = "."
+6 | os.listdir(dirname)  # PTH208
+  - os.listdir(".")  # PTH208
+7 + pathlib.Path(".").iterdir()  # PTH208
+8 |
+  |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PTH208 [*] Use `pathlib.Path.iterdir()` instead.
+  --> PTH208.pyx:10:5
+   |
+ 8 | cdef void test_listdir():
+ 9 |     cdef str dirname = "."
+10 |     os.listdir(dirname)  # PTH208
+   |     ^^^^^^^^^^
+11 |     os.listdir(".")  # PTH208
+   |
+help: Replace with `Path(...).iterdir()`
+   |
+2  | import os
+3  + import pathlib
+4  |
+--------------------------------------------------------------------------------
+10 |     cdef str dirname = "."
+   -     os.listdir(dirname)  # PTH208
+11 +     pathlib.Path(dirname).iterdir()  # PTH208
+12 |     os.listdir(".")  # PTH208
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PTH208 [*] Use `pathlib.Path.iterdir()` instead.
+  --> PTH208.pyx:11:5
+   |
+ 9 |     cdef str dirname = "."
+10 |     os.listdir(dirname)  # PTH208
+11 |     os.listdir(".")  # PTH208
+   |     ^^^^^^^^^^
+12 |
+13 | cpdef list test_listdir_cpdef(str dirname):
+   |
+help: Replace with `Path(...).iterdir()`
+   |
+2  | import os
+3  + import pathlib
+4  |
+--------------------------------------------------------------------------------
+11 |     os.listdir(dirname)  # PTH208
+   -     os.listdir(".")  # PTH208
+12 +     pathlib.Path(".").iterdir()  # PTH208
+13 |
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PTH208 [*] Use `pathlib.Path.iterdir()` instead.
+  --> PTH208.pyx:14:12
+   |
+13 | cpdef list test_listdir_cpdef(str dirname):
+14 |     return os.listdir(dirname)  # PTH208
+   |            ^^^^^^^^^^
+15 |
+16 | # cdef class with method calling os.listdir
+   |
+help: Replace with `Path(...).iterdir()`
+   |
+2  | import os
+3  + import pathlib
+4  |
+--------------------------------------------------------------------------------
+14 | cpdef list test_listdir_cpdef(str dirname):
+   -     return os.listdir(dirname)  # PTH208
+15 +     return pathlib.Path(dirname).iterdir()  # PTH208
+16 |
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PTH208 [*] Use `pathlib.Path.iterdir()` instead.
+  --> PTH208.pyx:19:16
+   |
+17 | cdef class DirLister:
+18 |     def list_dir(self, dirname):
+19 |         return os.listdir(dirname)  # PTH208
+   |                ^^^^^^^^^^
+help: Replace with `Path(...).iterdir()`
+   |
+2  | import os
+3  + import pathlib
+4  |
+--------------------------------------------------------------------------------
+19 |     def list_dir(self, dirname):
+   -         return os.listdir(dirname)  # PTH208
+20 +         return pathlib.Path(dirname).iterdir()  # PTH208
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically

@@ -1,3 +1,5 @@
+use crate::CythonSupport;
+
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::PySourceType;
 use ruff_python_trivia::CommentRanges;
@@ -32,7 +34,7 @@ use crate::preview::is_legacy_type_comment_in_non_stub_enabled;
 /// x: int = 1
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.254", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.254", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct LegacyTypeComment;
 
 impl Violation for LegacyTypeComment {

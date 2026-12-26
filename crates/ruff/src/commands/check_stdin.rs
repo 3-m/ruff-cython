@@ -43,8 +43,12 @@ pub(crate) fn check_stdin(
     }
     let stdin = read_from_stdin()?;
     let settings = resolver.root_settings();
-    let source_type =
-        filename.map_or_default(|path| settings.linter.extension.get_source_type(path));
+    let source_type = filename.map_or_default(|path| {
+        settings
+            .linter
+            .extension
+            .get_source_type_for_preview(path, settings.linter.preview.is_enabled())
+    });
     let project = &root_project.project;
     let script = match script(
         project,

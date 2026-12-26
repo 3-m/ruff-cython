@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ast::{Expr, StmtIf};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
@@ -27,7 +28,7 @@ use crate::codes::Category;
 /// ## Options
 /// - `lint.pylint.max-bool-expr`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.1", category = Category::Restriction)]
+#[violation_metadata(preview_since = "v0.1.1", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct TooManyBooleanExpressions {
     expressions: usize,
     max_expressions: usize,

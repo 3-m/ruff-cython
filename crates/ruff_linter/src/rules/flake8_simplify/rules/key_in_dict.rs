@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::AnyNodeRef;
 use ruff_python_ast::token::parenthesized_range;
@@ -39,7 +40,7 @@ use crate::{Applicability, Edit};
 /// ## References
 /// - [Python documentation: Mapping Types](https://docs.python.org/3/library/stdtypes.html#mapping-types-dict)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.176", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.176", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct InDictKeys {
     operator: String,
 }
@@ -118,7 +119,7 @@ fn key_in_dict(checker: &Checker, left: &Expr, right: &Expr, operator: CmpOp, pa
                 else {
                     return false;
                 };
-                typing::is_dict(binding, checker.semantic())
+                typing::is_known_to_be_non_nullable_dict(binding, checker.semantic())
             });
             if is_dict {
                 Applicability::Safe

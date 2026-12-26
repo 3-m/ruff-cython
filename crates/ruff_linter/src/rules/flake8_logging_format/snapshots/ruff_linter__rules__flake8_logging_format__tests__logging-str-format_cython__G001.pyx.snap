@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging_format/mod.rs
+---
+G001 Logging statement uses `str.format`
+ --> G001.pyx:6:14
+  |
+5 | # Python baseline
+6 | logging.info("User: {}".format("Alice"))  # G001
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # Negative case - proper logging
+  |
+
+G001 Logging statement uses `str.format`
+  --> G001.pyx:13:18
+   |
+11 | # cdef function
+12 | cdef void log_with_format():
+13 |     logging.info("Value: {}".format(42))  # G001
+   |                  ^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+
+G001 Logging statement uses `str.format`
+  --> G001.pyx:17:18
+   |
+15 | # cpdef function
+16 | cpdef void cpdef_log_format():
+17 |     logging.info("Data: {}".format(99))  # G001
+   |                  ^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 | # cdef class with methods
+   |
+
+G001 Logging statement uses `str.format`
+  --> G001.pyx:22:22
+   |
+20 | cdef class Logger:
+21 |     def py_method(self):
+22 |         logging.info("Message: {}".format("text"))  # G001
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     
+24 |     cdef void c_method(self):
+   |
+
+G001 Logging statement uses `str.format`
+  --> G001.pyx:25:22
+   |
+24 |     cdef void c_method(self):
+25 |         logging.info("Info: {}".format("data"))  # G001
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^

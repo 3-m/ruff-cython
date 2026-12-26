@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_trivia::Cursor;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -40,7 +41,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Ruff documentation](https://docs.astral.sh/ruff/configuration/#error-suppression)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.200", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.200",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BlanketNOQA {
     missing_colon: bool,
     file_exemption: bool,

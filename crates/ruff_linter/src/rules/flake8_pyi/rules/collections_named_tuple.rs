@@ -4,9 +4,9 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::Modules;
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for uses of `collections.namedtuple`.
@@ -37,7 +37,7 @@ use crate::codes::Category;
 ///     age: int
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct CollectionsNamedTuple;
 
 impl Violation for CollectionsNamedTuple {

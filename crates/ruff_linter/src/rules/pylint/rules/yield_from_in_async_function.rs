@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use crate::Violation;
@@ -25,7 +26,7 @@ use crate::codes::Category;
 ///         yield number
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct YieldFromInAsyncFunction;
 
 impl Violation for YieldFromInAsyncFunction {

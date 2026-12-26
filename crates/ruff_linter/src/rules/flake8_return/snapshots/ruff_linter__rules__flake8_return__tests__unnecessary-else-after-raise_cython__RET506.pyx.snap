@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_return/mod.rs
+---
+RET506 [*] Unnecessary `else` after `raise` statement
+ --> RET506.pyx:7:5
+  |
+5 |     if x:
+6 |         raise Exception(y)
+7 |     else:  # RET506
+  |     ^^^^
+8 |         raise Exception(z)
+  |
+help: Remove unnecessary `else`
+  |
+6 |         raise Exception(y)
+  -     else:  # RET506
+  -         raise Exception(z)
+7 +     # RET506
+8 +     raise Exception(z)
+9 |
+  |
+
+RET506 [*] Unnecessary `else` after `raise` statement
+  --> RET506.pyx:14:5
+   |
+12 |     if flag:
+13 |         raise Exception("error")
+14 |     else:  # RET506
+   |     ^^^^
+15 |         raise Exception(msg)
+   |
+help: Remove unnecessary `else`
+   |
+13 |         raise Exception("error")
+   -     else:  # RET506
+   -         raise Exception(msg)
+14 +     # RET506
+15 +     raise Exception(msg)
+16 |
+   |
+
+RET506 [*] Unnecessary `else` after `raise` statement
+  --> RET506.pyx:21:5
+   |
+19 |     if x:
+20 |         raise Exception(y)
+21 |     else:  # RET506
+   |     ^^^^
+22 |         raise Exception(z)
+   |
+help: Remove unnecessary `else`
+   |
+20 |         raise Exception(y)
+   -     else:  # RET506
+   -         raise Exception(z)
+21 +     # RET506
+22 +     raise Exception(z)
+23 |
+   |
+
+RET506 [*] Unnecessary `else` after `raise` statement
+  --> RET506.pyx:29:9
+   |
+27 |         if x:
+28 |             raise Exception(y)
+29 |         else:  # RET506
+   |         ^^^^
+30 |             raise Exception(z)
+   |
+help: Remove unnecessary `else`
+   |
+28 |             raise Exception(y)
+   -         else:  # RET506
+   -             raise Exception(z)
+29 +         # RET506
+30 +         raise Exception(z)
+   |

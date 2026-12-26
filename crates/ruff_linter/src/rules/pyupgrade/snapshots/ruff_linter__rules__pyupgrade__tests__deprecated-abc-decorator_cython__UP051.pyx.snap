@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP051 [*] Use `@classmethod` and `@abstractmethod` instead of `abstractclassmethod`
+  --> UP051.pyx:9:5
+   |
+ 7 | # Python baseline case
+ 8 | class Foo(abc.ABC):
+ 9 |     @abc.abstractclassmethod  # UP051
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+10 |     def class_method(cls, arg1): ...
+   |
+help: Replace with `@classmethod` and `abstractmethod`
+   |
+8  | class Foo(abc.ABC):
+   -     @abc.abstractclassmethod  # UP051
+9  +     @classmethod
+10 +     @abc.abstractmethod  # UP051
+11 |     def class_method(cls, arg1): ...
+   |
+
+UP051 [*] Use `@staticmethod` and `@abstractmethod` instead of `abstractstaticmethod`
+  --> UP051.pyx:12:5
+   |
+10 |     def class_method(cls, arg1): ...
+11 |
+12 |     @abc.abstractstaticmethod  # UP051
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |     def static_method(arg1): ...
+   |
+help: Replace with `@staticmethod` and `abstractmethod`
+   |
+11 |
+   -     @abc.abstractstaticmethod  # UP051
+12 +     @staticmethod
+13 +     @abc.abstractmethod  # UP051
+14 |     def static_method(arg1): ...
+   |
+
+UP051 [*] Use `@property` and `@abstractmethod` instead of `abstractproperty`
+  --> UP051.pyx:15:5
+   |
+13 |     def static_method(arg1): ...
+14 |
+15 |     @abc.abstractproperty  # UP051
+   |     ^^^^^^^^^^^^^^^^^^^^^
+16 |     def prop(self): ...
+   |
+help: Replace with `@property` and `abstractmethod`
+   |
+14 |
+   -     @abc.abstractproperty  # UP051
+15 +     @property
+16 +     @abc.abstractmethod  # UP051
+17 |     def prop(self): ...
+   |
+
+UP051 [*] Use `@classmethod` and `@abstractmethod` instead of `abstractclassmethod`
+  --> UP051.pyx:20:5
+   |
+18 | # Cython context: def method in cdef class with deprecated decorators
+19 | cdef class CythonFoo:
+20 |     @abc.abstractclassmethod  # UP051
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     def class_method(cls, arg1): ...
+   |
+help: Replace with `@classmethod` and `abstractmethod`
+   |
+19 | cdef class CythonFoo:
+   -     @abc.abstractclassmethod  # UP051
+20 +     @classmethod
+21 +     @abc.abstractmethod  # UP051
+22 |     def class_method(cls, arg1): ...
+   |
+
+UP051 [*] Use `@staticmethod` and `@abstractmethod` instead of `abstractstaticmethod`
+  --> UP051.pyx:23:5
+   |
+21 |     def class_method(cls, arg1): ...
+22 |
+23 |     @abc.abstractstaticmethod  # UP051
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     def static_method(arg1): ...
+   |
+help: Replace with `@staticmethod` and `abstractmethod`
+   |
+22 |
+   -     @abc.abstractstaticmethod  # UP051
+23 +     @staticmethod
+24 +     @abc.abstractmethod  # UP051
+25 |     def static_method(arg1): ...
+   |
+
+UP051 [*] Use `@property` and `@abstractmethod` instead of `abstractproperty`
+  --> UP051.pyx:26:5
+   |
+24 |     def static_method(arg1): ...
+25 |
+26 |     @abc.abstractproperty  # UP051
+   |     ^^^^^^^^^^^^^^^^^^^^^
+27 |     def prop(self): ...
+   |
+help: Replace with `@property` and `abstractmethod`
+   |
+25 |
+   -     @abc.abstractproperty  # UP051
+26 +     @property
+27 +     @abc.abstractmethod  # UP051
+28 |     def prop(self): ...
+   |

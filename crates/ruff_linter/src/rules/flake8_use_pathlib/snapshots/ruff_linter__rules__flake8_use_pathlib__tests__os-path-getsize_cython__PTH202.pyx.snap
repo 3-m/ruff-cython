@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH202 `os.path.getsize` should be replaced by `Path.stat().st_size`
+ --> PTH202.pyx:6:1
+  |
+5 | filename = "filename"
+6 | os.path.getsize("filename")  # PTH202
+  | ^^^^^^^^^^^^^^^
+7 | os.path.getsize(filename)  # PTH202
+  |
+help: Replace with `Path(...).stat().st_size`
+
+PTH202 `os.path.getsize` should be replaced by `Path.stat().st_size`
+ --> PTH202.pyx:7:1
+  |
+5 | filename = "filename"
+6 | os.path.getsize("filename")  # PTH202
+7 | os.path.getsize(filename)  # PTH202
+  | ^^^^^^^^^^^^^^^
+8 |
+9 | cdef void test_getsize():
+  |
+help: Replace with `Path(...).stat().st_size`
+
+PTH202 `os.path.getsize` should be replaced by `Path.stat().st_size`
+  --> PTH202.pyx:11:5
+   |
+ 9 | cdef void test_getsize():
+10 |     cdef str filename = "filename"
+11 |     os.path.getsize("filename")  # PTH202
+   |     ^^^^^^^^^^^^^^^
+12 |     os.path.getsize(filename)  # PTH202
+   |
+help: Replace with `Path(...).stat().st_size`
+
+PTH202 `os.path.getsize` should be replaced by `Path.stat().st_size`
+  --> PTH202.pyx:12:5
+   |
+10 |     cdef str filename = "filename"
+11 |     os.path.getsize("filename")  # PTH202
+12 |     os.path.getsize(filename)  # PTH202
+   |     ^^^^^^^^^^^^^^^
+13 |
+14 | cpdef int test_getsize_cpdef(str filename):
+   |
+help: Replace with `Path(...).stat().st_size`
+
+PTH202 `os.path.getsize` should be replaced by `Path.stat().st_size`
+  --> PTH202.pyx:15:12
+   |
+14 | cpdef int test_getsize_cpdef(str filename):
+15 |     return os.path.getsize(filename)  # PTH202
+   |            ^^^^^^^^^^^^^^^
+16 |
+17 | # Cython pattern in cdef class
+   |
+help: Replace with `Path(...).stat().st_size`
+
+PTH202 `os.path.getsize` should be replaced by `Path.stat().st_size`
+  --> PTH202.pyx:20:16
+   |
+18 | cdef class SizeGetter:
+19 |     def get(self, str filename):
+20 |         return os.path.getsize(filename)  # PTH202
+   |                ^^^^^^^^^^^^^^^
+21 |
+22 | # Negative case: using pathlib instead
+   |
+help: Replace with `Path(...).stat().st_size`

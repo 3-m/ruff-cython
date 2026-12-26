@@ -6,6 +6,51 @@ lint.select = ["RUF072"]
 lint.preview = true
 ```
 
+## Single-line try blocks in loops
+
+```py
+while True:
+    try: break
+    # snapshot: useless-finally
+    finally: pass
+
+while True:
+    try: first(); second()
+    # snapshot: useless-finally
+    finally: pass
+```
+
+```snapshot
+error[RUF072]: Empty `finally` clause
+ --> src/mdtest_snippet.py:4:5
+  |
+4 |     finally: pass
+  |     ^^^^^^^^^^^^^
+help: Remove the `finally` clause
+  |
+1 | while True:
+  -     try: break
+  -     # snapshot: useless-finally
+  -     finally: pass
+2 +     break
+3 |
+  |
+
+error[RUF072]: Empty `finally` clause
+ --> src/mdtest_snippet.py:9:5
+  |
+9 |     finally: pass
+  |     ^^^^^^^^^^^^^
+help: Remove the `finally` clause
+  |
+6 | while True:
+  -     try: first(); second()
+  -     # snapshot: useless-finally
+  -     finally: pass
+7 +     first(); second()
+  |
+```
+
 ## Removing empty final clauses
 
 A `finally` clause containing only `pass` or ellipsis can be removed when an exception handler or

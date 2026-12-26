@@ -20,6 +20,15 @@ mod tests {
     #[test_case(Rule::MissingDocstringReturnsSection, Path::new("DOC201_google.py"))]
     #[test_case(Rule::MissingDocstringYieldsSection, Path::new("DOC402_google.py"))]
     #[test_case(Rule::UndocumentedRaisedException, Path::new("DOC501_google.py"))]
+    #[test_case(Rule::ExtraneousDocstringParameter, Path::new("cython/DOC102.pyx"))]
+    #[test_case(Rule::MissingDocstringReturnsSection, Path::new("cython/DOC201.pyx"))]
+    #[test_case(
+        Rule::ExtraneousDocstringReturnsSection,
+        Path::new("cython/DOC202.pyx")
+    )]
+    #[test_case(Rule::MissingDocstringYieldsSection, Path::new("cython/DOC402.pyx"))]
+    #[test_case(Rule::ExtraneousDocstringYieldsSection, Path::new("cython/DOC403.pyx"))]
+    #[test_case(Rule::ExtraneousDocstringException, Path::new("cython/DOC502.pyx"))]
     fn rules_google_style(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -57,6 +66,17 @@ mod tests {
                 },
                 ..settings::LinterSettings::for_rule(rule_code)
             },
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::UndocumentedRaisedException, Path::new("cython/DOC501.pyx"))]
+    fn rules(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("pydoclint").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule_code),
         )?;
         assert_diagnostics!(snapshot, diagnostics);
         Ok(())

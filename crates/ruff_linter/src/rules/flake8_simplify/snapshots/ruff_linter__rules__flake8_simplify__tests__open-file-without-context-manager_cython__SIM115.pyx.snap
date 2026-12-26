@@ -1,0 +1,61 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM115 Use a context manager for opening files
+ --> SIM115.pyx:5:12
+  |
+3 | # Python case - should trigger
+4 | def test1():
+5 |     file = open("foo.txt")  # SIM115
+  |            ^^^^
+6 |     file.close()
+  |
+
+SIM115 Use a context manager for opening files
+  --> SIM115.pyx:15:12
+   |
+13 | # Cython function with Python types - should trigger
+14 | def python_open():
+15 |     file = open("foo.txt")  # SIM115
+   |            ^^^^
+16 |     file.close()
+   |
+
+SIM115 Use a context manager for opening files
+  --> SIM115.pyx:20:12
+   |
+18 | # Cython cdef function with Python types - should trigger
+19 | cdef python_open_cdef():
+20 |     file = open("foo.txt")  # SIM115
+   |            ^^^^
+21 |     file.close()
+   |
+
+SIM115 Use a context manager for opening files
+  --> SIM115.pyx:25:12
+   |
+23 | # Cython cpdef function - should trigger
+24 | cpdef python_open_cpdef():
+25 |     file = open("foo.txt")  # SIM115
+   |            ^^^^
+26 |     file.close()
+   |
+
+SIM115 Use a context manager for opening files
+  --> SIM115.pyx:31:16
+   |
+29 | cdef class FileHandler:
+30 |     def open_file(self):
+31 |         file = open("foo.txt")  # SIM115
+   |                ^^^^
+32 |         file.close()
+   |
+
+SIM115 Use a context manager for opening files
+  --> SIM115.pyx:35:16
+   |
+34 |     cdef open_file_cdef(self):
+35 |         file = open("foo.txt")  # SIM115
+   |                ^^^^
+36 |         file.close()
+   |

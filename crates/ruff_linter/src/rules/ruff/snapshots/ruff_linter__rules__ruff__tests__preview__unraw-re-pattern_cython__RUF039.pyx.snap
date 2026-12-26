@@ -1,0 +1,81 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF039 [*] First argument to `re.compile()` is not raw string
+ --> RUF039.pyx:4:12
+  |
+3 | # Python case: string with escape sequences, not raw
+4 | re.compile('single\n')  # RUF039
+  |            ^^^^^^^^^^
+5 | re.search('double\t', 'test')  # RUF039
+  |
+help: Replace with raw string
+  |
+3 | # Python case: string with escape sequences, not raw
+  - re.compile('single\n')  # RUF039
+4 + re.compile(r'single\n')  # RUF039
+5 | re.search('double\t', 'test')  # RUF039
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF039 [*] First argument to `re.search()` is not raw string
+ --> RUF039.pyx:5:11
+  |
+3 | # Python case: string with escape sequences, not raw
+4 | re.compile('single\n')  # RUF039
+5 | re.search('double\t', 'test')  # RUF039
+  |           ^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+help: Replace with raw string
+  |
+4 | re.compile('single\n')  # RUF039
+  - re.search('double\t', 'test')  # RUF039
+5 + re.search(r'double\t', 'test')  # RUF039
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF039 First argument to `re.compile()` is not raw string
+  --> RUF039.pyx:9:23
+   |
+ 7 | # cdef function
+ 8 | cdef object compile_regex():
+ 9 |     return re.compile('pattern\d+')  # RUF039
+   |                       ^^^^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+help: Replace with raw string
+
+RUF039 [*] First argument to `re.compile()` is not raw string
+  --> RUF039.pyx:13:23
+   |
+11 | # cpdef function
+12 | cpdef object cpdef_regex():
+13 |     return re.compile('escape\n')  # RUF039
+   |                       ^^^^^^^^^^
+14 |
+15 | # cdef class
+   |
+help: Replace with raw string
+   |
+12 | cpdef object cpdef_regex():
+   -     return re.compile('escape\n')  # RUF039
+13 +     return re.compile(r'escape\n')  # RUF039
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF039 First argument to `re.compile()` is not raw string
+  --> RUF039.pyx:18:27
+   |
+16 | cdef class RegexClass:
+17 |     def compile(self):
+18 |         return re.compile('test\s')  # RUF039
+   |                           ^^^^^^^^
+19 |
+20 | # OK: raw string
+   |
+help: Replace with raw string

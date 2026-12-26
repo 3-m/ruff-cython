@@ -1,0 +1,23 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F407 Future feature `nonexistent` is not defined
+  --> F407.pyx:9:24
+   |
+ 7 | # Note: Future imports must be at module level
+ 8 | from __future__ import annotations
+ 9 | from __future__ import nonexistent  # F407
+   |                        ^^^^^^^^^^^
+10 |
+11 | # cdef variable at module level
+   |
+
+F407 Future feature `invalid_feature` is not defined
+  --> F407.pyx:27:24
+   |
+26 | # Another invalid future import
+27 | from __future__ import invalid_feature  # F407
+   |                        ^^^^^^^^^^^^^^^
+28 |
+29 | # Negative case
+   |

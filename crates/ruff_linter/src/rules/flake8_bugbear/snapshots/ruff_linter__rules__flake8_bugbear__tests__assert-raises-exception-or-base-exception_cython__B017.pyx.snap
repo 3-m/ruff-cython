@@ -1,0 +1,51 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B017 Do not assert blind exception: `Exception`
+ --> B017.pyx:8:14
+  |
+6 | class Foobar(unittest.TestCase):
+7 |     def evil_raises(self) -> None:
+8 |         with self.assertRaises(Exception):  # B017
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 |             raise Exception("Evil!")
+  |
+
+B017 Do not assert blind exception: `BaseException`
+  --> B017.pyx:12:14
+   |
+11 |     def evil_base_exception(self) -> None:
+12 |         with self.assertRaises(BaseException):  # B017
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |             raise Exception("Evil!")
+   |
+
+B017 Do not assert blind exception: `Exception`
+  --> B017.pyx:18:14
+   |
+16 | cdef class CythonClass:
+17 |     def python_method(self) -> None:
+18 |         with self.assertRaises(Exception):  # B017
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |             raise Exception("Cython context")
+   |
+
+B017 Do not assert blind exception: `Exception`
+  --> B017.pyx:23:10
+   |
+21 | # Cython cpdef function calling pytest
+22 | cpdef void check_pytest():
+23 |     with pytest.raises(Exception):  # B017
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^
+24 |         raise ValueError("pytest context")
+   |
+
+B017 Do not assert blind exception: `Exception`
+  --> B017.pyx:28:10
+   |
+26 | # Cython cdef function
+27 | cdef void check_cdef():
+28 |     with pytest.raises(Exception):  # B017
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^
+29 |         raise ValueError("cdef context")
+   |

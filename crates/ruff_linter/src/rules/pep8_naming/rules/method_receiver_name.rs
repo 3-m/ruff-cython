@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Result;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -6,12 +7,13 @@ use ruff_python_codegen::Stylist;
 use ruff_python_semantic::analyze::class::{IsMetaclass, is_metaclass};
 use ruff_python_semantic::analyze::function_type;
 use ruff_python_semantic::{Scope, ScopeKind, SemanticModel};
-use ruff_text_size::TextRange;
+use ruff_text_size::{Ranged, TextRange};
 
 use crate::checkers::ast::{Checker, DiagnosticGuard};
 use crate::codes::Category;
 use crate::registry::Rule;
 use crate::renamer::{Renamer, ShadowedKind};
+use crate::rules::pep8_naming::helpers::c_parameter_name;
 use crate::{Fix, Violation};
 
 /// ## What it does
@@ -59,7 +61,11 @@ use crate::{Fix, Violation};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#function-and-method-arguments
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.77", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.77",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct InstanceMethodReceiverNotNamedSelf {
     argument_name: String,
 }
@@ -130,7 +136,11 @@ impl Violation for InstanceMethodReceiverNotNamedSelf {
 /// [PEP 8]: https://peps.python.org/pep-0008/#function-and-method-arguments
 /// [PLW0211]: https://docs.astral.sh/ruff/rules/bad-staticmethod-parameter/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.77", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.77",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ClassMethodReceiverNotNamedCls {
     argument_name: String,
     // Whether the method is `__new__`
@@ -202,63 +212,102 @@ impl FunctionType {
 
 /// N804, N805
 pub(crate) fn method_receiver_name(checker: &Checker, scope: &Scope) {
-    let ScopeKind::Function(ast::StmtFunctionDef {
+    match &scope.kind {
+        ScopeKind::Function(function_def) => {
+            method_receiver_name_function(checker, scope, function_def);
+        }
+        ScopeKind::CFunction(function_def) => {
+            method_receiver_name_c_function(checker, scope, function_def);
+        }
+        _ => {}
+    }
+}
+
+/// N804, N805 for a `cdef` or `cpdef` method. The first parameter of such a method is the
+/// receiver, whatever its C type. No fix is offered: renaming would have to know about every
+/// way Cython code can refer to a C parameter.
+fn method_receiver_name_c_function(
+    checker: &Checker,
+    scope: &Scope,
+    function_def: &ast::StmtCFunctionDef,
+) {
+    let Some(name) = function_def.payload.declarator.name() else {
+        return;
+    };
+    let Some(function_type) = method_function_type(
+        checker,
+        scope,
+        name.as_str(),
+        &function_def.payload.decorator_list,
+    ) else {
+        return;
+    };
+    let Some(self_or_cls) = function_def
+        .payload
+        .declarator
+        .parameters()
+        .and_then(<[_]>::first)
+        .and_then(ast::CParameter::name)
+    else {
+        return;
+    };
+
+    if is_expected_first_argument_name(checker, function_type, self_or_cls.as_str()) {
+        return;
+    }
+
+    function_type.diagnostic_kind(checker, self_or_cls.to_string(), self_or_cls.range());
+}
+
+/// N804, N805 for a method prototype, which has no function scope or renameable body.
+pub(crate) fn method_receiver_name_c_declaration(
+    checker: &Checker,
+    declarator: &ast::CDeclarator,
+    decorator_list: &[ast::Decorator],
+) {
+    let Some(name) = declarator.name() else {
+        return;
+    };
+    let Some(function_type) = method_function_type_in_class(
+        checker,
+        checker.semantic().current_scope(),
+        name,
+        decorator_list,
+    ) else {
+        return;
+    };
+    let Some(parameter) = declarator.parameters().and_then(<[_]>::first) else {
+        return;
+    };
+    let Some(name) = c_parameter_name(checker.semantic(), parameter) else {
+        return;
+    };
+    if !is_expected_first_argument_name(checker, function_type, name) {
+        function_type.diagnostic_kind(checker, name.to_string(), name.range());
+    }
+}
+
+fn method_receiver_name_function(
+    checker: &Checker,
+    scope: &Scope,
+    function_def: &ast::StmtFunctionDef,
+) {
+    let ast::StmtFunctionDef {
         name,
         parameters,
         decorator_list,
         ..
-    }) = &scope.kind
-    else {
-        panic!("Expected ScopeKind::Function")
-    };
+    } = function_def;
 
-    let semantic = checker.semantic();
-
-    let Some(parent_scope) = semantic.first_non_type_parent_scope(scope) else {
+    let Some(function_type) = method_function_type(checker, scope, name, decorator_list) else {
         return;
     };
-
-    let ScopeKind::Class(parent) = parent_scope.kind else {
-        return;
-    };
-
-    let function_type = match function_type::classify(
-        name,
-        decorator_list,
-        parent_scope,
-        semantic,
-        &checker.settings().pep8_naming.classmethod_decorators,
-        &checker.settings().pep8_naming.staticmethod_decorators,
-    ) {
-        function_type::FunctionType::Function | function_type::FunctionType::StaticMethod => {
-            return;
-        }
-        function_type::FunctionType::Method => match is_metaclass(parent, semantic) {
-            IsMetaclass::Yes => FunctionType::ClassMethod,
-            IsMetaclass::No => FunctionType::Method,
-            IsMetaclass::Maybe => return,
-        },
-        function_type::FunctionType::ClassMethod => FunctionType::ClassMethod,
-        // This violation is caught by `PLW0211` instead
-        function_type::FunctionType::NewMethod => {
-            return;
-        }
-    };
-    if !checker.is_rule_enabled(function_type.rule()) {
-        return;
-    }
 
     let Some(self_or_cls) = parameters.first_positional() else {
         return;
     };
 
-    if &self_or_cls.name == function_type.valid_first_argument_name()
-        || checker
-            .settings()
-            .pep8_naming
-            .ignore_names
-            .matches(&self_or_cls.name)
-    {
+    if is_expected_first_argument_name(checker, function_type, &self_or_cls.name) {
         return;
     }
 
@@ -278,6 +327,74 @@ pub(crate) fn method_receiver_name(checker: &Checker, scope: &Scope) {
             checker.stylist(),
         )
     });
+}
+
+/// Returns `true` if `name` is the name N804/N805 expect, or an explicitly-allowed name.
+fn is_expected_first_argument_name(
+    checker: &Checker,
+    function_type: FunctionType,
+    name: &str,
+) -> bool {
+    name == function_type.valid_first_argument_name()
+        || checker.settings().pep8_naming.ignore_names.matches(name)
+}
+
+/// Returns the kind of first argument the method in `scope` is expected to have, or `None` if it
+/// is not a method or its first argument is not checked.
+fn method_function_type(
+    checker: &Checker,
+    scope: &Scope,
+    name: &str,
+    decorator_list: &[ast::Decorator],
+) -> Option<FunctionType> {
+    let semantic = checker.semantic();
+
+    let parent_scope = semantic.first_non_type_parent_scope(scope)?;
+    method_function_type_in_class(checker, parent_scope, name, decorator_list)
+}
+
+fn method_function_type_in_class(
+    checker: &Checker,
+    parent_scope: &Scope,
+    name: &str,
+    decorator_list: &[ast::Decorator],
+) -> Option<FunctionType> {
+    let semantic = checker.semantic();
+    // `is_metaclass` inspects the bases of a Python `class`; an extension type (`cdef class`) is
+    // treated as an ordinary class.
+    let parent = match parent_scope.kind {
+        ScopeKind::Class(parent) => Some(parent),
+        ScopeKind::CClass(_) => None,
+        _ => return None,
+    };
+
+    let function_type = match function_type::classify(
+        name,
+        decorator_list,
+        parent_scope,
+        semantic,
+        &checker.settings().pep8_naming.classmethod_decorators,
+        &checker.settings().pep8_naming.staticmethod_decorators,
+    ) {
+        function_type::FunctionType::Function | function_type::FunctionType::StaticMethod => {
+            return None;
+        }
+        function_type::FunctionType::Method => {
+            match parent.map_or(IsMetaclass::No, |parent| is_metaclass(parent, semantic)) {
+                IsMetaclass::Yes => FunctionType::ClassMethod,
+                IsMetaclass::No => FunctionType::Method,
+                IsMetaclass::Maybe => return None,
+            }
+        }
+        function_type::FunctionType::ClassMethod => FunctionType::ClassMethod,
+        // This violation is caught by `PLW0211` instead
+        function_type::FunctionType::NewMethod => {
+            return None;
+        }
+    };
+    checker
+        .is_rule_enabled(function_type.rule())
+        .then_some(function_type)
 }
 
 /// Rename the first parameter to `self` or `cls`, if no other parameter has the target name.

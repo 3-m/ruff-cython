@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Arguments, Expr, ExprContext, Stmt};
 use ruff_text_size::{Ranged, TextRange};
 
@@ -36,7 +37,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: `assert`](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.67", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.67", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct AssertFalse;
 
 impl AlwaysFixableViolation for AssertFalse {

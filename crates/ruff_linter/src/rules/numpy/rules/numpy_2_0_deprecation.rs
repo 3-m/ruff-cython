@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::QualifiedNameBuilder;
 use ruff_python_ast::statement_visitor::StatementVisitor;
@@ -51,7 +52,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// np.round(arr2)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct Numpy2Deprecation {
     existing: String,
     migration_guide: Option<String>,

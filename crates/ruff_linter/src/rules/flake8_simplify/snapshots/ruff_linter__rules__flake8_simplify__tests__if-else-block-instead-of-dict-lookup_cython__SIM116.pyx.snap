@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM116 Use a dictionary instead of consecutive `if` statements
+  --> SIM116.pyx:3:5
+   |
+ 1 |   # SIM116: if-else-block-instead-of-dict-lookup
+ 2 |   def test_sim116_python(x):
+ 3 | /     if x == "a":  # SIM116
+ 4 | |         return 1
+ 5 | |     elif x == "b":
+ 6 | |         return 2
+ 7 | |     elif x == "c":
+ 8 | |         return 3
+ 9 | |     else:
+10 | |         return 0
+   | |________________^
+11 |
+12 |   # Cython context with C types
+   |
+
+SIM116 Use a dictionary instead of consecutive `if` statements
+  --> SIM116.pyx:14:5
+   |
+12 |   # Cython context with C types
+13 |   cdef int sim116_cdef(str key):
+14 | /     if key == "a":  # SIM116
+15 | |         return 1
+16 | |     elif key == "b":
+17 | |         return 2
+18 | |     elif key == "c":
+19 | |         return 3
+20 | |     else:
+21 | |         return 0
+   | |________________^
+22 |
+23 |   # Cython context with cpdef
+   |
+
+SIM116 Use a dictionary instead of consecutive `if` statements
+  --> SIM116.pyx:25:5
+   |
+23 |   # Cython context with cpdef
+24 |   cpdef str sim116_cpdef(str status):
+25 | /     if status == "ok":  # SIM116
+26 | |         return "success"
+27 | |     elif status == "error":
+28 | |         return "failure"
+29 | |     elif status == "pending":
+30 | |         return "waiting"
+31 | |     else:
+32 | |         return "unknown"
+   | |________________________^
+33 |
+34 |   # Cython cdef class context
+   |
+
+SIM116 Use a dictionary instead of consecutive `if` statements
+  --> SIM116.pyx:37:9
+   |
+35 |   cdef class Mapper:
+36 |       def map_value(self, key):
+37 | /         if key == "a":  # SIM116
+38 | |             return 1
+39 | |         elif key == "b":
+40 | |             return 2
+41 | |         elif key == "c":
+42 | |             return 3
+43 | |         else:
+44 | |             return 0
+   | |____________________^

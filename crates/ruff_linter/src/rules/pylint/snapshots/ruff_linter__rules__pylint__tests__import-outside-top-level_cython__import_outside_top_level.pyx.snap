@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC0415 `import` should be at the top-level of a file
+ --> import_outside_top_level.pyx:3:5
+  |
+1 | # Python-style usage (should fire)
+2 | def f():
+3 |     import os  # PLC0415
+  |     ^^^^^^^^^
+4 |
+5 | # Cython: cdef function (should fire)
+  |
+
+PLC0415 `import` should be at the top-level of a file
+ --> import_outside_top_level.pyx:7:5
+  |
+5 | # Cython: cdef function (should fire)
+6 | cdef void cdef_func():
+7 |     import sys  # PLC0415
+  |     ^^^^^^^^^^
+8 |
+9 | # cpdef function (should fire)
+  |
+
+PLC0415 `import` should be at the top-level of a file
+  --> import_outside_top_level.pyx:11:5
+   |
+ 9 | # cpdef function (should fire)
+10 | cpdef cpdef_func():
+11 |     import json  # PLC0415
+   |     ^^^^^^^^^^^
+12 |
+13 | # Cython: cdef class method (should fire)
+   |
+
+PLC0415 `import` should be at the top-level of a file
+  --> import_outside_top_level.pyx:16:9
+   |
+14 | cdef class MyClass:
+15 |     def method(self):
+16 |         import os  # PLC0415
+   |         ^^^^^^^^^

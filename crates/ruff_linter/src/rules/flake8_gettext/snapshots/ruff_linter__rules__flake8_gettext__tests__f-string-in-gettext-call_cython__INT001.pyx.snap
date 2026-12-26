@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/flake8_gettext/mod.rs
+---
+INT001 f-string is resolved before function call; consider `_("string %s") % arg`
+ --> INT001.pyx:6:17
+  |
+4 | # Python def baseline cases
+5 | name = "world"
+6 | gettext.gettext(f"Hello {name}")  # INT001
+  |                 ^^^^^^^^^^^^^^^
+7 | gettext.ngettext(f"One {name}", f"Many {name}", 1)  # INT001
+  |
+
+INT001 f-string is resolved before function call; consider `_("string %s") % arg`
+ --> INT001.pyx:7:18
+  |
+5 | name = "world"
+6 | gettext.gettext(f"Hello {name}")  # INT001
+7 | gettext.ngettext(f"One {name}", f"Many {name}", 1)  # INT001
+  |                  ^^^^^^^^^^^^^
+8 |
+9 | # cdef function with f-string
+  |
+
+INT001 f-string is resolved before function call; consider `_("string %s") % arg`
+  --> INT001.pyx:11:21
+   |
+ 9 | # cdef function with f-string
+10 | cdef void check_cdef_fstring(str name):
+11 |     gettext.gettext(f"Hello {name}")  # INT001
+   |                     ^^^^^^^^^^^^^^^
+12 |     gettext.ngettext(f"One {name}", f"Many {name}", 1)  # INT001
+   |
+
+INT001 f-string is resolved before function call; consider `_("string %s") % arg`
+  --> INT001.pyx:12:22
+   |
+10 | cdef void check_cdef_fstring(str name):
+11 |     gettext.gettext(f"Hello {name}")  # INT001
+12 |     gettext.ngettext(f"One {name}", f"Many {name}", 1)  # INT001
+   |                      ^^^^^^^^^^^^^
+13 |
+14 | # cpdef function with f-string
+   |
+
+INT001 f-string is resolved before function call; consider `_("string %s") % arg`
+  --> INT001.pyx:16:21
+   |
+14 | # cpdef function with f-string
+15 | cpdef check_cpdef_fstring(str name):
+16 |     gettext.gettext(f"Hello {name}")  # INT001
+   |                     ^^^^^^^^^^^^^^^
+17 |     gettext.ngettext(f"One {name}", f"Many {name}", 1)  # INT001
+   |
+
+INT001 f-string is resolved before function call; consider `_("string %s") % arg`
+  --> INT001.pyx:17:22
+   |
+15 | cpdef check_cpdef_fstring(str name):
+16 |     gettext.gettext(f"Hello {name}")  # INT001
+17 |     gettext.ngettext(f"One {name}", f"Many {name}", 1)  # INT001
+   |                      ^^^^^^^^^^^^^
+18 |
+19 | # cdef class method with f-string
+   |
+
+INT001 f-string is resolved before function call; consider `_("string %s") % arg`
+  --> INT001.pyx:22:25
+   |
+20 | cdef class TestClass:
+21 |     def test_method(self, str name):
+22 |         gettext.gettext(f"Hello {name}")  # INT001
+   |                         ^^^^^^^^^^^^^^^
+23 |         gettext.ngettext(f"One {name}", f"Many {name}", 1)  # INT001
+   |
+
+INT001 f-string is resolved before function call; consider `_("string %s") % arg`
+  --> INT001.pyx:23:26
+   |
+21 |     def test_method(self, str name):
+22 |         gettext.gettext(f"Hello {name}")  # INT001
+23 |         gettext.ngettext(f"One {name}", f"Many {name}", 1)  # INT001
+   |                          ^^^^^^^^^^^^^
+24 |
+25 | # Baseline Python case: regular string (no violation)
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::ExprCall;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -36,7 +37,7 @@ use crate::codes::Category;
 ///     await asyncio.sleep(1)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct BlockingSleepInAsyncFunction;
 
 impl Violation for BlockingSleepInAsyncFunction {

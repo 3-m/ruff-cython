@@ -1,4 +1,5 @@
-use ruff_python_ast::Stmt;
+use crate::CythonSupport;
+use ruff_python_ast::{Stmt, StmtCClassDef};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::identifier::Identifier;
@@ -6,6 +7,7 @@ use ruff_python_ast::identifier::Identifier;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::rules::pep8_naming::helpers;
 use crate::rules::pep8_naming::settings::IgnoreNames;
 
 /// ## What it does
@@ -42,7 +44,11 @@ use crate::rules::pep8_naming::settings::IgnoreNames;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#class-names
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.77", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.77",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonCamelCaseClassName {
     name: String,
 }
@@ -53,6 +59,22 @@ impl Violation for NonCamelCaseClassName {
         let NonCamelCaseClassName { name } = self;
         format!("Class name `{name}` should use CapWords convention")
     }
+}
+
+/// N801, for a `cdef class`.
+///
+/// A class declared in a `cdef extern` block, or with `extern` visibility, is defined in C, so its
+/// name is not ours to change.
+pub(crate) fn non_camel_case_c_class_name(
+    checker: &Checker,
+    stmt: &Stmt,
+    class_def: &StmtCClassDef,
+    ignore_names: &IgnoreNames,
+) {
+    if helpers::is_extern_c_class(class_def, checker.semantic().current_statements()) {
+        return;
+    }
+    non_camel_case_class_name(checker, stmt, &class_def.payload.name, ignore_names);
 }
 
 /// N801

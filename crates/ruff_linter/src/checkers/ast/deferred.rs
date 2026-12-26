@@ -9,6 +9,7 @@ pub(crate) struct Visit<'a> {
     pub(crate) string_type_definitions: Vec<(&'a ExprStringLiteral, Snapshot)>,
     pub(crate) future_type_definitions: Vec<(&'a Expr, Snapshot)>,
     pub(crate) type_param_definitions: Vec<(&'a Expr, Snapshot)>,
+    pub(crate) cython_unevaluated_expressions: Vec<(&'a Expr, Snapshot)>,
     pub(crate) functions: Vec<Snapshot>,
     pub(crate) lambdas: Vec<Snapshot>,
     /// N.B. This field should always be empty unless it's a stub file
@@ -21,6 +22,7 @@ impl Visit<'_> {
         self.string_type_definitions.is_empty()
             && self.future_type_definitions.is_empty()
             && self.type_param_definitions.is_empty()
+            && self.cython_unevaluated_expressions.is_empty()
             && self.functions.is_empty()
             && self.lambdas.is_empty()
             && self.class_bases.is_empty()

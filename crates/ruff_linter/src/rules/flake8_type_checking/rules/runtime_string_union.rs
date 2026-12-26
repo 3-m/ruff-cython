@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
@@ -66,7 +67,11 @@ use crate::{Fix, FixAvailability, Violation};
 ///
 /// [PEP 604]: https://peps.python.org/pep-0604/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "0.8.0",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RuntimeStringUnion {
     strategy: Strategy,
 }

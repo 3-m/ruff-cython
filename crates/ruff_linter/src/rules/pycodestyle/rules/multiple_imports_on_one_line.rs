@@ -8,6 +8,7 @@ use ruff_python_trivia::indentation_at_offset;
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -32,7 +33,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#imports
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.191", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.191",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultipleImportsOnOneLine;
 
 impl Violation for MultipleImportsOnOneLine {

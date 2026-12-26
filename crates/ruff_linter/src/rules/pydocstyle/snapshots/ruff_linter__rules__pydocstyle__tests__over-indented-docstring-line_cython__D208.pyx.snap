@@ -1,0 +1,146 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D208 [*] Docstring is over-indented
+  --> D208.pyx:8:1
+   |
+ 6 |     """Summary.
+ 7 |
+ 8 |        Over-indented description line.
+   | ^
+ 9 |
+10 |     """
+   |
+help: Remove over-indentation
+  |
+7 |
+  -        Over-indented description line.
+8 +     Over-indented description line.
+9 |
+  |
+
+D208 [*] Docstring is over-indented
+  --> D208.pyx:32:1
+   |
+30 |     """Summary.
+31 |
+32 |        Over-indented description line.
+   | ^
+33 |
+34 |     """
+   |
+help: Remove over-indentation
+   |
+31 |
+   -        Over-indented description line.
+32 +     Over-indented description line.
+33 |
+   |
+
+D208 [*] Docstring is over-indented
+  --> D208.pyx:51:1
+   |
+49 |     """Summary.
+50 |
+51 |        Over-indented description line.
+   | ^
+52 |
+53 |     """
+   |
+help: Remove over-indentation
+   |
+50 |
+   -        Over-indented description line.
+51 +     Over-indented description line.
+52 |
+   |
+
+D208 [*] Docstring is over-indented
+  --> D208.pyx:70:1
+   |
+68 |     """Class summary.
+69 |
+70 |        Over-indented description.
+   | ^
+71 |
+72 |     """
+   |
+help: Remove over-indentation
+   |
+69 |
+   -        Over-indented description.
+70 +     Over-indented description.
+71 |
+   |
+
+D208 [*] Docstring is over-indented
+  --> D208.pyx:79:1
+   |
+77 |         """Method summary.
+78 |
+79 |            Over-indented description.
+   | ^
+80 |
+81 |         """
+   |
+help: Remove over-indentation
+   |
+78 |
+   -            Over-indented description.
+79 +         Over-indented description.
+80 |
+   |
+
+D208 [*] Docstring is over-indented
+  --> D208.pyx:89:1
+   |
+87 |         """Method summary.
+88 |
+89 |            Over-indented description.
+   | ^
+90 |
+91 |         """
+   |
+help: Remove over-indentation
+   |
+88 |
+   -            Over-indented description.
+89 +         Over-indented description.
+90 |
+   |
+
+D208 [*] Docstring is over-indented
+   --> D208.pyx:99:1
+    |
+ 97 |         """Method summary.
+ 98 |
+ 99 |            Over-indented description.
+    | ^
+100 |
+101 |         """
+    |
+help: Remove over-indentation
+    |
+98  |
+    -            Over-indented description.
+99  +         Over-indented description.
+100 |
+    |
+
+D208 [*] Docstring is over-indented
+   --> D208.pyx:109:1
+    |
+107 |     """Summary.
+108 |
+109 |        Description outside the doctest.
+    | ^
+110 |
+111 |     >>> 1 + 1
+    |
+help: Remove over-indentation
+    |
+108 |
+    -        Description outside the doctest.
+109 +     Description outside the doctest.
+110 |
+    |

@@ -1,12 +1,12 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::Imported;
-use ruff_python_semantic::{Binding, BindingKind, Scope};
+use ruff_python_semantic::{Binding, BindingId, BindingKind, Scope};
 use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::renamer::Renamer;
-use crate::{Applicability, Fix, FixAvailability, Violation};
+use crate::{Applicability, CythonSupport, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for `from collections.abc import Set` imports that do not alias
@@ -41,7 +41,7 @@ use crate::{Applicability, Fix, FixAvailability, Violation};
 /// `import foo as foo` alias, or are imported via a `*` import. As such, the
 /// fix is marked as safe in more cases for `.pyi` files.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct UnaliasedCollectionsAbcSetImport;
 
 impl Violation for UnaliasedCollectionsAbcSetImport {
@@ -60,7 +60,11 @@ impl Violation for UnaliasedCollectionsAbcSetImport {
 }
 
 /// PYI025
-pub(crate) fn unaliased_collections_abc_set_import(checker: &Checker, binding: &Binding) {
+pub(crate) fn unaliased_collections_abc_set_import(
+    checker: &Checker,
+    binding_id: BindingId,
+    binding: &Binding,
+) {
     let BindingKind::FromImport(import) = &binding.kind else {
         return;
     };
@@ -78,7 +82,12 @@ pub(crate) fn unaliased_collections_abc_set_import(checker: &Checker, binding: &
 
     let mut diagnostic =
         checker.report_diagnostic(UnaliasedCollectionsAbcSetImport, binding.range());
-    if checker.semantic().is_available("AbstractSet") {
+    // Renaming relies on every reference being known, which Cython can't guarantee when some of
+    // its source is opaque to the semantic model.
+    if checker.semantic().is_available("AbstractSet")
+        && !checker.semantic().is_cython_companion_reference(binding_id)
+        && !checker.cython_references_may_be_incomplete()
+    {
         diagnostic.try_set_fix(|| {
             let semantic = checker.semantic();
             let scope = &semantic.scopes[binding.scope];

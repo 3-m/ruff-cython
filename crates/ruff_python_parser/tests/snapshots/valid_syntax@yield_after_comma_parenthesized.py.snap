@@ -45,6 +45,7 @@ Module(
                                                     value: Int(
                                                         1,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             Yield(
@@ -59,6 +60,7 @@ Module(
                                                                 value: Int(
                                                                     1,
                                                                 ),
+                                                                suffix: None,
                                                             },
                                                         ),
                                                     ),

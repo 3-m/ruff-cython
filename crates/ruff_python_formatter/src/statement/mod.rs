@@ -11,8 +11,27 @@ pub(crate) mod stmt_assert;
 pub(crate) mod stmt_assign;
 pub(crate) mod stmt_aug_assign;
 pub(crate) mod stmt_break;
+pub(crate) mod stmt_c_class_def;
+pub(crate) mod stmt_c_decl;
+pub(crate) mod stmt_c_def_block;
+pub(crate) mod stmt_c_enum;
+pub(crate) mod stmt_c_extern;
+pub(crate) mod stmt_c_for_from;
+pub(crate) mod stmt_c_function_def;
+pub(crate) mod stmt_c_fused;
+pub(crate) mod stmt_c_import;
+pub(crate) mod stmt_c_import_from;
+pub(crate) mod stmt_c_include;
+pub(crate) mod stmt_c_opaque;
+pub(crate) mod stmt_c_property;
+pub(crate) mod stmt_c_struct;
+pub(crate) mod stmt_c_typedef;
+pub(crate) mod stmt_c_with_template;
 pub(crate) mod stmt_class_def;
+pub(crate) mod stmt_compile_time_def;
+pub(crate) mod stmt_compile_time_if;
 pub(crate) mod stmt_continue;
+pub(crate) mod stmt_cpp_class;
 pub(crate) mod stmt_delete;
 pub(crate) mod stmt_expr;
 pub(crate) mod stmt_for;
@@ -56,6 +75,25 @@ impl FormatRule<Stmt, PyFormatContext<'_>> for FormatStmt {
             Stmt::Assert(x) => x.format().fmt(f),
             Stmt::Import(x) => x.format().fmt(f),
             Stmt::ImportFrom(x) => x.format().fmt(f),
+            Stmt::CImport(x) => x.format().fmt(f),
+            Stmt::CImportFrom(x) => x.format().fmt(f),
+            Stmt::COpaque(x) => x.format().fmt(f),
+            Stmt::CDecl(x) => x.format().fmt(f),
+            Stmt::CFunctionDef(x) => x.format().fmt(f),
+            Stmt::CDefBlock(x) => x.format().fmt(f),
+            Stmt::CExtern(x) => x.format().fmt(f),
+            Stmt::CTypedef(x) => x.format().fmt(f),
+            Stmt::CStruct(x) => x.format().fmt(f),
+            Stmt::CEnum(x) => x.format().fmt(f),
+            Stmt::CFused(x) => x.format().fmt(f),
+            Stmt::CppClass(x) => x.format().fmt(f),
+            Stmt::CClassDef(x) => x.format().fmt(f),
+            Stmt::CProperty(x) => x.format().fmt(f),
+            Stmt::CInclude(x) => x.format().fmt(f),
+            Stmt::CompileTimeDef(x) => x.format().fmt(f),
+            Stmt::CompileTimeIf(x) => x.format().fmt(f),
+            Stmt::CForFrom(x) => x.format().fmt(f),
+            Stmt::CWithTemplate(x) => x.format().fmt(f),
             Stmt::Global(x) => x.format().fmt(f),
             Stmt::Nonlocal(x) => x.format().fmt(f),
             Stmt::Expr(x) => x.format().fmt(f),

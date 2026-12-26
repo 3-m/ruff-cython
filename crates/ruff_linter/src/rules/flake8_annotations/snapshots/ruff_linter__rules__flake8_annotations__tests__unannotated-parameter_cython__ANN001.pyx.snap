@@ -1,0 +1,105 @@
+---
+source: crates/ruff_linter/src/rules/flake8_annotations/mod.rs
+---
+ANN001 Missing type annotation for function parameter `x`
+ --> ANN001.pyx:4:20
+  |
+3 | # Python baseline
+4 | def python_untyped(x):  # ANN001
+  |                    ^
+5 |     pass
+  |
+
+ANN001 Missing type annotation for function parameter `y`
+  --> ANN001.pyx:19:5
+   |
+17 | def python_partly_typed(
+18 |     int x,
+19 |     y,  # ANN001
+   |     ^
+20 | ):
+21 |     pass
+   |
+
+ANN001 Missing type annotation for function parameter `y`
+  --> ANN001.pyx:25:30
+   |
+24 | # cdef function
+25 | cdef int cdef_untyped(int x, y):  # ANN001
+   |                              ^
+26 |     return x
+   |
+
+ANN001 Missing type annotation for function parameter `x`
+  --> ANN001.pyx:29:23
+   |
+29 | cdef int cdef_default(x=1):  # ANN001
+   |                       ^
+30 |     return 0
+   |
+
+ANN001 Missing type annotation for function parameter `x`
+  --> ANN001.pyx:34:25
+   |
+33 | # An untyped parameter is a Python object, even if the return type is a C type.
+34 | cdef cdef_object_return(x):  # ANN001
+   |                         ^
+35 |     pass
+   |
+
+ANN001 Missing type annotation for function parameter `y`
+  --> ANN001.pyx:55:32
+   |
+54 | # cpdef function
+55 | cpdef int cpdef_untyped(int x, y):  # ANN001
+   |                                ^
+56 |     return x
+   |
+
+ANN001 Missing type annotation for function parameter `x`
+  --> ANN001.pyx:71:24
+   |
+69 |     cdef int total
+70 |
+71 |     def __init__(self, x):  # ANN001
+   |                        ^
+72 |         pass
+   |
+
+ANN001 Missing type annotation for function parameter `m`
+  --> ANN001.pyx:74:36
+   |
+72 |         pass
+73 |
+74 |     def python_method(self, int n, m):  # ANN001
+   |                                    ^
+75 |         pass
+   |
+
+ANN001 Missing type annotation for function parameter `m`
+  --> ANN001.pyx:81:39
+   |
+80 |     # `self` is never reported.
+81 |     cdef int cdef_method(self, int n, m):  # ANN001
+   |                                       ^
+82 |         return n
+   |
+
+ANN001 Missing type annotation for function parameter `k`
+  --> ANN001.pyx:87:34
+   |
+85 |         return n
+86 |
+87 |     cpdef int cpdef_method(self, k):  # ANN001
+   |                                  ^
+88 |         return 0
+   |
+
+ANN001 Missing type annotation for function parameter `x`
+  --> ANN001.pyx:94:26
+   |
+93 |     @staticmethod
+94 |     cdef int cdef_static(x):  # ANN001
+   |                          ^
+95 |         return 0
+   |

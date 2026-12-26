@@ -9,6 +9,7 @@ use ruff_python_ast::{self as ast, Expr};
 use ruff_python_codegen::Stylist;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -48,7 +49,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: Format String Syntax](https://docs.python.org/3/library/string.html#format-string-syntax)
 /// - [Python documentation: `str.format`](https://docs.python.org/3/library/stdtypes.html#str.format)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.218", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.218",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnnecessaryPositionalStrFormatIndices;
 
 impl Violation for UnnecessaryPositionalStrFormatIndices {

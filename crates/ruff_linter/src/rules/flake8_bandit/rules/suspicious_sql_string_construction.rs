@@ -11,6 +11,7 @@ use crate::Locator;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 static SQL_REGEX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -46,7 +47,11 @@ static SQL_REGEX: LazyLock<Regex> = LazyLock::new(|| {
 /// - [B608: Test for SQL injection](https://bandit.readthedocs.io/en/latest/plugins/b608_hardcoded_sql_expressions.html)
 /// - [psycopg3: Server-side binding](https://www.psycopg.org/psycopg3/docs/basic/from_pg2.html#server-side-binding)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.245", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.245",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct SuspiciousSqlStringConstruction;
 
 impl Violation for SuspiciousSqlStringConstruction {
@@ -184,6 +189,16 @@ fn is_explicit_concatenation(expr: &Expr) -> Option<bool> {
         Expr::BytesLiteral(_) => Some(false),
         Expr::NoneLiteral(_) => Some(false),
         Expr::IpyEscapeCommand(_) => Some(false),
+
+        // Cython expressions are not analysed, so nothing can be said about them.
+        Expr::CCast(_)
+        | Expr::CSizeof(_)
+        | Expr::CAddressOf(_)
+        | Expr::CNew(_)
+        | Expr::CNull(_)
+        | Expr::CGil(_)
+        | Expr::CCharLiteral(_)
+        | Expr::CForFromBounds(_) => None,
 
         // Conditionally strings.
         Expr::Named(ast::ExprNamed { value, .. }) => is_explicit_concatenation(value),

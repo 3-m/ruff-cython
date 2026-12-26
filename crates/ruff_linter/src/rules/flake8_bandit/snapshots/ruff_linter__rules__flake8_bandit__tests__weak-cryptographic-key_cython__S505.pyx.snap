@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S505 RSA key sizes below 2048 bits are considered breakable
+ --> S505.pyx:7:62
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     rsa.generate_private_key(public_exponent=65537, key_size=1024)  # S505
+  |                                                              ^^^^
+8 |
+9 | # cdef function
+  |
+
+S505 RSA key sizes below 2048 bits are considered breakable
+  --> S505.pyx:11:62
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     rsa.generate_private_key(public_exponent=65537, key_size=1024)  # S505
+   |                                                              ^^^^
+12 |
+13 | # cpdef function
+   |
+
+S505 RSA key sizes below 2048 bits are considered breakable
+  --> S505.pyx:15:62
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     rsa.generate_private_key(public_exponent=65537, key_size=1024)  # S505
+   |                                                              ^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S505 RSA key sizes below 2048 bits are considered breakable
+  --> S505.pyx:20:66
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         rsa.generate_private_key(public_exponent=65537, key_size=1024)  # S505
+   |                                                                  ^^^^
+21 |
+22 | # Negative
+   |

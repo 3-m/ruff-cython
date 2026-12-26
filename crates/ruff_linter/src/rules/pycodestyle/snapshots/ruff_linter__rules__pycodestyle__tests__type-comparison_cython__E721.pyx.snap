@@ -1,0 +1,59 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E721 Use `is` and `is not` for type comparisons, or `isinstance()` for isinstance checks
+ --> E721.pyx:5:4
+  |
+3 | # Python baseline
+4 | x, y = 1, 2
+5 | if type(x) == type(y):  # E721
+  |    ^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+
+E721 Use `is` and `is not` for type comparisons, or `isinstance()` for isinstance checks
+  --> E721.pyx:16:8
+   |
+14 |     cdef int a = 1
+15 |     cdef int b = 2
+16 |     if type(a) == type(b):  # E721
+   |        ^^^^^^^^^^^^^^^^^^
+17 |         pass
+   |
+
+E721 Use `is` and `is not` for type comparisons, or `isinstance()` for isinstance checks
+  --> E721.pyx:23:8
+   |
+21 |     cdef int a = 1
+22 |     cdef int b = 2
+23 |     if type(a) == type(b):  # E721
+   |        ^^^^^^^^^^^^^^^^^^
+24 |         pass
+   |
+
+E721 Use `is` and `is not` for type comparisons, or `isinstance()` for isinstance checks
+  --> E721.pyx:31:12
+   |
+30 |     cdef c_method(self):
+31 |         if type(self.x) == int:  # E721
+   |            ^^^^^^^^^^^^^^^^^^^
+32 |             pass
+   |
+
+E721 Use `is` and `is not` for type comparisons, or `isinstance()` for isinstance checks
+  --> E721.pyx:35:12
+   |
+34 |     cpdef cp_method(self):
+35 |         if type(self.x) == int:  # E721
+   |            ^^^^^^^^^^^^^^^^^^^
+36 |             pass
+   |
+
+E721 Use `is` and `is not` for type comparisons, or `isinstance()` for isinstance checks
+  --> E721.pyx:39:12
+   |
+38 |     def py_method(self):
+39 |         if type(self.x) == int:  # E721
+   |            ^^^^^^^^^^^^^^^^^^^
+40 |             pass
+   |

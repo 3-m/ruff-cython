@@ -1,0 +1,178 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_except_plus_nogil_adjacent.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..121,
+        body: [
+            CExtern(
+                StmtCExtern {
+                    node_index: NodeIndex(None),
+                    range: 36..120,
+                    payload: CExternPayload {
+                        include_file: None,
+                        namespace: None,
+                        verbatim: None,
+                        nogil: false,
+                        is_legacy_import: false,
+                    },
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 60..88,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 60..63,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 60..63,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Function(
+                                            CDeclaratorFunction {
+                                                node_index: NodeIndex(None),
+                                                range: 64..88,
+                                                base: Name(
+                                                    CDeclaratorName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 64..72,
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("adjacent"),
+                                                                range: 64..72,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        cname: None,
+                                                        default: None,
+                                                        calling_convention: Unspecified,
+                                                    },
+                                                ),
+                                                parameters: [],
+                                                has_varargs: false,
+                                                exception: Some(
+                                                    CExceptionSpec {
+                                                        range: 75..83,
+                                                        node_index: NodeIndex(None),
+                                                        kind: Plus {
+                                                            handler: None,
+                                                        },
+                                                    },
+                                                ),
+                                                nogil: true,
+                                                with_gil: false,
+                                                is_const_method: false,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 93..120,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 93..96,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 93..96,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Function(
+                                            CDeclaratorFunction {
+                                                node_index: NodeIndex(None),
+                                                range: 97..120,
+                                                base: Name(
+                                                    CDeclaratorName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 97..103,
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("spaced"),
+                                                                range: 97..103,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        cname: None,
+                                                        default: None,
+                                                        calling_convention: Unspecified,
+                                                    },
+                                                ),
+                                                parameters: [],
+                                                has_varargs: false,
+                                                exception: Some(
+                                                    CExceptionSpec {
+                                                        range: 106..114,
+                                                        node_index: NodeIndex(None),
+                                                        kind: Plus {
+                                                            handler: None,
+                                                        },
+                                                    },
+                                                ),
+                                                nogil: true,
+                                                with_gil: false,
+                                                is_const_method: false,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+3 |     int adjacent() except +nogil
+  |                            ^^^^^ Syntax Error: `except +nogil` names an exception handler called `nogil`; write `except + nogil` for the `nogil` modifier

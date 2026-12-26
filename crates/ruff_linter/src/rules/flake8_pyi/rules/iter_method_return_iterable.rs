@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::map_subscript;
 use ruff_text_size::Ranged;
@@ -70,7 +71,7 @@ use crate::codes::Category;
 ///     def __iter__(self) -> collections.abc.Iterator[str]: ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct IterMethodReturnIterable {
     is_async: bool,
 }

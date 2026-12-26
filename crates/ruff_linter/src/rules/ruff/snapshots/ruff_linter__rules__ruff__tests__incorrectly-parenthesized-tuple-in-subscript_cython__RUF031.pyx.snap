@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF031 [*] Avoid parentheses for tuples in subscripts
+ --> RUF031.pyx:6:12
+  |
+4 | # Python baseline: should fire
+5 | x = [1, 2, 3, 4]
+6 | result = x[(1, 2)]  # RUF031
+  |            ^^^^^^
+7 |
+8 | # OK: multiple items without parens
+  |
+help: Remove parentheses
+  |
+5 | x = [1, 2, 3, 4]
+  - result = x[(1, 2)]  # RUF031
+6 + result = x[1, 2]  # RUF031
+7 |
+  |
+
+RUF031 [*] Avoid parentheses for tuples in subscripts
+  --> RUF031.pyx:17:27
+   |
+15 | cdef void c_subscript():
+16 |     cdef object arr = [1, 2, 3, 4]
+17 |     cdef object res = arr[(1, 2)]  # RUF031
+   |                           ^^^^^^
+18 |
+19 | # cpdef function: subscript with parenthesized tuple
+   |
+help: Remove parentheses
+   |
+16 |     cdef object arr = [1, 2, 3, 4]
+   -     cdef object res = arr[(1, 2)]  # RUF031
+17 +     cdef object res = arr[1, 2]  # RUF031
+18 |
+   |
+
+RUF031 [*] Avoid parentheses for tuples in subscripts
+  --> RUF031.pyx:22:26
+   |
+20 | cpdef void cp_subscript():
+21 |     cdef object data = [10, 20, 30]
+22 |     cdef object r = data[(0, 1)]  # RUF031
+   |                          ^^^^^^
+23 |
+24 | # cdef class: subscript in method
+   |
+help: Remove parentheses
+   |
+21 |     cdef object data = [10, 20, 30]
+   -     cdef object r = data[(0, 1)]  # RUF031
+22 +     cdef object r = data[0, 1]  # RUF031
+23 |
+   |
+
+RUF031 [*] Avoid parentheses for tuples in subscripts
+  --> RUF031.pyx:28:22
+   |
+26 |     def method_subscript(self):
+27 |         lst = [1, 2, 3, 4]
+28 |         result = lst[(1, 2)]  # RUF031
+   |                      ^^^^^^
+29 |         
+30 |     def method_ok(self):
+   |
+help: Remove parentheses
+   |
+27 |         lst = [1, 2, 3, 4]
+   -         result = lst[(1, 2)]  # RUF031
+28 +         result = lst[1, 2]  # RUF031
+29 |         
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::Expr;
@@ -38,7 +39,7 @@ use crate::codes::Category;
 /// - [Pandas documentation: `read_csv`](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html#pandas.read_csv)
 /// - [Pandas documentation: `read_table`](https://pandas.pydata.org/docs/reference/api/pandas.read_table.html#pandas.read_table)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.188", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.188", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct PandasUseOfDotReadTable;
 
 impl Violation for PandasUseOfDotReadTable {

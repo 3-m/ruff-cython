@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D106 Missing docstring in public nested class
+ --> D106.pyx:7:11
+  |
+5 |     """Outer class."""
+6 |
+7 |     class Inner:  # D106
+  |           ^^^^^
+8 |         pass
+  |
+
+D106 Missing docstring in public nested class
+  --> D106.pyx:13:11
+   |
+11 | # Test D106 with cdef function - nested class inside cdef function (REPORTED)
+12 | cdef void func_with_inner():
+13 |     class Inner:  # D106
+   |           ^^^^^
+14 |         pass
+   |

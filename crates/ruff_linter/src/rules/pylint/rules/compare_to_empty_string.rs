@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::bail;
 use ruff_python_ast::{self as ast, CmpOp, Expr, ExprCompare};
 
@@ -41,7 +42,7 @@ use crate::codes::Category;
 ///
 /// [#4282]: https://github.com/astral-sh/ruff/issues/4282
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.255", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "v0.0.255", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct CompareToEmptyString {
     existing: String,
     replacement: String,

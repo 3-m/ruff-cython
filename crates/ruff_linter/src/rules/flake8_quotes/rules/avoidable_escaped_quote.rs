@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use flake8_quotes::helpers::{contains_escaped_quote, raw_contents, unescape_string};
 use flake8_quotes::settings::Quote;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -39,7 +40,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///
 /// [formatter]: https://docs.astral.sh/ruff/formatter
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.88", category = Category::Formatting)]
+#[violation_metadata(stable_since = "v0.0.88", category = Category::Formatting, cython = CythonSupport::Supported)]
 pub(crate) struct AvoidableEscapedQuote;
 
 impl AlwaysFixableViolation for AvoidableEscapedQuote {

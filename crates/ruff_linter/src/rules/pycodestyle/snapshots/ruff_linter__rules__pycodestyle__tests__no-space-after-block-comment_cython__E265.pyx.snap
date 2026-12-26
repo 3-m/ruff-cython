@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E265 [*] Block comment should start with `# `
+ --> E265.pyx:4:1
+  |
+3 | # Python baseline
+4 | #E265
+  | ^^^^^
+5 | x = 1
+6 | # fine
+  |
+help: Format space
+  |
+3 | # Python baseline
+  - #E265
+4 + # E265
+5 | x = 1
+  |
+
+E265 [*] Block comment should start with `# `
+  --> E265.pyx:10:5
+   |
+ 8 | # cdef function
+ 9 | cdef int cdef_func():
+10 |     #E265
+   |     ^^^^^
+11 |     a = 1
+12 |     # fine
+   |
+help: Format space
+   |
+9  | cdef int cdef_func():
+   -     #E265
+10 +     # E265
+11 |     a = 1
+   |
+
+E265 [*] Block comment should start with `# `
+  --> E265.pyx:17:5
+   |
+15 | # cpdef function
+16 | cpdef int cpdef_func():
+17 |     #E265
+   |     ^^^^^
+18 |     c = 1
+19 |     # fine
+   |
+help: Format space
+   |
+16 | cpdef int cpdef_func():
+   -     #E265
+17 +     # E265
+18 |     c = 1
+   |
+
+E265 [*] Block comment should start with `# `
+  --> E265.pyx:27:9
+   |
+26 |     def __init__(self):
+27 |         #E265
+   |         ^^^^^
+28 |         self.value = 1
+29 |         # fine
+   |
+help: Format space
+   |
+26 |     def __init__(self):
+   -         #E265
+27 +         # E265
+28 |         self.value = 1
+   |

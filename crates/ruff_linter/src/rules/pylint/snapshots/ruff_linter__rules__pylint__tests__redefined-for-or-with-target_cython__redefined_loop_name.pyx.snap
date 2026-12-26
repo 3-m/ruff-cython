@@ -1,0 +1,93 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW2901 `for` loop variable `i` overwritten by assignment target
+ --> redefined_loop_name.pyx:3:5
+  |
+1 | # Python loop variable redefinition - should fire
+2 | for i in range(10):
+3 |     i = 9  # PLW2901
+  |     ^
+4 |     print(i)
+  |
+
+PLW2901 Outer `for` loop variable `i` overwritten by inner `for` loop target
+  --> redefined_loop_name.pyx:8:9
+   |
+ 6 | # Nested loop with same variable - should fire
+ 7 | for i in range(10):
+ 8 |     for i in range(5):  # PLW2901
+   |         ^
+ 9 |         pass
+10 |     print(i)
+   |
+
+PLW2901 Outer `with` statement variable `f` overwritten by inner `with` statement target
+  --> redefined_loop_name.pyx:15:35
+   |
+13 | def with_example():
+14 |     with open("file.txt") as f:
+15 |         with open("file2.txt") as f:  # PLW2901
+   |                                   ^
+16 |             pass
+   |
+
+PLW2901 `for` loop variable `i` overwritten by assignment target
+  --> redefined_loop_name.pyx:21:9
+   |
+19 | def cython_python_level_redefinition():
+20 |     for i in range(10):
+21 |         i = 5  # PLW2901
+   |         ^
+22 |         print(i)
+   |
+
+PLW2901 `for` loop variable `i` overwritten by assignment target
+  --> redefined_loop_name.pyx:28:9
+   |
+26 |     cdef int i
+27 |     for i in range(10):
+28 |         i = 0  # PLW2901
+   |         ^
+29 |         print(i)
+   |
+
+PLW2901 `for` loop variable `i` overwritten by assignment target
+  --> redefined_loop_name.pyx:34:9
+   |
+32 | cpdef void cython_cpdef_for():
+33 |     for i in range(10):
+34 |         i = 5  # PLW2901
+   |         ^
+35 |         print(i)
+   |
+
+PLW2901 Outer `with` statement variable `f` overwritten by inner `with` statement target
+  --> redefined_loop_name.pyx:40:35
+   |
+38 | cdef void cython_with_statement_cdef():
+39 |     with open("file.txt") as f:
+40 |         with open("file2.txt") as f:  # PLW2901
+   |                                   ^
+41 |             pass
+   |
+
+PLW2901 `for` loop variable `i` overwritten by assignment target
+  --> redefined_loop_name.pyx:47:13
+   |
+45 |     def redefine_def(self):
+46 |         for i in range(10):
+47 |             i = 5  # PLW2901
+   |             ^
+48 |             print(i)
+   |
+
+PLW2901 `for` loop variable `i` overwritten by assignment target
+  --> redefined_loop_name.pyx:52:13
+   |
+50 |     cpdef void redefine_cpdef(self):
+51 |         for i in range(10):
+52 |             i = 0  # PLW2901
+   |             ^
+53 |             print(i)
+   |

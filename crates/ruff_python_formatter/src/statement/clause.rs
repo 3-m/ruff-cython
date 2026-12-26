@@ -1,8 +1,8 @@
 use ruff_formatter::{Argument, Arguments, FormatError, write};
 use ruff_python_ast::AnyNodeRef;
 use ruff_python_ast::{
-    ElifElseClause, ExceptHandler, MatchCase, StmtClassDef, StmtFor, StmtFunctionDef, StmtIf,
-    StmtMatch, StmtTry, StmtWhile, StmtWith, Suite,
+    ElifElseClause, ExceptHandler, MatchCase, StmtCForFrom, StmtClassDef, StmtFor, StmtFunctionDef,
+    StmtIf, StmtMatch, StmtTry, StmtWhile, StmtWith, Suite,
 };
 use ruff_python_trivia::{SimpleToken, SimpleTokenKind, SimpleTokenizer};
 use ruff_source_file::LineRanges;
@@ -35,6 +35,7 @@ pub(crate) enum ClauseHeader<'a> {
     While(&'a StmtWhile),
     With(&'a StmtWith),
     OrElse(ElseClause<'a>),
+    Cython(CythonClause<'a>),
 }
 
 impl<'a> ClauseHeader<'a> {
@@ -61,7 +62,8 @@ impl<'a> ClauseHeader<'a> {
             | ClauseHeader::OrElse(
                 ElseClause::Try(StmtTry { orelse: body, .. })
                 | ElseClause::For(StmtFor { orelse: body, .. })
-                | ElseClause::While(StmtWhile { orelse: body, .. }),
+                | ElseClause::While(StmtWhile { orelse: body, .. })
+                | ElseClause::CForFrom(StmtCForFrom { orelse: body, .. }),
             )
             | ClauseHeader::TryFinally(StmtTry {
                 finalbody: body, ..
@@ -69,11 +71,25 @@ impl<'a> ClauseHeader<'a> {
             ClauseHeader::Match(StmtMatch { cases, .. }) => cases
                 .last()
                 .and_then(|case| case.body.last().map(AnyNodeRef::from)),
+            ClauseHeader::Cython(clause) => clause
+                .body
+                .and_then(|body| body.last())
+                .map(AnyNodeRef::from),
         }
     }
 
     /// The range from the clause keyword up to and including the final colon.
     pub(crate) fn range(self, source: &str) -> FormatResult<TextRange> {
+        // A Cython clause keyword is always the first token of its statement, after any
+        // decorators and comments in the gap before the definition.
+        if let ClauseHeader::Cython(clause) = self {
+            let colon = cython_colon_range(clause.header_end, source)?;
+            return Ok(TextRange::new(
+                cython_keyword_range(clause.header_start, source)?.start(),
+                colon.end(),
+            ));
+        }
+
         let keyword_range = self.first_keyword_range(source)?;
 
         let mut last_child_end = None;
@@ -97,6 +113,9 @@ impl<'a> ClauseHeader<'a> {
             ClauseHeader::ExceptHandler(handler) => {
                 handler.name.as_ref().map(Ranged::end).or(last_child_end)
             }
+
+            // Short-circuited above, before the keyword search.
+            ClauseHeader::Cython(clause) => Some(clause.header_end),
         };
 
         let colon = colon_range(end.unwrap_or(keyword_range.end()), source)?;
@@ -181,10 +200,15 @@ impl<'a> ClauseHeader<'a> {
                 range: _,
                 node_index: _,
                 name: _,
+                name_after_comma: _,
+                cython_target,
                 body: _,
             }) => {
                 if let Some(type_expr) = type_expr.as_deref() {
                     visit(type_expr, visitor);
+                }
+                if let Some(target) = cython_target.as_deref() {
+                    visit(target, visitor);
                 }
             }
             ClauseHeader::Match(StmtMatch {
@@ -241,6 +265,10 @@ impl<'a> ClauseHeader<'a> {
                 }
             }
             ClauseHeader::Try(_) | ClauseHeader::TryFinally(_) | ClauseHeader::OrElse(_) => {}
+
+            // A Cython header reports its own end instead of its children, because `range` never
+            // has to locate the keyword by scanning past them.
+            ClauseHeader::Cython(_) => {}
         }
     }
 
@@ -364,12 +392,17 @@ impl<'a> ClauseHeader<'a> {
                     )
                 }
                 ElseClause::For(StmtFor { body, .. })
-                | ElseClause::While(StmtWhile { body, .. }) => find_keyword(
+                | ElseClause::While(StmtWhile { body, .. })
+                | ElseClause::CForFrom(StmtCForFrom { body, .. }) => find_keyword(
                     StartPosition::LastStatement(body.last().unwrap().end()),
                     SimpleTokenKind::Else,
                     source,
                 ),
             },
+
+            // `range` short-circuits Cython headers, so this is unreachable in practice; a
+            // keyword-less range still describes the header start correctly.
+            ClauseHeader::Cython(clause) => cython_keyword_range(clause.header_start, source),
         }
     }
 }
@@ -390,6 +423,75 @@ impl<'a> From<ClauseHeader<'a>> for AnyNodeRef<'a> {
             ClauseHeader::While(stmt_while) => stmt_while.into(),
             ClauseHeader::With(stmt_with) => stmt_with.into(),
             ClauseHeader::OrElse(else_clause) => else_clause.into(),
+            ClauseHeader::Cython(clause) => clause.node,
+        }
+    }
+}
+
+/// The header of a Cython compound statement, such as `cdef:` or `cdef extern from "math.h":`.
+///
+/// Python's clause headers are described one variant per statement because the keyword may sit
+/// anywhere in the statement, as `else` and `finally` do. Every Cython clause keyword instead
+/// opens its own statement, so one shared description is enough and a new Cython compound
+/// statement only has to say where its header stops.
+#[derive(Copy, Clone)]
+pub(crate) struct CythonClause<'a> {
+    node: AnyNodeRef<'a>,
+    /// The first possible token of the header, after any decorators.
+    header_start: TextSize,
+    /// The statements the header introduces, or `None` for a header whose suite is not made of
+    /// statements at all. An `enum` body is a list of [`CEnumItem`](ruff_python_ast::CEnumItem)
+    /// and a `fused` body a list of [`CTypeId`](ruff_python_ast::CTypeId), so neither has one.
+    body: Option<&'a Suite>,
+    /// A position before the header's `:` and past any text that could contain a colon of its
+    /// own, such as the file name in `cdef extern from "c:/vendor/api.h":`.
+    header_end: TextSize,
+}
+
+impl<'a> CythonClause<'a> {
+    /// Use when the clause node starts at its keyword. Decorated C function and class definitions
+    /// use `new_with_header_start` to exclude their decorators and any gap comments.
+    pub(crate) fn new<N>(node: N, body: &'a Suite, header_end: TextSize) -> Self
+    where
+        N: Into<AnyNodeRef<'a>>,
+    {
+        let node = node.into();
+        Self {
+            node,
+            header_start: node.start(),
+            body: Some(body),
+            header_end,
+        }
+    }
+
+    pub(crate) fn new_with_header_start<N>(
+        node: N,
+        body: &'a Suite,
+        header_start: TextSize,
+        header_end: TextSize,
+    ) -> Self
+    where
+        N: Into<AnyNodeRef<'a>>,
+    {
+        Self {
+            node: node.into(),
+            header_start,
+            body: Some(body),
+            header_end,
+        }
+    }
+
+    /// A header whose suite holds no statements, such as the body of `cdef enum Color:`.
+    pub(crate) fn without_statements<N>(node: N, header_end: TextSize) -> Self
+    where
+        N: Into<AnyNodeRef<'a>>,
+    {
+        let node = node.into();
+        Self {
+            node,
+            header_start: node.start(),
+            body: None,
+            header_end,
         }
     }
 }
@@ -399,6 +501,7 @@ pub(crate) enum ElseClause<'a> {
     Try(&'a StmtTry),
     For(&'a StmtFor),
     While(&'a StmtWhile),
+    CForFrom(&'a StmtCForFrom),
 }
 
 impl<'a> From<ElseClause<'a>> for AnyNodeRef<'a> {
@@ -407,6 +510,7 @@ impl<'a> From<ElseClause<'a>> for AnyNodeRef<'a> {
             ElseClause::Try(stmt_try) => stmt_try.into(),
             ElseClause::For(stmt_for) => stmt_for.into(),
             ElseClause::While(stmt_while) => stmt_while.into(),
+            ElseClause::CForFrom(stmt_for) => stmt_for.into(),
         }
     }
 }
@@ -714,6 +818,47 @@ fn colon_range(after_keyword_or_condition: TextSize, source: &str) -> FormatResu
             ))
         }
     }
+}
+
+/// Returns the range of the `:` ending a Cython clause header.
+///
+/// Unlike a Python header, a Cython header can end in keywords and punctuation that have no node
+/// of their own, such as the `nogil` in `cdef extern from "math.h" nogil:` or the `*` in
+/// `cdef extern from *:`, so every token up to the first colon is skipped.
+fn cython_colon_range(header_end: TextSize, source: &str) -> FormatResult<TextRange> {
+    let colon = SimpleTokenizer::starts_at(header_end, source)
+        .skip_trivia()
+        .take_while(|token| token.kind() != SimpleTokenKind::Bogus)
+        .find(|token| token.kind() == SimpleTokenKind::Colon);
+
+    match colon {
+        Some(colon) => Ok(colon.range()),
+        None => {
+            debug_assert!(
+                false,
+                "Expected the colon marking the end of the Cython clause header."
+            );
+            Err(FormatError::syntax_error(
+                "Expected the colon marking the end of the Cython clause header.",
+            ))
+        }
+    }
+}
+
+/// Returns the first token in a Cython clause header, skipping comments between the final
+/// decorator and the declaration.
+fn cython_keyword_range(header_start: TextSize, source: &str) -> FormatResult<TextRange> {
+    SimpleTokenizer::starts_at(header_start, source)
+        .skip_trivia()
+        .next()
+        .map(|token| token.range())
+        .ok_or_else(|| {
+            debug_assert!(
+                false,
+                "Expected the first token of the Cython clause header."
+            );
+            FormatError::syntax_error("Expected the first token of the Cython clause header.")
+        })
 }
 
 fn should_suppress_clause<'a>(

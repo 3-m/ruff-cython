@@ -690,6 +690,690 @@ impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtImportFrom {
     }
 }
 
+impl FormatRule<ast::StmtCImport, PyFormatContext<'_>>
+    for crate::statement::stmt_c_import::FormatStmtCImport
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCImport, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCImport>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCImport {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCImport,
+        crate::statement::stmt_c_import::FormatStmtCImport,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_import::FormatStmtCImport::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCImport {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCImport,
+        crate::statement::stmt_c_import::FormatStmtCImport,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_import::FormatStmtCImport::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCImportFrom, PyFormatContext<'_>>
+    for crate::statement::stmt_c_import_from::FormatStmtCImportFrom
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCImportFrom, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCImportFrom>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCImportFrom {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCImportFrom,
+        crate::statement::stmt_c_import_from::FormatStmtCImportFrom,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_import_from::FormatStmtCImportFrom::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCImportFrom {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCImportFrom,
+        crate::statement::stmt_c_import_from::FormatStmtCImportFrom,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_import_from::FormatStmtCImportFrom::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCDecl, PyFormatContext<'_>>
+    for crate::statement::stmt_c_decl::FormatStmtCDecl
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCDecl, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCDecl>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCDecl {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCDecl,
+        crate::statement::stmt_c_decl::FormatStmtCDecl,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_decl::FormatStmtCDecl::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCDecl {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCDecl,
+        crate::statement::stmt_c_decl::FormatStmtCDecl,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_decl::FormatStmtCDecl::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCFunctionDef, PyFormatContext<'_>>
+    for crate::statement::stmt_c_function_def::FormatStmtCFunctionDef
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCFunctionDef, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCFunctionDef>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCFunctionDef {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCFunctionDef,
+        crate::statement::stmt_c_function_def::FormatStmtCFunctionDef,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_function_def::FormatStmtCFunctionDef::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCFunctionDef {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCFunctionDef,
+        crate::statement::stmt_c_function_def::FormatStmtCFunctionDef,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_function_def::FormatStmtCFunctionDef::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCDefBlock, PyFormatContext<'_>>
+    for crate::statement::stmt_c_def_block::FormatStmtCDefBlock
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCDefBlock, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCDefBlock>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCDefBlock {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCDefBlock,
+        crate::statement::stmt_c_def_block::FormatStmtCDefBlock,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_def_block::FormatStmtCDefBlock::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCDefBlock {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCDefBlock,
+        crate::statement::stmt_c_def_block::FormatStmtCDefBlock,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_def_block::FormatStmtCDefBlock::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCExtern, PyFormatContext<'_>>
+    for crate::statement::stmt_c_extern::FormatStmtCExtern
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCExtern, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCExtern>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCExtern {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCExtern,
+        crate::statement::stmt_c_extern::FormatStmtCExtern,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_extern::FormatStmtCExtern::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCExtern {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCExtern,
+        crate::statement::stmt_c_extern::FormatStmtCExtern,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_extern::FormatStmtCExtern::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCTypedef, PyFormatContext<'_>>
+    for crate::statement::stmt_c_typedef::FormatStmtCTypedef
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCTypedef, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCTypedef>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCTypedef {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCTypedef,
+        crate::statement::stmt_c_typedef::FormatStmtCTypedef,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_typedef::FormatStmtCTypedef::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCTypedef {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCTypedef,
+        crate::statement::stmt_c_typedef::FormatStmtCTypedef,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_typedef::FormatStmtCTypedef::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCStruct, PyFormatContext<'_>>
+    for crate::statement::stmt_c_struct::FormatStmtCStruct
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCStruct, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCStruct>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCStruct {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCStruct,
+        crate::statement::stmt_c_struct::FormatStmtCStruct,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_struct::FormatStmtCStruct::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCStruct {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCStruct,
+        crate::statement::stmt_c_struct::FormatStmtCStruct,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_struct::FormatStmtCStruct::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCEnum, PyFormatContext<'_>>
+    for crate::statement::stmt_c_enum::FormatStmtCEnum
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCEnum, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCEnum>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCEnum {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCEnum,
+        crate::statement::stmt_c_enum::FormatStmtCEnum,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_enum::FormatStmtCEnum::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCEnum {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCEnum,
+        crate::statement::stmt_c_enum::FormatStmtCEnum,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_enum::FormatStmtCEnum::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCFused, PyFormatContext<'_>>
+    for crate::statement::stmt_c_fused::FormatStmtCFused
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCFused, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCFused>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCFused {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCFused,
+        crate::statement::stmt_c_fused::FormatStmtCFused,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_fused::FormatStmtCFused::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCFused {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCFused,
+        crate::statement::stmt_c_fused::FormatStmtCFused,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_fused::FormatStmtCFused::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCppClass, PyFormatContext<'_>>
+    for crate::statement::stmt_cpp_class::FormatStmtCppClass
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCppClass, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCppClass>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCppClass {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCppClass,
+        crate::statement::stmt_cpp_class::FormatStmtCppClass,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_cpp_class::FormatStmtCppClass::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCppClass {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCppClass,
+        crate::statement::stmt_cpp_class::FormatStmtCppClass,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_cpp_class::FormatStmtCppClass::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCClassDef, PyFormatContext<'_>>
+    for crate::statement::stmt_c_class_def::FormatStmtCClassDef
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCClassDef, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCClassDef>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCClassDef {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCClassDef,
+        crate::statement::stmt_c_class_def::FormatStmtCClassDef,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_class_def::FormatStmtCClassDef::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCClassDef {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCClassDef,
+        crate::statement::stmt_c_class_def::FormatStmtCClassDef,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_class_def::FormatStmtCClassDef::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCProperty, PyFormatContext<'_>>
+    for crate::statement::stmt_c_property::FormatStmtCProperty
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCProperty, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCProperty>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCProperty {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCProperty,
+        crate::statement::stmt_c_property::FormatStmtCProperty,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_property::FormatStmtCProperty::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCProperty {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCProperty,
+        crate::statement::stmt_c_property::FormatStmtCProperty,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_property::FormatStmtCProperty::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCInclude, PyFormatContext<'_>>
+    for crate::statement::stmt_c_include::FormatStmtCInclude
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCInclude, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCInclude>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCInclude {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCInclude,
+        crate::statement::stmt_c_include::FormatStmtCInclude,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_include::FormatStmtCInclude::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCInclude {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCInclude,
+        crate::statement::stmt_c_include::FormatStmtCInclude,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_include::FormatStmtCInclude::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCompileTimeDef, PyFormatContext<'_>>
+    for crate::statement::stmt_compile_time_def::FormatStmtCompileTimeDef
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCompileTimeDef, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCompileTimeDef>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCompileTimeDef {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCompileTimeDef,
+        crate::statement::stmt_compile_time_def::FormatStmtCompileTimeDef,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_compile_time_def::FormatStmtCompileTimeDef::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCompileTimeDef {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCompileTimeDef,
+        crate::statement::stmt_compile_time_def::FormatStmtCompileTimeDef,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_compile_time_def::FormatStmtCompileTimeDef::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCompileTimeIf, PyFormatContext<'_>>
+    for crate::statement::stmt_compile_time_if::FormatStmtCompileTimeIf
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCompileTimeIf, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCompileTimeIf>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCompileTimeIf {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCompileTimeIf,
+        crate::statement::stmt_compile_time_if::FormatStmtCompileTimeIf,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_compile_time_if::FormatStmtCompileTimeIf::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCompileTimeIf {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCompileTimeIf,
+        crate::statement::stmt_compile_time_if::FormatStmtCompileTimeIf,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_compile_time_if::FormatStmtCompileTimeIf::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCForFrom, PyFormatContext<'_>>
+    for crate::statement::stmt_c_for_from::FormatStmtCForFrom
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCForFrom, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCForFrom>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCForFrom {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCForFrom,
+        crate::statement::stmt_c_for_from::FormatStmtCForFrom,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_for_from::FormatStmtCForFrom::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCForFrom {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCForFrom,
+        crate::statement::stmt_c_for_from::FormatStmtCForFrom,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_for_from::FormatStmtCForFrom::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCWithTemplate, PyFormatContext<'_>>
+    for crate::statement::stmt_c_with_template::FormatStmtCWithTemplate
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCWithTemplate, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCWithTemplate>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCWithTemplate {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCWithTemplate,
+        crate::statement::stmt_c_with_template::FormatStmtCWithTemplate,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_with_template::FormatStmtCWithTemplate::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCWithTemplate {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCWithTemplate,
+        crate::statement::stmt_c_with_template::FormatStmtCWithTemplate,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_with_template::FormatStmtCWithTemplate::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::StmtCOpaque, PyFormatContext<'_>>
+    for crate::statement::stmt_c_opaque::FormatStmtCOpaque
+{
+    #[inline]
+    fn fmt(&self, node: &ast::StmtCOpaque, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::StmtCOpaque>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::StmtCOpaque {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::StmtCOpaque,
+        crate::statement::stmt_c_opaque::FormatStmtCOpaque,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::statement::stmt_c_opaque::FormatStmtCOpaque::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::StmtCOpaque {
+    type Format = FormatOwnedWithRule<
+        ast::StmtCOpaque,
+        crate::statement::stmt_c_opaque::FormatStmtCOpaque,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::statement::stmt_c_opaque::FormatStmtCOpaque::default(),
+        )
+    }
+}
+
 impl FormatRule<ast::StmtGlobal, PyFormatContext<'_>>
     for crate::statement::stmt_global::FormatStmtGlobal
 {
@@ -2102,6 +2786,294 @@ impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprIpyEscapeCommand {
     }
 }
 
+impl FormatRule<ast::ExprCCast, PyFormatContext<'_>>
+    for crate::expression::expr_c_cast::FormatExprCCast
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCCast, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCCast>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCCast {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCCast,
+        crate::expression::expr_c_cast::FormatExprCCast,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_cast::FormatExprCCast::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCCast {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCCast,
+        crate::expression::expr_c_cast::FormatExprCCast,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_cast::FormatExprCCast::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::ExprCSizeof, PyFormatContext<'_>>
+    for crate::expression::expr_c_sizeof::FormatExprCSizeof
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCSizeof, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCSizeof>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCSizeof {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCSizeof,
+        crate::expression::expr_c_sizeof::FormatExprCSizeof,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_sizeof::FormatExprCSizeof::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCSizeof {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCSizeof,
+        crate::expression::expr_c_sizeof::FormatExprCSizeof,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_sizeof::FormatExprCSizeof::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::ExprCAddressOf, PyFormatContext<'_>>
+    for crate::expression::expr_c_address_of::FormatExprCAddressOf
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCAddressOf, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCAddressOf>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCAddressOf {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCAddressOf,
+        crate::expression::expr_c_address_of::FormatExprCAddressOf,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_address_of::FormatExprCAddressOf::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCAddressOf {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCAddressOf,
+        crate::expression::expr_c_address_of::FormatExprCAddressOf,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_address_of::FormatExprCAddressOf::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::ExprCNew, PyFormatContext<'_>>
+    for crate::expression::expr_c_new::FormatExprCNew
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCNew, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCNew>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCNew {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCNew,
+        crate::expression::expr_c_new::FormatExprCNew,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_new::FormatExprCNew::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCNew {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCNew,
+        crate::expression::expr_c_new::FormatExprCNew,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_new::FormatExprCNew::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::ExprCNull, PyFormatContext<'_>>
+    for crate::expression::expr_c_null::FormatExprCNull
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCNull, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCNull>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCNull {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCNull,
+        crate::expression::expr_c_null::FormatExprCNull,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_null::FormatExprCNull::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCNull {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCNull,
+        crate::expression::expr_c_null::FormatExprCNull,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_null::FormatExprCNull::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::ExprCGil, PyFormatContext<'_>>
+    for crate::expression::expr_c_gil::FormatExprCGil
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCGil, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCGil>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCGil {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCGil,
+        crate::expression::expr_c_gil::FormatExprCGil,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_gil::FormatExprCGil::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCGil {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCGil,
+        crate::expression::expr_c_gil::FormatExprCGil,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_gil::FormatExprCGil::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::ExprCForFromBounds, PyFormatContext<'_>>
+    for crate::expression::expr_c_for_from_bounds::FormatExprCForFromBounds
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCForFromBounds, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCForFromBounds>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCForFromBounds {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCForFromBounds,
+        crate::expression::expr_c_for_from_bounds::FormatExprCForFromBounds,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_for_from_bounds::FormatExprCForFromBounds::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCForFromBounds {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCForFromBounds,
+        crate::expression::expr_c_for_from_bounds::FormatExprCForFromBounds,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_for_from_bounds::FormatExprCForFromBounds::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::ExprCCharLiteral, PyFormatContext<'_>>
+    for crate::expression::expr_c_char_literal::FormatExprCCharLiteral
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCCharLiteral, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCCharLiteral>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCCharLiteral {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCCharLiteral,
+        crate::expression::expr_c_char_literal::FormatExprCCharLiteral,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_char_literal::FormatExprCCharLiteral::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCCharLiteral {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCCharLiteral,
+        crate::expression::expr_c_char_literal::FormatExprCCharLiteral,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_char_literal::FormatExprCCharLiteral::default(),
+        )
+    }
+}
+
 impl FormatRule<ast::PatternMatchValue, PyFormatContext<'_>>
     for crate::pattern::pattern_match_value::FormatPatternMatchValue
 {
@@ -2390,6 +3362,540 @@ impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::PatternMatchOr {
     }
 }
 
+impl FormatRule<ast::CTypeName, PyFormatContext<'_>>
+    for crate::c_type::c_type_name::FormatCTypeName
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeName, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeName>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeName {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeName,
+        crate::c_type::c_type_name::FormatCTypeName,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(self, crate::c_type::c_type_name::FormatCTypeName::default())
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeName {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeName,
+        crate::c_type::c_type_name::FormatCTypeName,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(self, crate::c_type::c_type_name::FormatCTypeName::default())
+    }
+}
+
+impl FormatRule<ast::CTypeQualified, PyFormatContext<'_>>
+    for crate::c_type::c_type_qualified::FormatCTypeQualified
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeQualified, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeQualified>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeQualified {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeQualified,
+        crate::c_type::c_type_qualified::FormatCTypeQualified,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_type::c_type_qualified::FormatCTypeQualified::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeQualified {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeQualified,
+        crate::c_type::c_type_qualified::FormatCTypeQualified,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_type::c_type_qualified::FormatCTypeQualified::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CTypeGrouped, PyFormatContext<'_>>
+    for crate::c_type::c_type_grouped::FormatCTypeGrouped
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeGrouped, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeGrouped>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeGrouped {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeGrouped,
+        crate::c_type::c_type_grouped::FormatCTypeGrouped,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_type::c_type_grouped::FormatCTypeGrouped::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeGrouped {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeGrouped,
+        crate::c_type::c_type_grouped::FormatCTypeGrouped,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_type::c_type_grouped::FormatCTypeGrouped::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CTypeTuple, PyFormatContext<'_>>
+    for crate::c_type::c_type_tuple::FormatCTypeTuple
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeTuple, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeTuple>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeTuple {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeTuple,
+        crate::c_type::c_type_tuple::FormatCTypeTuple,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_type::c_type_tuple::FormatCTypeTuple::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeTuple {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeTuple,
+        crate::c_type::c_type_tuple::FormatCTypeTuple,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_type::c_type_tuple::FormatCTypeTuple::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CTypeTemplated, PyFormatContext<'_>>
+    for crate::c_type::c_type_templated::FormatCTypeTemplated
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeTemplated, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeTemplated>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeTemplated {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeTemplated,
+        crate::c_type::c_type_templated::FormatCTypeTemplated,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_type::c_type_templated::FormatCTypeTemplated::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeTemplated {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeTemplated,
+        crate::c_type::c_type_templated::FormatCTypeTemplated,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_type::c_type_templated::FormatCTypeTemplated::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CTypeMemoryView, PyFormatContext<'_>>
+    for crate::c_type::c_type_memory_view::FormatCTypeMemoryView
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeMemoryView, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeMemoryView>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeMemoryView {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeMemoryView,
+        crate::c_type::c_type_memory_view::FormatCTypeMemoryView,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_type::c_type_memory_view::FormatCTypeMemoryView::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeMemoryView {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeMemoryView,
+        crate::c_type::c_type_memory_view::FormatCTypeMemoryView,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_type::c_type_memory_view::FormatCTypeMemoryView::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CTypeNested, PyFormatContext<'_>>
+    for crate::c_type::c_type_nested::FormatCTypeNested
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeNested, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeNested>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeNested {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeNested,
+        crate::c_type::c_type_nested::FormatCTypeNested,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_type::c_type_nested::FormatCTypeNested::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeNested {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeNested,
+        crate::c_type::c_type_nested::FormatCTypeNested,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_type::c_type_nested::FormatCTypeNested::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CDeclaratorName, PyFormatContext<'_>>
+    for crate::c_declarator::c_declarator_name::FormatCDeclaratorName
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CDeclaratorName, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CDeclaratorName>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CDeclaratorName {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CDeclaratorName,
+        crate::c_declarator::c_declarator_name::FormatCDeclaratorName,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_name::FormatCDeclaratorName::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CDeclaratorName {
+    type Format = FormatOwnedWithRule<
+        ast::CDeclaratorName,
+        crate::c_declarator::c_declarator_name::FormatCDeclaratorName,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_name::FormatCDeclaratorName::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CDeclaratorOperator, PyFormatContext<'_>>
+    for crate::c_declarator::c_declarator_operator::FormatCDeclaratorOperator
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CDeclaratorOperator, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CDeclaratorOperator>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CDeclaratorOperator {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CDeclaratorOperator,
+        crate::c_declarator::c_declarator_operator::FormatCDeclaratorOperator,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_operator::FormatCDeclaratorOperator::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CDeclaratorOperator {
+    type Format = FormatOwnedWithRule<
+        ast::CDeclaratorOperator,
+        crate::c_declarator::c_declarator_operator::FormatCDeclaratorOperator,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_operator::FormatCDeclaratorOperator::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CDeclaratorPointer, PyFormatContext<'_>>
+    for crate::c_declarator::c_declarator_pointer::FormatCDeclaratorPointer
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CDeclaratorPointer, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CDeclaratorPointer>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CDeclaratorPointer {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CDeclaratorPointer,
+        crate::c_declarator::c_declarator_pointer::FormatCDeclaratorPointer,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_pointer::FormatCDeclaratorPointer::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CDeclaratorPointer {
+    type Format = FormatOwnedWithRule<
+        ast::CDeclaratorPointer,
+        crate::c_declarator::c_declarator_pointer::FormatCDeclaratorPointer,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_pointer::FormatCDeclaratorPointer::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CDeclaratorQualified, PyFormatContext<'_>>
+    for crate::c_declarator::c_declarator_qualified::FormatCDeclaratorQualified
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CDeclaratorQualified, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CDeclaratorQualified>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CDeclaratorQualified {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CDeclaratorQualified,
+        crate::c_declarator::c_declarator_qualified::FormatCDeclaratorQualified,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_qualified::FormatCDeclaratorQualified::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CDeclaratorQualified {
+    type Format = FormatOwnedWithRule<
+        ast::CDeclaratorQualified,
+        crate::c_declarator::c_declarator_qualified::FormatCDeclaratorQualified,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_qualified::FormatCDeclaratorQualified::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CDeclaratorReference, PyFormatContext<'_>>
+    for crate::c_declarator::c_declarator_reference::FormatCDeclaratorReference
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CDeclaratorReference, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CDeclaratorReference>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CDeclaratorReference {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CDeclaratorReference,
+        crate::c_declarator::c_declarator_reference::FormatCDeclaratorReference,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_reference::FormatCDeclaratorReference::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CDeclaratorReference {
+    type Format = FormatOwnedWithRule<
+        ast::CDeclaratorReference,
+        crate::c_declarator::c_declarator_reference::FormatCDeclaratorReference,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_reference::FormatCDeclaratorReference::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CDeclaratorArray, PyFormatContext<'_>>
+    for crate::c_declarator::c_declarator_array::FormatCDeclaratorArray
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CDeclaratorArray, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CDeclaratorArray>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CDeclaratorArray {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CDeclaratorArray,
+        crate::c_declarator::c_declarator_array::FormatCDeclaratorArray,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_array::FormatCDeclaratorArray::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CDeclaratorArray {
+    type Format = FormatOwnedWithRule<
+        ast::CDeclaratorArray,
+        crate::c_declarator::c_declarator_array::FormatCDeclaratorArray,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_array::FormatCDeclaratorArray::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CDeclaratorFunction, PyFormatContext<'_>>
+    for crate::c_declarator::c_declarator_function::FormatCDeclaratorFunction
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CDeclaratorFunction, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CDeclaratorFunction>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CDeclaratorFunction {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CDeclaratorFunction,
+        crate::c_declarator::c_declarator_function::FormatCDeclaratorFunction,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_function::FormatCDeclaratorFunction::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CDeclaratorFunction {
+    type Format = FormatOwnedWithRule<
+        ast::CDeclaratorFunction,
+        crate::c_declarator::c_declarator_function::FormatCDeclaratorFunction,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_function::FormatCDeclaratorFunction::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CDeclaratorGrouped, PyFormatContext<'_>>
+    for crate::c_declarator::c_declarator_grouped::FormatCDeclaratorGrouped
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CDeclaratorGrouped, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CDeclaratorGrouped>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CDeclaratorGrouped {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CDeclaratorGrouped,
+        crate::c_declarator::c_declarator_grouped::FormatCDeclaratorGrouped,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_grouped::FormatCDeclaratorGrouped::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CDeclaratorGrouped {
+    type Format = FormatOwnedWithRule<
+        ast::CDeclaratorGrouped,
+        crate::c_declarator::c_declarator_grouped::FormatCDeclaratorGrouped,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_declarator::c_declarator_grouped::FormatCDeclaratorGrouped::default(),
+        )
+    }
+}
+
 impl FormatRule<ast::ExceptHandler, PyFormatContext<'_>>
     for crate::other::except_handler::FormatExceptHandler
 {
@@ -2422,6 +3928,274 @@ impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExceptHandler {
         FormatOwnedWithRule::new(
             self,
             crate::other::except_handler::FormatExceptHandler::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CTypeId, PyFormatContext<'_>> for crate::c_type::c_type_id::FormatCTypeId {
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeId, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeId>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeId {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeId,
+        crate::c_type::c_type_id::FormatCTypeId,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(self, crate::c_type::c_type_id::FormatCTypeId::default())
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeId {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeId,
+        crate::c_type::c_type_id::FormatCTypeId,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(self, crate::c_type::c_type_id::FormatCTypeId::default())
+    }
+}
+
+impl FormatRule<ast::CTypeKeyword, PyFormatContext<'_>>
+    for crate::c_type::c_type_keyword::FormatCTypeKeyword
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTypeKeyword, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTypeKeyword>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTypeKeyword {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTypeKeyword,
+        crate::c_type::c_type_keyword::FormatCTypeKeyword,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::c_type::c_type_keyword::FormatCTypeKeyword::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTypeKeyword {
+    type Format = FormatOwnedWithRule<
+        ast::CTypeKeyword,
+        crate::c_type::c_type_keyword::FormatCTypeKeyword,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::c_type::c_type_keyword::FormatCTypeKeyword::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CParameter, PyFormatContext<'_>>
+    for crate::other::c_parameter::FormatCParameter
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CParameter, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CParameter>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CParameter {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CParameter,
+        crate::other::c_parameter::FormatCParameter,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(self, crate::other::c_parameter::FormatCParameter::default())
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CParameter {
+    type Format = FormatOwnedWithRule<
+        ast::CParameter,
+        crate::other::c_parameter::FormatCParameter,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(self, crate::other::c_parameter::FormatCParameter::default())
+    }
+}
+
+impl FormatRule<ast::CParameterType, PyFormatContext<'_>>
+    for crate::other::c_parameter_type::FormatCParameterType
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CParameterType, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CParameterType>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CParameterType {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CParameterType,
+        crate::other::c_parameter_type::FormatCParameterType,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::other::c_parameter_type::FormatCParameterType::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CParameterType {
+    type Format = FormatOwnedWithRule<
+        ast::CParameterType,
+        crate::other::c_parameter_type::FormatCParameterType,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::other::c_parameter_type::FormatCParameterType::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CExceptionSpec, PyFormatContext<'_>>
+    for crate::other::c_exception_spec::FormatCExceptionSpec
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CExceptionSpec, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CExceptionSpec>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CExceptionSpec {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CExceptionSpec,
+        crate::other::c_exception_spec::FormatCExceptionSpec,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::other::c_exception_spec::FormatCExceptionSpec::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CExceptionSpec {
+    type Format = FormatOwnedWithRule<
+        ast::CExceptionSpec,
+        crate::other::c_exception_spec::FormatCExceptionSpec,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::other::c_exception_spec::FormatCExceptionSpec::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CEnumItem, PyFormatContext<'_>>
+    for crate::other::c_enum_item::FormatCEnumItem
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CEnumItem, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CEnumItem>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CEnumItem {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CEnumItem,
+        crate::other::c_enum_item::FormatCEnumItem,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(self, crate::other::c_enum_item::FormatCEnumItem::default())
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CEnumItem {
+    type Format = FormatOwnedWithRule<
+        ast::CEnumItem,
+        crate::other::c_enum_item::FormatCEnumItem,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(self, crate::other::c_enum_item::FormatCEnumItem::default())
+    }
+}
+
+impl FormatRule<ast::CTemplateParam, PyFormatContext<'_>>
+    for crate::other::c_template_param::FormatCTemplateParam
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CTemplateParam, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CTemplateParam>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CTemplateParam {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CTemplateParam,
+        crate::other::c_template_param::FormatCTemplateParam,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::other::c_template_param::FormatCTemplateParam::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CTemplateParam {
+    type Format = FormatOwnedWithRule<
+        ast::CTemplateParam,
+        crate::other::c_template_param::FormatCTemplateParam,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::other::c_template_param::FormatCTemplateParam::default(),
+        )
+    }
+}
+
+impl FormatRule<ast::CClassOptions, PyFormatContext<'_>>
+    for crate::other::c_class_options::FormatCClassOptions
+{
+    #[inline]
+    fn fmt(&self, node: &ast::CClassOptions, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::CClassOptions>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::CClassOptions {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::CClassOptions,
+        crate::other::c_class_options::FormatCClassOptions,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::other::c_class_options::FormatCClassOptions::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::CClassOptions {
+    type Format = FormatOwnedWithRule<
+        ast::CClassOptions,
+        crate::other::c_class_options::FormatCClassOptions,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::other::c_class_options::FormatCClassOptions::default(),
         )
     }
 }

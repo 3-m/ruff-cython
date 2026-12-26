@@ -5,6 +5,7 @@ use ruff_text_size::Ranged;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for uses of Django's `extra` function where one or more arguments
@@ -35,7 +36,7 @@ use crate::codes::Category;
 /// - [Django documentation: SQL injection protection](https://docs.djangoproject.com/en/dev/topics/security/#sql-injection-protection)
 /// - [Common Weakness Enumeration: CWE-89](https://cwe.mitre.org/data/definitions/89.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct DjangoExtra;
 
 impl Violation for DjangoExtra {

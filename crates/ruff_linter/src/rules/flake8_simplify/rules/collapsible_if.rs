@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::Applicability::{Safe, Unsafe};
 use std::borrow::Cow;
 
@@ -64,7 +65,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: The `if` statement](https://docs.python.org/3/reference/compound_stmts.html#the-if-statement)
 /// - [Python documentation: Boolean operations](https://docs.python.org/3/reference/expressions.html#boolean-operations)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.211", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.211", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct CollapsibleIf;
 
 impl Violation for CollapsibleIf {

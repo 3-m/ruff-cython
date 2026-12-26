@@ -1033,6 +1033,7 @@ mod tests {
         	non-decorator-classmethod (PLR0202),
         	non-decorator-staticmethod (PLR0203),
         	swap-with-temporary-variable (PLR1712),
+        	pointless-string-statement (PLW0105),
         	unnecessary-lambda (PLW0108),
         	redefined-slots-in-subclass (PLW0244),
         	unspecified-encoding (PLW1514),

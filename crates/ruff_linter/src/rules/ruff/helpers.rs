@@ -101,17 +101,20 @@ pub(super) enum DataclassKind {
     Attrs(AttrsAutoAttribs),
 }
 
-/// Return the kind of dataclass this class definition is (stdlib or `attrs`),
+/// Return the kind of dataclass a class with the given decorators is (stdlib or `attrs`),
 /// or `None` if the class is not a dataclass.
+///
+/// The decorators are those of a `class` or of a Cython `cdef class`, which supports
+/// `@dataclasses.dataclass` too.
 pub(super) fn dataclass_kind<'a>(
-    class_def: &'a ast::StmtClassDef,
+    decorator_list: &'a [ast::Decorator],
     semantic: &SemanticModel,
 ) -> Option<(DataclassKind, &'a ast::Decorator)> {
     if !(semantic.seen_module(Modules::DATACLASSES) || semantic.seen_module(Modules::ATTRS)) {
         return None;
     }
 
-    for decorator in &class_def.decorator_list {
+    for decorator in decorator_list {
         let Some(qualified_name) =
             semantic.resolve_qualified_name(map_callable(&decorator.expression))
         else {

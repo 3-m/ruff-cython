@@ -1,0 +1,102 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+ --> B010.pyx:8:5
+  |
+6 | # Python baseline
+7 | def python_baseline(obj):
+8 |     setattr(obj, "attr", 1)  # B010
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:23:5
+   |
+21 | # but `counter.hidden = 1` on a typed variable writes the C field directly.
+22 | def typed_argument(Counter counter):
+23 |     setattr(counter, "hidden", 1)  # B010
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     setattr(counter, "visible", 1)  # B010
+   |
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:24:5
+   |
+22 | def typed_argument(Counter counter):
+23 |     setattr(counter, "hidden", 1)  # B010
+24 |     setattr(counter, "visible", 1)  # B010
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:28:5
+   |
+27 | cdef void cdef_function(Counter counter, obj):
+28 |     setattr(counter, "hidden", 1)  # B010
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |     setattr(obj, "attr", 1)  # B010
+   |
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:29:5
+   |
+27 | cdef void cdef_function(Counter counter, obj):
+28 |     setattr(counter, "hidden", 1)  # B010
+29 |     setattr(obj, "attr", 1)  # B010
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:33:5
+   |
+32 | cpdef void cpdef_function(Counter counter, obj):
+33 |     setattr(counter, "hidden", 1)  # B010
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |     setattr(obj, "attr", 1)  # B010
+   |
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:34:5
+   |
+32 | cpdef void cpdef_function(Counter counter, obj):
+33 |     setattr(counter, "hidden", 1)  # B010
+34 |     setattr(obj, "attr", 1)  # B010
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:47:9
+   |
+46 |     def method(self):
+47 |         setattr(self.target, "attr", 1)  # B010
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+48 |         setattr(self, "target", None)  # B010
+   |
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:48:9
+   |
+46 |     def method(self):
+47 |         setattr(self.target, "attr", 1)  # B010
+48 |         setattr(self, "target", None)  # B010
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+49 |
+50 |     cdef void cdef_method(self, Counter counter):
+   |
+help: Replace `setattr` with assignment
+
+B010 Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> B010.pyx:51:9
+   |
+50 |     cdef void cdef_method(self, Counter counter):
+51 |         setattr(counter, "hidden", 1)  # B010
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+52 |
+53 |     cpdef void cpdef_method(self, name):
+   |
+help: Replace `setattr` with assignment

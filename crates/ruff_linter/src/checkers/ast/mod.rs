@@ -40,9 +40,9 @@ use ruff_python_ast::token::Tokens;
 use ruff_python_ast::traversal::{self, EnclosingSuite};
 use ruff_python_ast::visitor::{Visitor, walk_except_handler, walk_pattern};
 use ruff_python_ast::{
-    self as ast, ArgOrKeyword, Comprehension, ElifElseClause, ExceptHandler, Expr, ExprContext,
-    ExprFString, ExprTString, InterpolatedStringElement, Keyword, MatchCase, ModModule, Parameter,
-    Parameters, Pattern, PythonVersion, Stmt, Suite, UnaryOp,
+    self as ast, ArgOrKeyword, CDeclarator, CType, Comprehension, ElifElseClause, ExceptHandler,
+    Expr, ExprContext, ExprFString, ExprTString, InterpolatedStringElement, Keyword, MatchCase,
+    ModModule, Parameter, Parameters, Pattern, PythonVersion, Stmt, Suite, UnaryOp,
 };
 use ruff_python_ast::{PySourceType, helpers, str, visitor};
 use ruff_python_codegen::{Generator, Stylist};
@@ -54,11 +54,11 @@ use ruff_python_parser::semantic_errors::{
 use ruff_python_parser::typing::{AnnotationKind, ParsedAnnotation, parse_type_annotation};
 use ruff_python_parser::{ParseError, Parsed};
 use ruff_python_semantic::all::{DunderAllDefinition, DunderAllFlags};
-use ruff_python_semantic::analyze::{class, imports, typing};
+use ruff_python_semantic::analyze::{class, cython as semantic_cython, imports, typing};
 use ruff_python_semantic::{
-    BindingFlags, BindingId, BindingKind, Exceptions, Export, FromImport, GeneratorKind, Globals,
-    Import, ImportLaziness, Module, ModuleKind, ModuleSource, NodeId, ScopeId, ScopeKind,
-    SemanticModel, SemanticModelFlags, StarImport, SubmoduleImport,
+    BindingFlags, BindingId, BindingKind, CythonCompanions, Exceptions, Export, FromImport,
+    GeneratorKind, Globals, Import, ImportLaziness, Module, ModuleKind, ModuleSource, NodeId,
+    ScopeId, ScopeKind, SemanticModel, SemanticModelFlags, StarImport, SubmoduleImport,
 };
 use ruff_python_trivia::CommentRanges;
 use ruff_source_file::{OneIndexed, SourceFile, SourceFileBuilder, SourceRow};
@@ -90,6 +90,7 @@ use crate::{Locator, docstrings, noqa};
 
 mod analyze;
 mod annotation;
+mod cython;
 mod deferred;
 
 /// State representing whether a docstring is expected or not for the next statement.
@@ -131,6 +132,13 @@ impl DocstringState {
             DocstringState::Other => None,
         }
     }
+}
+
+#[derive(Debug, Copy, Clone)]
+enum CallableKind {
+    Typing(typing::Callable),
+    CythonTypeof,
+    Other,
 }
 
 /// The kind of an expected docstring.
@@ -242,6 +250,8 @@ pub(crate) struct Checker<'a> {
     last_stmt_end: TextSize,
     /// A state describing if a docstring is expected or not.
     docstring_state: DocstringState,
+    /// Whether the current expression is a Cython C function exception value.
+    in_cython_exception_value: bool,
     /// The target [`PythonVersion`] for version-dependent checks.
     target_version: TargetVersion,
     /// Helper visitor for detecting semantic syntax errors.
@@ -270,9 +280,10 @@ impl<'a> Checker<'a> {
         cell_offsets: Option<&'a CellOffsets>,
         notebook_index: Option<&'a NotebookIndex>,
         target_version: TargetVersion,
+        cython_companions: CythonCompanions<'a>,
         context: &'a LintContext<'a>,
     ) -> Self {
-        let semantic = SemanticModel::new(
+        let mut semantic = SemanticModel::new(
             &settings.typing_modules,
             &settings.builtins,
             target_version.linter_version(),
@@ -280,6 +291,12 @@ impl<'a> Checker<'a> {
             path,
             module,
         );
+        semantic.set_cython_companions(cython_companions);
+        if source_type.is_cython() {
+            semantic.set_cython_annotation_typing(semantic_cython::module_annotation_typing(
+                locator.contents(),
+            ));
+        }
         Self {
             parsed,
             parsed_type_annotation: None,
@@ -308,6 +325,7 @@ impl<'a> Checker<'a> {
             notebook_index,
             last_stmt_end: TextSize::default(),
             docstring_state: DocstringState::default(),
+            in_cython_exception_value: false,
             target_version,
             semantic_checker: SemanticSyntaxChecker::new(),
             semantic_errors: RefCell::default(),
@@ -317,6 +335,30 @@ impl<'a> Checker<'a> {
 }
 
 impl<'a> Checker<'a> {
+    pub(crate) const fn in_cython_exception_value(&self) -> bool {
+        self.in_cython_exception_value
+    }
+
+    pub(crate) fn cython_annotation_typing_enabled(&self) -> bool {
+        self.semantic.cython_annotation_typing_enabled()
+    }
+
+    /// Returns `true` if this Cython module may declare names the model cannot see, so an
+    /// unresolved reference is not necessarily undefined.
+    pub(crate) fn cython_declarations_may_be_incomplete(&self) -> bool {
+        self.source_type.is_cython() && self.semantic.cython_declarations_may_be_incomplete()
+    }
+
+    pub(crate) fn cython_wildcard_imports_may_define_names(&self) -> bool {
+        self.source_type.is_cython() && self.semantic.cython_wildcard_imports_may_define_names()
+    }
+
+    /// Returns `true` if this Cython module may use names the model cannot see, so a binding
+    /// without references is not necessarily unused.
+    pub(crate) fn cython_references_may_be_incomplete(&self) -> bool {
+        self.source_type.is_cython() && self.semantic.cython_references_may_be_incomplete()
+    }
+
     /// Return `true` if a [`Rule`] is disabled by a `noqa` directive.
     pub(crate) fn rule_is_ignored(&self, code: Rule, offset: TextSize) -> bool {
         // TODO(charlie): `noqa` directives are mostly enforced in `check_lines.rs`.
@@ -349,6 +391,15 @@ impl<'a> Checker<'a> {
             // Possible, but invalid positions.
             ScopeKind::Function(_) => return Some(LazyImportContext::Function),
             ScopeKind::Class(_) => return Some(LazyImportContext::Class),
+            // Possible, but invalid positions. A `lazy` import inside any Cython block is as
+            // badly placed as one inside the Python construct it mirrors.
+            ScopeKind::CFunction(_) | ScopeKind::CProperty(_) => {
+                return Some(LazyImportContext::Function);
+            }
+            ScopeKind::CClass(_)
+            | ScopeKind::CStruct(_)
+            | ScopeKind::CppClass(_)
+            | ScopeKind::CScopedEnum(_) => return Some(LazyImportContext::Class),
             // Valid position.
             ScopeKind::Module => {}
             // Impossible positions because lambdas and comprehensions can't contain statements.
@@ -561,6 +612,15 @@ impl<'a> Checker<'a> {
             .get_or_init(|| self.path.ends_with("__init__.py"))
     }
 
+    /// Returns whether the file under analysis is an `__init__.pyx` file.
+    ///
+    /// This is deliberately separate from [`Checker::in_init_module`], which also changes how the
+    /// import rules (F401, F822, PLC0414) and F821's `__path__` handling treat the file. Those
+    /// rules are not meant to treat the `cimport`s of a Cython package initializer as re-exports.
+    pub(crate) fn in_cython_init_module(&self) -> bool {
+        self.path.ends_with("__init__.pyx")
+    }
+
     /// The [`Path`] to the package containing the current file.
     pub(crate) const fn package(&self) -> Option<PackageRoot<'_>> {
         self.package
@@ -726,13 +786,18 @@ impl<'a> Checker<'a> {
             return false;
         };
 
-        // Attribute docstrings are also recognized in conditional suites within a class.
-        let allows_attribute_docstring =
-            self.semantic.at_top_level() || self.semantic.current_scope().kind.is_class();
+        // Attribute docstrings are also recognized in conditional suites at module and class level.
+        let scope = self.semantic.current_scope().kind;
+        let allows_attribute_docstring = scope.is_module() || scope.is_class_body();
         match suite.previous_sibling() {
             None => matches!(
                 parent,
-                None | Some(Stmt::FunctionDef(_) | Stmt::ClassDef(_))
+                None | Some(
+                    Stmt::FunctionDef(_)
+                        | Stmt::ClassDef(_)
+                        | Stmt::CFunctionDef(_)
+                        | Stmt::CClassDef(_)
+                )
             ),
             Some(Stmt::Assign(ast::StmtAssign { targets, .. })) => {
                 allows_attribute_docstring && matches!(targets.as_slice(), [Expr::Name(_)])
@@ -740,6 +805,13 @@ impl<'a> Checker<'a> {
             Some(Stmt::AnnAssign(ast::StmtAnnAssign { target, .. })) => {
                 allows_attribute_docstring && target.is_name_expr()
             }
+            // Cython uses a string after an extension type attribute as its docstring:
+            // ```cython
+            // cdef class Interval:
+            //     cdef readonly object left
+            //     """Left bound for the interval."""
+            // ```
+            Some(Stmt::CDecl(_)) => self.semantic.current_scope().kind.is_c_class(),
             Some(_) => false,
         }
     }
@@ -883,6 +955,7 @@ impl SemanticSyntaxContext for Checker<'_> {
             | SemanticSyntaxErrorKind::ReboundComprehensionVariable
             | SemanticSyntaxErrorKind::LazyImportNotAllowed { .. }
             | SemanticSyntaxErrorKind::LazyImportStar
+            | SemanticSyntaxErrorKind::CythonDeclarationNotAllowed(_)
             | SemanticSyntaxErrorKind::LazyFutureImport
             | SemanticSyntaxErrorKind::DuplicateTypeParameter
             | SemanticSyntaxErrorKind::MultipleCaseAssignment(_)
@@ -932,6 +1005,13 @@ impl SemanticSyntaxContext for Checker<'_> {
             match scope.kind {
                 ScopeKind::Class(_) => return false,
                 ScopeKind::Function(_) | ScopeKind::Lambda(_) => return true,
+                // Cython has no `async cdef`, so `await` is never allowed directly inside one.
+                ScopeKind::CFunction(_)
+                | ScopeKind::CClass(_)
+                | ScopeKind::CStruct(_)
+                | ScopeKind::CppClass(_)
+                | ScopeKind::CScopedEnum(_)
+                | ScopeKind::CProperty(_) => return false,
                 ScopeKind::Generator {
                     kind: GeneratorKind::Generator,
                     ..
@@ -950,6 +1030,14 @@ impl SemanticSyntaxContext for Checker<'_> {
             match scope.kind {
                 ScopeKind::Class(_) | ScopeKind::Generator { .. } => return false,
                 ScopeKind::Function(_) | ScopeKind::Lambda(_) => return true,
+                // A generator has to be a `def` in Cython, so `yield` cannot appear in a `cdef`
+                // function or in any of the C aggregate bodies.
+                ScopeKind::CFunction(_)
+                | ScopeKind::CClass(_)
+                | ScopeKind::CStruct(_)
+                | ScopeKind::CppClass(_)
+                | ScopeKind::CScopedEnum(_)
+                | ScopeKind::CProperty(_) => return false,
                 ScopeKind::Module | ScopeKind::Type | ScopeKind::DunderClassCell => {}
             }
         }
@@ -976,12 +1064,17 @@ impl SemanticSyntaxContext for Checker<'_> {
         for scope in self.semantic.current_scopes() {
             match scope.kind {
                 ScopeKind::Generator { .. } => {}
-                ScopeKind::Class(_) => return true,
+                ScopeKind::Class(_) | ScopeKind::CClass(_) => return true,
                 ScopeKind::Function(_)
                 | ScopeKind::Lambda(_)
                 | ScopeKind::Module
                 | ScopeKind::Type
-                | ScopeKind::DunderClassCell => return false,
+                | ScopeKind::DunderClassCell
+                | ScopeKind::CFunction(_)
+                | ScopeKind::CStruct(_)
+                | ScopeKind::CppClass(_)
+                | ScopeKind::CScopedEnum(_)
+                | ScopeKind::CProperty(_) => return false,
             }
         }
         false
@@ -993,7 +1086,7 @@ impl SemanticSyntaxContext for Checker<'_> {
 
     fn in_function_scope(&self) -> bool {
         let kind = &self.semantic.current_scope().kind;
-        matches!(kind, ScopeKind::Function(_) | ScopeKind::Lambda(_))
+        kind.is_function_body() || matches!(kind, ScopeKind::Lambda(_))
     }
 
     fn in_notebook(&self) -> bool {
@@ -1041,12 +1134,29 @@ impl SemanticSyntaxContext for Checker<'_> {
             ScopeKind::Function(ast::StmtFunctionDef { parameters, .. }) => {
                 parameters.find(name).is_some()
             }
+            ScopeKind::CFunction(c_function_def) => c_function_def
+                .payload
+                .declarator
+                .parameters()
+                .is_some_and(|parameters| {
+                    parameters.iter().any(|parameter| {
+                        parameter
+                            .declarator
+                            .name()
+                            .is_some_and(|parameter_name| parameter_name == name)
+                    })
+                }),
             ScopeKind::Class(_)
             | ScopeKind::Lambda(_)
             | ScopeKind::Generator { .. }
             | ScopeKind::Module
             | ScopeKind::Type
-            | ScopeKind::DunderClassCell => false,
+            | ScopeKind::DunderClassCell
+            | ScopeKind::CClass(_)
+            | ScopeKind::CStruct(_)
+            | ScopeKind::CppClass(_)
+            | ScopeKind::CScopedEnum(_)
+            | ScopeKind::CProperty(_) => false,
         }
     }
 }
@@ -1097,7 +1207,8 @@ impl<'a> Visitor<'a> for Checker<'a> {
                     }
                 }
             }
-            Stmt::Import(_) => {
+            // A `cimport` is an import, so a preamble of `cimport`s does not end the import block.
+            Stmt::Import(_) | Stmt::CImport(_) | Stmt::CImportFrom(_) => {
                 self.semantic.flags |= SemanticModelFlags::MODULE_DOCSTRING_BOUNDARY;
             }
             _ => {
@@ -1106,6 +1217,8 @@ impl<'a> Visitor<'a> for Checker<'a> {
                     || stmt.is_ipy_escape_command_stmt()
                     || helpers::is_assignment_to_a_dunder(stmt)
                     || helpers::in_nested_block(self.semantic.current_statements())
+                    || (self.source_type.is_cython()
+                        && crate::cython::is_non_executable_declaration(stmt))
                     || imports::is_matplotlib_activation(stmt, self.semantic())
                     || imports::is_sys_path_modification(stmt, self.semantic())
                     || imports::is_os_environ_modification(stmt, self.semantic())
@@ -1241,7 +1354,11 @@ impl<'a> Visitor<'a> for Checker<'a> {
                     } else if &alias.name == "*" {
                         self.semantic
                             .current_scope_mut()
-                            .add_star_import(StarImport { level, module });
+                            .add_star_import(StarImport {
+                                level,
+                                module,
+                                is_cython: false,
+                            });
                     } else {
                         let mut flags = BindingFlags::EXTERNAL;
                         if self.lazy_import_context().is_none()
@@ -1416,6 +1533,17 @@ impl<'a> Visitor<'a> for Checker<'a> {
                 // The AST checker runs only on syntactically valid modules, so parameters
                 // are already in binding order.
                 for parameter in parameters.iter() {
+                    // A Python `def` in Cython source may give a parameter a C type instead of
+                    // an annotation, as in `def f(vector[int] v)`. The names in that type are
+                    // read where the signature is written, just as an annotation's are.
+                    if let Some(cython) = &parameter.cython {
+                        if let Some(base_type) = &cython.base_type {
+                            self.visit_c_type(base_type);
+                        }
+                        if let Some(declarator) = &cython.declarator {
+                            self.visit_c_declarator(declarator);
+                        }
+                    }
                     if let Some(expr) = parameter.annotation() {
                         if singledispatch && !parameter.is_variadic() {
                             self.visit_runtime_required_annotation(expr);
@@ -1749,6 +1877,25 @@ impl<'a> Visitor<'a> for Checker<'a> {
                     self.semantic.pop_branch();
                 }
             }
+            // Cython-only statements. These are unreachable in a Python or `.pyi` source, because
+            // only the Cython grammar produces them.
+            Stmt::CImport(_)
+            | Stmt::CImportFrom(_)
+            | Stmt::CDecl(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CDefBlock(_)
+            | Stmt::CExtern(_)
+            | Stmt::CTypedef(_)
+            | Stmt::CStruct(_)
+            | Stmt::CEnum(_)
+            | Stmt::CFused(_)
+            | Stmt::CppClass(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_)
+            | Stmt::CWithTemplate(_)
+            | Stmt::CompileTimeDef(_)
+            | Stmt::CForFrom(_)
+            | Stmt::COpaque(_) => self.visit_cython_stmt(stmt),
             _ => visitor::walk_stmt(self, stmt),
         }
 
@@ -1776,6 +1923,19 @@ impl<'a> Visitor<'a> for Checker<'a> {
         self.semantic.flags = flags_snapshot;
         self.semantic.pop_node();
         self.last_stmt_end = stmt.end();
+    }
+
+    /// Cython only. A name written inside a C base type, as the `np` of `cdef np.ndarray arr`, is
+    /// a genuine use of a binding, but [`CType`] is not part of [`Expr`], so the expression
+    /// visitor never reaches it.
+    fn visit_c_type(&mut self, c_type: &'a CType) {
+        self.visit_cython_c_type(c_type);
+    }
+
+    /// Cython only. See [`Checker::visit_c_type`]; a declarator can also name a binding, through
+    /// the handler of a C++ `except +MyError` specification.
+    fn visit_c_declarator(&mut self, c_declarator: &'a CDeclarator) {
+        self.visit_cython_c_declarator(c_declarator);
     }
 
     fn visit_annotation(&mut self, expr: &'a Expr) {
@@ -1967,7 +2127,16 @@ impl<'a> Visitor<'a> for Checker<'a> {
             }) => {
                 self.visit_expr(func);
 
-                let callable =
+                let is_cython_typeof = self.source_type.is_cython()
+                    && self
+                        .semantic
+                        .resolve_qualified_name(func)
+                        .is_some_and(|qualified_name| {
+                            matches!(qualified_name.segments(), ["cython", "typeof"])
+                        });
+                let callable = if is_cython_typeof {
+                    CallableKind::CythonTypeof
+                } else {
                     self.semantic
                         .resolve_qualified_name(func)
                         .and_then(|qualified_name| {
@@ -1995,9 +2164,20 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             self.semantic
                                 .match_typing_qualified_name(&qualified_name, name)
                                 .then_some(callable)
-                        });
+                        })
+                        .map_or(CallableKind::Other, CallableKind::Typing)
+                };
                 match callable {
-                    Some(typing::Callable::Bool) => {
+                    CallableKind::CythonTypeof => {
+                        for argument in arguments.iter_source_order() {
+                            let expression = match argument {
+                                ArgOrKeyword::Arg(expression) => expression,
+                                ArgOrKeyword::Keyword(Keyword { value, .. }) => value,
+                            };
+                            self.defer_cython_unevaluated_expression(expression);
+                        }
+                    }
+                    CallableKind::Typing(typing::Callable::Bool) => {
                         let mut args = arguments.args.iter();
                         if let Some(arg) = args.next() {
                             self.visit_boolean_test(arg);
@@ -2006,7 +2186,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             self.visit_expr(arg);
                         }
                     }
-                    Some(typing::Callable::Cast) => {
+                    CallableKind::Typing(typing::Callable::Cast) => {
                         for (i, arg) in arguments.iter_source_order().enumerate() {
                             match (i, arg) {
                                 (0, ArgOrKeyword::Arg(arg)) => self.visit_cast_type_argument(arg),
@@ -2023,7 +2203,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             }
                         }
                     }
-                    Some(typing::Callable::TypeForm) => {
+                    CallableKind::Typing(typing::Callable::TypeForm) => {
                         let mut args = arguments.args.iter();
                         if let Some(arg) = args.next() {
                             self.visit_type_definition(arg);
@@ -2035,7 +2215,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             self.visit_non_type_definition(&keyword.value);
                         }
                     }
-                    Some(typing::Callable::NewType) => {
+                    CallableKind::Typing(typing::Callable::NewType) => {
                         for (i, arg) in arguments.iter_source_order().enumerate() {
                             match (i, arg) {
                                 (1, ArgOrKeyword::Arg(arg)) => self.visit_type_definition(arg),
@@ -2052,7 +2232,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             }
                         }
                     }
-                    Some(typing::Callable::TypeVar) => {
+                    CallableKind::Typing(typing::Callable::TypeVar) => {
                         let mut args = arguments.args.iter();
                         if let Some(arg) = args.next() {
                             self.visit_non_type_definition(arg);
@@ -2079,7 +2259,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             }
                         }
                     }
-                    Some(typing::Callable::TypeAliasType) => {
+                    CallableKind::Typing(typing::Callable::TypeAliasType) => {
                         // Ex) TypeAliasType("Json", "Union[dict[str, Json]]", type_params=())
                         for (i, arg) in arguments.iter_source_order().enumerate() {
                             match (i, arg) {
@@ -2097,7 +2277,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             }
                         }
                     }
-                    Some(typing::Callable::NamedTuple) => {
+                    CallableKind::Typing(typing::Callable::NamedTuple) => {
                         // Ex) NamedTuple("a", [("a", int)])
                         let mut args = arguments.args.iter();
                         if let Some(arg) = args.next() {
@@ -2153,7 +2333,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             }
                         }
                     }
-                    Some(typing::Callable::TypedDict) => {
+                    CallableKind::Typing(typing::Callable::TypedDict) => {
                         // Ex) TypedDict("a", {"a": int})
                         let mut args = arguments.args.iter();
                         if let Some(arg) = args.next() {
@@ -2214,7 +2394,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             }
                         }
                     }
-                    Some(typing::Callable::MypyExtension) => {
+                    CallableKind::Typing(typing::Callable::MypyExtension) => {
                         let mut args = arguments.args.iter();
                         if let Some(arg) = args.next() {
                             // Ex) DefaultNamedArg(bool | None, name="some_prop_name")
@@ -2244,7 +2424,7 @@ impl<'a> Visitor<'a> for Checker<'a> {
                             }
                         }
                     }
-                    None => {
+                    CallableKind::Other => {
                         // If we're in a type definition, we need to treat the arguments to any
                         // other callables as non-type definitions (i.e., we don't want to treat
                         // any strings as deferred type definitions).
@@ -2257,6 +2437,15 @@ impl<'a> Visitor<'a> for Checker<'a> {
                         }
                     }
                 }
+                self.bind_cython_declare_keywords(expr, func, arguments);
+            }
+            Expr::CSizeof(ast::ExprCSizeof { operand, .. })
+                if let ast::CSizeofOperand::Value(value) = &**operand =>
+            {
+                self.defer_cython_unevaluated_expression(value);
+            }
+            Expr::CAddressOf(ast::ExprCAddressOf { operand, .. }) => {
+                self.visit_cython_address_of_operand(operand);
             }
             Expr::Subscript(ast::ExprSubscript {
                 value,
@@ -2428,7 +2617,8 @@ impl<'a> Visitor<'a> for Checker<'a> {
                 BindingFlags::empty(),
             );
 
-            Some((name, binding_id))
+            // Cython's `except ValueError, error:` leaves `error` bound after the handler.
+            (!except_handler.name_after_comma).then_some((name, binding_id))
         } else {
             None
         };
@@ -2713,6 +2903,32 @@ impl<'a> Checker<'a> {
         self.semantic.flags = snapshot;
     }
 
+    fn defer_cython_unevaluated_expression(&mut self, expr: &'a Expr) {
+        let flags = self.semantic.flags;
+        self.semantic.flags |= SemanticModelFlags::CYTHON_UNEVALUATED_EXPRESSION;
+        self.visit
+            .cython_unevaluated_expressions
+            .push((expr, self.semantic.snapshot()));
+        self.semantic.flags = flags;
+    }
+
+    /// An address-of operand is a C lvalue, but reading its address still uses every binding
+    /// needed to form that lvalue. The parser may retain a store context on the root of an
+    /// attribute or subscript target, so visit the base expression as a load explicitly.
+    fn visit_cython_address_of_operand(&mut self, expr: &'a Expr) {
+        match expr {
+            Expr::Name(_) => self.handle_node_load(expr),
+            Expr::Attribute(ast::ExprAttribute { value, .. }) => {
+                self.visit_cython_address_of_operand(value);
+            }
+            Expr::Subscript(ast::ExprSubscript { value, slice, .. }) => {
+                self.visit_cython_address_of_operand(value);
+                self.visit_expr(slice);
+            }
+            _ => self.visit_expr(expr),
+        }
+    }
+
     /// Visit an [`Expr`], and treat it as a type definition.
     fn visit_type_definition(&mut self, expr: &'a Expr) {
         let snapshot = self.semantic.flags;
@@ -2834,7 +3050,7 @@ impl<'a> Checker<'a> {
             .scopes
             .ancestors(scope_id)
             .skip(1)
-            .filter(|scope| scope.kind.is_function() || scope.kind.is_module())
+            .filter(|scope| scope.kind.is_function_body() || scope.kind.is_module())
             .find_map(|scope| scope.get(name))
         {
             // Otherwise, if there's an existing binding in a parent scope, mark it as shadowed.
@@ -2850,6 +3066,9 @@ impl<'a> Checker<'a> {
         let Expr::Name(expr) = expr else {
             return;
         };
+        if self.is_cython_predefined_compile_time_name(&expr.id) {
+            return;
+        }
         self.semantic.resolve_load(expr);
     }
 
@@ -2930,12 +3149,21 @@ impl<'a> Checker<'a> {
         // Match the left-hand side of an annotated assignment without a value,
         // like `x` in `x: int`. N.B. In stub files, these should be viewed
         // as assignments on par with statements such as `x: int = 5`.
-        if matches!(
-            parent,
-            Stmt::AnnAssign(ast::StmtAnnAssign { value: None, .. })
-        ) && !self.semantic.in_annotation()
+        if let Stmt::AnnAssign(ast::StmtAnnAssign {
+            annotation,
+            value: None,
+            ..
+        }) = parent
+            && !self.semantic.in_annotation()
         {
-            self.add_binding(id, expr.range(), BindingKind::Annotation, flags);
+            let kind = if self.source_type.is_cython()
+                && semantic_cython::is_c_type_annotation(&self.semantic, annotation)
+            {
+                BindingKind::CDeclaration
+            } else {
+                BindingKind::Annotation
+            };
+            self.add_binding(id, expr.range(), kind, flags);
             return;
         }
 
@@ -3252,20 +3480,23 @@ impl<'a> Checker<'a> {
                 self.semantic.restore(snapshot);
 
                 let stmt = self.semantic.current_statement();
+                match stmt {
+                    Stmt::FunctionDef(function_def) => {
+                        self.with_semantic_checker(|semantic, context| {
+                            semantic.visit_stmt(stmt, context);
+                        });
 
-                let Stmt::FunctionDef(ast::StmtFunctionDef {
-                    body, parameters, ..
-                }) = stmt
-                else {
-                    unreachable!("Expected Stmt::FunctionDef")
-                };
-
-                self.with_semantic_checker(|semantic, context| semantic.visit_stmt(stmt, context));
-
-                self.visit_parameters(parameters);
-                // Set the docstring state before visiting the function body.
-                self.docstring_state = DocstringState::Expected(ExpectedDocstringKind::Function);
-                self.visit_body(body);
+                        self.visit_parameters(&function_def.parameters);
+                        // Set the docstring state before visiting the function body.
+                        self.docstring_state =
+                            DocstringState::Expected(ExpectedDocstringKind::Function);
+                        self.visit_body(&function_def.body);
+                    }
+                    Stmt::CFunctionDef(function_def) => {
+                        self.visit_deferred_c_function(function_def);
+                    }
+                    _ => unreachable!("Expected Stmt::FunctionDef or Stmt::CFunctionDef"),
+                }
             }
         }
         self.semantic.restore(snapshot);
@@ -3329,6 +3560,16 @@ impl<'a> Checker<'a> {
         self.semantic.restore(snapshot);
     }
 
+    fn visit_deferred_cython_unevaluated_expressions(&mut self) {
+        let snapshot = self.semantic.snapshot();
+        let expressions = std::mem::take(&mut self.visit.cython_unevaluated_expressions);
+        for (expression, expression_snapshot) in expressions {
+            self.semantic.restore(expression_snapshot);
+            self.visit_expr(expression);
+        }
+        self.semantic.restore(snapshot);
+    }
+
     /// After initial traversal of the source tree has been completed,
     /// recursively visit all AST nodes that were deferred on the first pass.
     /// This includes lambdas, functions, type parameters, and type annotations.
@@ -3338,6 +3579,7 @@ impl<'a> Checker<'a> {
             self.visit_deferred_functions();
             self.visit_deferred_type_param_definitions();
             self.visit_deferred_lambdas();
+            self.visit_deferred_cython_unevaluated_expressions();
             self.visit_deferred_future_type_definitions();
             self.visit_deferred_string_type_definitions();
         }
@@ -3489,13 +3731,15 @@ pub(crate) fn check_ast(
     cell_offsets: Option<&CellOffsets>,
     notebook_index: Option<&NotebookIndex>,
     target_version: TargetVersion,
+    cython_companions: CythonCompanions<'_>,
     context: &LintContext,
 ) -> Vec<SemanticSyntaxError> {
     let module_path = package
         .map(PackageRoot::path)
         .and_then(|package| to_module_path(package, path));
     let module = Module {
-        kind: if path.ends_with("__init__.py") {
+        // Cython compiles `__init__.pyx` as a package's `__init__` module.
+        kind: if path.ends_with("__init__.py") || path.ends_with("__init__.pyx") {
             ModuleKind::Package
         } else {
             ModuleKind::Module
@@ -3530,6 +3774,7 @@ pub(crate) fn check_ast(
         cell_offsets,
         notebook_index,
         target_version,
+        cython_companions,
         context,
     );
     // Iterate over the AST.
@@ -3541,6 +3786,7 @@ pub(crate) fn check_ast(
     // function can add a deferred lambda, but the opposite is not true.
     checker.visit_deferred();
     checker.visit_exports();
+    checker.semantic.mark_cython_companion_references_used();
 
     // Check docstrings, bindings, and unresolved references.
     analyze::deferred_lambdas(&mut checker);
@@ -3692,6 +3938,16 @@ impl<'a> LintContext<'a> {
     #[inline]
     pub(crate) fn has_rules_for(&self, source: LintSource) -> bool {
         self.rules.any_enabled_in(source.rule_set())
+    }
+
+    /// Disables every enabled rule for which `predicate` returns `false`.
+    pub(crate) fn retain_enabled_rules(&mut self, predicate: impl FnMut(Rule) -> bool) {
+        self.rules.retain(predicate);
+    }
+
+    /// Disables the fix of every enabled rule for which `predicate` returns `true`.
+    pub(crate) fn disable_fixes(&mut self, predicate: impl FnMut(Rule) -> bool) {
+        self.rules.disable_fixes(predicate);
     }
 
     #[inline]

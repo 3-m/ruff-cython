@@ -1,0 +1,95 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF030 [*] `print()` call in `assert` statement is likely unintentional
+ --> RUF030.pyx:6:14
+  |
+5 | # Module level - should fire
+6 | assert True, print("This print is not intentional.")  # RUF030
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # Cython cdef function - should fire
+  |
+help: Remove `print`
+  |
+5 | # Module level - should fire
+  - assert True, print("This print is not intentional.")  # RUF030
+6 + assert True, "This print is not intentional."  # RUF030
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF030 [*] `print()` call in `assert` statement is likely unintentional
+  --> RUF030.pyx:10:18
+   |
+ 8 | # Cython cdef function - should fire
+ 9 | cdef void cdef_with_assert():
+10 |     assert True, print("This should be removed.")  # RUF030
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # Cython cpdef function - should fire
+   |
+help: Remove `print`
+   |
+9  | cdef void cdef_with_assert():
+   -     assert True, print("This should be removed.")  # RUF030
+10 +     assert True, "This should be removed."  # RUF030
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF030 [*] `print()` call in `assert` statement is likely unintentional
+  --> RUF030.pyx:14:18
+   |
+12 | # Cython cpdef function - should fire
+13 | cpdef void cpdef_with_assert():
+14 |     assert True, print("This should be removed.")  # RUF030
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # Cython class method - should fire
+   |
+help: Remove `print`
+   |
+13 | cpdef void cpdef_with_assert():
+   -     assert True, print("This should be removed.")  # RUF030
+14 +     assert True, "This should be removed."  # RUF030
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF030 [*] `print()` call in `assert` statement is likely unintentional
+  --> RUF030.pyx:19:22
+   |
+17 | cdef class CythonClass:
+18 |     def method(self):
+19 |         assert True, print("Remove this print.")  # RUF030
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |     
+21 |     cpdef void cpdef_method(self):
+   |
+help: Remove `print`
+   |
+18 |     def method(self):
+   -         assert True, print("Remove this print.")  # RUF030
+19 +         assert True, "Remove this print."  # RUF030
+20 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF030 [*] `print()` call in `assert` statement is likely unintentional
+  --> RUF030.pyx:22:22
+   |
+21 |     cpdef void cpdef_method(self):
+22 |         assert True, print("And this one too.")  # RUF030
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |
+24 | # Test with renamed function so it doesn't shadow print
+   |
+help: Remove `print`
+   |
+21 |     cpdef void cpdef_method(self):
+   -         assert True, print("And this one too.")  # RUF030
+22 +         assert True, "And this one too."  # RUF030
+23 |
+   |
+note: This is an unsafe fix and may change runtime behavior

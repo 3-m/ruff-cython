@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB187 [*] Use of assignment of `reversed` on list `values`
+ --> FURB187.pyx:6:5
+  |
+4 | def python_function():
+5 |     values = [1, 2, 3]
+6 |     values = values[::-1]  # FURB187
+  |     ^^^^^^^^^^^^^^^^^^^^^
+7 |     return values
+  |
+help: Replace with `values.reverse()`
+  |
+5 |     values = [1, 2, 3]
+  -     values = values[::-1]  # FURB187
+6 +     values.reverse()  # FURB187
+7 |     return values
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB187 [*] Use of assignment of `reversed` on list `values`
+  --> FURB187.pyx:12:5
+   |
+10 | cdef list c_function():
+11 |     values = [1, 2, 3]
+12 |     values = values[::-1]  # FURB187
+   |     ^^^^^^^^^^^^^^^^^^^^^
+13 |     return values
+   |
+help: Replace with `values.reverse()`
+   |
+11 |     values = [1, 2, 3]
+   -     values = values[::-1]  # FURB187
+12 +     values.reverse()  # FURB187
+13 |     return values
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB187 [*] Use of assignment of `reversed` on list `values`
+  --> FURB187.pyx:18:5
+   |
+16 | cpdef list cython_function():
+17 |     cdef list values = [1, 2, 3]
+18 |     values = values[::-1]  # FURB187
+   |     ^^^^^^^^^^^^^^^^^^^^^
+19 |     return values
+   |
+help: Replace with `values.reverse()`
+   |
+17 |     cdef list values = [1, 2, 3]
+   -     values = values[::-1]  # FURB187
+18 +     values.reverse()  # FURB187
+19 |     return values
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB187 [*] Use of assignment of `reversed` on list `values`
+  --> FURB187.pyx:25:9
+   |
+23 |     def reverse_list(self):
+24 |         cdef list values = [1, 2, 3]
+25 |         values = values[::-1]  # FURB187
+   |         ^^^^^^^^^^^^^^^^^^^^^
+26 |         return values
+   |
+help: Replace with `values.reverse()`
+   |
+24 |         cdef list values = [1, 2, 3]
+   -         values = values[::-1]  # FURB187
+25 +         values.reverse()  # FURB187
+26 |         return values
+   |
+note: This is an unsafe fix and may change runtime behavior

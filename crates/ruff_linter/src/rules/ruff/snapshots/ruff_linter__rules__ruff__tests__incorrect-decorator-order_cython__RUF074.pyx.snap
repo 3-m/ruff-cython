@@ -1,0 +1,13 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF074 `@abstractmethod` should be placed after `@property`
+  --> RUF074.pyx:10:5
+   |
+ 8 | # Python baseline - incorrect order
+ 9 | class AbstractAboveProperty:
+10 |     @abstractmethod  # RUF074
+   |     ^^^^^^^^^^^^^^^
+11 |     @property
+12 |     def foo(self): ...
+   |

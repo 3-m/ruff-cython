@@ -352,7 +352,15 @@ impl From<&Expr> for ResolvedPythonType {
             | Expr::Starred(_)
             | Expr::Name(_)
             | Expr::Slice(_)
-            | Expr::IpyEscapeCommand(_) => ResolvedPythonType::Unknown,
+            | Expr::IpyEscapeCommand(_)
+            | Expr::CCast(_)
+            | Expr::CSizeof(_)
+            | Expr::CAddressOf(_)
+            | Expr::CNew(_)
+            | Expr::CNull(_)
+            | Expr::CGil(_)
+            | Expr::CCharLiteral(_)
+            | Expr::CForFromBounds(_) => ResolvedPythonType::Unknown,
         }
     }
 }

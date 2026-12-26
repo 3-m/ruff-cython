@@ -1,0 +1,49 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH115 `os.readlink()` should be replaced by `Path.readlink()`
+ --> PTH115.pyx:6:1
+  |
+5 | p = "/foo"
+6 | os.readlink(p)  # PTH115
+  | ^^^^^^^^^^^
+7 |
+8 | # Cython context: in a cdef function
+  |
+help: Replace with `Path(...).readlink()`
+
+PTH115 `os.readlink()` should be replaced by `Path.readlink()`
+  --> PTH115.pyx:11:5
+   |
+ 9 | cdef void test_readlink():
+10 |     cdef str p = "/foo"
+11 |     os.readlink(p)  # PTH115
+   |     ^^^^^^^^^^^
+12 |
+13 | # Cython pattern in cpdef function
+   |
+help: Replace with `Path(...).readlink()`
+
+PTH115 `os.readlink()` should be replaced by `Path.readlink()`
+  --> PTH115.pyx:15:12
+   |
+13 | # Cython pattern in cpdef function
+14 | cpdef object test_readlink_cpdef(str p):
+15 |     return os.readlink(p)  # PTH115
+   |            ^^^^^^^^^^^
+16 |
+17 | # Cython pattern in cdef class
+   |
+help: Replace with `Path(...).readlink()`
+
+PTH115 `os.readlink()` should be replaced by `Path.readlink()`
+  --> PTH115.pyx:20:16
+   |
+18 | cdef class LinkResolver:
+19 |     def resolve(self, str p):
+20 |         return os.readlink(p)  # PTH115
+   |                ^^^^^^^^^^^
+21 |
+22 | # Should NOT trigger: has dir_fd parameter
+   |
+help: Replace with `Path(...).readlink()`

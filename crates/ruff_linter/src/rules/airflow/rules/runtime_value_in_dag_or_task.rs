@@ -264,7 +264,15 @@ fn find_runtime_varying_call<'a>(
         | Expr::BooleanLiteral(_)
         | Expr::NoneLiteral(_)
         | Expr::EllipsisLiteral(_)
-        | Expr::IpyEscapeCommand(_) => None,
+        | Expr::IpyEscapeCommand(_)
+        | Expr::CCast(_)
+        | Expr::CSizeof(_)
+        | Expr::CAddressOf(_)
+        | Expr::CNew(_)
+        | Expr::CNull(_)
+        | Expr::CGil(_)
+        | Expr::CCharLiteral(_)
+        | Expr::CForFromBounds(_) => None,
     }
 }
 

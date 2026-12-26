@@ -309,6 +309,7 @@ Module(
                                     value: Int(
                                         0,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             optional_vars: Some(

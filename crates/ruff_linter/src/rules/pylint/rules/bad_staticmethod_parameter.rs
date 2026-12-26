@@ -1,12 +1,14 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
+use ruff_python_ast::{Decorator, Identifier};
 use ruff_python_semantic::Scope;
 use ruff_python_semantic::analyze::function_type;
 use ruff_python_semantic::analyze::function_type::FunctionType;
+use ruff_text_size::{Ranged, TextRange};
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for static methods that use `self` or `cls` as their first parameter.
@@ -41,7 +43,11 @@ use crate::codes::Category;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#function-and-method-arguments
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "0.6.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BadStaticmethodParameter {
     argument_name: String,
 }
@@ -71,27 +77,66 @@ pub(crate) fn bad_staticmethod_parameter(checker: &Checker, scope: &Scope) {
         return;
     };
 
-    let type_ = function_type::classify(
-        name,
-        decorator_list,
-        parent,
-        checker.semantic(),
-        &checker.settings().pep8_naming.classmethod_decorators,
-        &checker.settings().pep8_naming.staticmethod_decorators,
-    );
-
-    match type_ {
-        FunctionType::StaticMethod | FunctionType::NewMethod => {}
-        FunctionType::Function | FunctionType::Method | FunctionType::ClassMethod => {
-            return;
-        }
-    }
-
     let Some(self_or_cls) = parameters.first_positional() else {
         return;
     };
 
-    match (name.as_str(), self_or_cls.name.as_str()) {
+    check_staticmethod_argument(
+        checker,
+        name,
+        decorator_list,
+        Some((
+            &self_or_cls.name,
+            self_or_cls.range_without_default(checker.tokens()),
+        )),
+        parent.kind.is_class_body(),
+    );
+}
+
+pub(crate) fn bad_c_staticmethod_argument(checker: &Checker, function: &ast::StmtCFunctionDef) {
+    let payload = &function.payload;
+    let Some(name) = payload.declarator.name() else {
+        return;
+    };
+    let first_parameter = payload
+        .declarator
+        .parameters()
+        .and_then(|parameters| parameters.first())
+        .and_then(ast::CParameter::name);
+    check_staticmethod_argument(
+        checker,
+        name,
+        &payload.decorator_list,
+        first_parameter.map(|name| (name, name.range())),
+        true,
+    );
+}
+
+fn check_staticmethod_argument(
+    checker: &Checker,
+    name: &Identifier,
+    decorator_list: &[Decorator],
+    first_parameter: Option<(&Identifier, TextRange)>,
+    is_method: bool,
+) {
+    if !is_method {
+        return;
+    }
+    let type_ = function_type::classify_in_class(
+        name,
+        decorator_list,
+        checker.semantic(),
+        &checker.settings().pep8_naming.classmethod_decorators,
+        &checker.settings().pep8_naming.staticmethod_decorators,
+    );
+    if !matches!(type_, FunctionType::StaticMethod | FunctionType::NewMethod) {
+        return;
+    }
+    let Some((self_or_cls, range)) = first_parameter else {
+        return;
+    };
+
+    match (name.as_str(), self_or_cls.as_str()) {
         ("__new__", "cls") => {
             return;
         }
@@ -101,8 +146,8 @@ pub(crate) fn bad_staticmethod_parameter(checker: &Checker, scope: &Scope) {
 
     checker.report_diagnostic(
         BadStaticmethodParameter {
-            argument_name: self_or_cls.name.to_string(),
+            argument_name: self_or_cls.to_string(),
         },
-        self_or_cls.range_without_default(checker.tokens()),
+        range,
     );
 }

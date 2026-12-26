@@ -21,6 +21,7 @@ use crate::checkers::imports::check_imports;
 use crate::checkers::noqa::check_noqa;
 use crate::checkers::physical_lines::check_physical_lines;
 use crate::checkers::tokens::check_tokens;
+use crate::cython::CTokenRoles;
 use crate::directives::Directives;
 use crate::doc_lines::{doc_lines_from_ast, doc_lines_from_tokens};
 use crate::fix::{FixResult, fix_file};
@@ -132,15 +133,32 @@ pub fn check_path(
     parsed: &Parsed<ModModule>,
     target_version: TargetVersion,
     suppressions: &Suppressions,
+    companion_source: &dyn crate::cython_companion::CompanionSource,
 ) -> Vec<Diagnostic> {
+    let is_cython = source_type.is_cython();
+
     // Aggregate all diagnostics.
     let mut context = LintContext::new(path, locator.contents(), settings);
+
+    // On a Cython file, only rules that declare `CythonSupport` run, and rules whose fix would
+    // produce invalid Cython keep their diagnostic but lose the fix. `docs/cython.md` lists the
+    // reasoning rule by rule. Disabling rules here, rather than skipping checker phases, keeps
+    // `# noqa` working for the rules that do run.
+    if is_cython {
+        context.retain_enabled_rules(|rule| rule.cython_support().is_enabled());
+        context.disable_fixes(|rule| rule.cython_support().suppresses_fix());
+    }
 
     // Aggregate all semantic syntax errors.
     let mut semantic_syntax_errors = vec![];
 
     let tokens = parsed.tokens();
     let comment_ranges = indexer.comment_ranges();
+
+    // Cython spells pointers, casts and address-of with punctuation Python uses for operators.
+    // The parser already decided which is which, so read the answer off the AST instead of
+    // guessing from the token stream.
+    let c_token_roles = is_cython.then(|| CTokenRoles::from_module(parsed.syntax(), tokens));
 
     // Collect doc lines. This requires a rare mix of tokens (for comments) and AST
     // (for docstrings), which demands special-casing at this level.
@@ -186,7 +204,13 @@ pub fn check_path(
     // Run the logical line-based rules.
     if context.has_rules_for(LintSource::LogicalLines) {
         crate::checkers::logical_lines::check_logical_lines(
-            tokens, locator, indexer, stylist, settings, &context,
+            tokens,
+            locator,
+            indexer,
+            stylist,
+            settings,
+            c_token_roles.as_ref(),
+            &context,
         );
     }
 
@@ -195,24 +219,43 @@ pub fn check_path(
         let cell_offsets = source_kind.as_ipy_notebook().map(Notebook::cell_offsets);
         let notebook_index = source_kind.as_ipy_notebook().map(Notebook::index);
 
-        semantic_syntax_errors.extend(check_ast(
-            parsed,
-            locator,
-            stylist,
-            indexer,
-            &directives.noqa_line_for,
-            settings,
-            noqa,
-            path,
-            package,
-            source_type,
-            cell_offsets,
-            notebook_index,
-            target_version,
-            &context,
-        ));
+        // The AST traversal runs on Cython too, so that the AST-based rules which declare Cython
+        // support can see the parsed module. Two things differ from Python: it is skipped when no
+        // such rule is enabled (because the traversal has no other product on Cython), and its
+        // semantic syntax errors are dropped (those errors describe Python's rules, not Cython's).
+        if !is_cython || context.has_rules_for(LintSource::Ast) {
+            let resolved = crate::cython_companion::resolve(
+                path,
+                source_type,
+                parsed.suite(),
+                target_version.parser_version(),
+                companion_source,
+            );
+            let cython_companions = resolved.as_companions();
+            let ast_semantic_syntax_errors = check_ast(
+                parsed,
+                locator,
+                stylist,
+                indexer,
+                &directives.noqa_line_for,
+                settings,
+                noqa,
+                path,
+                package,
+                source_type,
+                cell_offsets,
+                notebook_index,
+                target_version,
+                cython_companions,
+                &context,
+            );
+            if !is_cython {
+                semantic_syntax_errors.extend(ast_semantic_syntax_errors);
+            }
+        }
 
         let use_imports = !directives.isort.skip_file && context.has_rules_for(LintSource::Imports);
+
         if use_imports || use_doc_lines {
             if use_imports {
                 check_imports(
@@ -329,6 +372,7 @@ pub fn check_path(
             comment_ranges,
             &directives.noqa_line_for,
             parsed.has_valid_syntax(),
+            is_cython,
             settings,
             suppressions,
         );
@@ -410,6 +454,7 @@ pub fn add_suppressions_to_path(
         &parsed,
         target_version,
         &suppressions,
+        &crate::cython_companion::DISK_COMPANION_SOURCE,
     );
 
     // Add any missing suppression comments.
@@ -430,6 +475,7 @@ pub fn add_suppressions_to_path(
 }
 
 /// Generate a [`Diagnostic`] for each diagnostic triggered by the given source code.
+#[expect(clippy::too_many_arguments)]
 pub fn lint_only(
     path: &Path,
     package: Option<PackageRoot<'_>>,
@@ -438,6 +484,7 @@ pub fn lint_only(
     source_kind: &SourceKind,
     source_type: PySourceType,
     source: ParseSource,
+    companion_source: &dyn crate::cython_companion::CompanionSource,
 ) -> LinterResult {
     let target_version = settings.resolve_target_version(path);
 
@@ -479,6 +526,7 @@ pub fn lint_only(
         &parsed,
         target_version,
         &suppressions,
+        companion_source,
     );
 
     LinterResult {
@@ -522,6 +570,7 @@ fn diagnostics_to_messages(
 
 /// Generate `Diagnostic`s from source code content, iteratively fixing
 /// until stable.
+#[expect(clippy::too_many_arguments)]
 pub fn lint_fix<'a>(
     path: &Path,
     package: Option<PackageRoot<'_>>,
@@ -530,6 +579,7 @@ pub fn lint_fix<'a>(
     settings: &LinterSettings,
     source_kind: &'a SourceKind,
     source_type: PySourceType,
+    companion_source: &dyn crate::cython_companion::CompanionSource,
 ) -> Result<FixerResult<'a>> {
     let mut transformed = Cow::Borrowed(source_kind);
 
@@ -589,6 +639,7 @@ pub fn lint_fix<'a>(
             &parsed,
             target_version,
             &suppressions,
+            companion_source,
         );
 
         if iterations == 0 {
@@ -779,6 +830,7 @@ pub fn parse_unchecked_source(
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
     use std::path::Path;
 
     use anyhow::Result;
@@ -786,17 +838,20 @@ mod tests {
     use ruff_python_codegen::Stylist;
     use ruff_python_index::Indexer;
     use ruff_python_trivia::textwrap::dedent;
+    use tempfile::TempDir;
     use test_case::test_case;
 
     use ruff_db::diagnostic::{Diagnostic, DummyFileResolver};
     use ruff_notebook::{Notebook, NotebookError};
 
-    use crate::linter::{check_path, parse_unchecked_source};
+    use crate::linter::{ParseSource, check_path, lint_only, parse_unchecked_source};
     use crate::registry::Rule;
     use crate::settings::LinterSettings;
     use crate::source_kind::SourceKind;
     use crate::suppression::Suppressions;
-    use crate::test::{TestedNotebook, assert_notebook_path, test_contents, test_snippet};
+    use crate::test::{
+        TestedNotebook, assert_notebook_path, test_contents, test_path, test_snippet,
+    };
     use crate::{Locator, assert_diagnostics, directives, settings};
 
     /// Construct a path to a Jupyter notebook in the `resources/test/fixtures/jupyter` directory.
@@ -985,6 +1040,7 @@ mod tests {
             &parsed,
             target_version,
             &suppressions,
+            &crate::cython_companion::DISK_COMPANION_SOURCE,
         );
         diagnostics.sort_by(|a, b| {
             a.rendering_sort_key(&DummyFileResolver)
@@ -1026,7 +1082,7 @@ mod tests {
         let contents = std::fs::read_to_string(&path)?;
         let source_kind = SourceKind::Python {
             code: contents,
-            is_stub: false,
+            source_type: PySourceType::Python,
         };
 
         let diagnostics = test_contents_syntax_errors(
@@ -1087,7 +1143,7 @@ mod tests {
         let diagnostics = test_contents_syntax_errors(
             &SourceKind::Python {
                 code: std::fs::read_to_string(&path)?,
-                is_stub: false,
+                source_type: PySourceType::Python,
             },
             &path,
             &LinterSettings::for_rule(rule),
@@ -1213,13 +1269,414 @@ mod tests {
         let diagnostics = test_contents(
             &SourceKind::Python {
                 code: contents.into_owned(),
-                is_stub: true,
+                source_type: PySourceType::Stub,
             },
             path,
             settings,
         )
         .0;
         assert_diagnostics!(snapshot, diagnostics);
+    }
+
+    /// Only rules that declare `cython = CythonSupport::...` run on a Cython source, and a rule
+    /// that declares `SupportedWithoutFix` reports but offers no fix.
+    ///
+    /// `StableTestRule` stands in for a reviewed rule, `StableTestRuleSafeFix` for one whose fix
+    /// would corrupt Cython source, and `StableTestRuleUnsafeFix` for a rule that declares no
+    /// Cython support, which must not run on Cython at all.
+    #[test_case(Path::new("<filename>.pyx"); "pyx")]
+    #[test_case(Path::new("<filename>.pxd"); "pxd")]
+    #[test_case(Path::new("<filename>.pxi"); "pxi")]
+    fn cython_rules_are_opt_in(path: &Path) {
+        let settings = LinterSettings::for_rules([
+            Rule::StableTestRule,
+            Rule::StableTestRuleSafeFix,
+            Rule::StableTestRuleUnsafeFix,
+        ]);
+        let source_kind = SourceKind::Python {
+            code: "x = 1\n".to_string(),
+            source_type: PySourceType::from(path),
+        };
+
+        let diagnostics = test_contents_syntax_errors(&source_kind, path, &settings);
+        let reported: Vec<_> = diagnostics
+            .iter()
+            .map(|diagnostic| (diagnostic.name(), diagnostic.fix().is_some()))
+            .collect();
+
+        assert_eq!(
+            reported,
+            vec![
+                ("stable-test-rule", false),
+                ("stable-test-rule-safe-fix", false),
+            ]
+        );
+    }
+
+    /// The same three rules all run, with their fixes intact, on an ordinary Python source. This
+    /// is the control for `cython_rules_are_opt_in`: it shows the opt-in costs Python nothing.
+    #[test]
+    fn python_rules_are_unaffected_by_the_cython_opt_in() {
+        let path = Path::new("<filename>.py");
+        let settings = LinterSettings::for_rules([
+            Rule::StableTestRule,
+            Rule::StableTestRuleSafeFix,
+            Rule::StableTestRuleUnsafeFix,
+        ]);
+        let source_kind = SourceKind::Python {
+            code: "x = 1\n".to_string(),
+            source_type: PySourceType::from(path),
+        };
+
+        let diagnostics = test_contents_syntax_errors(&source_kind, path, &settings);
+        let reported: Vec<_> = diagnostics
+            .iter()
+            .map(|diagnostic| (diagnostic.name(), diagnostic.fix().is_some()))
+            .collect();
+
+        assert_eq!(
+            reported,
+            vec![
+                ("stable-test-rule", false),
+                ("stable-test-rule-safe-fix", true),
+                ("stable-test-rule-unsafe-fix", true),
+            ]
+        );
+    }
+
+    #[test_case(Rule::UnnecessaryComprehensionInAnyOrAll, "any([value for value in values])"; "comprehension")]
+    #[test_case(Rule::UnnecessaryComprehensionInAnyOrAll, "[any([value for value in values]) for _ in values]"; "nested_comprehension")]
+    #[test_case(Rule::UnnecessaryMap, "map(lambda value: value + 1, values)"; "map")]
+    #[test_case(Rule::UnnecessaryIterableAllocationForFirstElement, "[value + 1 for value in values][0]"; "first_element")]
+    #[test_case(Rule::UnnecessaryIterableAllocationForFirstElement, "list([value + 1 for value in values])[0]"; "wrapped_first_element")]
+    fn cython_ccall_avoids_generator_rewrites(rule: Rule, expression: &str) {
+        for (setup, decorator, suppressed) in [
+            ("import cython", "cython.ccall", true),
+            ("import cython as cy", "cy.ccall", true),
+            ("from cython import ccall as expose", "expose", true),
+            ("import cython", "cython.cfunc", false),
+            ("def ccall(function):\n    return function", "ccall", false),
+        ] {
+            let source = SourceKind::Python {
+                code: format!(
+                    "{setup}\n\n@{decorator}\ndef collected(values, cython=None):\n    return {expression}\n"
+                ),
+                source_type: PySourceType::CythonPure,
+            };
+            let result = lint_only(
+                Path::new("<filename>.py"),
+                None,
+                &LinterSettings::for_rule(rule),
+                settings::flags::Noqa::Enabled,
+                &source,
+                PySourceType::CythonPure,
+                ParseSource::None,
+                &crate::cython_companion::DISK_COMPANION_SOURCE,
+            );
+            assert!(!result.has_invalid_syntax(), "{decorator}");
+            assert_eq!(
+                result.diagnostics.len(),
+                usize::from(!suppressed),
+                "{decorator}"
+            );
+        }
+    }
+
+    #[test_case(Rule::UnnecessaryComprehensionInAnyOrAll, "any([value for value in values])"; "comprehension")]
+    #[test_case(Rule::UnnecessaryComprehensionInAnyOrAll, "[any([value for value in values]) for _ in values]"; "nested_comprehension")]
+    #[test_case(Rule::UnnecessaryMap, "map(lambda value: value + 1, values)"; "map")]
+    #[test_case(Rule::UnnecessaryIterableAllocationForFirstElement, "[value + 1 for value in values][0]"; "first_element")]
+    #[test_case(Rule::UnnecessaryIterableAllocationForFirstElement, "list([value + 1 for value in values])[0]"; "wrapped_first_element")]
+    fn cython_augmented_functions_avoid_generator_rewrites(
+        rule: Rule,
+        expression: &str,
+    ) -> Result<()> {
+        let directory = TempDir::new()?;
+        let path = directory.path().join("module.py");
+        for (declaration, body) in [
+            (
+                "cpdef object collected(list values)\n",
+                format!("def collected(values):\n    return {expression}\n"),
+            ),
+            (
+                "cdef class Container:\n    cpdef object collected(self, list values)\n",
+                format!(
+                    "import cython\n\n@cython.cclass\nclass Container:\n    def collected(self, values):\n        return {expression}\n"
+                ),
+            ),
+        ] {
+            fs::write(path.with_extension("pxd"), declaration)?;
+            for source_type in [PySourceType::CythonPure, PySourceType::Python] {
+                let source = SourceKind::Python {
+                    code: body.clone(),
+                    source_type,
+                };
+                let result = lint_only(
+                    &path,
+                    None,
+                    &LinterSettings::for_rule(rule),
+                    settings::flags::Noqa::Enabled,
+                    &source,
+                    source_type,
+                    ParseSource::None,
+                    &crate::cython_companion::DISK_COMPANION_SOURCE,
+                );
+                assert!(!result.has_invalid_syntax(), "{declaration}");
+                assert_eq!(
+                    result.diagnostics.len(),
+                    usize::from(source_type == PySourceType::Python),
+                    "{source_type:?}: {declaration}"
+                );
+            }
+        }
+        Ok(())
+    }
+
+    #[test_case("True", "False"; "any")]
+    #[test_case("False", "True"; "all")]
+    fn cython_ccall_loop_avoids_generator_rewrites(found: &str, missing: &str) {
+        let source = SourceKind::Python {
+            code: format!(
+                "import cython\n\n@cython.ccall\ndef collected(values):\n    for value in values:\n        if value:\n            return {found}\n    return {missing}\n"
+            ),
+            source_type: PySourceType::CythonPure,
+        };
+        let result = lint_only(
+            Path::new("<filename>.py"),
+            None,
+            &LinterSettings::for_rule(Rule::ReimplementedBuiltin),
+            settings::flags::Noqa::Enabled,
+            &source,
+            PySourceType::CythonPure,
+            ParseSource::None,
+            &crate::cython_companion::DISK_COMPANION_SOURCE,
+        );
+        assert!(!result.has_invalid_syntax());
+        assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    }
+
+    #[test]
+    fn cython_cdef_retains_generator_rewrites() -> Result<()> {
+        let directory = TempDir::new()?;
+        fs::write(
+            directory.path().join("module.pxd"),
+            "cdef object collected(list values)\n",
+        )?;
+        for (source_type, filename, code) in [
+            (
+                PySourceType::Cython,
+                "module.pyx",
+                "cdef object collected(list values):\n    return any([value for value in values])\n",
+            ),
+            (
+                PySourceType::CythonPure,
+                "module.py",
+                "import cython\n\n@cython.cfunc\ndef collected(values):\n    return any([value for value in values])\n",
+            ),
+        ] {
+            let source = SourceKind::Python {
+                code: code.to_string(),
+                source_type,
+            };
+            let result = lint_only(
+                &directory.path().join(filename),
+                None,
+                &LinterSettings::for_rule(Rule::UnnecessaryComprehensionInAnyOrAll),
+                settings::flags::Noqa::Enabled,
+                &source,
+                source_type,
+                ParseSource::None,
+                &crate::cython_companion::DISK_COMPANION_SOURCE,
+            );
+            assert!(!result.has_invalid_syntax());
+            assert_eq!(result.diagnostics.len(), 1, "{source_type:?}");
+            assert!(result.diagnostics[0].fix().is_some());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn cython_rule_families_report_on_cython_fixtures() -> Result<()> {
+        // The fixtures' markers pin down every diagnostic; this only checks that each rule family
+        // reports on its Cython fixture, and that nothing else does.
+        let check = |path: &str, rules: &[Rule], expected: &[&str]| -> Result<()> {
+            let diagnostics = test_path(path, &LinterSettings::for_rules(rules.iter().copied()))?;
+            let mut names: Vec<_> = diagnostics.iter().map(Diagnostic::name).collect();
+            names.sort_unstable();
+            names.dedup();
+            let mut expected = expected.to_vec();
+            expected.sort_unstable();
+            expected.dedup();
+            assert_eq!(names, expected, "{path}");
+            Ok(())
+        };
+
+        check(
+            "flake8_commas/cython/COM.pyx",
+            &[
+                Rule::MissingTrailingComma,
+                Rule::TrailingCommaOnBareTuple,
+                Rule::UnnecessaryTrailingComma,
+            ],
+            &["missing-trailing-comma"],
+        )?;
+        check(
+            "flake8_implicit_str_concat/cython/ISC.pyx",
+            &[
+                Rule::SingleLineImplicitStringConcatenation,
+                Rule::MultiLineImplicitStringConcatenation,
+            ],
+            &[
+                "single-line-implicit-string-concatenation",
+                "multi-line-implicit-string-concatenation",
+                "single-line-implicit-string-concatenation",
+            ],
+        )?;
+        check(
+            "flake8_implicit_str_concat/cython/ISC.pyx",
+            &[
+                Rule::ExplicitStringConcatenation,
+                Rule::ImplicitStringConcatenationInCollectionLiteral,
+            ],
+            &["implicit-string-concatenation-in-collection-literal"],
+        )?;
+        check(
+            "flake8_fixme/cython/FIX.pyx",
+            &[
+                Rule::LineContainsFixme,
+                Rule::LineContainsTodo,
+                Rule::LineContainsXxx,
+                Rule::LineContainsHack,
+            ],
+            &[
+                "line-contains-fixme",
+                "line-contains-todo",
+                "line-contains-xxx",
+                "line-contains-hack",
+            ],
+        )?;
+        check(
+            "flake8_todos/cython/TD.pyx",
+            &[Rule::MissingTodoAuthor, Rule::MissingTodoLink],
+            &["missing-todo-author", "missing-todo-link"],
+        )?;
+        check(
+            "pylint/cython/empty_comment.pyx",
+            &[Rule::EmptyComment],
+            &["empty-comment"],
+        )?;
+        check(
+            "ruff/cython/RUF003.pyx",
+            &[
+                Rule::AmbiguousUnicodeCharacterString,
+                Rule::AmbiguousUnicodeCharacterComment,
+            ],
+            &[
+                "ambiguous-unicode-character-string",
+                "ambiguous-unicode-character-comment",
+            ],
+        )?;
+        check(
+            "flake8_executable/cython/EXE004.pyx",
+            &[Rule::ShebangLeadingWhitespace],
+            &["shebang-leading-whitespace"],
+        )?;
+        check(
+            "flake8_copyright/cython/CPY001.pyx",
+            &[Rule::MissingCopyrightNotice],
+            &["missing-copyright-notice"],
+        )?;
+        check(
+            "eradicate/cython/ERA001.pyx",
+            &[Rule::CommentedOutCode],
+            &["commented-out-code"],
+        )?;
+        check(
+            "flake8_bugbear/cython/B011.pyx",
+            &[Rule::AssertFalse],
+            &["assert-false"],
+        )?;
+        check(
+            "flake8_bugbear/cython/B006.pyx",
+            &[Rule::MutableParameterDefault],
+            &["mutable-parameter-default"],
+        )?;
+        check(
+            "flake8_bugbear/cython/B018.pyx",
+            &[Rule::UselessExpression],
+            &[
+                "useless-expression",
+                "useless-expression",
+                "useless-expression",
+            ],
+        )?;
+        check(
+            "flake8_bugbear/cython/B007_B008_B015_B020_B023.pyx",
+            &[
+                Rule::UnusedLoopControlVariable,
+                Rule::FunctionCallInParameterDefault,
+                Rule::UselessComparison,
+                Rule::LoopVariableOverridesIterator,
+                Rule::FunctionUsesLoopVariable,
+            ],
+            &[
+                "function-call-in-parameter-default",
+                "useless-comparison",
+                "loop-variable-overrides-iterator",
+                "unused-loop-control-variable",
+                "unused-loop-control-variable",
+                "function-uses-loop-variable",
+            ],
+        )?;
+        check(
+            "flake8_comprehensions/cython/C400_C402.pyx",
+            &[
+                Rule::UnnecessaryGeneratorList,
+                Rule::UnnecessaryGeneratorSet,
+                Rule::UnnecessaryGeneratorDict,
+            ],
+            &[
+                "unnecessary-generator-list",
+                "unnecessary-generator-set",
+                "unnecessary-generator-dict",
+            ],
+        )?;
+        check(
+            "ruff/cython/RUF100.pyx",
+            &[Rule::UnusedSuppressionComment],
+            &["unused-suppression-comment"],
+        )?;
+        check(
+            "pygrep_hooks/cython/PGH003_PGH004.pyx",
+            &[Rule::BlanketTypeIgnore, Rule::BlanketNOQA],
+            &["blanket-type-ignore", "blanket-noqa"],
+        )?;
+        let diagnostics = test_path(
+            "flake8_tidy_imports/cython/TID252.pyx",
+            &LinterSettings {
+                flake8_tidy_imports: crate::rules::flake8_tidy_imports::settings::Settings {
+                    ban_relative_imports:
+                        crate::rules::flake8_tidy_imports::settings::Strictness::All,
+                    ..Default::default()
+                },
+                ..LinterSettings::for_rule(Rule::RelativeImports)
+            },
+        )?;
+        let mut names: Vec<_> = diagnostics.iter().map(Diagnostic::name).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(
+            names,
+            ["relative-imports"],
+            "flake8_tidy_imports/cython/TID252.pyx"
+        );
+        check(
+            "pydocstyle/cython/D103.pyx",
+            &[Rule::UndocumentedPublicFunction],
+            &["undocumented-public-function"],
+        )?;
+
+        Ok(())
     }
 
     #[test_case(

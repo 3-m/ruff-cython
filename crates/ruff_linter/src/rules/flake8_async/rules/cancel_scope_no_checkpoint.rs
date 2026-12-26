@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::{AwaitVisitor, any_over_body};
 use ruff_python_ast::visitor::Visitor;
@@ -46,7 +47,7 @@ use crate::rules::flake8_async::helpers::MethodName;
 /// - [`anyio` timeouts](https://anyio.readthedocs.io/en/stable/cancellation.html)
 /// - [`trio` timeouts](https://trio.readthedocs.io/en/stable/reference-core.html#cancellation-and-timeouts)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.269", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct CancelScopeNoCheckpoint {
     method_name: MethodName,
 }

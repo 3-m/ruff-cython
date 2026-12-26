@@ -1,0 +1,37 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N805 First argument of a method should be named `self`
+ --> declarations.pxd:5:25
+  |
+4 | cdef class Methods:
+5 |     cdef int BAD_METHOD(this, int BAD_ARG)  # N802, N803, N805
+  |                         ^^^^
+6 |     cpdef int CP_METHOD(this, int BAD_ARG)  # N802, N803, N805
+7 |     cdef int *BAD_POINTER_RETURN(this)  # N802, N805
+  |
+help: Rename `this` to `self`
+
+N805 First argument of a method should be named `self`
+ --> declarations.pxd:6:25
+  |
+4 | cdef class Methods:
+5 |     cdef int BAD_METHOD(this, int BAD_ARG)  # N802, N803, N805
+6 |     cpdef int CP_METHOD(this, int BAD_ARG)  # N802, N803, N805
+  |                         ^^^^
+7 |     cdef int *BAD_POINTER_RETURN(this)  # N802, N805
+8 |     cdef int good_method(self, int good_arg)
+  |
+help: Rename `this` to `self`
+
+N805 First argument of a method should be named `self`
+ --> declarations.pxd:7:34
+  |
+5 |     cdef int BAD_METHOD(this, int BAD_ARG)  # N802, N803, N805
+6 |     cpdef int CP_METHOD(this, int BAD_ARG)  # N802, N803, N805
+7 |     cdef int *BAD_POINTER_RETURN(this)  # N802, N805
+  |                                  ^^^^
+8 |     cdef int good_method(self, int good_arg)
+9 |     cdef int unnamed(self, int, Count)  # no diagnostic for unnamed parameters
+  |
+help: Rename `this` to `self`

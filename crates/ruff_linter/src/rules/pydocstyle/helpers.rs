@@ -1,5 +1,6 @@
 use std::cmp::Ordering;
 
+use ruff_python_ast::Decorator;
 use ruff_python_ast::helpers::map_callable;
 use ruff_python_semantic::{Definition, SemanticModel};
 use ruff_python_trivia::Cursor;
@@ -43,9 +44,30 @@ pub(super) fn ends_with_backslash(line: &str) -> bool {
     line.chars().rev().take_while(|c| *c == '\\').count() % 2 == 1
 }
 
+/// Return true if the first non-blank line of a docstring is a doctest prompt.
+pub(super) fn starts_with_doctest_prompt(docstring: &Docstring) -> bool {
+    docstring
+        .body()
+        .universal_newlines()
+        .find(|line| !line.trim().is_empty())
+        .is_some_and(|line| crate::docstrings::is_doctest_prompt_line(&line))
+}
+
 /// Check decorator list to see if function should be ignored.
 pub(crate) fn should_ignore_definition(
     definition: &Definition,
+    settings: &Settings,
+    semantic: &SemanticModel,
+) -> bool {
+    let Some(decorator_list) = definition.decorator_list() else {
+        return false;
+    };
+
+    should_ignore_decorators(decorator_list, settings, semantic)
+}
+
+pub(crate) fn should_ignore_decorators(
+    decorator_list: &[Decorator],
     settings: &Settings,
     semantic: &SemanticModel,
 ) -> bool {
@@ -55,11 +77,7 @@ pub(crate) fn should_ignore_definition(
         return false;
     }
 
-    let Some(function) = definition.as_function_def() else {
-        return false;
-    };
-
-    function.decorator_list.iter().any(|decorator| {
+    decorator_list.iter().any(|decorator| {
         semantic
             .resolve_qualified_name(map_callable(&decorator.expression))
             .is_some_and(|qualified_name| {

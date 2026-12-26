@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::{Applicability, Edit, Fix};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{
@@ -42,7 +43,11 @@ use crate::{FixAvailability, Locator, Violation};
 /// - [Python documentation: `Path.write_bytes`](https://docs.python.org/3/library/pathlib.html#pathlib.Path.write_bytes)
 /// - [Python documentation: `Path.write_text`](https://docs.python.org/3/library/pathlib.html#pathlib.Path.write_text)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.3.6", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "v0.3.6",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ManualPathWrite<'a> {
     filename: SourceCodeSnippet,
     suggestion: SourceCodeSnippet,

@@ -16,8 +16,21 @@ mod tests {
     use crate::{assert_diagnostics, settings};
 
     #[test_case(Rule::BooleanAnnotatedPositionalParameter, Path::new("FBT.py"))]
+    #[test_case(
+        Rule::BooleanAnnotatedPositionalParameter,
+        Path::new("cython/FBT001.pyx")
+    )]
     #[test_case(Rule::BooleanPositionalParameterDefault, Path::new("FBT.py"))]
+    #[test_case(
+        Rule::BooleanPositionalParameterDefault,
+        Path::new("cython/FBT002.pyx")
+    )]
     #[test_case(Rule::BooleanPositionalValueInCall, Path::new("FBT.py"))]
+    #[test_case(
+        Rule::BooleanPositionalValueInCall,
+        Path::new("FBT_cython_directive.py")
+    )]
+    #[test_case(Rule::BooleanPositionalValueInCall, Path::new("cython/FBT003.pyx"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(

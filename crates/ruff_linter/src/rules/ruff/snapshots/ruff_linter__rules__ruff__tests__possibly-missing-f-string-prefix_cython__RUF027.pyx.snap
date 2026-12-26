@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF027 [*] Possible f-string without an `f` prefix
+ --> RUF027.pyx:5:11
+  |
+4 | # Should fire - missing f prefix
+5 | message = "value is {val}"  # RUF027
+  |           ^^^^^^^^^^^^^^^^
+6 |
+7 | # Cython: in cdef function
+  |
+help: Add `f` prefix
+  |
+4 | # Should fire - missing f prefix
+  - message = "value is {val}"  # RUF027
+5 + message = f"value is {val}"  # RUF027
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF027 [*] Possible f-string without an `f` prefix
+  --> RUF027.pyx:9:12
+   |
+ 7 | # Cython: in cdef function
+ 8 | cdef str format_value_c():
+ 9 |     return "value is {val}"  # RUF027
+   |            ^^^^^^^^^^^^^^^^
+10 |
+11 | # Cython: cpdef function
+   |
+help: Add `f` prefix
+   |
+8  | cdef str format_value_c():
+   -     return "value is {val}"  # RUF027
+9  +     return f"value is {val}"  # RUF027
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF027 [*] Possible f-string without an `f` prefix
+  --> RUF027.pyx:13:12
+   |
+11 | # Cython: cpdef function
+12 | cpdef str format_value_cpdef():
+13 |     return "The test value is {val}"  # RUF027
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cdef class method
+   |
+help: Add `f` prefix
+   |
+12 | cpdef str format_value_cpdef():
+   -     return "The test value is {val}"  # RUF027
+13 +     return f"The test value is {val}"  # RUF027
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF027 [*] Possible f-string without an `f` prefix
+  --> RUF027.pyx:18:16
+   |
+16 | cdef class StringFormatter:
+17 |     def format(self):
+18 |         return "value is {val}"  # RUF027
+   |                ^^^^^^^^^^^^^^^^
+19 |
+20 | # OK - already an f-string
+   |
+help: Add `f` prefix
+   |
+17 |     def format(self):
+   -         return "value is {val}"  # RUF027
+18 +         return f"value is {val}"  # RUF027
+19 |
+   |
+note: This is an unsafe fix and may change runtime behavior

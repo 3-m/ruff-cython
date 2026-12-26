@@ -1,0 +1,218 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_with_gil.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..148,
+        body: [
+            With(
+                StmtWith {
+                    node_index: NodeIndex(None),
+                    range: 36..61,
+                    is_async: false,
+                    items: [
+                        WithItem {
+                            range: 41..46,
+                            node_index: NodeIndex(None),
+                            context_expr: CGil(
+                                ExprCGil {
+                                    node_index: NodeIndex(None),
+                                    range: 41..46,
+                                    state: NoGil,
+                                    condition: None,
+                                },
+                            ),
+                            optional_vars: None,
+                        },
+                    ],
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 52..61,
+                                value: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 52..61,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 52..59,
+                                                id: Name("compute"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 59..61,
+                                            node_index: NodeIndex(None),
+                                            args: [],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+            With(
+                StmtWith {
+                    node_index: NodeIndex(None),
+                    range: 62..86,
+                    is_async: false,
+                    items: [
+                        WithItem {
+                            range: 67..70,
+                            node_index: NodeIndex(None),
+                            context_expr: CGil(
+                                ExprCGil {
+                                    node_index: NodeIndex(None),
+                                    range: 67..70,
+                                    state: Gil,
+                                    condition: None,
+                                },
+                            ),
+                            optional_vars: None,
+                        },
+                    ],
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 76..86,
+                                value: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 76..86,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 76..84,
+                                                id: Name("callback"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 84..86,
+                                            node_index: NodeIndex(None),
+                                            args: [],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+            With(
+                StmtWith {
+                    node_index: NodeIndex(None),
+                    range: 87..121,
+                    is_async: false,
+                    items: [
+                        WithItem {
+                            range: 92..106,
+                            node_index: NodeIndex(None),
+                            context_expr: CGil(
+                                ExprCGil {
+                                    node_index: NodeIndex(None),
+                                    range: 92..106,
+                                    state: NoGil,
+                                    condition: Some(
+                                        Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 98..105,
+                                                id: Name("release"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                    ),
+                                },
+                            ),
+                            optional_vars: None,
+                        },
+                    ],
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 112..121,
+                                value: Call(
+                                    ExprCall {
+                                        node_index: NodeIndex(None),
+                                        range: 112..121,
+                                        func: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 112..119,
+                                                id: Name("compute"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        arguments: Arguments {
+                                            range: 119..121,
+                                            node_index: NodeIndex(None),
+                                            args: [],
+                                            keywords: [],
+                                        },
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+            With(
+                StmtWith {
+                    node_index: NodeIndex(None),
+                    range: 122..147,
+                    is_async: false,
+                    items: [
+                        WithItem {
+                            range: 127..132,
+                            node_index: NodeIndex(None),
+                            context_expr: CGil(
+                                ExprCGil {
+                                    node_index: NodeIndex(None),
+                                    range: 127..132,
+                                    state: NoGil,
+                                    condition: None,
+                                },
+                            ),
+                            optional_vars: None,
+                        },
+                        WithItem {
+                            range: 134..137,
+                            node_index: NodeIndex(None),
+                            context_expr: CGil(
+                                ExprCGil {
+                                    node_index: NodeIndex(None),
+                                    range: 134..137,
+                                    state: Gil,
+                                    condition: None,
+                                },
+                            ),
+                            optional_vars: None,
+                        },
+                    ],
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 143..147,
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

@@ -1,0 +1,54 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging_format/mod.rs
+---
+G201 Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`
+  --> G201.pyx:9:13
+   |
+ 7 |     pass
+ 8 | except Exception:
+ 9 |     logging.error("Error occurred", exc_info=True)  # G201
+   |             ^^^^^
+10 |
+11 | # Negative case - using logging.exception
+   |
+
+G201 Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`
+  --> G201.pyx:22:17
+   |
+20 |         pass
+21 |     except:
+22 |         logging.error("Error", exc_info=True)  # G201
+   |                 ^^^^^
+23 |
+24 | # cpdef function
+   |
+
+G201 Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`
+  --> G201.pyx:29:17
+   |
+27 |         pass
+28 |     except:
+29 |         logging.error("Error msg", exc_info=True)  # G201
+   |                 ^^^^^
+30 |
+31 | # cdef class with methods
+   |
+
+G201 Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`
+  --> G201.pyx:37:21
+   |
+35 |             pass
+36 |         except:
+37 |             logging.error("Msg", exc_info=True)  # G201
+   |                     ^^^^^
+38 |     
+39 |     cdef void c_method(self):
+   |
+
+G201 Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`
+  --> G201.pyx:43:21
+   |
+41 |             pass
+42 |         except:
+43 |             logging.error("Info", exc_info=True)  # G201
+   |                     ^^^^^

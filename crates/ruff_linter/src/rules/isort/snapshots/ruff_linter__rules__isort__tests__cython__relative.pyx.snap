@@ -1,0 +1,75 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> relative.pyx:1:1
+  |
+1 | / from .zmod cimport Zed  # I001
+2 | | from ..common cimport Common
+3 | | from .amod cimport A
+4 | | from ..base cimport Base
+  | |________________________^
+help: Organize imports
+  |
+  - from .zmod cimport Zed  # I001
+1 + from ..base cimport Base
+2 | from ..common cimport Common
+3 | from .amod cimport A
+  - from ..base cimport Base
+4 + from .zmod cimport Zed  # I001
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> relative.pyx:9:5
+   |
+ 7 |   # `cimport` is only allowed at module level, so the nested cases use `import`.
+ 8 |   cdef void cdef_f():
+ 9 | /     from .zmod import Zed  # I001
+10 | |     from ..common import Common
+11 | |     from .amod import A
+12 | |     from ..base import Base
+   | |___________________________^
+help: Organize imports
+   |
+8  | cdef void cdef_f():
+   -     from .zmod import Zed  # I001
+9  +     from ..base import Base
+10 |     from ..common import Common
+11 |     from .amod import A
+   -     from ..base import Base
+12 +     from .zmod import Zed  # I001
+13 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> relative.pyx:16:5
+   |
+15 |   cpdef void cpdef_f():
+16 | /     from .zmod import Zed  # I001
+17 | |     from ..base import Base
+   | |___________________________^
+help: Organize imports
+   |
+15 | cpdef void cpdef_f():
+16 +     from ..base import Base
+17 |     from .zmod import Zed  # I001
+   -     from ..base import Base
+18 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> relative.pyx:22:9
+   |
+20 |   cdef class Relative:
+21 |       cdef void cdef_method(self):
+22 | /         from .zmod import Zed  # I001
+23 | |         from ..base import Base
+   | |_______________________________^
+help: Organize imports
+   |
+21 |     cdef void cdef_method(self):
+22 +         from ..base import Base
+23 |         from .zmod import Zed  # I001
+   -         from ..base import Base
+   |

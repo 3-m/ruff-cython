@@ -31,6 +31,27 @@ pub fn suite<'a>(
             .chain(elif_else_clauses.iter().map(|clause| &clause.body))
             .find_map(|suite| EnclosingSuite::new(suite, stmt)),
         AnyNodeRef::StmtWith(ast::StmtWith { body, .. }) => EnclosingSuite::new(body, stmt),
+        AnyNodeRef::StmtCFunctionDef(ast::StmtCFunctionDef { body, .. })
+        | AnyNodeRef::StmtCClassDef(ast::StmtCClassDef { body, .. })
+        | AnyNodeRef::StmtCDefBlock(ast::StmtCDefBlock { body, .. })
+        | AnyNodeRef::StmtCExtern(ast::StmtCExtern { body, .. })
+        | AnyNodeRef::StmtCStruct(ast::StmtCStruct { body, .. })
+        | AnyNodeRef::StmtCppClass(ast::StmtCppClass { body, .. })
+        | AnyNodeRef::StmtCProperty(ast::StmtCProperty { body, .. })
+        | AnyNodeRef::StmtCWithTemplate(ast::StmtCWithTemplate { body, .. }) => {
+            EnclosingSuite::new(body, stmt)
+        }
+        AnyNodeRef::StmtCForFrom(ast::StmtCForFrom { body, orelse, .. }) => [body, orelse]
+            .iter()
+            .find_map(|suite| EnclosingSuite::new(suite, stmt)),
+        AnyNodeRef::StmtCompileTimeIf(ast::StmtCompileTimeIf {
+            body,
+            elif_else_clauses,
+            ..
+        }) => [body]
+            .into_iter()
+            .chain(elif_else_clauses.iter().map(|clause| &clause.body))
+            .find_map(|suite| EnclosingSuite::new(suite, stmt)),
         AnyNodeRef::StmtMatch(ast::StmtMatch { cases, .. }) => cases
             .iter()
             .map(|case| &case.body)

@@ -25,6 +25,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: Add,
@@ -35,6 +36,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -56,6 +58,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: Sub,
@@ -66,6 +69,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -87,6 +91,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: Mult,
@@ -97,6 +102,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -118,6 +124,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: Div,
@@ -128,6 +135,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -149,6 +157,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: FloorDiv,
@@ -159,6 +168,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -180,6 +190,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: Mod,
@@ -190,6 +201,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -211,6 +223,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: Pow,
@@ -221,6 +234,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -242,6 +256,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: BitOr,
@@ -252,6 +267,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -273,6 +289,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: BitXor,
@@ -283,6 +300,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -304,6 +322,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: BitAnd,
@@ -314,6 +333,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -335,6 +355,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: RShift,
@@ -345,6 +366,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -366,6 +388,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: LShift,
@@ -376,6 +399,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -397,6 +421,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: MatMult,
@@ -407,6 +432,7 @@ Module(
                                     value: Int(
                                         2,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -436,6 +462,7 @@ Module(
                                                     value: Int(
                                                         1,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             op: Add,
@@ -446,6 +473,7 @@ Module(
                                                     value: Int(
                                                         2,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         },
@@ -458,6 +486,7 @@ Module(
                                             value: Int(
                                                 3,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -470,6 +499,7 @@ Module(
                                     value: Int(
                                         4,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -507,6 +537,7 @@ Module(
                                                                     value: Int(
                                                                         1,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                             op: Mult,
@@ -517,6 +548,7 @@ Module(
                                                                     value: Int(
                                                                         2,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                         },
@@ -529,6 +561,7 @@ Module(
                                                             value: Int(
                                                                 3,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                 },
@@ -541,6 +574,7 @@ Module(
                                                     value: Int(
                                                         4,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         },
@@ -553,6 +587,7 @@ Module(
                                             value: Int(
                                                 5,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -565,6 +600,7 @@ Module(
                                     value: Int(
                                         6,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -598,6 +634,7 @@ Module(
                                                             value: Int(
                                                                 1,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     op: LShift,
@@ -608,6 +645,7 @@ Module(
                                                             value: Int(
                                                                 2,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                 },
@@ -620,6 +658,7 @@ Module(
                                                     value: Int(
                                                         3,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         },
@@ -632,6 +671,7 @@ Module(
                                             value: Int(
                                                 4,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -644,6 +684,7 @@ Module(
                                     value: Int(
                                         5,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -665,6 +706,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: Add,
@@ -679,6 +721,7 @@ Module(
                                             value: Int(
                                                 2,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     op: Mult,
@@ -689,6 +732,7 @@ Module(
                                             value: Int(
                                                 3,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -716,6 +760,7 @@ Module(
                                             value: Int(
                                                 1,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     op: Mult,
@@ -726,6 +771,7 @@ Module(
                                             value: Int(
                                                 2,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -738,6 +784,7 @@ Module(
                                     value: Int(
                                         3,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -775,6 +822,7 @@ Module(
                                                                     value: Int(
                                                                         1,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                             op: Pow,
@@ -785,6 +833,7 @@ Module(
                                                                     value: Int(
                                                                         2,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                         },
@@ -797,6 +846,7 @@ Module(
                                                             value: Int(
                                                                 3,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                 },
@@ -813,6 +863,7 @@ Module(
                                                             value: Int(
                                                                 4,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     op: MatMult,
@@ -823,6 +874,7 @@ Module(
                                                             value: Int(
                                                                 5,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                 },
@@ -837,6 +889,7 @@ Module(
                                             value: Int(
                                                 6,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -853,6 +906,7 @@ Module(
                                             value: Int(
                                                 7,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     op: FloorDiv,
@@ -863,6 +917,7 @@ Module(
                                             value: Int(
                                                 8,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -886,6 +941,7 @@ Module(
                                     value: Int(
                                         1,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                             op: BitOr,
@@ -904,6 +960,7 @@ Module(
                                                     value: Int(
                                                         2,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             op: BitAnd,
@@ -914,6 +971,7 @@ Module(
                                                     value: Int(
                                                         3,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         },
@@ -938,6 +996,7 @@ Module(
                                                                     value: Int(
                                                                         4,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                             op: Add,
@@ -952,6 +1011,7 @@ Module(
                                                                             value: Int(
                                                                                 5,
                                                                             ),
+                                                                            suffix: None,
                                                                         },
                                                                     ),
                                                                     op: MatMult,
@@ -962,6 +1022,7 @@ Module(
                                                                             value: Int(
                                                                                 6,
                                                                             ),
+                                                                            suffix: None,
                                                                         },
                                                                     ),
                                                                 },
@@ -980,6 +1041,7 @@ Module(
                                                                     value: Int(
                                                                         7,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                             op: FloorDiv,
@@ -990,6 +1052,7 @@ Module(
                                                                     value: Int(
                                                                         8,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                         },
@@ -1004,6 +1067,7 @@ Module(
                                                     value: Int(
                                                         9,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         },
@@ -1033,6 +1097,7 @@ Module(
                                             value: Int(
                                                 1,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     op: Add,
@@ -1047,6 +1112,7 @@ Module(
                                                     value: Int(
                                                         2,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             op: Add,
@@ -1057,6 +1123,7 @@ Module(
                                                     value: Int(
                                                         3,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         },
@@ -1071,6 +1138,7 @@ Module(
                                     value: Int(
                                         4,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },
@@ -1096,6 +1164,7 @@ Module(
                                             value: Int(
                                                 1,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     op: Add,
@@ -1106,6 +1175,7 @@ Module(
                                             value: Int(
                                                 2,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -1126,6 +1196,7 @@ Module(
                                                     value: Int(
                                                         3,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                             op: Add,
@@ -1136,6 +1207,7 @@ Module(
                                                     value: Int(
                                                         4,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         },
@@ -1148,6 +1220,7 @@ Module(
                                             value: Int(
                                                 5,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },

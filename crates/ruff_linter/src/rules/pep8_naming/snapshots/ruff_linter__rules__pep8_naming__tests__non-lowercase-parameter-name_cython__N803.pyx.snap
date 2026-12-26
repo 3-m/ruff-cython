@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N803 Argument name `MyArg` should be lowercase
+ --> N803.pyx:4:14
+  |
+3 | # Python case: CamelCase argument (should fire)
+4 | def function(MyArg):  # N803
+  |              ^^^^^
+5 |     pass
+  |
+
+N803 Argument name `BadParam` should be lowercase
+  --> N803.pyx:9:15
+   |
+ 7 | # Python case inside cdef function (should fire)
+ 8 | cdef void outer():
+ 9 |     def inner(BadParam):  # N803
+   |               ^^^^^^^^
+10 |         pass
+   |
+
+N803 Argument name `InvalidName` should be lowercase
+  --> N803.pyx:13:21
+   |
+12 | # cdef function with invalid argument (should fire)
+13 | cdef void cdef_func(InvalidName):  # N803
+   |                     ^^^^^^^^^^^
+14 |     pass
+   |
+
+N803 Argument name `CamelCaseArg` should be lowercase
+  --> N803.pyx:17:22
+   |
+16 | # cpdef function with invalid argument (should fire)
+17 | cpdef str cpdef_func(CamelCaseArg):  # N803
+   |                      ^^^^^^^^^^^^
+18 |     return str(CamelCaseArg)
+   |
+
+N803 Argument name `BadParam` should be lowercase
+  --> N803.pyx:38:22
+   |
+36 | # cdef class method with invalid argument (in def method, also reported)
+37 | cdef class TestClass:
+38 |     def method(self, BadParam):  # N803
+   |                      ^^^^^^^^
+39 |         pass
+   |
+
+N803 Argument name `BadParam` should be lowercase
+  --> N803.pyx:41:36
+   |
+39 |         pass
+40 |
+41 |     cdef int cdef_method(self, int BadParam):  # N803
+   |                                    ^^^^^^^^
+42 |         return 0
+   |
+
+N803 Argument name `BadTyped` should be lowercase
+  --> N803.pyx:48:27
+   |
+47 | # Typed C parameters are checked too
+48 | cdef int typed_params(int BadTyped, double good_typed):  # N803
+   |                           ^^^^^^^^
+49 |     return 0
+   |

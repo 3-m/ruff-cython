@@ -1,0 +1,12 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D421 Property docstring should not start with a verb ("Returns")
+  --> D421.pyx:30:12
+   |
+28 |     @property
+29 |     def value(self):
+30 |         """Returns the value."""  # D421
+   |            ^^^^^^^
+31 |         return self._value
+   |

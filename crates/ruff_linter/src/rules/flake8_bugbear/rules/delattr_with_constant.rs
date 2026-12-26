@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Expr, ExprContext, Identifier, Stmt};
 use ruff_text_size::{Ranged, TextRange};
 
@@ -45,7 +46,11 @@ use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
 /// ## References
 /// - [Python documentation: `delattr`](https://docs.python.org/3/library/functions.html#delattr)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.6", category = Category::Complexity)]
+#[violation_metadata(
+    preview_since = "0.15.6",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct DelattrWithConstant;
 
 impl AlwaysFixableViolation for DelattrWithConstant {

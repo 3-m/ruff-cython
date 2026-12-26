@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, PythonVersion};
@@ -43,7 +44,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## Fix safety
 /// This rule's fix is marked as safe, unless the expression contains comments.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.9.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.9.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct SliceToRemovePrefixOrSuffix {
     affix_kind: AffixKind,
     stmt_or_expression: StmtOrExpr,
@@ -343,6 +344,7 @@ fn affix_matches_slice_bound(data: &RemoveAffixData, semantic: &SemanticModel) -
             AffixKind::StartsWith,
             ast::Expr::NumberLiteral(ast::ExprNumberLiteral {
                 value: num,
+                suffix: _,
                 range: _,
                 node_index: _,
             }),

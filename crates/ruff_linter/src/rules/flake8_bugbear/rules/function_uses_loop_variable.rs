@@ -5,9 +5,9 @@ use ruff_python_ast::visitor::Visitor;
 use ruff_python_ast::{self as ast, Comprehension, Expr, ExprContext, Stmt};
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for function definitions that use a loop variable.
@@ -43,7 +43,11 @@ use crate::codes::Category;
 /// - [The Hitchhiker's Guide to Python: Late Binding Closures](https://docs.python-guide.org/writing/gotchas/#late-binding-closures)
 /// - [Python documentation: `functools.partial`](https://docs.python.org/3/library/functools.html#functools.partial)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.139", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.139",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct FunctionUsesLoopVariable {
     name: String,
 }

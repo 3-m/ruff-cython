@@ -1,0 +1,50 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF054 Indented form feed
+ --> RUF054.pyx:3:2
+  |
+1 | # Python case
+2 | def func():
+3 |     ␌    pass  # RUF054
+  |     ^
+4 |
+5 | # cdef function
+  |
+help: Remove form feed
+
+RUF054 Indented form feed
+ --> RUF054.pyx:7:2
+  |
+5 | # cdef function
+6 | cdef void test_cdef():
+7 |     ␌    pass  # RUF054
+  |     ^
+8 |
+9 | # cpdef function
+  |
+help: Remove form feed
+
+RUF054 Indented form feed
+  --> RUF054.pyx:11:2
+   |
+ 9 | # cpdef function
+10 | cpdef void test_cpdef():
+11 |     ␌    pass  # RUF054
+   |     ^
+12 |
+13 | # cdef class
+   |
+help: Remove form feed
+
+RUF054 Indented form feed
+  --> RUF054.pyx:15:2
+   |
+13 | # cdef class
+14 | cdef class MyClass:
+15 |     ␌    pass  # RUF054
+   |     ^
+16 |
+17 | # OK - no indented form feeds
+   |
+help: Remove form feed

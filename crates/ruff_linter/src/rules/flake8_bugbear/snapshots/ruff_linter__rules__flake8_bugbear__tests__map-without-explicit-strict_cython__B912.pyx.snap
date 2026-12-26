@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B912 [*] `map()` without an explicit `strict=` parameter
+ --> B912.pyx:3:10
+  |
+1 | # B912: map without explicit strict
+2 | # Python case
+3 | result = map(lambda x: x * 2, [1, 2, 3], [4, 5, 6])  # B912
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | # Cython context
+  |
+help: Add explicit value for parameter `strict=`
+  |
+2 | # Python case
+  - result = map(lambda x: x * 2, [1, 2, 3], [4, 5, 6])  # B912
+3 + result = map(lambda x: x * 2, [1, 2, 3], [4, 5, 6], strict=False)  # B912
+4 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+B912 [*] `map()` without an explicit `strict=` parameter
+  --> B912.pyx:8:15
+   |
+ 6 | cdef void test_b912_cdef():
+ 7 |     # Should fire: map with 2+ iterables, no strict
+ 8 |     result1 = map(lambda x: x * 2, [1, 2, 3], [4, 5, 6])  # B912
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |     
+10 |     # Should not fire: only 1 iterable
+   |
+help: Add explicit value for parameter `strict=`
+  |
+7 |     # Should fire: map with 2+ iterables, no strict
+  -     result1 = map(lambda x: x * 2, [1, 2, 3], [4, 5, 6])  # B912
+8 +     result1 = map(lambda x: x * 2, [1, 2, 3], [4, 5, 6], strict=False)  # B912
+9 |     
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+B912 [*] `map()` without an explicit `strict=` parameter
+  --> B912.pyx:22:15
+   |
+20 | cpdef void test_b912_cpdef():
+21 |     # Should fire: map with 2+ iterables, no strict
+22 |     result1 = map(transform_func, [1, 2, 3], [4, 5, 6])  # B912
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     
+24 | cdef class MyClass:
+   |
+help: Add explicit value for parameter `strict=`
+   |
+21 |     # Should fire: map with 2+ iterables, no strict
+   -     result1 = map(transform_func, [1, 2, 3], [4, 5, 6])  # B912
+22 +     result1 = map(transform_func, [1, 2, 3], [4, 5, 6], strict=False)  # B912
+23 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B912 [*] `map()` without an explicit `strict=` parameter
+  --> B912.pyx:27:16
+   |
+25 |     def transform(self):
+26 |         # Should fire
+27 |         return map(str.upper, ["a", "b"], ["c", "d"])  # B912
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Add explicit value for parameter `strict=`
+   |
+26 |         # Should fire
+   -         return map(str.upper, ["a", "b"], ["c", "d"])  # B912
+27 +         return map(str.upper, ["a", "b"], ["c", "d"], strict=False)  # B912
+   |
+note: This is an unsafe fix and may change runtime behavior

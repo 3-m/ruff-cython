@@ -1,3 +1,4 @@
+use ruff_python_ast::PySourceType;
 use ruff_python_semantic::Exceptions;
 use ruff_python_stdlib::builtins::version_builtin_was_added;
 
@@ -14,6 +15,15 @@ pub(crate) fn unresolved_references(checker: &Checker) {
         return;
     }
 
+    // A `.pxi` is pasted into whichever file includes it, so unresolved references cannot be
+    // checked until it is analyzed in that context.
+    if checker.source_type == PySourceType::CythonInclude {
+        return;
+    }
+    if checker.cython_declarations_may_be_incomplete() {
+        return;
+    }
+
     for reference in checker.semantic.unresolved_references() {
         if reference.is_wildcard_import() {
             // F405
@@ -26,12 +36,43 @@ pub(crate) fn unresolved_references(checker: &Checker) {
         } else {
             // F821
             if checker.is_rule_enabled(Rule::UndefinedName) {
+                // Wildcard imports can hide a declaration, but do not make wildcard-import
+                // diagnostics or unrelated binding diagnostics uncertain.
+                if checker.cython_wildcard_imports_may_define_names() {
+                    continue;
+                }
                 if checker.semantic.in_no_type_check() {
                     continue;
                 }
 
                 // Avoid flagging if `NameError` is handled.
                 if reference.exceptions().contains(Exceptions::NAME_ERROR) {
+                    continue;
+                }
+
+                // Cython accepts a string annotation whose contents name nothing, because
+                // `annotation_typing` resolves it against Cython's own types and falls back to
+                // "Python object" when that fails. `def f(a: "no such type")` compiles cleanly,
+                // so an unresolved name inside one is not an error here.
+                if checker.source_type.is_cython() && reference.in_string_type_definition() {
+                    continue;
+                }
+
+                // Cython analyzes all module-scope C declarations before any use, so a
+                // reference to one that appears later in the file is still resolved:
+                // `libcpp/string.pxd` calls `const string&` long before `cdef cppclass string`.
+                if checker.source_type.is_cython()
+                    && checker
+                        .semantic
+                        .cython_declares_at_module_scope(reference.name(checker.source()))
+                {
+                    continue;
+                }
+
+                // Cython's `autotestdict` directive, on by default, gives every compiled module a
+                // `__test__` dict of its doctests. Nothing in the source declares it.
+                if checker.source_type.is_cython() && reference.name(checker.source()) == "__test__"
+                {
                     continue;
                 }
 

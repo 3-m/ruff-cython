@@ -94,11 +94,9 @@ impl super::SyncRequestHandler for ExecuteCommand {
             };
             match command {
                 SupportedCommand::FixAll => {
-                    let fixes = super::code_action_resolve::fix_all_edit(
-                        snapshot.query(),
-                        snapshot.encoding(),
-                    )
-                    .with_failure_code(ErrorCode::InternalError)?;
+                    let fixes =
+                        super::code_action_resolve::fix_all_edit(&snapshot, snapshot.encoding())
+                            .with_failure_code(ErrorCode::InternalError)?;
                     edit_tracker
                         .set_fixes_for_document(fixes, snapshot.query().version())
                         .with_failure_code(ErrorCode::InternalError)?;
@@ -111,7 +109,7 @@ impl super::SyncRequestHandler for ExecuteCommand {
                 }
                 SupportedCommand::OrganizeImports => {
                     let fixes = super::code_action_resolve::organize_imports_edit(
-                        snapshot.query(),
+                        &snapshot,
                         snapshot.encoding(),
                     )
                     .with_failure_code(ErrorCode::InternalError)?;

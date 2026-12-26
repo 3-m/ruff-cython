@@ -1,6 +1,8 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast};
-use ruff_text_size::TextRange;
+use ruff_python_semantic::ScopeKind;
+use ruff_text_size::{Ranged, TextRange};
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
@@ -42,7 +44,7 @@ use crate::rules::pep8_naming::helpers;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#function-and-method-arguments
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.89", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.89", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct MixedCaseVariableInClassScope {
     name: String,
 }
@@ -62,6 +64,37 @@ pub(crate) fn mixed_case_variable_in_class_scope(
     name: &str,
     class_def: &ast::StmtClassDef,
 ) {
+    mixed_case_variable(checker, range, name, Some(class_def));
+}
+
+/// N815, for the variables a `cdef` declaration introduces in the body of a `cdef class`.
+pub(crate) fn mixed_case_c_variable_in_class_scope(checker: &Checker, c_decl: &ast::StmtCDecl) {
+    if !matches!(
+        checker.semantic().current_scope().kind,
+        ScopeKind::CClass(_)
+    ) {
+        return;
+    }
+    for name in helpers::c_variable_names(checker.semantic(), c_decl) {
+        mixed_case_variable_in_c_class_scope(checker, name.range(), name.as_str());
+    }
+}
+
+/// N815, for a variable in the body of a `cdef class`.
+pub(crate) fn mixed_case_variable_in_c_class_scope(
+    checker: &Checker,
+    range: TextRange,
+    name: &str,
+) {
+    mixed_case_variable(checker, range, name, None);
+}
+
+fn mixed_case_variable(
+    checker: &Checker,
+    range: TextRange,
+    name: &str,
+    class_def: Option<&ast::StmtClassDef>,
+) {
     if !helpers::is_mixed_case(name) {
         return;
     }
@@ -69,7 +102,8 @@ pub(crate) fn mixed_case_variable_in_class_scope(
     let parent = checker.semantic().current_statement();
 
     if helpers::is_named_tuple_assignment(parent, checker.semantic())
-        || helpers::is_typed_dict_class(class_def, checker.semantic())
+        || class_def
+            .is_some_and(|class_def| helpers::is_typed_dict_class(class_def, checker.semantic()))
     {
         return;
     }

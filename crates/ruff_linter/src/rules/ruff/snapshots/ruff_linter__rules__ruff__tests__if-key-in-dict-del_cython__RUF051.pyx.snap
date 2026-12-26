@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF051 [*] Use `pop` instead of `key in dict` followed by `del dict[key]`
+ --> RUF051.pyx:3:5
+  |
+1 | dictionary = {"key": "value"}
+2 | if "key" in dictionary:
+3 |     del dictionary["key"]  # RUF051
+  |     ^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | # cdef function
+  |
+help: Replace `if` statement with `.pop(..., None)`
+  |
+1 | dictionary = {"key": "value"}
+  - if "key" in dictionary:
+  -     del dictionary["key"]  # RUF051
+2 + dictionary.pop("key", None)  # RUF051
+3 |
+  |
+
+RUF051 [*] Use `pop` instead of `key in dict` followed by `del dict[key]`
+  --> RUF051.pyx:9:9
+   |
+ 7 |     cdef dict d = {"a": 1}
+ 8 |     if "a" in d:
+ 9 |         del d["a"]  # RUF051
+   |         ^^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+help: Replace `if` statement with `.pop(..., None)`
+  |
+7 |     cdef dict d = {"a": 1}
+  -     if "a" in d:
+  -         del d["a"]  # RUF051
+8 +     d.pop("a", None)  # RUF051
+9 |
+  |
+
+RUF051 [*] Use `pop` instead of `key in dict` followed by `del dict[key]`
+  --> RUF051.pyx:15:9
+   |
+13 |     d = {"x": 1}
+14 |     if "x" in d:
+15 |         del d["x"]  # RUF051
+   |         ^^^^^^^^^^
+16 |
+17 | # cdef class
+   |
+help: Replace `if` statement with `.pop(..., None)`
+   |
+13 |     d = {"x": 1}
+   -     if "x" in d:
+   -         del d["x"]  # RUF051
+14 +     d.pop("x", None)  # RUF051
+15 |
+   |
+
+RUF051 [*] Use `pop` instead of `key in dict` followed by `del dict[key]`
+  --> RUF051.pyx:22:13
+   |
+20 |         d = {"key": 1}
+21 |         if "key" in d:
+22 |             del d["key"]  # RUF051
+   |             ^^^^^^^^^^^^
+help: Replace `if` statement with `.pop(..., None)`
+   |
+20 |         d = {"key": 1}
+   -         if "key" in d:
+   -             del d["key"]  # RUF051
+21 +         d.pop("key", None)  # RUF051
+   |

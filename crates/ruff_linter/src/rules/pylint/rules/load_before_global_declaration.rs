@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_source_file::SourceRow;
 
@@ -38,7 +39,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: The `global` statement](https://docs.python.org/3/reference/simple_stmts.html#the-global-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.174", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.174", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct LoadBeforeGlobalDeclaration {
     pub(crate) name: String,
     pub(crate) row: SourceRow,

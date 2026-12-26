@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{Expr, ExprCall, Identifier};
 use ruff_text_size::Ranged;
@@ -49,7 +50,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: `int`](https://docs.python.org/3/library/functions.html#int)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct IntOnSlicedStr {
     base: u8,
 }

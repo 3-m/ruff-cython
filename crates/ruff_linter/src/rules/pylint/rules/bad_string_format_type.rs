@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::str::FromStr;
 
 use ruff_python_ast::{self as ast, Expr, StringFlags, StringLiteral};
@@ -29,7 +30,7 @@ use crate::codes::Category;
 /// print("%d" % 1)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.245", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.245", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct BadStringFormatType;
 
 impl Violation for BadStringFormatType {

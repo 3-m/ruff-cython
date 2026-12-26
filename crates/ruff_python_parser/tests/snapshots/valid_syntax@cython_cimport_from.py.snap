@@ -1,0 +1,183 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_cimport_from.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..201,
+        body: [
+            CImportFrom(
+                StmtCImportFrom {
+                    node_index: NodeIndex(None),
+                    range: 36..62,
+                    module: Some(
+                        Identifier {
+                            id: Name("libc.math"),
+                            range: 41..50,
+                            node_index: NodeIndex(None),
+                        },
+                    ),
+                    names: [
+                        Alias {
+                            range: 59..62,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("sin"),
+                                range: 59..62,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: None,
+                        },
+                    ],
+                    level: 0,
+                },
+            ),
+            CImportFrom(
+                StmtCImportFrom {
+                    node_index: NodeIndex(None),
+                    range: 63..98,
+                    module: Some(
+                        Identifier {
+                            id: Name("libc.math"),
+                            range: 68..77,
+                            node_index: NodeIndex(None),
+                        },
+                    ),
+                    names: [
+                        Alias {
+                            range: 86..98,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("sin"),
+                                range: 86..89,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: Some(
+                                Identifier {
+                                    id: Name("c_sin"),
+                                    range: 93..98,
+                                    node_index: NodeIndex(None),
+                                },
+                            ),
+                        },
+                    ],
+                    level: 0,
+                },
+            ),
+            CImportFrom(
+                StmtCImportFrom {
+                    node_index: NodeIndex(None),
+                    range: 99..132,
+                    module: Some(
+                        Identifier {
+                            id: Name("libc.math"),
+                            range: 104..113,
+                            node_index: NodeIndex(None),
+                        },
+                    ),
+                    names: [
+                        Alias {
+                            range: 123..126,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("sin"),
+                                range: 123..126,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: None,
+                        },
+                        Alias {
+                            range: 128..131,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("cos"),
+                                range: 128..131,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: None,
+                        },
+                    ],
+                    level: 0,
+                },
+            ),
+            CImportFrom(
+                StmtCImportFrom {
+                    node_index: NodeIndex(None),
+                    range: 133..155,
+                    module: None,
+                    names: [
+                        Alias {
+                            range: 148..155,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("sibling"),
+                                range: 148..155,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: None,
+                        },
+                    ],
+                    level: 1,
+                },
+            ),
+            CImportFrom(
+                StmtCImportFrom {
+                    node_index: NodeIndex(None),
+                    range: 156..180,
+                    module: Some(
+                        Identifier {
+                            id: Name("pkg"),
+                            range: 163..166,
+                            node_index: NodeIndex(None),
+                        },
+                    ),
+                    names: [
+                        Alias {
+                            range: 175..180,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("thing"),
+                                range: 175..180,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: None,
+                        },
+                    ],
+                    level: 2,
+                },
+            ),
+            ImportFrom(
+                StmtImportFrom {
+                    node_index: NodeIndex(None),
+                    range: 181..200,
+                    module: Some(
+                        Identifier {
+                            id: Name("os"),
+                            range: 186..188,
+                            node_index: NodeIndex(None),
+                        },
+                    ),
+                    names: [
+                        Alias {
+                            range: 196..200,
+                            node_index: NodeIndex(None),
+                            name: Identifier {
+                                id: Name("path"),
+                                range: 196..200,
+                                node_index: NodeIndex(None),
+                            },
+                            asname: None,
+                        },
+                    ],
+                    level: 0,
+                    is_lazy: false,
+                },
+            ),
+        ],
+    },
+)
+```

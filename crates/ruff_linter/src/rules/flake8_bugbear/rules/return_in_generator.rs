@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::visitor::{Visitor, walk_expr, walk_stmt};
 use ruff_python_ast::{self as ast, Expr, Stmt, StmtFunctionDef};
@@ -80,7 +81,7 @@ use crate::rules::flake8_pytest_style::helpers::is_pytest_hookimpl_wrapper;
 ///             yield from dir_path.glob(f"*.{file_type}")
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.4.8", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "v0.4.8", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct ReturnInGenerator;
 
 impl Violation for ReturnInGenerator {

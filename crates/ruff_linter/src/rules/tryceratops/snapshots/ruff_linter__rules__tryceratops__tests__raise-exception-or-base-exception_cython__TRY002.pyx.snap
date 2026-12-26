@@ -1,0 +1,54 @@
+---
+source: crates/ruff_linter/src/rules/tryceratops/mod.rs
+---
+TRY002 Create your own exception
+ --> TRY002.pyx:5:11
+  |
+3 | def py_func():
+4 |     # Python context - should fire
+5 |     raise Exception("error")  # TRY002
+  |           ^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: good
+  |
+
+TRY002 Create your own exception
+  --> TRY002.pyx:15:11
+   |
+13 | cdef void c_func():
+14 |     # Cython context: cdef function - should fire  
+15 |     raise Exception("error in cdef")  # TRY002
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | cpdef void cp_func():
+   |
+
+TRY002 Create your own exception
+  --> TRY002.pyx:19:11
+   |
+17 | cpdef void cp_func():
+18 |     # Cython context: cpdef function - should fire
+19 |     raise BaseException("error in cpdef")  # TRY002
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |
+21 | cdef class CythonClass:
+   |
+
+TRY002 Create your own exception
+  --> TRY002.pyx:24:15
+   |
+22 |     def method(self):
+23 |         # Cython context: cdef class method - should fire
+24 |         raise Exception("error in method")  # TRY002
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     
+26 |     cdef void c_method(self):
+   |
+
+TRY002 Create your own exception
+  --> TRY002.pyx:28:15
+   |
+26 |     cdef void c_method(self):
+27 |         # Cython context: cdef method - should fire
+28 |         raise Exception("error in cdef method")  # TRY002
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

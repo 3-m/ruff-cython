@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP043 [*] Unnecessary default type arguments
+ --> UP043.pyx:5:16
+  |
+4 | # Python baseline: Generator with unnecessary defaults (should fire)
+5 | def func1() -> Generator[int, None, None]:  # UP043
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     yield 42
+  |
+help: Remove default type arguments
+  |
+4 | # Python baseline: Generator with unnecessary defaults (should fire)
+  - def func1() -> Generator[int, None, None]:  # UP043
+5 + def func1() -> Generator[int]:  # UP043
+6 |     yield 42
+  |
+
+UP043 [*] Unnecessary default type arguments
+  --> UP043.pyx:9:22
+   |
+ 8 | # Python baseline: AsyncGenerator with unnecessary defaults (should fire)
+ 9 | async def func2() -> AsyncGenerator[int, None]:  # UP043
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |     yield 42
+   |
+help: Remove default type arguments
+   |
+8  | # Python baseline: AsyncGenerator with unnecessary defaults (should fire)
+   - async def func2() -> AsyncGenerator[int, None]:  # UP043
+9  + async def func2() -> AsyncGenerator[int]:  # UP043
+10 |     yield 42
+   |
+
+UP043 [*] Unnecessary default type arguments
+  --> UP043.pyx:14:25
+   |
+12 | # Cython: def function inside cdef with Generator type hint
+13 | cdef void wrapper_cdef():
+14 |     def inner_func() -> Generator[int, None, None]:  # UP043
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |         yield 42
+   |
+help: Remove default type arguments
+   |
+13 | cdef void wrapper_cdef():
+   -     def inner_func() -> Generator[int, None, None]:  # UP043
+14 +     def inner_func() -> Generator[int]:  # UP043
+15 |         yield 42
+   |
+
+UP043 [*] Unnecessary default type arguments
+  --> UP043.pyx:19:8
+   |
+17 | # cpdef function with local variable annotation (no nested def)
+18 | cpdef void wrapper_cpdef():
+19 |     g: Generator[int, None, None]  # UP043
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |
+21 | # Cython: cdef class method with AsyncGenerator type hint
+   |
+help: Remove default type arguments
+   |
+18 | cpdef void wrapper_cpdef():
+   -     g: Generator[int, None, None]  # UP043
+19 +     g: Generator[int]  # UP043
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP043 [*] Unnecessary default type arguments
+  --> UP043.pyx:23:25
+   |
+21 | # Cython: cdef class method with AsyncGenerator type hint
+22 | cdef class GeneratorClass:
+23 |     def method(self) -> AsyncGenerator[int, None]:  # UP043
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |         yield 42
+   |
+help: Remove default type arguments
+   |
+22 | cdef class GeneratorClass:
+   -     def method(self) -> AsyncGenerator[int, None]:  # UP043
+23 +     def method(self) -> AsyncGenerator[int]:  # UP043
+24 |         yield 42
+   |
+
+UP043 [*] Unnecessary default type arguments
+  --> UP043.pyx:31:16
+   |
+30 | # Has unnecessary defaults - should fire
+31 | def func4() -> Generator[int, str, None]:  # UP043
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+32 |     s = yield 42
+33 |     return None
+   |
+help: Remove default type arguments
+   |
+30 | # Has unnecessary defaults - should fire
+   - def func4() -> Generator[int, str, None]:  # UP043
+31 + def func4() -> Generator[int, str]:  # UP043
+32 |     s = yield 42
+   |

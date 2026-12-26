@@ -8,10 +8,10 @@ use ruff_python_semantic::SemanticModel;
 use ruff_python_semantic::analyze::typing::traverse_union;
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix::snippet::SourceCodeSnippet;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for redundant unions between a `Literal` and a builtin supertype of
@@ -44,7 +44,11 @@ use crate::fix::snippet::SourceCodeSnippet;
 /// non-type-checking purpose. In those cases, disabling this rule for the
 /// affected annotations may be reasonable.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.283", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.283",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LiteralUnionWithSupertype {
     literal: SourceCodeSnippet,
     builtin_type: ExprType,

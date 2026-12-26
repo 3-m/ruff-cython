@@ -414,7 +414,8 @@ For example, without `force-exclude` enabled, `ruff check /path/to/excluded/file
 
 By default, Ruff will discover files matching `*.py`, `*.pyi`, `*.ipynb`, `*.md`, `pyproject.toml`,
 `ruff.toml`, or `.ruff.toml`.
-In [preview](preview.md) mode, Ruff will also discover `*.pyw` by default.
+In [preview](preview.md) mode, Ruff will also discover `*.pyw` and
+[Cython](cython.md) files (`*.pyx`, `*.pxd`, and `*.pxi`) by default.
 
 To lint or format files with additional file extensions, use the [`extend-include`](settings.md#extend-include) setting.
 You can also change the default selection using the [`include`](settings.md#include) setting.
@@ -706,9 +707,9 @@ Options:
           Enable preview mode; checks will include unstable rules and fixes.
           Use `--no-preview` to disable
       --extension <EXTENSION>
-          List of mappings from file extension to language (one of `python`,
-          `ipynb`, `pyi`). For example, to treat `.ipy` files as IPython
-          notebooks, use `--extension ipy:ipynb`
+          Map file extensions to languages (`python`, `cython`, `ipynb`,
+          `pyi`). For example, to treat `.ipy` files as IPython notebooks, use
+          `--extension ipy:ipynb`
       --statistics
           Show counts for every rule with at least one violation
       --add-noqa[=<REASON>]
@@ -822,9 +823,9 @@ Options:
           status code and the difference between the current file and how the
           formatted file would look like
       --extension <EXTENSION>
-          List of mappings from file extension to language (one of `python`,
-          `ipynb`, `pyi`). For example, to treat `.ipy` files as IPython
-          notebooks, use `--extension ipy:ipynb`
+          Map file extensions to languages (`python`, `cython`, `ipynb`,
+          `pyi`). For example, to treat `.ipy` files as IPython notebooks, use
+          `--extension ipy:ipynb`
       --target-version <TARGET_VERSION>
           The minimum Python version that should be supported [possible values:
           py37, py38, py39, py310, py311, py312, py313, py314, py315]

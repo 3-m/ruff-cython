@@ -1,0 +1,64 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0406 Module `import_self.module` imports itself
+ --> module.pyx:3:8
+  |
+1 | # PLW0406: import-self
+2 |
+3 | import import_self.module  # PLW0406
+  |        ^^^^^^^^^^^^^^^^^^
+4 | from import_self import module  # PLW0406
+5 | from . import module  # PLW0406
+  |
+
+PLW0406 Module `import_self.module` imports itself
+ --> module.pyx:4:25
+  |
+3 | import import_self.module  # PLW0406
+4 | from import_self import module  # PLW0406
+  |                         ^^^^^^
+5 | from . import module  # PLW0406
+  |
+
+PLW0406 Module `import_self.module` imports itself
+ --> module.pyx:5:15
+  |
+3 | import import_self.module  # PLW0406
+4 | from import_self import module  # PLW0406
+5 | from . import module  # PLW0406
+  |               ^^^^^^
+6 |
+7 | import sys  # no diagnostic
+  |
+
+PLW0406 Module `import_self.module` imports itself
+  --> module.pyx:11:12
+   |
+10 | def python_scope():
+11 |     import import_self.module  # PLW0406
+   |            ^^^^^^^^^^^^^^^^^^
+12 |     import sys  # no diagnostic
+   |
+
+PLW0406 Module `import_self.module` imports itself
+  --> module.pyx:16:12
+   |
+15 | cdef void cdef_scope():
+16 |     import import_self.module  # PLW0406
+   |            ^^^^^^^^^^^^^^^^^^
+
+PLW0406 Module `import_self.module` imports itself
+  --> module.pyx:20:12
+   |
+19 | cpdef void cpdef_scope():
+20 |     import import_self.module  # PLW0406
+   |            ^^^^^^^^^^^^^^^^^^
+
+PLW0406 Module `import_self.module` imports itself
+  --> module.pyx:25:16
+   |
+23 | cdef class CythonClass:
+24 |     def method(self):
+25 |         import import_self.module  # PLW0406
+   |                ^^^^^^^^^^^^^^^^^^

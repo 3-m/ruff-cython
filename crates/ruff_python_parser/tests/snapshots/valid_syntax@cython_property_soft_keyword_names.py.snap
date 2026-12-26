@@ -1,0 +1,241 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_property_soft_keyword_names.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..256,
+        body: [
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 36..255,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Shape"),
+                            range: 47..52,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        CProperty(
+                            StmtCProperty {
+                                node_index: NodeIndex(None),
+                                range: 58..120,
+                                name: Identifier {
+                                    id: Name("type"),
+                                    range: 67..71,
+                                    node_index: NodeIndex(None),
+                                },
+                                body: [
+                                    FunctionDef(
+                                        StmtFunctionDef {
+                                            node_index: NodeIndex(None),
+                                            range: 81..120,
+                                            is_async: false,
+                                            decorator_list: [],
+                                            name: Identifier {
+                                                id: Name("__get__"),
+                                                range: 85..92,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            type_params: None,
+                                            parameters: Parameters {
+                                                range: 92..98,
+                                                node_index: NodeIndex(None),
+                                                items: [
+                                                    Parameter {
+                                                        range: 93..97,
+                                                        node_index: NodeIndex(None),
+                                                        kind: PositionalOrKeyword,
+                                                        name: Identifier {
+                                                            id: Name("self"),
+                                                            range: 93..97,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                        annotation: None,
+                                                        default: None,
+                                                        cython: None,
+                                                    },
+                                                ],
+                                            },
+                                            returns: None,
+                                            body: [
+                                                Return(
+                                                    StmtReturn {
+                                                        node_index: NodeIndex(None),
+                                                        range: 112..120,
+                                                        value: Some(
+                                                            NumberLiteral(
+                                                                ExprNumberLiteral {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 119..120,
+                                                                    value: Int(
+                                                                        1,
+                                                                    ),
+                                                                    suffix: None,
+                                                                },
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                        CProperty(
+                            StmtCProperty {
+                                node_index: NodeIndex(None),
+                                range: 125..188,
+                                name: Identifier {
+                                    id: Name("match"),
+                                    range: 134..139,
+                                    node_index: NodeIndex(None),
+                                },
+                                body: [
+                                    FunctionDef(
+                                        StmtFunctionDef {
+                                            node_index: NodeIndex(None),
+                                            range: 149..188,
+                                            is_async: false,
+                                            decorator_list: [],
+                                            name: Identifier {
+                                                id: Name("__get__"),
+                                                range: 153..160,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            type_params: None,
+                                            parameters: Parameters {
+                                                range: 160..166,
+                                                node_index: NodeIndex(None),
+                                                items: [
+                                                    Parameter {
+                                                        range: 161..165,
+                                                        node_index: NodeIndex(None),
+                                                        kind: PositionalOrKeyword,
+                                                        name: Identifier {
+                                                            id: Name("self"),
+                                                            range: 161..165,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                        annotation: None,
+                                                        default: None,
+                                                        cython: None,
+                                                    },
+                                                ],
+                                            },
+                                            returns: None,
+                                            body: [
+                                                Return(
+                                                    StmtReturn {
+                                                        node_index: NodeIndex(None),
+                                                        range: 180..188,
+                                                        value: Some(
+                                                            NumberLiteral(
+                                                                ExprNumberLiteral {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 187..188,
+                                                                    value: Int(
+                                                                        1,
+                                                                    ),
+                                                                    suffix: None,
+                                                                },
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                        CProperty(
+                            StmtCProperty {
+                                node_index: NodeIndex(None),
+                                range: 193..255,
+                                name: Identifier {
+                                    id: Name("case"),
+                                    range: 202..206,
+                                    node_index: NodeIndex(None),
+                                },
+                                body: [
+                                    FunctionDef(
+                                        StmtFunctionDef {
+                                            node_index: NodeIndex(None),
+                                            range: 216..255,
+                                            is_async: false,
+                                            decorator_list: [],
+                                            name: Identifier {
+                                                id: Name("__get__"),
+                                                range: 220..227,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            type_params: None,
+                                            parameters: Parameters {
+                                                range: 227..233,
+                                                node_index: NodeIndex(None),
+                                                items: [
+                                                    Parameter {
+                                                        range: 228..232,
+                                                        node_index: NodeIndex(None),
+                                                        kind: PositionalOrKeyword,
+                                                        name: Identifier {
+                                                            id: Name("self"),
+                                                            range: 228..232,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                        annotation: None,
+                                                        default: None,
+                                                        cython: None,
+                                                    },
+                                                ],
+                                            },
+                                            returns: None,
+                                            body: [
+                                                Return(
+                                                    StmtReturn {
+                                                        node_index: NodeIndex(None),
+                                                        range: 247..255,
+                                                        value: Some(
+                                                            NumberLiteral(
+                                                                ExprNumberLiteral {
+                                                                    node_index: NodeIndex(None),
+                                                                    range: 254..255,
+                                                                    value: Int(
+                                                                        1,
+                                                                    ),
+                                                                    suffix: None,
+                                                                },
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

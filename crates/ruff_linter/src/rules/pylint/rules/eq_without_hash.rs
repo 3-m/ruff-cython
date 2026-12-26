@@ -1,6 +1,6 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{
-    Expr, ExprName, Identifier, StmtAnnAssign, StmtAssign, StmtClassDef, StmtFunctionDef,
+    Expr, ExprName, Identifier, Stmt, StmtAnnAssign, StmtAssign, StmtClassDef, StmtFunctionDef,
 };
 use ruff_python_semantic::analyze::class::{
     ClassMemberBoundness, ClassMemberKind, any_member_declaration,
@@ -8,9 +8,9 @@ use ruff_python_semantic::analyze::class::{
 use ruff_text_size::Ranged;
 use std::ops::BitOr;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for classes that implement `__eq__` but not `__hash__`.
@@ -84,7 +84,11 @@ use crate::codes::Category;
 /// - [Python documentation: `object.__hash__`](https://docs.python.org/3/reference/datamodel.html#object.__hash__)
 /// - [Python glossary: hashable](https://docs.python.org/3/glossary.html#term-hashable)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "0.12.0",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct EqWithoutHash;
 
 impl Violation for EqWithoutHash {
@@ -96,10 +100,26 @@ impl Violation for EqWithoutHash {
 
 /// PLW1641
 pub(crate) fn object_without_hash_method(checker: &Checker, class: &StmtClassDef) {
+    check_object_without_hash_method(checker, &class.name, &class.body);
+}
+
+pub(crate) fn c_object_without_hash_method(
+    checker: &Checker,
+    class: &ruff_python_ast::StmtCClassDef,
+) {
+    let name = class
+        .payload
+        .as_name
+        .as_ref()
+        .unwrap_or(&class.payload.name);
+    check_object_without_hash_method(checker, name, &class.body);
+}
+
+fn check_object_without_hash_method(checker: &Checker, name: &Identifier, body: &[Stmt]) {
     if checker.source_type.is_stub() {
         return;
     }
-    let eq_hash = EqHash::from_class(class);
+    let eq_hash = EqHash::from_body(body);
     if matches!(
         eq_hash,
         EqHash {
@@ -107,7 +127,7 @@ pub(crate) fn object_without_hash_method(checker: &Checker, class: &StmtClassDef
             hash: HasMethod::No
         }
     ) {
-        checker.report_diagnostic(EqWithoutHash, class.name.range());
+        checker.report_diagnostic(EqWithoutHash, name.range());
     }
 }
 
@@ -118,10 +138,10 @@ struct EqHash {
 }
 
 impl EqHash {
-    fn from_class(class: &StmtClassDef) -> Self {
+    fn from_body(body: &[Stmt]) -> Self {
         let (mut has_eq, mut has_hash) = (HasMethod::No, HasMethod::No);
 
-        any_member_declaration(class, |declaration| {
+        any_member_declaration(body, |declaration| {
             let mut record_member = |id: &str| match id {
                 "__eq__" => has_eq = has_eq | declaration.boundness().into(),
                 "__hash__" => has_hash = has_hash | declaration.boundness().into(),
@@ -145,6 +165,11 @@ impl EqHash {
                     name: Identifier { id, .. },
                     ..
                 }) => record_member(id.as_str()),
+                ClassMemberKind::CFunctionDef(function) => {
+                    if let Some(name) = function.payload.declarator.name() {
+                        record_member(name.as_str());
+                    }
+                }
             }
 
             !has_eq.is_no() && !has_hash.is_no()

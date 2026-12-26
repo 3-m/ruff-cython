@@ -1,0 +1,13 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0237 Attribute `y` is not defined in class's `__slots__`
+ --> non_slot_assignment.pyx:7:9
+  |
+5 |     __slots__ = ("x",)
+6 |     def __init__(self):
+7 |         self.y = 1  # PLE0237
+  |         ^^^^^^
+8 |
+9 | # Cython: cdef class with __slots__ and regular def __init__
+  |

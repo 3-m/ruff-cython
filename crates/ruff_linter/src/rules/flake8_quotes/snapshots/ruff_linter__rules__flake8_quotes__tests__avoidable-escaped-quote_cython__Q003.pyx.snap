@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/flake8_quotes/mod.rs
+---
+Q003 [*] Change outer quotes to avoid escaping inner quotes
+ --> Q003.pyx:5:5
+  |
+4 | # Python baseline
+5 | x = "bar\"s"  # Q003
+  |     ^^^^^^^^
+6 | y = 'bar"s'   # Correct - no escape needed
+  |
+help: Change outer quotes to avoid escaping inner quotes
+  |
+4 | # Python baseline
+  - x = "bar\"s"  # Q003
+5 + x = 'bar"s'  # Q003
+6 | y = 'bar"s'   # Correct - no escape needed
+  |
+
+Q003 [*] Change outer quotes to avoid escaping inner quotes
+  --> Q003.pyx:10:12
+   |
+ 8 | # cdef function
+ 9 | cdef void test_cdef():
+10 |     msg1 = "test\"ing"  # Q003
+   |            ^^^^^^^^^^^
+11 |     msg2 = 'test"ing'   # Correct
+   |
+help: Change outer quotes to avoid escaping inner quotes
+   |
+9  | cdef void test_cdef():
+   -     msg1 = "test\"ing"  # Q003
+10 +     msg1 = 'test"ing'  # Q003
+11 |     msg2 = 'test"ing'   # Correct
+   |
+
+Q003 [*] Change outer quotes to avoid escaping inner quotes
+  --> Q003.pyx:15:12
+   |
+13 | # cpdef function
+14 | cpdef void test_cpdef():
+15 |     msg1 = "cpdef\"test"  # Q003
+   |            ^^^^^^^^^^^^^
+16 |     msg2 = 'cpdef"test'   # Correct
+   |
+help: Change outer quotes to avoid escaping inner quotes
+   |
+14 | cpdef void test_cpdef():
+   -     msg1 = "cpdef\"test"  # Q003
+15 +     msg1 = 'cpdef"test'  # Q003
+16 |     msg2 = 'cpdef"test'   # Correct
+   |
+
+Q003 [*] Change outer quotes to avoid escaping inner quotes
+  --> Q003.pyx:21:16
+   |
+19 | cdef class TestClass:
+20 |     def method(self):
+21 |         text = "quote\"here"  # Q003
+   |                ^^^^^^^^^^^^^
+22 |         other = 'quote"here'  # Correct
+   |
+help: Change outer quotes to avoid escaping inner quotes
+   |
+20 |     def method(self):
+   -         text = "quote\"here"  # Q003
+21 +         text = 'quote"here'  # Q003
+22 |         other = 'quote"here'  # Correct
+   |
+
+Q003 [*] Change outer quotes to avoid escaping inner quotes
+  --> Q003.pyx:25:16
+   |
+24 |     cdef void c_method(self):
+25 |         text = "cdef\"quote"  # Q003
+   |                ^^^^^^^^^^^^^
+26 |         other = 'cdef"quote'  # Correct
+   |
+help: Change outer quotes to avoid escaping inner quotes
+   |
+24 |     cdef void c_method(self):
+   -         text = "cdef\"quote"  # Q003
+25 +         text = 'cdef"quote'  # Q003
+26 |         other = 'cdef"quote'  # Correct
+   |

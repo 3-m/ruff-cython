@@ -1,0 +1,56 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E101 Indentation contains mixed spaces and tabs
+ --> E101.pyx:5:1
+  |
+3 | # Python baseline
+4 | x = (
+5 |       1,  # E101
+  | ^^^^^^
+6 | )
+  |
+
+E101 Indentation contains mixed spaces and tabs
+  --> E101.pyx:11:1
+   |
+ 9 | cdef int cdef_func():
+10 |     x = (
+11 |       1,  # E101
+   | ^^^^^^
+12 |     )
+13 |     return 0
+   |
+
+E101 Indentation contains mixed spaces and tabs
+  --> E101.pyx:18:1
+   |
+16 | cpdef int cpdef_func():
+17 |     x = (
+18 |       1,  # E101
+   | ^^^^^^
+19 |     )
+20 |     return 0
+   |
+
+E101 Indentation contains mixed spaces and tabs
+  --> E101.pyx:25:1
+   |
+23 | cdef class MyClass:
+24 |     x = (
+25 |       1,  # E101
+   | ^^^^^^
+26 |     )
+27 |     def method(self):
+   |
+
+E101 Indentation contains mixed spaces and tabs
+  --> E101.pyx:29:1
+   |
+27 |     def method(self):
+28 |         y = (
+29 |       1,  # E101
+   | ^^^^^^
+30 |         )
+31 |         return 0
+   |

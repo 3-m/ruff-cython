@@ -33,7 +33,7 @@ exit_code: 0
   "category": "suspicious",
   "source_location": {
     "file": "<FILE>",
-    "line": 145
+    "line": 146
   }
 }
 ----- stderr -----

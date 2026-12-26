@@ -13,10 +13,14 @@
 ///
 /// Rules that provide a fix _must_ not raise unconditionally or the linter
 /// will not converge.
+///
+/// `StableTestRule`, `StableTestRuleSafeFix`, and `PreviewTestRule` cover the three Cython
+/// support levels: supported, supported without a fix, and unsupported.
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_trivia::CommentRanges;
 use ruff_text_size::TextSize;
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -70,7 +74,11 @@ pub(crate) trait TestRule {
 /// bar
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.0.0", category = Category::Testing)]
+#[violation_metadata(
+    stable_since = "0.0.0",
+    category = Category::Testing,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StableTestRule;
 
 impl Violation for StableTestRule {
@@ -104,7 +112,11 @@ impl TestRule for StableTestRule {
 /// bar
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.0.0", category = Category::Testing)]
+#[violation_metadata(
+    stable_since = "0.0.0",
+    category = Category::Testing,
+    cython = CythonSupport::SupportedWithoutFix
+)]
 pub(crate) struct StableTestRuleSafeFix;
 
 impl Violation for StableTestRuleSafeFix {

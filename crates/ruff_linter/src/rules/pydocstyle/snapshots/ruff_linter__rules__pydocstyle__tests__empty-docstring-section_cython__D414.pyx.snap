@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D414 Section has no content ("Returns")
+ --> D414.pyx:7:5
+  |
+5 |     """Summary.
+6 |
+7 |     Returns
+  |     ^^^^^^^
+8 |     -------
+  |
+
+D414 Section has no content ("Returns")
+  --> D414.pyx:17:5
+   |
+15 |     """Summary.
+16 |
+17 |     Returns
+   |     ^^^^^^^
+18 |     -------
+   |
+
+D414 Section has no content ("Returns")
+  --> D414.pyx:27:5
+   |
+25 |     """Summary.
+26 |
+27 |     Returns
+   |     ^^^^^^^
+28 |     -------
+   |
+
+D414 Section has no content ("Returns")
+  --> D414.pyx:38:9
+   |
+36 |         """Summary.
+37 |
+38 |         Returns
+   |         ^^^^^^^
+39 |         -------
+   |

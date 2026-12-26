@@ -1,6 +1,7 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::any_over_expr;
 use ruff_python_ast::{Expr, Keyword};
+use ruff_python_semantic::analyze::cython::{in_nogil_context, may_be_cpdef_function};
 use ruff_text_size::{Ranged, TextSize};
 
 use crate::checkers::ast::Checker;
@@ -60,7 +61,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// [`unnecessary-comprehension-in-reduction`]: https://docs.astral.sh/ruff/rules/unnecessary-comprehension-in-reduction/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.262", category = Category::Performance)]
+#[violation_metadata(stable_since = "v0.0.262", category = Category::Performance, cython = crate::CythonSupport::Supported)]
 pub(crate) struct UnnecessaryComprehensionInAnyOrAll {
     comprehension_kind: ComprehensionKind,
 }
@@ -89,7 +90,10 @@ pub(crate) fn unnecessary_comprehension_in_any_or_all(
     args: &[Expr],
     keywords: &[Keyword],
 ) {
-    if !keywords.is_empty() {
+    if !keywords.is_empty()
+        || may_be_cpdef_function(checker.semantic())
+        || in_nogil_context(checker.semantic())
+    {
         return;
     }
     let Some((arg, rest)) = args.split_first() else {

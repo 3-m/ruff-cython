@@ -1,0 +1,210 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F821 Undefined name `missing`
+  --> F821_names.pyx:67:24
+   |
+65 |     try:
+66 |         pass
+67 |     except ValueError, missing[0]:  # F821
+   |                        ^^^^^^^
+68 |         pass
+   |
+
+F821 Undefined name `missing_object`
+  --> F821_names.pyx:74:24
+   |
+72 |     try:
+73 |         pass
+74 |     except ValueError, missing_object.error:  # F821
+   |                        ^^^^^^^^^^^^^^
+75 |         pass
+   |
+
+F821 Undefined name `missing_list`
+  --> F821_names.pyx:93:26
+   |
+91 |         except ValueError, self.error:
+92 |             pass
+93 |         except KeyError, missing_list[0]:  # F821
+   |                          ^^^^^^^^^^^^
+94 |             pass
+95 |         return self.error
+   |
+
+F821 Undefined name `missing_typeof_operand`
+   --> F821_names.pyx:131:19
+    |
+129 | # A name that is never bound is still undefined in an unevaluated operand.
+130 | def broken_typeof():
+131 |     return typeof(missing_typeof_operand)  # F821
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+F821 Undefined name `missing_sizeof_operand`
+   --> F821_names.pyx:135:19
+    |
+134 | def broken_sizeof():
+135 |     return sizeof(missing_sizeof_operand)  # F821
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+F821 Undefined name `definitely_missing`
+   --> F821_names.pyx:140:12
+    |
+138 | # A name nothing defines is still undefined.
+139 | def broken():
+140 |     return definitely_missing  # F821
+    |            ^^^^^^^^^^^^^^^^^^
+
+F821 Undefined name `undefined_python`
+   --> F821_names.pyx:145:12
+    |
+143 | # Python baseline - undefined name
+144 | def python_undefined():
+145 |     return undefined_python  # F821
+    |            ^^^^^^^^^^^^^^^^
+
+F821 Undefined name `undefined_cdef`
+   --> F821_names.pyx:150:12
+    |
+148 | # cdef function - undefined name
+149 | cdef int cdef_undefined():
+150 |     return undefined_cdef  # F821
+    |            ^^^^^^^^^^^^^^
+
+F821 Undefined name `undefined_cpdef`
+   --> F821_names.pyx:155:12
+    |
+153 | # cpdef function - undefined name
+154 | cpdef int cpdef_undefined():
+155 |     return undefined_cpdef  # F821
+    |            ^^^^^^^^^^^^^^^
+
+F821 Undefined name `undefined_cdef_class`
+   --> F821_names.pyx:161:16
+    |
+159 | cdef class CythonClass:
+160 |     def method(self):
+161 |         return undefined_cdef_class  # F821
+    |                ^^^^^^^^^^^^^^^^^^^^
+
+F821 Undefined name `not_the_handler_name`
+   --> F821_names.pyx:171:22
+    |
+169 |     except TypeError as exc:
+170 |         print(cython.typeof(exc), typeof(exc), sizeof(exc))
+171 |         print(typeof(not_the_handler_name))  # F821
+    |                      ^^^^^^^^^^^^^^^^^^^^
+
+F821 Undefined name `UNAME_SYSNAMES`
+   --> F821_names.pyx:248:4
+    |
+247 | # Anywhere else they are ordinary undefined names, as is a misspelled one.
+248 | IF UNAME_SYSNAMES == "Windows":  # F821
+    |    ^^^^^^^^^^^^^^
+249 |     pass
+    |
+
+F821 Undefined name `UNAME_SYSNAME`
+   --> F821_names.pyx:253:12
+    |
+252 | def runtime_platform():
+253 |     return UNAME_SYSNAME  # F821
+    |            ^^^^^^^^^^^^^
+
+F821 Undefined name `UNAME_MACHINE`
+   --> F821_names.pyx:257:12
+    |
+256 | cdef int cdef_runtime_platform():
+257 |     return UNAME_MACHINE  # F821
+    |            ^^^^^^^^^^^^^
+
+F821 Undefined name `UNAME_RELEASE`
+   --> F821_names.pyx:261:12
+    |
+260 | cpdef int cpdef_runtime_platform():
+261 |     return UNAME_RELEASE  # F821
+    |            ^^^^^^^^^^^^^
+
+F821 Undefined name `UNAME_VERSION`
+   --> F821_names.pyx:266:16
+    |
+264 | cdef class RuntimePlatformClass:
+265 |     cdef int method(self):
+266 |         return UNAME_VERSION  # F821
+    |                ^^^^^^^^^^^^^
+
+F821 Undefined name `late`
+   --> F821_names.pyx:298:12
+    |
+296 | def declare_keywords_in_assignment():
+297 |     result = cython.declare(late=cython.int)
+298 |     return late  # F821
+    |            ^^^^
+
+F821 Undefined name `value`
+   --> F821_names.pyx:339:16
+    |
+338 |     def inner():
+339 |         return value  # F821
+    |                ^^^^^
+340 |
+341 |     return inner
+    |
+
+F821 Undefined name `MissingType`
+   --> F821_names.pyx:345:12
+    |
+344 | def unknown_annotation_closure():
+345 |     value: MissingType  # F821
+    |            ^^^^^^^^^^^
+346 |
+347 |     def inner():
+    |
+
+F821 Undefined name `value`
+   --> F821_names.pyx:348:16
+    |
+347 |     def inner():
+348 |         return value  # F821
+    |                ^^^^^
+349 |
+350 |     return inner
+    |
+
+F821 Undefined name `value`
+   --> F821_names.pyx:357:16
+    |
+356 |     def inner():
+357 |         return value  # F821
+    |                ^^^^^
+358 |
+359 |     return inner
+    |
+
+F821 Undefined name `value`
+   --> F821_names.pyx:369:16
+    |
+367 | def unrelated_closure():
+368 |     def inner():
+369 |         return value  # F821
+    |                ^^^^^
+370 |
+371 |     return inner
+    |
+
+F821 Undefined name `value`
+   --> F821_names.pyx:379:20
+    |
+377 |     def method(self):
+378 |         def inner():
+379 |             return value  # F821
+    |                    ^^^^^
+380 |         return inner
+    |
+
+F821 Undefined name `missing_bound`
+   --> F821_names.pyx:384:35
+    |
+383 | def counted_comprehension_bounds():
+384 |     return [i for i from 0 <= i < missing_bound]  # F821
+    |                                   ^^^^^^^^^^^^^

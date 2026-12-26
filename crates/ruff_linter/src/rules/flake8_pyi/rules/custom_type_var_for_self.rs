@@ -7,12 +7,12 @@ use ruff_python_ast::PythonVersion;
 use ruff_python_semantic::analyze::class::is_metaclass;
 use ruff_python_semantic::analyze::function_type::{self, FunctionType};
 use ruff_python_semantic::analyze::visibility::{is_abstract, is_overload};
-use ruff_python_semantic::{Binding, ResolvedReference, ScopeId, SemanticModel};
+use ruff_python_semantic::{Binding, ResolvedReference, ScopeId, ScopeKind, SemanticModel};
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::checkers::ast::{Checker, TypingImporter};
 use crate::codes::Category;
-use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
+use crate::{Applicability, CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for methods that use custom [`TypeVar`s][typing_TypeVar] in their
@@ -90,7 +90,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// [typing_TypeVar]: https://docs.python.org/3/library/typing.html#typing.TypeVar
 /// [typing_extensions]: https://typing-extensions.readthedocs.io/en/latest/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.283", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.283", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct CustomTypeVarForSelf {
     typevar_name: String,
 }
@@ -156,15 +156,19 @@ pub(crate) fn custom_type_var_instead_of_self(checker: &Checker, binding: &Bindi
         }
         _ => self_or_cls_annotation_unchecked,
     };
-    let Some(parent_class) = current_scope.kind.as_class() else {
-        return;
+    let in_metaclass = match current_scope.kind {
+        ScopeKind::Class(parent_class) => is_metaclass(parent_class, semantic).is_yes(),
+        // A `cdef class` that names a base might extend a metaclass (`cdef class Meta(type)`),
+        // which isn't resolvable from its C type bases, so only a base-less one is checked.
+        ScopeKind::CClass(parent_class) => !parent_class.payload.bases.is_empty(),
+        _ => return,
     };
 
     // Skip any abstract/static/overloaded methods,
     // and any methods in metaclasses
     if is_abstract(decorator_list, semantic)
         || is_overload(decorator_list, semantic)
-        || is_metaclass(parent_class, semantic).is_yes()
+        || in_metaclass
     {
         return;
     }

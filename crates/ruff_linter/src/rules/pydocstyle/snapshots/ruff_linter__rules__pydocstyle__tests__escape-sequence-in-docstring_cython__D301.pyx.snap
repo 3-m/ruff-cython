@@ -1,0 +1,105 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D301 [*] Use `r"""` if any backslashes in a docstring
+ --> D301.pyx:5:5
+  |
+4 | def python_baseline():
+5 |     """Docstring with \d escape."""  # D301
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+help: Add `r` prefix
+  |
+4 | def python_baseline():
+  -     """Docstring with \d escape."""  # D301
+5 +     r"""Docstring with \d escape."""  # D301
+6 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+D301 [*] Use `r"""` if any backslashes in a docstring
+  --> D301.pyx:10:5
+   |
+ 9 | cdef void cdef_func():
+10 |     """Docstring with \d escape."""  # D301
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |     pass
+   |
+help: Add `r` prefix
+   |
+9  | cdef void cdef_func():
+   -     """Docstring with \d escape."""  # D301
+10 +     r"""Docstring with \d escape."""  # D301
+11 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D301 [*] Use `r"""` if any backslashes in a docstring
+  --> D301.pyx:15:5
+   |
+14 | cpdef void cpdef_func():
+15 |     """Docstring with \d escape."""  # D301
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |     pass
+   |
+help: Add `r` prefix
+   |
+14 | cpdef void cpdef_func():
+   -     """Docstring with \d escape."""  # D301
+15 +     r"""Docstring with \d escape."""  # D301
+16 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D301 [*] Use `r"""` if any backslashes in a docstring
+  --> D301.pyx:21:9
+   |
+19 | cdef class MyClass:
+20 |     cdef void cdef_method(self):
+21 |         """Docstring with \d escape."""  # D301
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |         pass
+   |
+help: Add `r` prefix
+   |
+20 |     cdef void cdef_method(self):
+   -         """Docstring with \d escape."""  # D301
+21 +         r"""Docstring with \d escape."""  # D301
+22 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D301 [*] Use `r"""` if any backslashes in a docstring
+  --> D301.pyx:25:9
+   |
+24 |     def def_method(self):
+25 |         """Docstring with \d escape."""  # D301
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         pass
+   |
+help: Add `r` prefix
+   |
+24 |     def def_method(self):
+   -         """Docstring with \d escape."""  # D301
+25 +         r"""Docstring with \d escape."""  # D301
+26 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D301 [*] Use `r"""` if any backslashes in a docstring
+  --> D301.pyx:29:9
+   |
+28 |     cpdef void cpdef_method(self):
+29 |         """Docstring with \d escape."""  # D301
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+   |
+help: Add `r` prefix
+   |
+28 |     cpdef void cpdef_method(self):
+   -         """Docstring with \d escape."""  # D301
+29 +         r"""Docstring with \d escape."""  # D301
+30 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior

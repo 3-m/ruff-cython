@@ -1,0 +1,98 @@
+---
+source: crates/ruff_linter/src/rules/flake8_annotations/mod.rs
+---
+ANN201 [*] Missing return type annotation for public function `python_missing`
+ --> ANN201.pyx:5:5
+  |
+4 | # Python baseline
+5 | def python_missing():  # ANN201
+  |     ^^^^^^^^^^^^^^
+6 |     pass
+  |
+help: Add return type annotation: `None`
+  |
+4 | # Python baseline
+  - def python_missing():  # ANN201
+5 + def python_missing() -> None:  # ANN201
+6 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN201 Missing return type annotation for public function `python_c_typed_parameter`
+  --> ANN201.pyx:14:5
+   |
+13 | # A `def` function's C-typed parameters don't annotate its return value.
+14 | def python_c_typed_parameter(int x):  # ANN201
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+15 |     return x
+   |
+help: Add return type annotation
+
+ANN201 Missing return type annotation for public function `cdef_missing`
+  --> ANN201.pyx:23:6
+   |
+22 | # cdef function
+23 | cdef cdef_missing(int x):  # ANN201
+   |      ^^^^^^^^^^^^
+24 |     return x
+   |
+help: Add return type annotation
+
+ANN201 Missing return type annotation for public function `cdef_missing_untyped_parameter`
+  --> ANN201.pyx:27:6
+   |
+27 | cdef cdef_missing_untyped_parameter(x):  # ANN201
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |     pass
+   |
+help: Add return type annotation
+
+ANN201 Missing return type annotation for public function `cpdef_missing`
+  --> ANN201.pyx:52:7
+   |
+51 | # cpdef function
+52 | cpdef cpdef_missing(int x):  # ANN201
+   |       ^^^^^^^^^^^^^
+53 |     return x
+   |
+help: Add return type annotation
+
+ANN201 [*] Missing return type annotation for public function `python_method`
+  --> ANN201.pyx:72:9
+   |
+70 |     cdef int total
+71 |
+72 |     def python_method(self):  # ANN201
+   |         ^^^^^^^^^^^^^
+73 |         pass
+   |
+help: Add return type annotation: `None`
+   |
+71 |
+   -     def python_method(self):  # ANN201
+72 +     def python_method(self) -> None:  # ANN201
+73 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN201 Missing return type annotation for public function `cdef_method`
+  --> ANN201.pyx:78:10
+   |
+76 |         return 1
+77 |
+78 |     cdef cdef_method(self, int n):  # ANN201
+   |          ^^^^^^^^^^^
+79 |         return n
+   |
+help: Add return type annotation
+
+ANN201 Missing return type annotation for public function `cpdef_method`
+  --> ANN201.pyx:84:11
+   |
+82 |         return n
+83 |
+84 |     cpdef cpdef_method(self):  # ANN201
+   |           ^^^^^^^^^^^^
+85 |         return 1
+   |
+help: Add return type annotation

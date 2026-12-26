@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0129 Asserting on a non-empty string literal will always pass
+ --> assert_on_string_literal.pyx:4:8
+  |
+3 | # Plain Python: assert on string literal (always True)
+4 | assert "string"  # PLW0129
+  |        ^^^^^^^^
+5 |
+6 | # Cython cdef
+  |
+
+PLW0129 Asserting on a non-empty string literal will always pass
+ --> assert_on_string_literal.pyx:8:12
+  |
+6 | # Cython cdef
+7 | cdef check_assert_cdef():
+8 |     assert "hello"  # PLW0129
+  |            ^^^^^^^
+9 |     cdef int y = 5
+  |
+
+PLW0129 Asserting on a non-empty string literal will always pass
+  --> assert_on_string_literal.pyx:13:12
+   |
+11 | # Cython cpdef
+12 | cpdef check_assert_cpdef():
+13 |     assert "world"  # PLW0129
+   |            ^^^^^^^
+14 |     return True
+   |
+
+PLW0129 Asserting on a non-empty string literal will always pass
+  --> assert_on_string_literal.pyx:19:16
+   |
+17 | cdef class AssertChecker:
+18 |     def check(self):
+19 |         assert "test"  # PLW0129
+   |                ^^^^^^
+20 |         x = 1
+   |

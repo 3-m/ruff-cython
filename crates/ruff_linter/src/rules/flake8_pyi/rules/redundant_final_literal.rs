@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, comparable::ComparableExpr};
 use ruff_text_size::{Ranged, TextSize};
@@ -35,7 +36,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// y: Final = 42
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.8.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct RedundantFinalLiteral {
     literal: SourceCodeSnippet,
 }

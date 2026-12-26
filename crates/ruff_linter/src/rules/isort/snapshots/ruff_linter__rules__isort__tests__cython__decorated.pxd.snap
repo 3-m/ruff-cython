@@ -1,0 +1,75 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> decorated.pxd:1:1
+  |
+1 | / from libc.stdlib cimport malloc  # I001
+2 | | from libc.math cimport sqrt
+  | |___________________________^
+3 |   @locals(total=int)
+4 |   cpdef int summed(int n)
+  |
+help: Organize imports
+  |
+1 + from libc.math cimport sqrt
+2 | from libc.stdlib cimport malloc  # I001
+  - from libc.math cimport sqrt
+3 +
+4 +
+5 | @locals(total=int)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> decorated.pxd:8:5
+   |
+ 7 |   cdef inline int c_imports():
+ 8 | /     import sys  # I001
+ 9 | |     import os
+   | |_____________^
+10 |       return 0
+   |
+help: Organize imports
+   |
+7  | cdef inline int c_imports():
+8  +     import os
+9  |     import sys  # I001
+   -     import os
+10 |     return 0
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> decorated.pxd:14:5
+   |
+13 |   cpdef inline int cp_imports(int n):
+14 | /     import sys  # I001
+15 | |     import os
+   | |_____________^
+16 |       return n
+   |
+help: Organize imports
+   |
+13 | cpdef inline int cp_imports(int n):
+14 +     import os
+15 |     import sys  # I001
+   -     import os
+16 |     return n
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> decorated.pxd:23:9
+   |
+22 |       cdef inline int method(self):
+23 | /         import sys  # I001
+24 | |         import os
+   | |_________________^
+25 |           return 0
+   |
+help: Organize imports
+   |
+22 |     cdef inline int method(self):
+23 +         import os
+24 |         import sys  # I001
+   -         import os
+25 |         return 0
+   |

@@ -1,0 +1,81 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F401 `libcpp.map.map` imported but unused
+  --> F401_imports.pyx:11:25
+   |
+10 | # A cimport nothing mentions is unused, exactly as a Python import would be.
+11 | from libcpp.map cimport map  # F401
+   |                         ^^^
+help: Remove unused import: `libcpp.map.map`
+
+F401 [*] `os` imported but unused
+  --> F401_imports.pyx:20:8
+   |
+19 | # Ordinary Python imports behave as they do in a .py file.
+20 | import os  # F401
+   |        ^^
+21 | import sys
+   |
+help: Remove unused import: `os`
+   |
+19 | # Ordinary Python imports behave as they do in a .py file.
+   - import os  # F401
+20 | import sys
+   |
+
+F401 `libc.stddef.ptrdiff_t` imported but unused
+  --> F401_imports.pyx:62:26
+   |
+61 | # The same name is unused when nothing declares it, even though Cython would provide it.
+62 | from libc.stddef cimport ptrdiff_t  # F401
+   |                          ^^^^^^^^^
+help: Remove unused import: `libc.stddef.ptrdiff_t`
+
+F401 [*] `json` imported but unused
+  --> F401_imports.pyx:67:12
+   |
+65 | # Test F401 in cdef function
+66 | cdef int cdef_test():
+67 |     import json  # F401
+   |            ^^^^
+68 |     return 0
+   |
+help: Remove unused import: `json`
+   |
+66 | cdef int cdef_test():
+   -     import json  # F401
+67 |     return 0
+   |
+
+F401 [*] `csv` imported but unused
+  --> F401_imports.pyx:73:12
+   |
+71 | # Test F401 in cpdef function
+72 | cpdef int cpdef_test():
+73 |     import csv  # F401
+   |            ^^^
+74 |     return 0
+   |
+help: Remove unused import: `csv`
+   |
+72 | cpdef int cpdef_test():
+   -     import csv  # F401
+73 |     return 0
+   |
+
+F401 [*] `unused_method` imported but unused
+  --> F401_imports.pyx:80:16
+   |
+78 | cdef class CdefClass:
+79 |     def method(self):
+80 |         import unused_method  # F401
+   |                ^^^^^^^^^^^^^
+81 |         return 0
+   |
+help: Remove unused import: `unused_method`
+   |
+79 |     def method(self):
+   -         import unused_method  # F401
+80 |         return 0
+   |

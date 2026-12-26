@@ -1,0 +1,182 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI036 The first argument in `__exit__` should be annotated with `object` or `type[BaseException] | None`
+ --> PYI036.pyx:7:27
+  |
+5 | class MyContext:
+6 |     def __enter__(self): ...
+7 |     def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+  |                           ^^^
+8 |
+9 | class BadContext:
+  |
+
+PYI036 The second argument in `__exit__` should be annotated with `object` or `BaseException | None`
+ --> PYI036.pyx:7:35
+  |
+5 | class MyContext:
+6 |     def __enter__(self): ...
+7 |     def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+  |                                   ^^^
+8 |
+9 | class BadContext:
+  |
+
+PYI036 The third argument in `__exit__` should be annotated with `object` or `types.TracebackType | None`
+ --> PYI036.pyx:7:43
+  |
+5 | class MyContext:
+6 |     def __enter__(self): ...
+7 |     def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+  |                                           ^^^
+8 |
+9 | class BadContext:
+  |
+
+PYI036 The first argument in `__exit__` should be annotated with `object` or `type[BaseException] | None`
+  --> PYI036.pyx:10:34
+   |
+ 9 | class BadContext:
+10 |     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                  ^^^
+11 |         return True
+   |
+
+PYI036 The second argument in `__exit__` should be annotated with `object` or `BaseException | None`
+  --> PYI036.pyx:10:48
+   |
+ 9 | class BadContext:
+10 |     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                                ^^^
+11 |         return True
+   |
+
+PYI036 The third argument in `__exit__` should be annotated with `object` or `types.TracebackType | None`
+  --> PYI036.pyx:10:61
+   |
+ 9 | class BadContext:
+10 |     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                                             ^^^
+11 |         return True
+   |
+
+PYI036 The first argument in `__exit__` should be annotated with `object` or `type[BaseException] | None`
+  --> PYI036.pyx:17:31
+   |
+15 |     class LocalContext:
+16 |         def __enter__(self): ...
+17 |         def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+   |                               ^^^
+18 |
+19 |     class LocalBadContext:
+   |
+
+PYI036 The second argument in `__exit__` should be annotated with `object` or `BaseException | None`
+  --> PYI036.pyx:17:39
+   |
+15 |     class LocalContext:
+16 |         def __enter__(self): ...
+17 |         def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+   |                                       ^^^
+18 |
+19 |     class LocalBadContext:
+   |
+
+PYI036 The third argument in `__exit__` should be annotated with `object` or `types.TracebackType | None`
+  --> PYI036.pyx:17:47
+   |
+15 |     class LocalContext:
+16 |         def __enter__(self): ...
+17 |         def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+   |                                               ^^^
+18 |
+19 |     class LocalBadContext:
+   |
+
+PYI036 The first argument in `__exit__` should be annotated with `object` or `type[BaseException] | None`
+  --> PYI036.pyx:20:38
+   |
+19 |     class LocalBadContext:
+20 |         def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                      ^^^
+21 |             return True
+   |
+
+PYI036 The second argument in `__exit__` should be annotated with `object` or `BaseException | None`
+  --> PYI036.pyx:20:52
+   |
+19 |     class LocalBadContext:
+20 |         def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                                    ^^^
+21 |             return True
+   |
+
+PYI036 The third argument in `__exit__` should be annotated with `object` or `types.TracebackType | None`
+  --> PYI036.pyx:20:65
+   |
+19 |     class LocalBadContext:
+20 |         def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                                                 ^^^
+21 |             return True
+   |
+
+PYI036 The first argument in `__exit__` should be annotated with `object` or `type[BaseException] | None`
+  --> PYI036.pyx:29:27
+   |
+27 | cdef class CdefContext:
+28 |     def __enter__(self): ...
+29 |     def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+   |                           ^^^
+30 |
+31 | cdef class CdefBadContext:
+   |
+
+PYI036 The second argument in `__exit__` should be annotated with `object` or `BaseException | None`
+  --> PYI036.pyx:29:35
+   |
+27 | cdef class CdefContext:
+28 |     def __enter__(self): ...
+29 |     def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+   |                                   ^^^
+30 |
+31 | cdef class CdefBadContext:
+   |
+
+PYI036 The third argument in `__exit__` should be annotated with `object` or `types.TracebackType | None`
+  --> PYI036.pyx:29:43
+   |
+27 | cdef class CdefContext:
+28 |     def __enter__(self): ...
+29 |     def __exit__(self, x: int, y: int, z: int) -> None: ...  # PYI036
+   |                                           ^^^
+30 |
+31 | cdef class CdefBadContext:
+   |
+
+PYI036 The first argument in `__exit__` should be annotated with `object` or `type[BaseException] | None`
+  --> PYI036.pyx:32:34
+   |
+31 | cdef class CdefBadContext:
+32 |     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                  ^^^
+33 |         return True
+   |
+
+PYI036 The second argument in `__exit__` should be annotated with `object` or `BaseException | None`
+  --> PYI036.pyx:32:48
+   |
+31 | cdef class CdefBadContext:
+32 |     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                                ^^^
+33 |         return True
+   |
+
+PYI036 The third argument in `__exit__` should be annotated with `object` or `types.TracebackType | None`
+  --> PYI036.pyx:32:61
+   |
+31 | cdef class CdefBadContext:
+32 |     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:  # PYI036
+   |                                                             ^^^
+33 |         return True
+   |

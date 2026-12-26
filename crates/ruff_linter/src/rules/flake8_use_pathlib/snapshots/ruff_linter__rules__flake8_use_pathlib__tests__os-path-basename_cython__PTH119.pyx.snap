@@ -1,0 +1,48 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH119 `os.path.basename()` should be replaced by `Path.name`
+ --> PTH119.pyx:6:1
+  |
+5 | p = "/foo/bar"
+6 | os.path.basename(p)  # PTH119
+  | ^^^^^^^^^^^^^^^^
+7 |
+8 | cdef void test_basename():
+  |
+help: Replace with `Path(...).name`
+
+PTH119 `os.path.basename()` should be replaced by `Path.name`
+  --> PTH119.pyx:10:5
+   |
+ 8 | cdef void test_basename():
+ 9 |     cdef str p = "/foo/bar"
+10 |     os.path.basename(p)  # PTH119
+   |     ^^^^^^^^^^^^^^^^
+11 |
+12 | cpdef str test_basename_cpdef(str p):
+   |
+help: Replace with `Path(...).name`
+
+PTH119 `os.path.basename()` should be replaced by `Path.name`
+  --> PTH119.pyx:13:12
+   |
+12 | cpdef str test_basename_cpdef(str p):
+13 |     return os.path.basename(p)  # PTH119
+   |            ^^^^^^^^^^^^^^^^
+14 |
+15 | # Cython pattern in cdef class
+   |
+help: Replace with `Path(...).name`
+
+PTH119 `os.path.basename()` should be replaced by `Path.name`
+  --> PTH119.pyx:18:16
+   |
+16 | cdef class NameExtractor:
+17 |     def extract(self, str p):
+18 |         return os.path.basename(p)  # PTH119
+   |                ^^^^^^^^^^^^^^^^
+19 |
+20 | # Negative case: using pathlib instead
+   |
+help: Replace with `Path(...).name`

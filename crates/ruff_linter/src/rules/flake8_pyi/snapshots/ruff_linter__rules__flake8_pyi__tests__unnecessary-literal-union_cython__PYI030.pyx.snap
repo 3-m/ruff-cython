@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI030 [*] Multiple literal members in a union. Use a single literal, e.g. `Literal[1, 2]`
+ --> PYI030.pyx:5:4
+  |
+4 | # Python baseline: should fire
+5 | x: Literal[1] | Literal[2]  # PYI030
+  |    ^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: should NOT fire
+  |
+help: Replace with a single `Literal`
+  |
+4 | # Python baseline: should fire
+  - x: Literal[1] | Literal[2]  # PYI030
+5 + x: Literal[1, 2]  # PYI030
+6 |
+  |
+
+PYI030 [*] Multiple literal members in a union. Use a single literal, e.g. `Literal["a", "b"]`
+  --> PYI030.pyx:12:8
+   |
+10 | # cdef function: should fire
+11 | cdef void check_cdef():
+12 |     z: Literal["a"] | Literal["b"]  # PYI030
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cpdef function: should fire
+   |
+help: Replace with a single `Literal`
+   |
+11 | cdef void check_cdef():
+   -     z: Literal["a"] | Literal["b"]  # PYI030
+12 +     z: Literal["a", "b"]  # PYI030
+13 |
+   |
+
+PYI030 [*] Multiple literal members in a union. Use a single literal, e.g. `Literal[10, 20]`
+  --> PYI030.pyx:16:8
+   |
+14 | # cpdef function: should fire
+15 | cpdef void check_cpdef():
+16 |     w: Literal[10] | Literal[20]  # PYI030
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # cdef class with annotation: should fire
+   |
+help: Replace with a single `Literal`
+   |
+15 | cpdef void check_cpdef():
+   -     w: Literal[10] | Literal[20]  # PYI030
+16 +     w: Literal[10, 20]  # PYI030
+17 |
+   |
+
+PYI030 [*] Multiple literal members in a union. Use a single literal, e.g. `Literal[True, False]`
+  --> PYI030.pyx:20:11
+   |
+18 | # cdef class with annotation: should fire
+19 | cdef class MyClass:
+20 |     attr: Literal[True] | Literal[False]  # PYI030
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative case: merged literals (correct)
+   |
+help: Replace with a single `Literal`
+   |
+19 | cdef class MyClass:
+   -     attr: Literal[True] | Literal[False]  # PYI030
+20 +     attr: Literal[True, False]  # PYI030
+21 |
+   |

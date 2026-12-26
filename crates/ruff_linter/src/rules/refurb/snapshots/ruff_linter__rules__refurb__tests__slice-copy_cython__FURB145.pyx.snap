@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB145 [*] Prefer `copy` method over slicing
+ --> FURB145.pyx:6:13
+  |
+4 | def copy_demo():
+5 |     original = [1, 2, 3]
+6 |     copy1 = original[:]  # FURB145
+  |             ^^^^^^^^^^^
+7 |
+8 | # Cython cdef case
+  |
+help: Replace with `copy()`
+  |
+5 |     original = [1, 2, 3]
+  -     copy1 = original[:]  # FURB145
+6 +     copy1 = original.copy()  # FURB145
+7 |
+  |
+
+FURB145 [*] Prefer `copy` method over slicing
+  --> FURB145.pyx:11:23
+   |
+ 9 | cdef copy_cdef():
+10 |     cdef list original = [1, 2, 3]
+11 |     cdef list copy1 = original[:]  # FURB145
+   |                       ^^^^^^^^^^^
+12 |     return copy1
+   |
+help: Replace with `copy()`
+   |
+10 |     cdef list original = [1, 2, 3]
+   -     cdef list copy1 = original[:]  # FURB145
+11 +     cdef list copy1 = original.copy()  # FURB145
+12 |     return copy1
+   |
+
+FURB145 [*] Prefer `copy` method over slicing
+  --> FURB145.pyx:17:12
+   |
+15 | cpdef copy_list():
+16 |     data = [1, 2, 3]
+17 |     return data[:]  # FURB145
+   |            ^^^^^^^
+18 |
+19 | # Cython cdef class case
+   |
+help: Replace with `copy()`
+   |
+16 |     data = [1, 2, 3]
+   -     return data[:]  # FURB145
+17 +     return data.copy()  # FURB145
+18 |
+   |
+
+FURB145 [*] Prefer `copy` method over slicing
+  --> FURB145.pyx:23:16
+   |
+21 |     def copy_data(self):
+22 |         data = [1, 2, 3]
+23 |         return data[:]  # FURB145
+   |                ^^^^^^^
+help: Replace with `copy()`
+   |
+22 |         data = [1, 2, 3]
+   -         return data[:]  # FURB145
+23 +         return data.copy()  # FURB145
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::ExprStringLiteral;
 use ruff_text_size::TextRange;
@@ -30,7 +31,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: String constants](https://docs.python.org/3/library/string.html#string-constants)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.7.0", category = Category::Complexity)]
+#[violation_metadata(preview_since = "0.7.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct HardcodedStringCharset {
     name: &'static str,
 }

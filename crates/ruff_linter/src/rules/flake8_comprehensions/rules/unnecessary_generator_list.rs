@@ -6,6 +6,7 @@ use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::token::parenthesized_range;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::{AlwaysFixableViolation, Edit, Fix};
@@ -43,7 +44,11 @@ use crate::rules::flake8_comprehensions::helpers;
 /// This rule's fix is marked as unsafe, as it may occasionally drop comments
 /// when rewriting the call. In most cases, though, comments will be preserved.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.61", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.61",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnnecessaryGeneratorList {
     short_circuit: bool,
 }
@@ -87,6 +92,12 @@ pub(crate) fn unnecessary_generator_list(checker: &Checker, call: &ast::ExprCall
     else {
         return;
     };
+    if generators
+        .iter()
+        .any(|generator| generator.iter.is_c_for_from_bounds_expr())
+    {
+        return;
+    }
 
     if !checker.semantic().has_builtin_binding("list") {
         return;

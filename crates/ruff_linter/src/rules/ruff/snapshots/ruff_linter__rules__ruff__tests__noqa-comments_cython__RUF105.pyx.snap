@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF105 `noqa` comment used instead of `ruff: ignore`
+ --> RUF105.pyx:1:12
+  |
+1 | import os  # noqa: F401
+  |            ^^^^^^^^^^^^
+2 | # ^ RUF105
+  |
+help: Use `ruff: ignore` instead
+
+RUF105 `noqa` comment used instead of `ruff: ignore`
+ --> RUF105.pyx:5:17
+  |
+4 | cdef void cython_func():
+5 |     import sys  # noqa: F401
+  |                 ^^^^^^^^^^^^
+6 | # ^ RUF105
+  |
+help: Use `ruff: ignore` instead
+
+RUF105 `noqa` comment used instead of `ruff: ignore`
+  --> RUF105.pyx:10:16
+   |
+ 9 | cpdef void cpdef_func():
+10 |     import re  # noqa: F401
+   |                ^^^^^^^^^^^^
+11 | # ^ RUF105
+   |
+help: Use `ruff: ignore` instead
+
+RUF105 `noqa` comment used instead of `ruff: ignore`
+  --> RUF105.pyx:18:22
+   |
+17 |     def __init__(self):
+18 |         import json  # noqa: F401
+   |                      ^^^^^^^^^^^^
+19 | # ^ RUF105
+   |
+help: Use `ruff: ignore` instead

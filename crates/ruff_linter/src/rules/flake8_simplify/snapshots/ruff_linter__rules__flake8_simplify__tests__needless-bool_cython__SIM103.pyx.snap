@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM103 Return the condition directly
+  --> SIM103.pyx:5:5
+   |
+ 3 |   def python_func():
+ 4 |       a = True
+ 5 | /     if a:  # SIM103
+ 6 | |         return True
+ 7 | |     else:
+ 8 | |         return False
+   | |____________________^
+ 9 |
+10 |   # Test in cdef function context
+   |
+help: Inline condition
+
+SIM103 Return the condition directly
+  --> SIM103.pyx:13:5
+   |
+11 |   cdef object cdef_func():
+12 |       cdef bint flag = True
+13 | /     if flag:  # SIM103
+14 | |         return True
+15 | |     else:
+16 | |         return False
+   | |____________________^
+17 |
+18 |   # Test in cpdef function context
+   |
+help: Inline condition
+
+SIM103 Return the condition directly
+  --> SIM103.pyx:21:5
+   |
+19 |   cpdef object cpdef_func():
+20 |       cdef bint flag = True
+21 | /     if flag:  # SIM103
+22 | |         return True
+23 | |     else:
+24 | |         return False
+   | |____________________^
+25 |
+26 |   # Test in cdef class
+   |
+help: Inline condition
+
+SIM103 Return the condition directly
+  --> SIM103.pyx:29:9
+   |
+27 |   cdef class TestClass:
+28 |       def method(self, a):
+29 | /         if a:  # SIM103
+30 | |             return True
+31 | |         else:
+32 | |             return False
+   | |________________________^
+33 |
+34 |   # Test with C-typed condition (coerced to bool)
+   |
+help: Inline condition
+
+SIM103 Return the condition directly
+  --> SIM103.pyx:37:5
+   |
+35 |   cdef object test_c_bool():
+36 |       cdef int x = 1
+37 | /     if x:  # SIM103
+38 | |         return True
+39 | |     else:
+40 | |         return False
+   | |____________________^
+41 |
+42 |   # Negative - has other statements
+   |
+help: Inline condition

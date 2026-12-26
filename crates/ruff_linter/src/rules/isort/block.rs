@@ -56,6 +56,18 @@ impl<'a> BlockBuilder<'a> {
     }
 
     fn track_import(&mut self, stmt: &'a Stmt) {
+        let is_cimport = |stmt: &Stmt| matches!(stmt, Stmt::CImport(_) | Stmt::CImportFrom(_));
+
+        // `import` and `cimport` statements are sorted in separate blocks.
+        let index = self.blocks.len() - 1;
+        if self.blocks[index]
+            .imports
+            .last()
+            .is_some_and(|last| is_cimport(last) != is_cimport(stmt))
+        {
+            self.finalize(self.trailer_for(stmt));
+        }
+
         let index = self.blocks.len() - 1;
         self.blocks[index].imports.push(stmt);
         self.blocks[index].nested = self.nested;
@@ -85,14 +97,23 @@ impl<'a> BlockBuilder<'a> {
             // sibling (i.e., as if the comment is the next statement, as
             // opposed to the class or function).
             match stmt {
-                Stmt::FunctionDef(_) => {
+                Stmt::FunctionDef(_) | Stmt::CFunctionDef(_) => {
                     if helpers::has_comment_break(stmt, self.locator) {
                         Trailer::Sibling
                     } else {
                         Trailer::FunctionDef
                     }
                 }
-                Stmt::ClassDef(_) => {
+                // A decorated Cython function declaration, such as `@cython.locals(n=cython.int)`
+                // above `cpdef int f(int n)` in a `.pxd` file, counts as a function definition.
+                Stmt::CDecl(declaration) if !declaration.payload.decorator_list.is_empty() => {
+                    if helpers::has_comment_break(stmt, self.locator) {
+                        Trailer::Sibling
+                    } else {
+                        Trailer::FunctionDef
+                    }
+                }
+                Stmt::ClassDef(_) | Stmt::CClassDef(_) => {
                     if helpers::has_comment_break(stmt, self.locator) {
                         Trailer::Sibling
                     } else {
@@ -168,11 +189,13 @@ impl<'a> StatementVisitor<'a> for BlockBuilder<'a> {
         }
 
         // Track imports.
-        if matches!(stmt, Stmt::Import(_) | Stmt::ImportFrom(_))
-            && !self
-                .exclusions
-                .iter()
-                .any(|exclusion| exclusion.contains(stmt.start()))
+        if matches!(
+            stmt,
+            Stmt::Import(_) | Stmt::ImportFrom(_) | Stmt::CImport(_) | Stmt::CImportFrom(_)
+        ) && !self
+            .exclusions
+            .iter()
+            .any(|exclusion| exclusion.contains(stmt.start()))
         {
             self.track_import(stmt);
         } else {
@@ -183,7 +206,12 @@ impl<'a> StatementVisitor<'a> for BlockBuilder<'a> {
         let prev_nested = self.nested;
         self.nested = true;
         match stmt {
-            Stmt::FunctionDef(ast::StmtFunctionDef { body, .. }) => {
+            Stmt::FunctionDef(ast::StmtFunctionDef { body, .. })
+            | Stmt::CFunctionDef(ast::StmtCFunctionDef { body, .. })
+            | Stmt::CClassDef(ast::StmtCClassDef { body, .. })
+            | Stmt::CProperty(ast::StmtCProperty { body, .. })
+            | Stmt::CWithTemplate(ast::StmtCWithTemplate { body, .. })
+            | Stmt::CDefBlock(ast::StmtCDefBlock { body, .. }) => {
                 for stmt in body {
                     self.visit_stmt(stmt);
                 }
@@ -195,7 +223,8 @@ impl<'a> StatementVisitor<'a> for BlockBuilder<'a> {
                 }
                 self.finalize(None);
             }
-            Stmt::For(ast::StmtFor { body, orelse, .. }) => {
+            Stmt::For(ast::StmtFor { body, orelse, .. })
+            | Stmt::CForFrom(ast::StmtCForFrom { body, orelse, .. }) => {
                 for stmt in body {
                     self.visit_stmt(stmt);
                 }
@@ -218,6 +247,20 @@ impl<'a> StatementVisitor<'a> for BlockBuilder<'a> {
                 self.finalize(None);
             }
             Stmt::If(ast::StmtIf {
+                body,
+                elif_else_clauses,
+                ..
+            }) => {
+                for stmt in body {
+                    self.visit_stmt(stmt);
+                }
+                self.finalize(None);
+
+                for clause in elif_else_clauses {
+                    self.visit_elif_else_clause(clause);
+                }
+            }
+            Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
                 body,
                 elif_else_clauses,
                 ..

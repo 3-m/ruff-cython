@@ -6,6 +6,7 @@ use ruff_text_size::Ranged;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for uses of the SNMPv3 protocol without encryption.
@@ -31,7 +32,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Common Weakness Enumeration: CWE-319](https://cwe.mitre.org/data/definitions/319.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.218", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.218", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SnmpWeakCryptography;
 
 impl Violation for SnmpWeakCryptography {

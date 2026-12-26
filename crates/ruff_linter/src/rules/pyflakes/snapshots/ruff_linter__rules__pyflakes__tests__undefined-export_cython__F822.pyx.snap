@@ -1,0 +1,13 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F822 Undefined name `missing` in `__all__`
+ --> F822.pyx:6:17
+  |
+4 | # Module-level __all__ with undefined name
+5 | x = 1
+6 | __all__ = ["x", "missing"]  # F822
+  |                 ^^^^^^^^^
+7 |
+8 | # Baseline Python case: defined name in __all__
+  |

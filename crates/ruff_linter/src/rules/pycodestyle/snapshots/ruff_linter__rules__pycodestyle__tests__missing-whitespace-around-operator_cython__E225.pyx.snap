@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E225 [*] Missing whitespace around operator
+ --> E225.pyx:4:2
+  |
+3 | # Python baseline
+4 | x=1  # E225
+  |  ^
+5 | y = 1
+  |
+help: Add missing whitespace
+  |
+3 | # Python baseline
+  - x=1  # E225
+4 + x = 1  # E225
+5 | y = 1
+  |
+
+E225 [*] Missing whitespace around operator
+  --> E225.pyx:9:6
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a):
+ 9 |     z=2  # E225
+   |      ^
+10 |     return a
+   |
+help: Add missing whitespace
+   |
+8  | cdef int f(int a):
+   -     z=2  # E225
+9  +     z = 2  # E225
+10 |     return a
+   |
+
+E225 [*] Missing whitespace around operator
+  --> E225.pyx:14:6
+   |
+12 | # cpdef function
+13 | cpdef int g(int a):
+14 |     z=3  # E225
+   |      ^
+15 |     return a
+   |
+help: Add missing whitespace
+   |
+13 | cpdef int g(int a):
+   -     z=3  # E225
+14 +     z = 3  # E225
+15 |     return a
+   |
+
+E225 [*] Missing whitespace around operator
+  --> E225.pyx:22:10
+   |
+21 |     def method(self):
+22 |         z=4  # E225
+   |          ^
+23 |         return z
+   |
+help: Add missing whitespace
+   |
+21 |     def method(self):
+   -         z=4  # E225
+22 +         z = 4  # E225
+23 |         return z
+   |
+
+E225 [*] Missing whitespace around operator
+  --> E225.pyx:48:24
+   |
+47 | # This is a comparison, not a debug expression.
+48 | debug_comparison = f"{a==b}"  # E225
+   |                        ^^
+49 |
+50 | # T-string equivalents preserve debug expressions too.
+   |
+help: Add missing whitespace
+   |
+47 | # This is a comparison, not a debug expression.
+   - debug_comparison = f"{a==b}"  # E225
+48 + debug_comparison = f"{a == b}"  # E225
+49 |
+   |

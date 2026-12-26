@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_python_ast::helpers::map_subscript;
 use ruff_python_ast::{self as ast, Expr, LiteralExpressionRef, UnaryOp};
@@ -53,7 +54,7 @@ use crate::rules::pylint::settings::{ConstantType, Settings};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#constants
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.221", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.221", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct MagicValueComparison {
     value: String,
 }

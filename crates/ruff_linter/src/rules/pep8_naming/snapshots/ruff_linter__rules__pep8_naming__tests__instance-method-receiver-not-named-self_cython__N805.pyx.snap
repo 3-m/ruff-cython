@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N805 [*] First argument of a method should be named `self`
+ --> N805.pyx:5:16
+  |
+3 | # Python case: wrong first arg in method (should fire)
+4 | class MyClass:
+5 |     def method(this):  # N805
+  |                ^^^^
+6 |         pass
+  |
+help: Rename `this` to `self`
+  |
+4 | class MyClass:
+  -     def method(this):  # N805
+5 +     def method(self):  # N805
+6 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+N805 [*] First argument of a method should be named `self`
+  --> N805.pyx:21:21
+   |
+19 | # cdef method in cdef class with wrong first arg - should fire
+20 | cdef class CythonClass:
+21 |     def cdef_method(this):  # N805
+   |                     ^^^^
+22 |         pass
+   |
+help: Rename `this` to `self`
+   |
+20 | cdef class CythonClass:
+   -     def cdef_method(this):  # N805
+21 +     def cdef_method(self):  # N805
+22 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+N805 First argument of a method should be named `self`
+  --> N805.pyx:29:28
+   |
+27 | # cpdef method in cdef class with wrong first arg - should fire
+28 | cdef class AnotherCythonClass:
+29 |     cpdef int cpdef_method(this):  # N805
+   |                            ^^^^
+30 |         return 1
+   |
+help: Rename `this` to `self`
+
+N805 First argument of a method should be named `self`
+  --> N805.pyx:37:24
+   |
+35 | # cdef function inside class with wrong first arg - should fire
+36 | cdef class YetAnotherClass:
+37 |     cdef int cdef_func(this):  # N805
+   |                        ^^^^
+38 |         return 0
+   |
+help: Rename `this` to `self`
+
+N805 First argument of a method should be named `self`
+  --> N805.pyx:45:44
+   |
+43 | # A typed receiver is still the first argument
+44 | cdef class TypedReceiverClass:
+45 |     cdef int typed_this(TypedReceiverClass this):  # N805
+   |                                            ^^^^
+46 |         return 0
+   |
+help: Rename `this` to `self`

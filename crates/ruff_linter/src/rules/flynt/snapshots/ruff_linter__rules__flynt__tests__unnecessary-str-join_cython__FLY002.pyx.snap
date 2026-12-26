@@ -1,0 +1,81 @@
+---
+source: crates/ruff_linter/src/rules/flynt/mod.rs
+---
+FLY002 [*] Consider `"a, b, c"` instead of string join
+ --> FLY002.pyx:4:10
+  |
+3 | # Python baseline: bad
+4 | result = ", ".join(["a", "b", "c"])  # FLY002
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `"a, b, c"`
+  |
+3 | # Python baseline: bad
+  - result = ", ".join(["a", "b", "c"])  # FLY002
+4 + result = "a, b, c"  # FLY002
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FLY002 [*] Consider `"x|y|z"` instead of string join
+  --> FLY002.pyx:19:12
+   |
+17 | # cdef function: should fire
+18 | cdef str cdef_join_test():
+19 |     return "|".join(["x", "y", "z"])  # FLY002
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `"x|y|z"`
+   |
+18 | cdef str cdef_join_test():
+   -     return "|".join(["x", "y", "z"])  # FLY002
+19 +     return "x|y|z"  # FLY002
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FLY002 [*] Consider `"x|y|z"` instead of string join
+  --> FLY002.pyx:24:12
+   |
+22 | # cpdef function: should fire
+23 | cpdef str cpdef_join_test():
+24 |     return "|".join(["x", "y", "z"])  # FLY002
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `"x|y|z"`
+   |
+23 | cpdef str cpdef_join_test():
+   -     return "|".join(["x", "y", "z"])  # FLY002
+24 +     return "x|y|z"  # FLY002
+25 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FLY002 [*] Consider `"part1-part2"` instead of string join
+  --> FLY002.pyx:34:16
+   |
+33 |     cdef str cdef_method(self):
+34 |         return "-".join(["part1", "part2"])  # FLY002
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+35 |
+36 |     cpdef str cpdef_method(self):
+   |
+help: Replace with `"part1-part2"`
+   |
+33 |     cdef str cdef_method(self):
+   -         return "-".join(["part1", "part2"])  # FLY002
+34 +         return "part1-part2"  # FLY002
+35 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FLY002 [*] Consider `"a:b:c:d"` instead of string join
+  --> FLY002.pyx:37:16
+   |
+36 |     cpdef str cpdef_method(self):
+37 |         return ":".join(["a", "b", "c", "d"])  # FLY002
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `"a:b:c:d"`
+   |
+36 |     cpdef str cpdef_method(self):
+   -         return ":".join(["a", "b", "c", "d"])  # FLY002
+37 +         return "a:b:c:d"  # FLY002
+   |
+note: This is an unsafe fix and may change runtime behavior

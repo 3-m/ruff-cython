@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E275 [*] Missing whitespace after keyword
+ --> E275.pyx:4:1
+  |
+3 | # Python baseline
+4 | if(True):  # E275
+  | ^^
+5 |     pass
+6 | if True:
+  |
+help: Added missing whitespace after keyword
+  |
+3 | # Python baseline
+  - if(True):  # E275
+4 + if (True):  # E275
+5 |     pass
+  |
+
+E275 [*] Missing whitespace after keyword
+  --> E275.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef int cdef_func():
+11 |     if(True):  # E275
+   |     ^^
+12 |         pass
+13 |     if True:
+   |
+help: Added missing whitespace after keyword
+   |
+10 | cdef int cdef_func():
+   -     if(True):  # E275
+11 +     if (True):  # E275
+12 |         pass
+   |
+
+E275 [*] Missing whitespace after keyword
+  --> E275.pyx:19:5
+   |
+17 | # cpdef function
+18 | cpdef int cpdef_func():
+19 |     if(True):  # E275
+   |     ^^
+20 |         pass
+21 |     if True:
+   |
+help: Added missing whitespace after keyword
+   |
+18 | cpdef int cpdef_func():
+   -     if(True):  # E275
+19 +     if (True):  # E275
+20 |         pass
+   |
+
+E275 [*] Missing whitespace after keyword
+  --> E275.pyx:30:9
+   |
+29 |     def __init__(self):
+30 |         if(True):  # E275
+   |         ^^
+31 |             pass
+32 |         if True:
+   |
+help: Added missing whitespace after keyword
+   |
+29 |     def __init__(self):
+   -         if(True):  # E275
+30 +         if (True):  # E275
+31 |             pass
+   |

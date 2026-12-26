@@ -44,6 +44,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -74,6 +75,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -122,6 +124,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Result;
 
 use ast::Keyword;
@@ -57,7 +58,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// defaultdict(list)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct DefaultFactoryKwarg {
     default_factory: SourceCodeSnippet,
 }

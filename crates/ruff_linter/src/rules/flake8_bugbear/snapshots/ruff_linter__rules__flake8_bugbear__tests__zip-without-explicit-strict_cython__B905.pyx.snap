@@ -1,0 +1,96 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B905 [*] `zip()` without an explicit `strict=` parameter
+ --> B905.pyx:2:1
+  |
+1 | # Python case - should fire
+2 | zip("a", "b")  # B905
+  | ^^^^^^^^^^^^^
+3 |
+4 | # Cython case in cpdef function
+  |
+help: Add explicit value for parameter `strict=`
+  |
+1 | # Python case - should fire
+  - zip("a", "b")  # B905
+2 + zip("a", "b", strict=False)  # B905
+3 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 [*] `zip()` without an explicit `strict=` parameter
+ --> B905.pyx:6:5
+  |
+4 | # Cython case in cpdef function
+5 | cpdef void check_zip():
+6 |     zip("a", "b")  # B905
+  |     ^^^^^^^^^^^^^
+7 |
+8 | # Cython case in cdef function
+  |
+help: Add explicit value for parameter `strict=`
+  |
+5 | cpdef void check_zip():
+  -     zip("a", "b")  # B905
+6 +     zip("a", "b", strict=False)  # B905
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 [*] `zip()` without an explicit `strict=` parameter
+  --> B905.pyx:10:5
+   |
+ 8 | # Cython case in cdef function
+ 9 | cdef void check_zip_cdef():
+10 |     zip("a", "b")  # B905
+   |     ^^^^^^^^^^^^^
+11 |
+12 | # Cython case with C integers
+   |
+help: Add explicit value for parameter `strict=`
+   |
+9  | cdef void check_zip_cdef():
+   -     zip("a", "b")  # B905
+10 +     zip("a", "b", strict=False)  # B905
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 [*] `zip()` without an explicit `strict=` parameter
+  --> B905.pyx:16:5
+   |
+14 |     cdef int a = 1
+15 |     cdef int b = 2
+16 |     zip(range(a), range(b))  # B905
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # Cython cdef class case
+   |
+help: Add explicit value for parameter `strict=`
+   |
+15 |     cdef int b = 2
+   -     zip(range(a), range(b))  # B905
+16 +     zip(range(a), range(b), strict=False)  # B905
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 [*] `zip()` without an explicit `strict=` parameter
+  --> B905.pyx:21:9
+   |
+19 | cdef class ZipChecker:
+20 |     def check_in_method(self):
+21 |         zip("a", "b")  # B905
+   |         ^^^^^^^^^^^^^
+22 |
+23 | # OK case with strict parameter
+   |
+help: Add explicit value for parameter `strict=`
+   |
+20 |     def check_in_method(self):
+   -         zip("a", "b")  # B905
+21 +         zip("a", "b", strict=False)  # B905
+22 |
+   |
+note: This is an unsafe fix and may change runtime behavior

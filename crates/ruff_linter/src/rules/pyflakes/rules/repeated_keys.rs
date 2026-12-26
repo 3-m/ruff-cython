@@ -7,6 +7,7 @@ use ruff_python_ast::token::parenthesized_range;
 use ruff_python_ast::{self as ast, Expr};
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix::snippet::SourceCodeSnippet;
@@ -50,7 +51,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: Dictionaries](https://docs.python.org/3/tutorial/datastructures.html#dictionaries)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.30", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.30",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultiValueRepeatedKeyLiteral {
     name: SourceCodeSnippet,
     existing: SourceCodeSnippet,
@@ -123,7 +128,11 @@ impl Violation for MultiValueRepeatedKeyLiteral {
 /// ## References
 /// - [Python documentation: Dictionaries](https://docs.python.org/3/tutorial/datastructures.html#dictionaries)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.30", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.30",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultiValueRepeatedKeyVariable {
     name: SourceCodeSnippet,
 }

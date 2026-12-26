@@ -1,0 +1,460 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/property_block_python.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..282,
+        body: [
+            ClassDef(
+                StmtClassDef {
+                    node_index: NodeIndex(None),
+                    range: 0..281,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("Shape"),
+                        range: 6..11,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    arguments: None,
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 17..25,
+                                value: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 17..25,
+                                        id: Name("property"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                        ),
+                        AnnAssign(
+                            StmtAnnAssign {
+                                node_index: NodeIndex(None),
+                                range: 26..31,
+                                target: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 26..30,
+                                        id: Name("name"),
+                                        ctx: Store,
+                                    },
+                                ),
+                                annotation: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 31..31,
+                                        id: Name(""),
+                                        ctx: Invalid,
+                                    },
+                                ),
+                                value: None,
+                                simple: true,
+                            },
+                        ),
+                        FunctionDef(
+                            StmtFunctionDef {
+                                node_index: NodeIndex(None),
+                                range: 40..79,
+                                is_async: false,
+                                decorator_list: [],
+                                name: Identifier {
+                                    id: Name("__get__"),
+                                    range: 44..51,
+                                    node_index: NodeIndex(None),
+                                },
+                                type_params: None,
+                                parameters: Parameters {
+                                    range: 51..57,
+                                    node_index: NodeIndex(None),
+                                    items: [
+                                        Parameter {
+                                            range: 52..56,
+                                            node_index: NodeIndex(None),
+                                            kind: PositionalOrKeyword,
+                                            name: Identifier {
+                                                id: Name("self"),
+                                                range: 52..56,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            annotation: None,
+                                            default: None,
+                                            cython: None,
+                                        },
+                                    ],
+                                },
+                                returns: None,
+                                body: [
+                                    Return(
+                                        StmtReturn {
+                                            node_index: NodeIndex(None),
+                                            range: 71..79,
+                                            value: Some(
+                                                NumberLiteral(
+                                                    ExprNumberLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 78..79,
+                                                        value: Int(
+                                                            1,
+                                                        ),
+                                                        suffix: None,
+                                                    },
+                                                ),
+                                            ),
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 84..92,
+                                value: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 84..92,
+                                        id: Name("property"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                        ),
+                        AnnAssign(
+                            StmtAnnAssign {
+                                node_index: NodeIndex(None),
+                                range: 93..98,
+                                target: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 93..97,
+                                        id: Name("type"),
+                                        ctx: Store,
+                                    },
+                                ),
+                                annotation: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 98..98,
+                                        id: Name(""),
+                                        ctx: Invalid,
+                                    },
+                                ),
+                                value: None,
+                                simple: true,
+                            },
+                        ),
+                        FunctionDef(
+                            StmtFunctionDef {
+                                node_index: NodeIndex(None),
+                                range: 107..146,
+                                is_async: false,
+                                decorator_list: [],
+                                name: Identifier {
+                                    id: Name("__get__"),
+                                    range: 111..118,
+                                    node_index: NodeIndex(None),
+                                },
+                                type_params: None,
+                                parameters: Parameters {
+                                    range: 118..124,
+                                    node_index: NodeIndex(None),
+                                    items: [
+                                        Parameter {
+                                            range: 119..123,
+                                            node_index: NodeIndex(None),
+                                            kind: PositionalOrKeyword,
+                                            name: Identifier {
+                                                id: Name("self"),
+                                                range: 119..123,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            annotation: None,
+                                            default: None,
+                                            cython: None,
+                                        },
+                                    ],
+                                },
+                                returns: None,
+                                body: [
+                                    Return(
+                                        StmtReturn {
+                                            node_index: NodeIndex(None),
+                                            range: 138..146,
+                                            value: Some(
+                                                NumberLiteral(
+                                                    ExprNumberLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 145..146,
+                                                        value: Int(
+                                                            1,
+                                                        ),
+                                                        suffix: None,
+                                                    },
+                                                ),
+                                            ),
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 151..159,
+                                value: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 151..159,
+                                        id: Name("property"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                        ),
+                        AnnAssign(
+                            StmtAnnAssign {
+                                node_index: NodeIndex(None),
+                                range: 160..166,
+                                target: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 160..165,
+                                        id: Name("match"),
+                                        ctx: Store,
+                                    },
+                                ),
+                                annotation: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 166..166,
+                                        id: Name(""),
+                                        ctx: Invalid,
+                                    },
+                                ),
+                                value: None,
+                                simple: true,
+                            },
+                        ),
+                        FunctionDef(
+                            StmtFunctionDef {
+                                node_index: NodeIndex(None),
+                                range: 175..214,
+                                is_async: false,
+                                decorator_list: [],
+                                name: Identifier {
+                                    id: Name("__get__"),
+                                    range: 179..186,
+                                    node_index: NodeIndex(None),
+                                },
+                                type_params: None,
+                                parameters: Parameters {
+                                    range: 186..192,
+                                    node_index: NodeIndex(None),
+                                    items: [
+                                        Parameter {
+                                            range: 187..191,
+                                            node_index: NodeIndex(None),
+                                            kind: PositionalOrKeyword,
+                                            name: Identifier {
+                                                id: Name("self"),
+                                                range: 187..191,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            annotation: None,
+                                            default: None,
+                                            cython: None,
+                                        },
+                                    ],
+                                },
+                                returns: None,
+                                body: [
+                                    Return(
+                                        StmtReturn {
+                                            node_index: NodeIndex(None),
+                                            range: 206..214,
+                                            value: Some(
+                                                NumberLiteral(
+                                                    ExprNumberLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 213..214,
+                                                        value: Int(
+                                                            1,
+                                                        ),
+                                                        suffix: None,
+                                                    },
+                                                ),
+                                            ),
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 219..227,
+                                value: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 219..227,
+                                        id: Name("property"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            },
+                        ),
+                        AnnAssign(
+                            StmtAnnAssign {
+                                node_index: NodeIndex(None),
+                                range: 228..233,
+                                target: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 228..232,
+                                        id: Name("case"),
+                                        ctx: Store,
+                                    },
+                                ),
+                                annotation: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 233..233,
+                                        id: Name(""),
+                                        ctx: Invalid,
+                                    },
+                                ),
+                                value: None,
+                                simple: true,
+                            },
+                        ),
+                        FunctionDef(
+                            StmtFunctionDef {
+                                node_index: NodeIndex(None),
+                                range: 242..281,
+                                is_async: false,
+                                decorator_list: [],
+                                name: Identifier {
+                                    id: Name("__get__"),
+                                    range: 246..253,
+                                    node_index: NodeIndex(None),
+                                },
+                                type_params: None,
+                                parameters: Parameters {
+                                    range: 253..259,
+                                    node_index: NodeIndex(None),
+                                    items: [
+                                        Parameter {
+                                            range: 254..258,
+                                            node_index: NodeIndex(None),
+                                            kind: PositionalOrKeyword,
+                                            name: Identifier {
+                                                id: Name("self"),
+                                                range: 254..258,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            annotation: None,
+                                            default: None,
+                                            cython: None,
+                                        },
+                                    ],
+                                },
+                                returns: None,
+                                body: [
+                                    Return(
+                                        StmtReturn {
+                                            node_index: NodeIndex(None),
+                                            range: 273..281,
+                                            value: Some(
+                                                NumberLiteral(
+                                                    ExprNumberLiteral {
+                                                        node_index: NodeIndex(None),
+                                                        range: 280..281,
+                                                        value: Int(
+                                                            1,
+                                                        ),
+                                                        suffix: None,
+                                                    },
+                                                ),
+                                            ),
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 |     property name:
+  |              ^^^^ Syntax Error: Simple statements must be separated by newlines or semicolons
+
+
+  |
+2 |     property name:
+  |                   ^ Syntax Error: Expected an expression
+
+
+  |
+3 |         def __get__(self):
+  | ^^^^^^^^ Syntax Error: Unexpected indentation
+
+
+  |
+5 |     property type:
+  |              ^^^^ Syntax Error: Simple statements must be separated by newlines or semicolons
+
+
+  |
+5 |     property type:
+  |                   ^ Syntax Error: Expected an expression
+
+
+  |
+6 |         def __get__(self):
+  | ^^^^^^^^ Syntax Error: Unexpected indentation
+
+
+  |
+8 |     property match:
+  |              ^^^^^ Syntax Error: Simple statements must be separated by newlines or semicolons
+
+
+  |
+8 |     property match:
+  |                    ^ Syntax Error: Expected an expression
+
+
+  |
+9 |         def __get__(self):
+  | ^^^^^^^^ Syntax Error: Unexpected indentation
+
+
+   |
+11 |     property case:
+   |              ^^^^ Syntax Error: Simple statements must be separated by newlines or semicolons
+
+
+   |
+11 |     property case:
+   |                   ^ Syntax Error: Expected an expression
+
+
+   |
+12 |         def __get__(self):
+   | ^^^^^^^^ Syntax Error: Unexpected indentation

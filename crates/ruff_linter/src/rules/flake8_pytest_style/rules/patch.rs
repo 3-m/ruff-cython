@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::UnqualifiedName;
 use ruff_python_ast::visitor;
@@ -43,7 +44,7 @@ use crate::codes::Category;
 /// - [Python documentation: `unittest.mock.patch`](https://docs.python.org/3/library/unittest.mock.html#unittest.mock.patch)
 /// - [PyPI: `pytest-mock`](https://pypi.org/project/pytest-mock/)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct PytestPatchWithLambda;
 
 impl Violation for PytestPatchWithLambda {

@@ -1,0 +1,24 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC0205 Class `__slots__` should be a non-string iterable
+ --> single_string_slots.pyx:7:9
+  |
+5 | cdef void cdef_func():
+6 |     class NestedSlots:
+7 |         __slots__ = "name"  # PLC0205
+  |         ^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cpdef function: closures not supported (nested classes not allowed)
+  |
+
+PLC0205 Class `__slots__` should be a non-string iterable
+  --> single_string_slots.pyx:14:5
+   |
+12 | # Python cases: single string slots (should fire)
+13 | class PersonSingleString:
+14 |     __slots__: str = "name"  # PLC0205
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 |     def __init__(self, name: str):
+   |

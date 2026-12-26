@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ast::{ExprAttribute, ExprName, Identifier};
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -38,7 +39,7 @@ use crate::{checkers::ast::Checker, fix::snippet::SourceCodeSnippet};
 /// ## References
 /// - [Python documentation: `dict.items`](https://docs.python.org/3/library/stdtypes.html#dict.items)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.2.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct ZipDictKeysAndValues {
     expected: SourceCodeSnippet,
     actual: SourceCodeSnippet,

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Context;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::TokenKind;
@@ -39,7 +40,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// variable assignment changes the local variable bindings visible to
 /// `locals()` and debuggers when the generator is suspended at the `yield`.
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.3", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "0.15.3", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryAssignBeforeYield {
     name: String,
     is_yield_from: bool,

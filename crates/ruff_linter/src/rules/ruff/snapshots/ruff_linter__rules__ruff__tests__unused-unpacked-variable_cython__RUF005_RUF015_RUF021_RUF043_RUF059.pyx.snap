@@ -1,0 +1,148 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF059 [*] Unpacked variable `first` is never used
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:109:5
+    |
+107 | def python_ruf059():
+108 |     pair = (1, 2)
+109 |     first, second = pair  # RUF059
+    |     ^^^^^
+110 |
+111 | # cdef function
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+108 |     pair = (1, 2)
+    -     first, second = pair  # RUF059
+109 +     _first, second = pair  # RUF059
+110 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 [*] Unpacked variable `second` is never used
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:109:12
+    |
+107 | def python_ruf059():
+108 |     pair = (1, 2)
+109 |     first, second = pair  # RUF059
+    |            ^^^^^^
+110 |
+111 | # cdef function
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+108 |     pair = (1, 2)
+    -     first, second = pair  # RUF059
+109 +     first, _second = pair  # RUF059
+110 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 [*] Unpacked variable `first` is never used
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:114:5
+    |
+112 | cdef void cdef_ruf059():
+113 |     pair = (1, 2)
+114 |     first, second = pair  # RUF059
+    |     ^^^^^
+115 |     return
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+113 |     pair = (1, 2)
+    -     first, second = pair  # RUF059
+114 +     _first, second = pair  # RUF059
+115 |     return
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 [*] Unpacked variable `second` is never used
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:114:12
+    |
+112 | cdef void cdef_ruf059():
+113 |     pair = (1, 2)
+114 |     first, second = pair  # RUF059
+    |            ^^^^^^
+115 |     return
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+113 |     pair = (1, 2)
+    -     first, second = pair  # RUF059
+114 +     first, _second = pair  # RUF059
+115 |     return
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 [*] Unpacked variable `first` is never used
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:120:5
+    |
+118 | cpdef void cpdef_ruf059():
+119 |     pair = (1, 2)
+120 |     first, second = pair  # RUF059
+    |     ^^^^^
+121 |     return
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+119 |     pair = (1, 2)
+    -     first, second = pair  # RUF059
+120 +     _first, second = pair  # RUF059
+121 |     return
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 [*] Unpacked variable `second` is never used
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:120:12
+    |
+118 | cpdef void cpdef_ruf059():
+119 |     pair = (1, 2)
+120 |     first, second = pair  # RUF059
+    |            ^^^^^^
+121 |     return
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+119 |     pair = (1, 2)
+    -     first, second = pair  # RUF059
+120 +     first, _second = pair  # RUF059
+121 |     return
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 [*] Unpacked variable `first` is never used
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:127:9
+    |
+125 |     def method(self):
+126 |         pair = (1, 2)
+127 |         first, second = pair  # RUF059
+    |         ^^^^^
+128 |         return
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+126 |         pair = (1, 2)
+    -         first, second = pair  # RUF059
+127 +         _first, second = pair  # RUF059
+128 |         return
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 [*] Unpacked variable `second` is never used
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:127:16
+    |
+125 |     def method(self):
+126 |         pair = (1, 2)
+127 |         first, second = pair  # RUF059
+    |                ^^^^^^
+128 |         return
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+126 |         pair = (1, 2)
+    -         first, second = pair  # RUF059
+127 +         first, _second = pair  # RUF059
+128 |         return
+    |
+note: This is an unsafe fix and may change runtime behavior

@@ -3,9 +3,9 @@ use ruff_python_ast::{Expr, Stmt};
 use ruff_python_semantic::ScopeKind;
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 use crate::rules::flake8_bugbear::helpers::at_last_top_level_expression_in_cell;
 
@@ -35,7 +35,11 @@ use crate::rules::flake8_bugbear::helpers::at_last_top_level_expression_in_cell;
 /// ## References
 /// - [Python documentation: `assert` statement](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.102", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.102",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UselessComparison {
     at: ComparisonLocationAt,
 }

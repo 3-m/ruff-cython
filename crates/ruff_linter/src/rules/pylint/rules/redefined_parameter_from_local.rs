@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::{BindingKind, Scope, ScopeId};
 use ruff_text_size::Ranged;
@@ -33,7 +34,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Pylint documentation](https://pylint.readthedocs.io/en/latest/user_guide/messages/refactor/redefined-argument-from-local.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "0.5.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RedefinedParameterFromLocal {
     name: String,
 }

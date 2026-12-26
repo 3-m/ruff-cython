@@ -1,0 +1,67 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH205 `os.path.getctime` should be replaced by `Path.stat().st_ctime`
+ --> PTH205.pyx:5:1
+  |
+4 | filename = "filename"
+5 | os.path.getctime("filename")  # PTH205
+  | ^^^^^^^^^^^^^^^^
+6 | os.path.getctime(filename)  # PTH205
+  |
+help: Replace with `Path.stat(...).st_ctime`
+
+PTH205 `os.path.getctime` should be replaced by `Path.stat().st_ctime`
+ --> PTH205.pyx:6:1
+  |
+4 | filename = "filename"
+5 | os.path.getctime("filename")  # PTH205
+6 | os.path.getctime(filename)  # PTH205
+  | ^^^^^^^^^^^^^^^^
+7 |
+8 | cdef void test_getctime():
+  |
+help: Replace with `Path.stat(...).st_ctime`
+
+PTH205 `os.path.getctime` should be replaced by `Path.stat().st_ctime`
+  --> PTH205.pyx:10:5
+   |
+ 8 | cdef void test_getctime():
+ 9 |     cdef str filename = "filename"
+10 |     os.path.getctime("filename")  # PTH205
+   |     ^^^^^^^^^^^^^^^^
+11 |     os.path.getctime(filename)  # PTH205
+   |
+help: Replace with `Path.stat(...).st_ctime`
+
+PTH205 `os.path.getctime` should be replaced by `Path.stat().st_ctime`
+  --> PTH205.pyx:11:5
+   |
+ 9 |     cdef str filename = "filename"
+10 |     os.path.getctime("filename")  # PTH205
+11 |     os.path.getctime(filename)  # PTH205
+   |     ^^^^^^^^^^^^^^^^
+12 |
+13 | cpdef float test_getctime_cpdef(str filename):
+   |
+help: Replace with `Path.stat(...).st_ctime`
+
+PTH205 `os.path.getctime` should be replaced by `Path.stat().st_ctime`
+  --> PTH205.pyx:14:12
+   |
+13 | cpdef float test_getctime_cpdef(str filename):
+14 |     return os.path.getctime(filename)  # PTH205
+   |            ^^^^^^^^^^^^^^^^
+15 |
+16 | # cdef class with method calling getctime
+   |
+help: Replace with `Path.stat(...).st_ctime`
+
+PTH205 `os.path.getctime` should be replaced by `Path.stat().st_ctime`
+  --> PTH205.pyx:19:16
+   |
+17 | cdef class CtimeChecker:
+18 |     def check(self, filename):
+19 |         return os.path.getctime(filename)  # PTH205
+   |                ^^^^^^^^^^^^^^^^
+help: Replace with `Path.stat(...).st_ctime`

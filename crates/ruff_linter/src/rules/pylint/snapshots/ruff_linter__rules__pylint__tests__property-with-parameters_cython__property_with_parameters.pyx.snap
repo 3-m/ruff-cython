@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0206 Cannot have defined parameters for properties
+ --> property_with_parameters.pyx:6:9
+  |
+4 | class PythonClass:
+5 |     @property
+6 |     def prop(self, value):  # PLR0206
+  |         ^^^^
+7 |         return value
+  |
+
+PLR0206 Cannot have defined parameters for properties
+  --> property_with_parameters.pyx:22:13
+   |
+20 |     class InnerClass:
+21 |         @property
+22 |         def prop(self, value):  # PLR0206
+   |             ^^^^
+23 |             return value
+   |

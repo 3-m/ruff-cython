@@ -21,6 +21,7 @@ Module(
                             value: Int(
                                 1,
                             ),
+                            suffix: None,
                         },
                     ),
                     op: Add,
@@ -31,6 +32,7 @@ Module(
                             value: Int(
                                 1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -111,6 +113,7 @@ Module(
                             value: Int(
                                 1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -132,6 +135,7 @@ Module(
                             value: Int(
                                 1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -194,6 +198,7 @@ Module(
                             value: Int(
                                 1,
                             ),
+                            suffix: None,
                         },
                     ),
                 },

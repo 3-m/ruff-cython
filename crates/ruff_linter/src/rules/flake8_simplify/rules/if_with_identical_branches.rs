@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::borrow::Cow;
 
 use anyhow::Result;
@@ -37,7 +38,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///     print("Hello")
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.246", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "v0.0.246",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IfWithIdenticalBranches;
 
 impl Violation for IfWithIdenticalBranches {

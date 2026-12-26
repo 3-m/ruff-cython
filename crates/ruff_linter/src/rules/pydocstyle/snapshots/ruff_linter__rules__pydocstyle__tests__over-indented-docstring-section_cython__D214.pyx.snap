@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D214 [*] Section is over-indented ("Args")
+ --> D214.pyx:6:9
+  |
+4 |     """Summary.
+5 |
+6 |         Args
+  |         ^^^^
+7 |         ----
+8 |             x: The value.
+  |
+help: Remove over-indentation from "Args"
+  |
+5 |
+  -         Args
+6 +     Args
+7 |         ----
+  |
+
+D214 [*] Section is over-indented ("Args")
+  --> D214.pyx:15:9
+   |
+13 |     """Summary.
+14 |
+15 |         Args
+   |         ^^^^
+16 |         ----
+17 |             x: The value.
+   |
+help: Remove over-indentation from "Args"
+   |
+14 |
+   -         Args
+15 +     Args
+16 |         ----
+   |
+
+D214 [*] Section is over-indented ("Args")
+  --> D214.pyx:25:9
+   |
+23 |     """Summary.
+24 |
+25 |         Args
+   |         ^^^^
+26 |         ----
+27 |             x: The value.
+   |
+help: Remove over-indentation from "Args"
+   |
+24 |
+   -         Args
+25 +     Args
+26 |         ----
+   |
+
+D214 [*] Section is over-indented ("Args")
+  --> D214.pyx:36:13
+   |
+34 |         """Summary.
+35 |
+36 |             Args
+   |             ^^^^
+37 |             ----
+38 |                 x: The value.
+   |
+help: Remove over-indentation from "Args"
+   |
+35 |
+   -             Args
+36 +         Args
+37 |             ----
+   |
+
+D214 [*] Section is over-indented ("Args")
+  --> D214.pyx:45:13
+   |
+43 |         """Summary.
+44 |
+45 |             Args
+   |             ^^^^
+46 |             ----
+47 |                 x: The value.
+   |
+help: Remove over-indentation from "Args"
+   |
+44 |
+   -             Args
+45 +         Args
+46 |             ----
+   |
+
+D214 [*] Section is over-indented ("Args")
+  --> D214.pyx:54:13
+   |
+52 |         """Summary.
+53 |
+54 |             Args
+   |             ^^^^
+55 |             ----
+56 |                 x: The value.
+   |
+help: Remove over-indentation from "Args"
+   |
+53 |
+   -             Args
+54 +         Args
+55 |             ----
+   |

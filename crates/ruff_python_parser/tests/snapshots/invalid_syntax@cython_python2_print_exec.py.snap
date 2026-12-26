@@ -1,0 +1,186 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_python2_print_exec.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..160,
+        body: [
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 36..159,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("f"),
+                        range: 40..41,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 41..47,
+                        node_index: NodeIndex(None),
+                        items: [
+                            Parameter {
+                                range: 42..43,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("x"),
+                                    range: 42..43,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                            Parameter {
+                                range: 45..46,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("d"),
+                                    range: 45..46,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                        ],
+                    },
+                    returns: None,
+                    body: [
+                        COpaque(
+                            StmtCOpaque {
+                                node_index: NodeIndex(None),
+                                range: 53..60,
+                                value: "print x",
+                                operands: [],
+                            },
+                        ),
+                        COpaque(
+                            StmtCOpaque {
+                                node_index: NodeIndex(None),
+                                range: 65..74,
+                                value: "print \"x\"",
+                                operands: [],
+                            },
+                        ),
+                        COpaque(
+                            StmtCOpaque {
+                                node_index: NodeIndex(None),
+                                range: 79..89,
+                                value: "print x, y",
+                                operands: [],
+                            },
+                        ),
+                        COpaque(
+                            StmtCOpaque {
+                                node_index: NodeIndex(None),
+                                range: 94..102,
+                                value: "exec \"c\"",
+                                operands: [],
+                            },
+                        ),
+                        COpaque(
+                            StmtCOpaque {
+                                node_index: NodeIndex(None),
+                                range: 107..124,
+                                value: "exec \"y = 1\" in d",
+                                operands: [],
+                            },
+                        ),
+                        If(
+                            StmtIf {
+                                node_index: NodeIndex(None),
+                                range: 129..149,
+                                test: Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 132..133,
+                                        id: Name("x"),
+                                        ctx: Load,
+                                    },
+                                ),
+                                body: [
+                                    COpaque(
+                                        StmtCOpaque {
+                                            node_index: NodeIndex(None),
+                                            range: 135..149,
+                                            value: "print \"inline\"",
+                                            operands: [],
+                                        },
+                                    ),
+                                ],
+                                elif_else_clauses: [],
+                            },
+                        ),
+                        Assign(
+                            StmtAssign {
+                                node_index: NodeIndex(None),
+                                range: 154..159,
+                                targets: [
+                                    Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 154..155,
+                                            id: Name("y"),
+                                            ctx: Store,
+                                        },
+                                    ),
+                                ],
+                                value: NumberLiteral(
+                                    ExprNumberLiteral {
+                                        node_index: NodeIndex(None),
+                                        range: 158..159,
+                                        value: Int(
+                                            1,
+                                        ),
+                                        suffix: None,
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+3 |     print x
+  |     ^^^^^^^ Syntax Error: Python 2 `print` statement is not supported because Ruff does not support Python 2
+
+
+  |
+4 |     print "x"
+  |     ^^^^^^^^^ Syntax Error: Python 2 `print` statement is not supported because Ruff does not support Python 2
+
+
+  |
+5 |     print x, y
+  |     ^^^^^^^^^^ Syntax Error: Python 2 `print` statement is not supported because Ruff does not support Python 2
+
+
+  |
+6 |     exec "c"
+  |     ^^^^^^^^ Syntax Error: Python 2 `exec` statement is not supported because Ruff does not support Python 2
+
+
+  |
+7 |     exec "y = 1" in d
+  |     ^^^^^^^^^^^^^^^^^ Syntax Error: Python 2 `exec` statement is not supported because Ruff does not support Python 2
+
+
+  |
+8 |     if x: print "inline"
+  |           ^^^^^^^^^^^^^^ Syntax Error: Python 2 `print` statement is not supported because Ruff does not support Python 2

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -51,7 +52,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// (e.g., if it is missing a `.keys()` or `.values()` method, or if those
 /// methods behave differently than they do on standard mapping types).
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.273", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.273", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct IncorrectDictIterator {
     subset: DictSubset,
 }

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::is_compound_statement;
 use ruff_python_ast::name::QualifiedName;
@@ -52,7 +53,7 @@ use crate::rules::flake8_pytest_style::helpers::is_empty_or_null_string;
 /// ## References
 /// - [`pytest` documentation: `pytest.raises`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-raises)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct PytestRaisesWithMultipleStatements;
 
 impl Violation for PytestRaisesWithMultipleStatements {
@@ -115,7 +116,7 @@ impl Violation for PytestRaisesWithMultipleStatements {
 /// ## References
 /// - [`pytest` documentation: `pytest.raises`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-raises)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct PytestRaisesTooBroad {
     exception: String,
 }
@@ -164,7 +165,7 @@ impl Violation for PytestRaisesTooBroad {
 /// ## References
 /// - [`pytest` documentation: `pytest.raises`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-raises)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct PytestRaisesWithoutException;
 
 impl Violation for PytestRaisesWithoutException {

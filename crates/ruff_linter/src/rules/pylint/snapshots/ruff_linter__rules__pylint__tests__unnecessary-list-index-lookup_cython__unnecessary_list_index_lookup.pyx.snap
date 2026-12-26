@@ -1,0 +1,246 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1736 [*] List index lookup in `enumerate()` loop
+ --> unnecessary_list_index_lookup.pyx:3:15
+  |
+1 | cdef c_function(list letters):
+2 |     for index, letter in enumerate(letters):
+3 |         print(letters[index])  # PLR1736
+  |               ^^^^^^^^^^^^^^
+help: Use the loop variable directly
+  |
+2 |     for index, letter in enumerate(letters):
+  -         print(letters[index])  # PLR1736
+3 +         print(letter)  # PLR1736
+4 |
+  |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+ --> unnecessary_list_index_lookup.pyx:8:15
+  |
+6 | cpdef cpdef_function(list letters):
+7 |     for index, letter in enumerate(letters):
+8 |         print(letters[index])  # PLR1736
+  |               ^^^^^^^^^^^^^^
+help: Use the loop variable directly
+  |
+7 |     for index, letter in enumerate(letters):
+  -         print(letters[index])  # PLR1736
+8 +         print(letter)  # PLR1736
+9 |
+  |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> unnecessary_list_index_lookup.pyx:15:15
+   |
+13 |     cdef object letter
+14 |     for index, letter in enumerate(letters):
+15 |         print(letters[index])  # PLR1736
+   |               ^^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+14 |     for index, letter in enumerate(letters):
+   -         print(letters[index])  # PLR1736
+15 +         print(letter)  # PLR1736
+16 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> unnecessary_list_index_lookup.pyx:20:15
+   |
+18 | cdef memoryview_sequence(double[:] values):
+19 |     for index, value in enumerate(values):
+20 |         print(values[index])  # PLR1736
+   |               ^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+19 |     for index, value in enumerate(values):
+   -         print(values[index])  # PLR1736
+20 +         print(value)  # PLR1736
+21 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> unnecessary_list_index_lookup.pyx:24:13
+   |
+23 | cdef comprehension(list letters):
+24 |     return [letters[index] for index, letter in enumerate(letters)]  # PLR1736
+   |             ^^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+23 | cdef comprehension(list letters):
+   -     return [letters[index] for index, letter in enumerate(letters)]  # PLR1736
+24 +     return [letter for index, letter in enumerate(letters)]  # PLR1736
+25 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> unnecessary_list_index_lookup.pyx:37:19
+   |
+35 |         cdef list letters = self.letters
+36 |         for index, letter in enumerate(letters):
+37 |             print(letters[index])  # PLR1736
+   |                   ^^^^^^^^^^^^^^
+help: Use the loop variable directly
+   |
+36 |         for index, letter in enumerate(letters):
+   -             print(letters[index])  # PLR1736
+37 +             print(letter)  # PLR1736
+38 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> unnecessary_list_index_lookup.pyx:59:15
+   |
+57 | cdef cdef_lookup(list items):
+58 |     for i, item in enumerate(items):
+59 |         print(items[i])  # PLR1736
+   |               ^^^^^^^^
+60 |
+61 | # Cpdef function with lookup
+   |
+help: Use the loop variable directly
+   |
+58 |     for i, item in enumerate(items):
+   -         print(items[i])  # PLR1736
+59 +         print(item)  # PLR1736
+60 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> unnecessary_list_index_lookup.pyx:64:15
+   |
+62 | cpdef cpdef_lookup(list items):
+63 |     for i, item in enumerate(items):
+64 |         print(items[i])  # PLR1736
+   |               ^^^^^^^^
+65 |
+66 | # Cdef class method
+   |
+help: Use the loop variable directly
+   |
+63 |     for i, item in enumerate(items):
+   -         print(items[i])  # PLR1736
+64 +         print(item)  # PLR1736
+65 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+  --> unnecessary_list_index_lookup.pyx:70:19
+   |
+68 |     def lookup_method(self, list items):
+69 |         for i, item in enumerate(items):
+70 |             print(items[i])  # PLR1736
+   |                   ^^^^^^^^
+help: Use the loop variable directly
+   |
+69 |         for i, item in enumerate(items):
+   -             print(items[i])  # PLR1736
+70 +             print(item)  # PLR1736
+71 |
+   |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+   --> unnecessary_list_index_lookup.pyx:107:15
+    |
+105 | cdef object_typed_parameter_value(list items, object value):
+106 |     for i, value in enumerate(items):
+107 |         print(items[i])  # PLR1736
+    |               ^^^^^^^^
+help: Use the loop variable directly
+    |
+106 |     for i, value in enumerate(items):
+    -         print(items[i])  # PLR1736
+107 +         print(value)  # PLR1736
+108 |
+    |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+   --> unnecessary_list_index_lookup.pyx:117:15
+    |
+115 |     cython.declare(value=object)
+116 |     for i, value in enumerate(items):
+117 |         print(items[i])  # PLR1736
+    |               ^^^^^^^^
+help: Use the loop variable directly
+    |
+116 |     for i, value in enumerate(items):
+    -         print(items[i])  # PLR1736
+117 +         print(value)  # PLR1736
+118 |
+    |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+   --> unnecessary_list_index_lookup.pyx:130:15
+    |
+128 |     cython.declare(value=cython.int)
+129 |     for i, value in enumerate(items):
+130 |         print(items[i])  # PLR1736
+    |               ^^^^^^^^
+help: Use the loop variable directly
+    |
+129 |     for i, value in enumerate(items):
+    -         print(items[i])  # PLR1736
+130 +         print(value)  # PLR1736
+131 |
+    |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+   --> unnecessary_list_index_lookup.pyx:177:15
+    |
+175 | def list_parameter(list items, list value):
+176 |     for i, value in enumerate(items):
+177 |         print(items[i])  # PLR1736
+    |               ^^^^^^^^
+help: Use the loop variable directly
+    |
+176 |     for i, value in enumerate(items):
+    -         print(items[i])  # PLR1736
+177 +         print(value)  # PLR1736
+178 |
+    |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+   --> unnecessary_list_index_lookup.pyx:183:15
+    |
+181 |     value: cython.object
+182 |     for i, value in enumerate(items):
+183 |         print(items[i])  # PLR1736
+    |               ^^^^^^^^
+help: Use the loop variable directly
+    |
+182 |     for i, value in enumerate(items):
+    -         print(items[i])  # PLR1736
+183 +         print(value)  # PLR1736
+184 |
+    |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+   --> unnecessary_list_index_lookup.pyx:188:13
+    |
+186 | def object_comprehension(list items):
+187 |     cdef object value
+188 |     return [items[i] for i, value in enumerate(items)]  # PLR1736
+    |             ^^^^^^^^
+help: Use the loop variable directly
+    |
+187 |     cdef object value
+    -     return [items[i] for i, value in enumerate(items)]  # PLR1736
+188 +     return [value for i, value in enumerate(items)]  # PLR1736
+189 |
+    |
+
+PLR1736 [*] List index lookup in `enumerate()` loop
+   --> unnecessary_list_index_lookup.pyx:195:15
+    |
+193 |         cdef int value
+194 |     for i, value in enumerate(items):
+195 |         print(items[i])  # PLR1736
+    |               ^^^^^^^^
+help: Use the loop variable directly
+    |
+194 |     for i, value in enumerate(items):
+    -         print(items[i])  # PLR1736
+195 +         print(value)  # PLR1736
+    |

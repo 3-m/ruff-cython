@@ -37,6 +37,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },
@@ -95,6 +96,7 @@ Module(
                                                 value: Int(
                                                     1,
                                                 ),
+                                                suffix: None,
                                             },
                                         ),
                                     },
@@ -115,6 +117,7 @@ Module(
                                                 value: Int(
                                                     2,
                                                 ),
+                                                suffix: None,
                                             },
                                         ),
                                     },
@@ -151,6 +154,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 41..42,
@@ -163,6 +167,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 44..45,
@@ -175,6 +180,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },
@@ -242,6 +248,7 @@ Module(
                                                 value: Int(
                                                     1,
                                                 ),
+                                                suffix: None,
                                             },
                                         ),
                                     },
@@ -262,6 +269,7 @@ Module(
                                                 value: Int(
                                                     3,
                                                 ),
+                                                suffix: None,
                                             },
                                         ),
                                     },
@@ -282,6 +290,7 @@ Module(
                                                 value: Int(
                                                     4,
                                                 ),
+                                                suffix: None,
                                             },
                                         ),
                                     },

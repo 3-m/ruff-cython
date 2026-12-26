@@ -1,0 +1,86 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_cast_unterminated.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..47,
+        body: [
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 36..46,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 36..37,
+                                id: Name("a"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CCast(
+                        ExprCCast {
+                            node_index: NodeIndex(None),
+                            range: 40..46,
+                            base_type: Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 41..44,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("int"),
+                                            range: 41..44,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unspecified,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: true,
+                                },
+                            ),
+                            declarator: Name(
+                                CDeclaratorName {
+                                    node_index: NodeIndex(None),
+                                    range: 45..46,
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("x"),
+                                            range: 45..46,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    cname: None,
+                                    default: None,
+                                    calling_convention: Unspecified,
+                                },
+                            ),
+                            value: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 46..46,
+                                    id: Name(""),
+                                    ctx: Invalid,
+                                },
+                            ),
+                            typecheck: false,
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | a = <int x
+  |           ^ Syntax Error: Expected `>`, found newline

@@ -1,0 +1,125 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB192 [*] Prefer `min` over `sorted()` to compute the minimum value in a sequence
+ --> FURB192.pyx:5:10
+  |
+3 | # Python baseline - should fire
+4 | nums = [3, 1, 4, 1, 5]
+5 | lowest = sorted(nums)[0]  # FURB192
+  |          ^^^^^^^^^^^^^^^
+6 | highest = sorted(nums)[-1]  # FURB192
+  |
+help: Replace with `min`
+  |
+4 | nums = [3, 1, 4, 1, 5]
+  - lowest = sorted(nums)[0]  # FURB192
+5 + lowest = min(nums)  # FURB192
+6 | highest = sorted(nums)[-1]  # FURB192
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB192 [*] Prefer `max` over `sorted()` to compute the maximum value in a sequence
+ --> FURB192.pyx:6:11
+  |
+4 | nums = [3, 1, 4, 1, 5]
+5 | lowest = sorted(nums)[0]  # FURB192
+6 | highest = sorted(nums)[-1]  # FURB192
+  |           ^^^^^^^^^^^^^^^^
+7 |
+8 | # Negative case - correct usage
+  |
+help: Replace with `max`
+  |
+5 | lowest = sorted(nums)[0]  # FURB192
+  - highest = sorted(nums)[-1]  # FURB192
+6 + highest = max(nums)  # FURB192
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB192 [*] Prefer `min` over `sorted()` to compute the minimum value in a sequence
+  --> FURB192.pyx:15:15
+   |
+13 | cdef int cdef_find_min():  # FURB192: cdef function
+14 |     values = [10, 5, 20]
+15 |     minimum = sorted(values)[0]  # FURB192
+   |               ^^^^^^^^^^^^^^^^^
+16 |     return minimum
+   |
+help: Replace with `min`
+   |
+14 |     values = [10, 5, 20]
+   -     minimum = sorted(values)[0]  # FURB192
+15 +     minimum = min(values)  # FURB192
+16 |     return minimum
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB192 [*] Prefer `max` over `sorted()` to compute the maximum value in a sequence
+  --> FURB192.pyx:21:15
+   |
+19 | cpdef int cpdef_find_max():  # FURB192: cpdef function
+20 |     items = [7, 2, 9]
+21 |     maximum = sorted(items)[-1]  # FURB192
+   |               ^^^^^^^^^^^^^^^^^
+22 |     return maximum
+   |
+help: Replace with `max`
+   |
+20 |     items = [7, 2, 9]
+   -     maximum = sorted(items)[-1]  # FURB192
+21 +     maximum = max(items)  # FURB192
+22 |     return maximum
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB192 [*] Prefer `min` over `sorted()` to compute the minimum value in a sequence
+  --> FURB192.pyx:29:16
+   |
+28 |     def py_method(self):  # FURB192: method in cdef class
+29 |         return sorted(self.data)[0]  # FURB192
+   |                ^^^^^^^^^^^^^^^^^^^^
+30 |     
+31 |     cdef cdef_method(self):  # FURB192: cdef method
+   |
+help: Replace with `min`
+   |
+28 |     def py_method(self):  # FURB192: method in cdef class
+   -         return sorted(self.data)[0]  # FURB192
+29 +         return min(self.data)  # FURB192
+30 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB192 [*] Prefer `max` over `sorted()` to compute the maximum value in a sequence
+  --> FURB192.pyx:32:16
+   |
+31 |     cdef cdef_method(self):  # FURB192: cdef method
+32 |         return sorted(self.data)[-1]  # FURB192
+   |                ^^^^^^^^^^^^^^^^^^^^^
+33 |     
+34 |     cpdef cpdef_method(self):  # FURB192: cpdef method
+   |
+help: Replace with `max`
+   |
+31 |     cdef cdef_method(self):  # FURB192: cdef method
+   -         return sorted(self.data)[-1]  # FURB192
+32 +         return max(self.data)  # FURB192
+33 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB192 [*] Prefer `min` over `sorted()` to compute the minimum value in a sequence
+  --> FURB192.pyx:35:16
+   |
+34 |     cpdef cpdef_method(self):  # FURB192: cpdef method
+35 |         return sorted(self.data)[0]  # FURB192
+   |                ^^^^^^^^^^^^^^^^^^^^
+help: Replace with `min`
+   |
+34 |     cpdef cpdef_method(self):  # FURB192: cpdef method
+   -         return sorted(self.data)[0]  # FURB192
+35 +         return min(self.data)  # FURB192
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0131 Named expression used without context
+ --> named_expr_without_context.pyx:6:2
+  |
+5 | # Plain Python: bare walrus expression statement (should fire)
+6 | (a := 42)  # PLW0131
+  |  ^^^^^^^
+7 | if True:
+8 |     (b := 1)  # PLW0131
+  |
+
+PLW0131 Named expression used without context
+  --> named_expr_without_context.pyx:8:6
+   |
+ 6 | (a := 42)  # PLW0131
+ 7 | if True:
+ 8 |     (b := 1)  # PLW0131
+   |      ^^^^^^
+ 9 |
+10 | # OK: walrus result is actually used
+   |
+
+PLW0131 Named expression used without context
+  --> named_expr_without_context.pyx:17:6
+   |
+15 | # Cython context: cdef function with a bare walrus statement
+16 | cdef check_walrus():
+17 |     (c := 10)  # PLW0131
+   |      ^^^^^^^
+18 |     return c
+   |
+
+PLW0131 Named expression used without context
+  --> named_expr_without_context.pyx:22:6
+   |
+20 | # Cython: cpdef function
+21 | cpdef check_walrus_cpdef():
+22 |     (e := 20)  # PLW0131
+   |      ^^^^^^^
+23 |     return e
+   |
+
+PLW0131 Named expression used without context
+  --> named_expr_without_context.pyx:28:10
+   |
+26 | cdef class Example:
+27 |     def method(self):
+28 |         (d := 1)  # PLW0131
+   |          ^^^^^^
+29 |         return d
+   |

@@ -1,0 +1,25 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC222 Async functions should not wait on processes with blocking methods
+ --> ASYNC222.pyx:8:5
+  |
+6 | # Python baseline
+7 | async def func():
+8 |     os.wait()  # ASYNC222
+  |     ^^^^^^^
+
+ASYNC222 Async functions should not wait on processes with blocking methods
+  --> ASYNC222.pyx:12:5
+   |
+11 | async def func2():
+12 |     os.waitpid(123)  # ASYNC222
+   |     ^^^^^^^^^^
+
+ASYNC222 Async functions should not wait on processes with blocking methods
+  --> ASYNC222.pyx:24:9
+   |
+22 | cdef class WaitClass:
+23 |     async def async_method(self):
+24 |         os.wait()  # ASYNC222
+   |         ^^^^^^^

@@ -46,6 +46,22 @@ types_requiring_crate_prefix = {
     "Alias",
     "Singleton",
     "PatternArguments",
+    # Cython support types, defined in `src/cython.rs`.
+    "CTypeId",
+    "CTypeArgument",
+    "CTypeKeyword",
+    "CParameter",
+    "CExceptionSpec",
+    "CEnumItem",
+    "CTemplateParam",
+    "CVisibility",
+    "CSignedness",
+    "CCallingConvention",
+    "CDefKind",
+    "CStructKind",
+    "CEnumScope",
+    "CGilState",
+    "CIntSuffix",
 }
 
 
@@ -152,6 +168,7 @@ class Node:
     custom_debug: bool
     custom_source_order: bool
     custom_range: bool
+    many_bools: bool
     source_order: list[str] | None
 
     def __init__(self, group: Group, node_name: str, node: dict[str, Any]) -> None:
@@ -165,6 +182,7 @@ class Node:
         self.custom_debug = node.get("custom_debug", False)
         self.custom_source_order = node.get("custom_source_order", False)
         self.custom_range = node.get("custom_range", False)
+        self.many_bools = node.get("many_bools", False)
         self.derives = node.get("derives", [])
         self.doc = node.get("doc")
         self.source_order = node.get("source_order")
@@ -1063,6 +1081,17 @@ def write_node(out: list[str], ast: Ast) -> None:
                 continue
             if node.doc is not None:
                 write_rustdoc(out, node.doc)
+            # Some nodes carry several independent syntactic flags that the grammar really does
+            # express as separate booleans; grouping them into an enum would misrepresent the
+            # syntax, because any combination of them can be written. These nodes are marked
+            # with many_bools=true in ast.toml.
+            if node.many_bools:
+                out.append(
+                    "#[expect("
+                    "clippy::struct_excessive_bools, "
+                    'reason = "these flags are independent pieces of syntax"'
+                    ")]"
+                )
             out.append(
                 "#[derive(Clone"
                 + ("" if node.custom_debug else ", Debug")

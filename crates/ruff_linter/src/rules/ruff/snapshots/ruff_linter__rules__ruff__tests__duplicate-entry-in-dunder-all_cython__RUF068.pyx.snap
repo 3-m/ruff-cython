@@ -1,0 +1,39 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF068 [*] `__all__` contains duplicate entries
+ --> RUF068.pyx:7:5
+  |
+2 | # not-applicable(cdef, cpdef, cdef class): rule scope "Detects duplicate elements in `__all__` definitions."
+3 | __all__ = [
+4 |     "DatabaseConnection",
+  |     -------------------- previous occurrence of `DatabaseConnection` here
+5 |     "Product",
+6 |     "User",
+7 |     "DatabaseConnection",  # RUF068
+  |     ^^^^^^^^^^^^^^^^^^^^ `DatabaseConnection` duplicated here
+8 | ]
+  |
+help: Remove duplicate entries from `__all__`
+  |
+5 |     "Product",
+  -     "User",
+  -     "DatabaseConnection",  # RUF068
+6 +     "User",  # RUF068
+7 | ]
+  |
+
+RUF068 [*] `__all__` contains duplicate entries
+  --> RUF068.pyx:11:21
+   |
+10 | # Module-level with duplicates - should fire
+11 | __all__ += ["Item", "Item"]  # RUF068
+   |             ------  ^^^^^^ `Item` duplicated here
+   |             |
+   |             previous occurrence of `Item` here
+help: Remove duplicate entries from `__all__`
+   |
+10 | # Module-level with duplicates - should fire
+   - __all__ += ["Item", "Item"]  # RUF068
+11 + __all__ += ["Item"]  # RUF068
+   |

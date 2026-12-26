@@ -178,6 +178,11 @@ impl<'a> Binding<'a> {
         self.flags.intersects(BindingFlags::TYPE_ALIAS)
     }
 
+    /// Return `true` if this [`Binding`] was created by a Cython `cimport`.
+    pub const fn is_cimport(&self) -> bool {
+        self.flags.intersects(BindingFlags::CIMPORT)
+    }
+
     /// Return `true` if this binding "redefines" the given binding, as per Pyflake's definition of
     /// redefinition.
     pub fn redefines(&self, existing: &Binding) -> bool {
@@ -439,6 +444,20 @@ bitflags! {
         /// The import was lazy when its binding was created.
         const LAZY = 1 << 14;
 
+        /// The binding comes from a Cython `cimport` rather than from a Python `import`.
+        ///
+        /// ```cython
+        /// cimport numpy as np
+        /// from libcpp.vector cimport vector
+        /// ```
+        ///
+        /// A `cimport` resolves against the `.pxd` search path, not against the Python import
+        /// path, and the name it binds exists only at compile time. The binding kind stays
+        /// [`BindingKind::Import`], [`BindingKind::FromImport`] or
+        /// [`BindingKind::SubmoduleImport`] so that import-shaped analysis keeps working; this
+        /// flag is how a rule tells the two statements apart when the difference matters.
+        const CIMPORT = 1 << 15;
+
         /// The binding represents any type alias.
         const TYPE_ALIAS = Self::ANNOTATED_TYPE_ALIAS.bits() | Self::DEFERRED_TYPE_ALIAS.bits();
     }
@@ -695,6 +714,54 @@ pub enum BindingKind<'a> {
     /// See <https://docs.python.org/3/reference/datamodel.html#creating-the-class-object> for more
     /// details.
     DunderClassCell,
+
+    /// A binding for a name declared by a Cython `cdef` or `cpdef` declaration that is not a
+    /// function definition, like `x` and `p` in:
+    /// ```cython
+    /// cdef int x, *p
+    /// ```
+    ///
+    /// This also covers a bodyless C function declaration, which is how every `.pxd` signature and
+    /// everything inside `cdef extern from` is parsed:
+    /// ```cython
+    /// cdef extern from "stdlib.h":
+    ///     void *malloc(size_t size)
+    /// ```
+    CDeclaration,
+
+    /// A binding for a Cython `cdef` or `cpdef` function that has a body, like `clamp` in:
+    /// ```cython
+    /// cdef int clamp(int v):
+    ///     return v
+    /// ```
+    CFunctionDefinition(ScopeId),
+
+    /// A binding for a Cython extension type, like `Vector` in:
+    /// ```cython
+    /// cdef class Vector:
+    ///     cdef double x
+    /// ```
+    CClassDefinition(ScopeId),
+
+    /// A binding for a name that Cython introduces as a type (a `ctypedef`, `struct`, `union`,
+    /// `enum`, fused type or `cppclass`), like `ulong` in:
+    /// ```cython
+    /// ctypedef unsigned long ulong
+    /// ```
+    CTypeDefinition,
+
+    /// A binding for a member of a Cython enum, like `RED` in:
+    /// ```cython
+    /// cdef enum Color:
+    ///     RED
+    /// ```
+    CEnumMember,
+
+    /// A binding for a Cython compile-time constant, like `BUFFER_SIZE` in:
+    /// ```cython
+    /// DEF BUFFER_SIZE = 1024
+    /// ```
+    CCompileTimeConstant,
 }
 
 bitflags! {

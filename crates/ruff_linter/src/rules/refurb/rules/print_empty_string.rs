@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::is_empty_f_string;
 use ruff_python_ast::{self as ast, Expr};
@@ -39,7 +40,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `print`](https://docs.python.org/3/library/functions.html#print)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct PrintEmptyString {
     reason: Reason,
 }

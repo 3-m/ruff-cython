@@ -5,13 +5,17 @@ use std::ops::Deref;
 
 use ruff_python_ast::str::Quote;
 use ruff_python_ast::{
-    self as ast, Alias, AnyStringFlags, ArgOrKeyword, BoolOp, BytesLiteralFlags, CmpOp,
-    Comprehension, ConversionFlag, DebugText, ExceptHandler, Expr, Identifier, MatchCase, Operator,
-    Parameter, Parameters, Pattern, PatternOrKeyword, Singleton, Stmt, StringFlags, Suite,
-    TypeParam, TypeParamKind, TypeParams, WithItem,
+    self as ast, Alias, AnyStringFlags, ArgOrKeyword, BoolOp, BytesLiteralFlags, CDeclarator,
+    CDefKind, CEnumItem, CEnumScope, CExceptionKind, CExceptionSpec, CGilState, CLongness,
+    CNoneCheck, CParameter, CParameterType, CPlusHandler, CPxdDefault, CSignedness, CSizeofOperand,
+    CStructKind, CType, CTypeArgument, CVisibility, CmpOp, Comprehension, ConversionFlag,
+    DebugText, ExceptHandler, Expr, Identifier, MatchCase, Operator, Parameter, Parameters,
+    Pattern, PatternOrKeyword, Singleton, Stmt, StringFlags, Suite, TypeParam, TypeParamKind,
+    TypeParams, WithItem,
 };
 use ruff_python_literal::escape::{AsciiEscape, Escape, UnicodeEscape};
 use ruff_source_file::LineEnding;
+use ruff_text_size::Ranged;
 
 use super::stylist::{Indentation, Stylist};
 
@@ -58,6 +62,11 @@ mod precedence {
     pub(crate) const INVERT: u8 = 53;
     pub(crate) const UADD: u8 = 53;
     pub(crate) const USUB: u8 = 53;
+    /// Cython's `&x`, `sizeof(T)` and C++'s `new T()`, which bind like a unary operator.
+    pub(crate) const C_UNARY: u8 = 53;
+    /// A Cython cast, `<int>x`, which binds tighter than any binary operator but looser than a
+    /// unary one: `<int>a + b` casts only `a`, while `<int>-a` casts the negated value.
+    pub(crate) const C_CAST: u8 = 51;
     pub(crate) const POW: u8 = 55;
     pub(crate) const AWAIT: u8 = 57;
     pub(crate) const MAX: u8 = 63;
@@ -95,6 +104,8 @@ pub struct Generator<'a> {
     mode: Mode,
     buffer: String,
     indent_depth: usize,
+    /// Nested C++ class declarations cannot repeat the `cdef` keyword.
+    in_cpp_class: bool,
     num_newlines: usize,
     initial: bool,
 }
@@ -107,6 +118,7 @@ impl<'a> From<&'a Stylist<'a>> for Generator<'a> {
             mode: Mode::default(),
             buffer: String::new(),
             indent_depth: 0,
+            in_cpp_class: false,
             num_newlines: 0,
             initial: true,
         }
@@ -123,6 +135,7 @@ impl<'a> Generator<'a> {
             // Internal state.
             buffer: String::new(),
             indent_depth: 0,
+            in_cpp_class: false,
             num_newlines: 0,
             initial: true,
         }
@@ -165,6 +178,32 @@ impl<'a> Generator<'a> {
             self.unparse_stmt(stmt);
         }
         self.indent_depth = self.indent_depth.saturating_sub(1);
+    }
+
+    /// Emit an indented block, substituting `pass` when there is nothing to emit.
+    ///
+    /// Several Cython headers keep their body outside `body`, or legitimately have no body at all:
+    /// `cdef extern from "x.h": pass` parses to an empty block. Re-emitting the header alone would
+    /// produce a file that no longer parses.
+    fn body_or_pass(&mut self, stmts: &[Stmt]) {
+        if stmts.is_empty() {
+            self.indent_depth = self.indent_depth.saturating_add(1);
+            self.start_line();
+            self.p("pass");
+            self.indent_depth = self.indent_depth.saturating_sub(1);
+        } else {
+            self.body(stmts);
+        }
+    }
+
+    /// Begin a fresh line at the current indentation.
+    ///
+    /// Cython blocks contain lines that are not statements, such as enum constants and the member
+    /// types of a fused type, so they cannot go through [`Generator::unparse_stmt`].
+    fn start_line(&mut self) {
+        self.newline();
+        self.p(&self.indent.deref().repeat(self.indent_depth));
+        self.initial = false;
     }
 
     fn p(&mut self, s: &str) {
@@ -677,6 +716,573 @@ impl<'a> Generator<'a> {
                     }
                 });
             }
+            Stmt::CImport(ast::StmtCImport { names, .. }) => {
+                statement!({
+                    self.p("cimport ");
+                    let mut first = true;
+                    for alias in names {
+                        self.p_delim(&mut first, ", ");
+                        self.unparse_alias(alias);
+                    }
+                });
+            }
+            Stmt::CImportFrom(ast::StmtCImportFrom {
+                module,
+                names,
+                level,
+                ..
+            }) => {
+                statement!({
+                    self.p("from ");
+                    for _ in 0..*level {
+                        self.p(".");
+                    }
+                    if let Some(module) = module {
+                        self.p_id(module);
+                    }
+                    self.p(" cimport ");
+                    let mut first = true;
+                    for alias in names {
+                        self.p_delim(&mut first, ", ");
+                        self.unparse_alias(alias);
+                    }
+                });
+            }
+            Stmt::COpaque(ast::StmtCOpaque { value, .. }) => {
+                statement!({
+                    self.p(value);
+                });
+            }
+            Stmt::CDecl(ast::StmtCDecl { payload, .. }) => {
+                let ast::CDeclPayload {
+                    base_type,
+                    declarators,
+                    decorator_list,
+                    kind,
+                    visibility,
+                    api,
+                    inline_count,
+                } = &**payload;
+                for decorator in decorator_list {
+                    statement!({
+                        self.p("@");
+                        self.unparse_expr(&decorator.expression, precedence::MAX);
+                    });
+                }
+                statement!({
+                    self.unparse_c_def_prefix(*kind, *visibility, *api, *inline_count);
+                    if let Some(base_type) = base_type {
+                        self.unparse_c_type_and_declarators(base_type, declarators);
+                    } else {
+                        let mut first = true;
+                        for declarator in declarators {
+                            self.p_delim(&mut first, ", ");
+                            self.unparse_c_declarator(declarator);
+                        }
+                    }
+                });
+            }
+            Stmt::CFunctionDef(ast::StmtCFunctionDef { payload, body, .. }) => {
+                let ast::CFunctionDefPayload {
+                    return_type,
+                    declarator,
+                    decorator_list,
+                    kind,
+                    visibility,
+                    api,
+                    inline_count,
+                } = &**payload;
+                self.newlines(usize::from(self.indent_depth == 0));
+                for decorator in decorator_list {
+                    statement!({
+                        self.p("@");
+                        self.unparse_expr(&decorator.expression, precedence::MAX);
+                    });
+                }
+                statement!({
+                    self.unparse_c_def_prefix(*kind, *visibility, *api, *inline_count);
+                    if let Some(return_type) = return_type {
+                        self.unparse_c_type_and_declarator(return_type, declarator);
+                    } else {
+                        self.unparse_c_declarator(declarator);
+                    }
+                    self.p(":");
+                });
+                self.body_or_pass(body);
+            }
+            Stmt::CDefBlock(ast::StmtCDefBlock {
+                decorator_list,
+                visibility,
+                api,
+                nogil,
+                body,
+                range: _,
+                node_index: _,
+            }) => {
+                for decorator in decorator_list {
+                    statement!({
+                        self.p("@");
+                        self.unparse_expr(&decorator.expression, precedence::MAX);
+                    });
+                }
+                statement!({
+                    self.p("cdef");
+                    let vis_str = visibility.as_str();
+                    if !vis_str.is_empty() {
+                        self.p(" ");
+                        self.p(vis_str);
+                    }
+                    self.p_if(*api, " api");
+                    self.p_if(*nogil, " nogil");
+                    self.p(":");
+                });
+                self.body_or_pass(body);
+            }
+            Stmt::CExtern(ast::StmtCExtern { payload, body, .. }) => {
+                let ast::CExternPayload {
+                    include_file,
+                    namespace,
+                    verbatim,
+                    nogil,
+                    is_legacy_import,
+                } = &**payload;
+                statement!({
+                    self.p(if *is_legacy_import {
+                        "cdef import from "
+                    } else {
+                        "cdef extern from "
+                    });
+                    match include_file {
+                        Some(include_file) => self.unparse_c_path_literal(include_file),
+                        // `cdef extern from *:` declares things that have no header at all.
+                        None => self.p("*"),
+                    }
+                    if let Some(namespace) = namespace {
+                        self.p(" namespace ");
+                        self.unparse_string_literal(namespace);
+                    }
+                    self.p_if(*nogil, " nogil");
+                    self.p(":");
+                });
+                // A leading string in an `extern` block is C source that Cython copies into the
+                // generated file, not a docstring, so the parser keeps it on the payload instead
+                // of in the body. It has to go back as the body's first line.
+                self.indent_depth = self.indent_depth.saturating_add(1);
+                if let Some(verbatim) = verbatim {
+                    self.start_line();
+                    self.unparse_string_literal_value(&verbatim.value);
+                }
+                if verbatim.is_none() && body.is_empty() {
+                    self.start_line();
+                    self.p("pass");
+                }
+                for stmt in body {
+                    self.unparse_stmt(stmt);
+                }
+                self.indent_depth = self.indent_depth.saturating_sub(1);
+            }
+            Stmt::CTypedef(ast::StmtCTypedef {
+                decorator_list,
+                base_type,
+                declarators,
+                visibility,
+                api,
+                range: _,
+                node_index: _,
+            }) => {
+                for decorator in decorator_list {
+                    statement!({
+                        self.p("@");
+                        self.unparse_expr(&decorator.expression, precedence::MAX);
+                    });
+                }
+                statement!({
+                    self.p("ctypedef ");
+                    self.unparse_c_visibility(*visibility);
+                    self.p_if(*api, "api ");
+                    self.unparse_c_type_and_declarators(base_type, declarators);
+                });
+            }
+            Stmt::CStruct(ast::StmtCStruct { payload, body, .. }) => {
+                let ast::CStructPayload {
+                    decorator_list,
+                    name,
+                    cname,
+                    kind,
+                    packed,
+                    visibility,
+                    api,
+                    is_ctypedef,
+                    has_body,
+                } = &**payload;
+                for decorator in decorator_list {
+                    statement!({
+                        self.p("@");
+                        self.unparse_expr(&decorator.expression, precedence::MAX);
+                    });
+                }
+                statement!({
+                    self.p(if *is_ctypedef { "ctypedef " } else { "cdef " });
+                    self.unparse_c_visibility(*visibility);
+                    self.p_if(*api, "api ");
+                    self.p_if(*packed, "packed ");
+                    self.p(match kind {
+                        CStructKind::Struct => "struct ",
+                        CStructKind::Union => "union ",
+                    });
+                    self.p_id(name);
+                    if let Some(cname) = cname {
+                        self.p(" ");
+                        self.unparse_string_literal(cname);
+                    }
+                    // A forward declaration such as `ctypedef struct Opaque` has no `:` at all,
+                    // which is not the same as an empty body.
+                    self.p_if(*has_body, ":");
+                });
+                if *has_body {
+                    self.body_or_pass(body);
+                }
+            }
+            Stmt::CEnum(ast::StmtCEnum { payload, .. }) => {
+                let ast::CEnumPayload {
+                    decorator_list,
+                    name,
+                    cname,
+                    underlying_type,
+                    items,
+                    doc,
+                    scoped_kind,
+                    create_wrapper,
+                    single_line,
+                    visibility,
+                    api,
+                    is_ctypedef,
+                } = &**payload;
+                for decorator in decorator_list {
+                    statement!({
+                        self.p("@");
+                        self.unparse_expr(&decorator.expression, precedence::MAX);
+                    });
+                }
+                statement!({
+                    self.p(if *is_ctypedef {
+                        "ctypedef "
+                    } else if *create_wrapper {
+                        "cpdef "
+                    } else {
+                        "cdef "
+                    });
+                    self.unparse_c_visibility(*visibility);
+                    self.p_if(*api, "api ");
+                    self.p("enum");
+                    match scoped_kind {
+                        CEnumScope::Unscoped => {}
+                        CEnumScope::Class => self.p(" class"),
+                        CEnumScope::Struct => self.p(" struct"),
+                    }
+                    if let Some(name) = name {
+                        self.p(" ");
+                        self.p_id(name);
+                    }
+                    if let Some(cname) = cname {
+                        self.p(" ");
+                        self.unparse_string_literal(cname);
+                    }
+                    if let Some(underlying_type) = underlying_type {
+                        self.p("(");
+                        self.unparse_c_type(underlying_type);
+                        self.p(")");
+                    }
+                    self.p(":");
+                    if *single_line {
+                        self.p(" ");
+                        // `cdef enum: pass` introduces no constants, and its body is the one word
+                        // the parser discards, so there is nothing left to write but `pass`.
+                        if items.is_empty() {
+                            self.p("pass");
+                        }
+                        let mut first = true;
+                        for item in items {
+                            self.p_delim(&mut first, ", ");
+                            self.unparse_c_enum_item(item);
+                        }
+                    }
+                });
+                if !*single_line {
+                    self.indent_depth = self.indent_depth.saturating_add(1);
+                    if let Some(doc) = doc {
+                        self.start_line();
+                        self.unparse_string_literal_value(&doc.value);
+                    }
+                    for item in items {
+                        self.start_line();
+                        self.unparse_c_enum_item(item);
+                    }
+                    if items.is_empty() && doc.is_none() {
+                        self.start_line();
+                        self.p("pass");
+                    }
+                    self.indent_depth = self.indent_depth.saturating_sub(1);
+                }
+            }
+            Stmt::CFused(ast::StmtCFused {
+                name,
+                types,
+                is_ctypedef,
+                range: _,
+                node_index: _,
+            }) => {
+                statement!({
+                    self.p(if *is_ctypedef { "ctypedef " } else { "cdef " });
+                    self.p("fused ");
+                    self.p_id(name);
+                    self.p(":");
+                });
+                self.indent_depth = self.indent_depth.saturating_add(1);
+                if types.is_empty() {
+                    self.start_line();
+                    self.p("pass");
+                }
+                for type_id in types {
+                    self.start_line();
+                    self.unparse_c_type_id(type_id);
+                }
+                self.indent_depth = self.indent_depth.saturating_sub(1);
+            }
+            Stmt::CppClass(ast::StmtCppClass { payload, body, .. }) => {
+                let ast::CppClassPayload {
+                    decorator_list,
+                    name,
+                    cname,
+                    templates,
+                    bases,
+                    nogil,
+                    has_body,
+                } = &**payload;
+                for decorator in decorator_list {
+                    statement!({
+                        self.p("@");
+                        self.unparse_expr(&decorator.expression, precedence::MAX);
+                    });
+                }
+                statement!({
+                    self.p_if(!self.in_cpp_class, "cdef ");
+                    self.p("cppclass ");
+                    self.p_id(name);
+                    if let Some(cname) = cname {
+                        self.p(" ");
+                        self.unparse_string_literal(cname);
+                    }
+                    // An empty bracket is a different thing from no bracket at all.
+                    if let Some(templates) = templates {
+                        self.p("[");
+                        let mut first = true;
+                        for template in templates {
+                            self.p_delim(&mut first, ", ");
+                            self.p_id(&template.name);
+                            self.p_if(!template.required, "=*");
+                        }
+                        self.p("]");
+                    }
+                    if !bases.is_empty() {
+                        self.p("(");
+                        let mut first = true;
+                        for base in bases {
+                            self.p_delim(&mut first, ", ");
+                            self.unparse_c_type_id(base);
+                        }
+                        self.p(")");
+                    }
+                    self.p_if(*nogil, " nogil");
+                    self.p_if(*has_body, ":");
+                });
+                if *has_body {
+                    let was_in_cpp_class = std::mem::replace(&mut self.in_cpp_class, true);
+                    self.body_or_pass(body);
+                    self.in_cpp_class = was_in_cpp_class;
+                }
+            }
+            Stmt::CClassDef(ast::StmtCClassDef { payload, body, .. }) => {
+                let ast::CClassDefPayload {
+                    module_path,
+                    name,
+                    as_name,
+                    bases,
+                    options,
+                    decorator_list,
+                    visibility,
+                    api,
+                    is_ctypedef,
+                    has_body,
+                } = &**payload;
+                self.newlines(usize::from(self.indent_depth == 0));
+                for decorator in decorator_list {
+                    statement!({
+                        self.p("@");
+                        self.unparse_expr(&decorator.expression, precedence::MAX);
+                    });
+                }
+                statement!({
+                    self.p(if *is_ctypedef { "ctypedef " } else { "cdef " });
+                    self.unparse_c_visibility(*visibility);
+                    self.p_if(*api, "api ");
+                    self.p("class ");
+                    for segment in module_path {
+                        self.p_id(segment);
+                        self.p(".");
+                    }
+                    self.p_id(name);
+                    // The `as` alias binds to the dotted name, so it comes before the base list
+                    // and the option bracket rather than after them.
+                    if let Some(as_name) = as_name {
+                        self.p(" as ");
+                        self.p_id(as_name);
+                    }
+                    if !bases.is_empty() {
+                        self.p("(");
+                        let mut first = true;
+                        for base in bases {
+                            self.p_delim(&mut first, ", ");
+                            self.unparse_c_type_id(base);
+                        }
+                        self.p(")");
+                    }
+                    if let Some(options) = options {
+                        self.p(" ");
+                        self.unparse_c_class_options(options);
+                    }
+                    self.p_if(*has_body, ":");
+                });
+                if *has_body {
+                    self.body_or_pass(body);
+                }
+            }
+            Stmt::CProperty(ast::StmtCProperty {
+                name,
+                body,
+                range: _,
+                node_index: _,
+            }) => {
+                statement!({
+                    self.p("property ");
+                    self.p_id(name);
+                    self.p(":");
+                });
+                self.body_or_pass(body);
+            }
+            Stmt::CInclude(ast::StmtCInclude {
+                path,
+                range: _,
+                node_index: _,
+            }) => {
+                statement!({
+                    self.p("include ");
+                    self.unparse_c_path_literal(path);
+                });
+            }
+            Stmt::CompileTimeDef(ast::StmtCompileTimeDef {
+                name,
+                value,
+                range: _,
+                node_index: _,
+            }) => {
+                statement!({
+                    self.p("DEF ");
+                    self.p_id(name);
+                    self.p(" = ");
+                    self.unparse_expr(value, precedence::ASSIGN);
+                });
+            }
+            Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
+                test,
+                body,
+                elif_else_clauses,
+                range: _,
+                node_index: _,
+            }) => {
+                statement!({
+                    self.p("IF ");
+                    self.unparse_expr(test, precedence::IF);
+                    self.p(":");
+                });
+                self.body_or_pass(body);
+                for clause in elif_else_clauses {
+                    statement!({
+                        match &clause.test {
+                            Some(test) => {
+                                self.p("ELIF ");
+                                self.unparse_expr(test, precedence::IF);
+                            }
+                            None => self.p("ELSE"),
+                        }
+                        self.p(":");
+                    });
+                    self.body_or_pass(&clause.body);
+                }
+            }
+            Stmt::CForFrom(ast::StmtCForFrom {
+                payload,
+                body,
+                orelse,
+                ..
+            }) => {
+                let ast::CForFromPayload {
+                    target,
+                    bound1,
+                    relation1,
+                    bound2,
+                    relation2,
+                    step,
+                    has_from,
+                } = &**payload;
+                statement!({
+                    self.p("for ");
+                    // The shorter `for 0 <= i < n:` omits both `from` and the leading target, but
+                    // the target still appears between the two relations.
+                    if *has_from {
+                        self.unparse_expr(target, precedence::FOR);
+                        self.p(" from ");
+                    }
+                    self.unparse_expr(bound1, precedence::BIT_OR);
+                    self.p(" ");
+                    self.p(relation1.as_str());
+                    self.p(" ");
+                    self.unparse_expr(target, precedence::FOR);
+                    self.p(" ");
+                    self.p(relation2.as_str());
+                    self.p(" ");
+                    self.unparse_expr(bound2, precedence::BIT_OR);
+                    if let Some(step) = step {
+                        self.p(" by ");
+                        self.unparse_expr(step, precedence::BIT_OR);
+                    }
+                    self.p(":");
+                });
+                self.body_or_pass(body);
+                if !orelse.is_empty() {
+                    statement!({
+                        self.p("else:");
+                    });
+                    self.body(orelse);
+                }
+            }
+            Stmt::CWithTemplate(ast::StmtCWithTemplate {
+                templates,
+                body,
+                range: _,
+                node_index: _,
+            }) => {
+                statement!({
+                    self.p("with template[");
+                    let mut first = true;
+                    for template in templates {
+                        self.p_delim(&mut first, ", ");
+                        self.p_id(template);
+                    }
+                    self.p("]:");
+                });
+                self.body_or_pass(body);
+            }
             Stmt::Global(ast::StmtGlobal {
                 names,
                 range: _,
@@ -742,6 +1348,8 @@ impl<'a> Generator<'a> {
             is_star,
             type_,
             name,
+            name_after_comma,
+            cython_target,
             body,
             range: _,
             node_index: _,
@@ -755,8 +1363,11 @@ impl<'a> Generator<'a> {
             self.unparse_expr(type_, precedence::MAX);
         }
         if let Some(name) = name {
-            self.p(" as ");
+            self.p(if *name_after_comma { ", " } else { " as " });
             self.p_id(name);
+        } else if let Some(target) = cython_target {
+            self.p(", ");
+            self.unparse_expr(target, precedence::MAX);
         }
         self.p(":");
         self.body(body);
@@ -1248,7 +1859,7 @@ impl<'a> Generator<'a> {
                 }
             }
             #[expect(clippy::eq_op)]
-            Expr::NumberLiteral(ast::ExprNumberLiteral { value, .. }) => {
+            Expr::NumberLiteral(ast::ExprNumberLiteral { value, suffix, .. }) => {
                 static INF_STR: &str = "1e309";
                 assert_eq!(f64::MAX_10_EXP, 308);
 
@@ -1276,6 +1887,9 @@ impl<'a> Generator<'a> {
                         }
                     }
                 }
+                // A Cython integer may carry a C width suffix, as in `cdef long x = 1UL`. Dropping
+                // it would change the literal's C type.
+                self.p(suffix.as_str());
             }
             Expr::BooleanLiteral(ast::ExprBooleanLiteral { value, .. }) => {
                 self.p(if *value { "True" } else { "False" });
@@ -1361,6 +1975,116 @@ impl<'a> Generator<'a> {
             Expr::IpyEscapeCommand(ast::ExprIpyEscapeCommand { kind, value, .. }) => {
                 self.p(&format!("{kind}{value}"));
             }
+            Expr::CCast(ast::ExprCCast {
+                base_type,
+                declarator,
+                value,
+                typecheck,
+                range: _,
+                node_index: _,
+            }) => {
+                group_if!(precedence::C_CAST, {
+                    self.p("<");
+                    self.unparse_c_type_and_declarator(base_type, declarator);
+                    // `<object?>p` checks the type at run time instead of trusting it.
+                    self.p(if *typecheck { "?>" } else { ">" });
+                    self.unparse_expr(value, precedence::C_CAST + 1);
+                });
+            }
+            Expr::CSizeof(ast::ExprCSizeof {
+                operand,
+                range: _,
+                node_index: _,
+            }) => {
+                group_if!(precedence::C_UNARY, {
+                    self.p("sizeof(");
+                    match &**operand {
+                        CSizeofOperand::Type(type_id) => self.unparse_c_type_id(type_id),
+                        CSizeofOperand::Value(value) => self.unparse_expr(value, precedence::MIN),
+                    }
+                    self.p(")");
+                });
+            }
+            Expr::CAddressOf(ast::ExprCAddressOf {
+                operand,
+                range: _,
+                node_index: _,
+            }) => {
+                group_if!(precedence::C_UNARY, {
+                    self.p("&");
+                    self.p_if(matches!(operand.as_ref(), Expr::CAddressOf(_)), " ");
+                    self.unparse_expr(operand, precedence::C_UNARY);
+                });
+            }
+            Expr::CNew(ast::ExprCNew {
+                base_type,
+                arguments,
+                range: _,
+                node_index: _,
+            }) => {
+                group_if!(precedence::C_UNARY, {
+                    self.p("new ");
+                    self.unparse_c_type(base_type);
+                    self.p("(");
+                    let mut first = true;
+                    for arg_or_keyword in arguments.iter_source_order() {
+                        match arg_or_keyword {
+                            ArgOrKeyword::Arg(arg) => {
+                                self.p_delim(&mut first, ", ");
+                                self.unparse_expr(arg, precedence::COMMA);
+                            }
+                            ArgOrKeyword::Keyword(keyword) => {
+                                self.p_delim(&mut first, ", ");
+                                if let Some(arg) = &keyword.arg {
+                                    self.p_id(arg);
+                                    self.p("=");
+                                    self.unparse_expr(&keyword.value, precedence::COMMA);
+                                } else {
+                                    self.p("**");
+                                    self.unparse_expr(&keyword.value, precedence::MAX);
+                                }
+                            }
+                        }
+                    }
+                    self.p(")");
+                });
+            }
+            Expr::CNull(_) => {
+                self.p("NULL");
+            }
+            Expr::CGil(ast::ExprCGil {
+                state,
+                condition,
+                range: _,
+                node_index: _,
+            }) => {
+                self.p(match state {
+                    CGilState::Gil => "gil",
+                    CGilState::NoGil => "nogil",
+                });
+                if let Some(condition) = condition {
+                    self.p("(");
+                    self.unparse_expr(condition, precedence::MIN);
+                    self.p(")");
+                }
+            }
+            Expr::CCharLiteral(ast::ExprCCharLiteral {
+                value,
+                range: _,
+                node_index: _,
+            }) => {
+                // The text keeps C's escapes unresolved, so it is written back exactly as it was
+                // read. Only the quote has to be chosen, and `c"'"` is the one spelling whose
+                // text cannot go back inside single quotes.
+                let quote = if value.contains('\'') && !value.contains('"') {
+                    '"'
+                } else {
+                    '\''
+                };
+                self.p("c");
+                self.p(&format!("{quote}{value}{quote}"));
+            }
+            Expr::CForFromBounds(bounds) => self.unparse_c_for_from_bounds(&bounds.payload),
         }
     }
 
@@ -1370,6 +2094,456 @@ impl<'a> Generator<'a> {
             Singleton::True => self.p("True"),
             Singleton::False => self.p("False"),
         }
+    }
+
+    /// Emit the keywords that introduce a C declaration, each with its trailing space.
+    ///
+    /// `cpdef readonly api inline int f()` is the full form; `kind` is
+    /// [`CDefKind::Implicit`] inside a `cdef:` or `cdef extern from` block, where the enclosing
+    /// header already supplied the keyword and repeating it would not parse.
+    fn unparse_c_def_prefix(
+        &mut self,
+        kind: CDefKind,
+        visibility: CVisibility,
+        api: bool,
+        inline_count: u32,
+    ) {
+        let kind_str = kind.as_str();
+        if !kind_str.is_empty() {
+            self.p(kind_str);
+            self.p(" ");
+        }
+        self.unparse_c_visibility(visibility);
+        self.p_if(api, "api ");
+        for _ in 0..inline_count {
+            self.p("inline ");
+        }
+    }
+
+    fn unparse_c_visibility(&mut self, visibility: CVisibility) {
+        let vis_str = visibility.as_str();
+        if !vis_str.is_empty() {
+            self.p(vis_str);
+            self.p(" ");
+        }
+    }
+
+    fn unparse_c_none_check(&mut self, none_check: CNoneCheck) {
+        self.p(match none_check {
+            CNoneCheck::Unspecified => "",
+            CNoneCheck::NotNone => " not None",
+            CNoneCheck::OrNone => " or None",
+        });
+    }
+
+    /// Emit a base type followed by the one declarator that wraps it, as in `int *p`.
+    fn unparse_c_type_and_declarator(&mut self, base_type: &CType, declarator: &CDeclarator) {
+        self.unparse_c_type(base_type);
+        if !declarator.is_empty() {
+            self.p(" ");
+            self.unparse_c_declarator(declarator);
+        }
+    }
+
+    /// Emit one base type shared by several declarators, as in `cdef int *a, b[4]`.
+    fn unparse_c_type_and_declarators(&mut self, base_type: &CType, declarators: &[CDeclarator]) {
+        self.unparse_c_type(base_type);
+        self.p_if(!declarators.is_empty(), " ");
+        let mut first = true;
+        for declarator in declarators {
+            self.p_delim(&mut first, ", ");
+            self.unparse_c_declarator(declarator);
+        }
+    }
+
+    fn unparse_c_type_id(&mut self, type_id: &ast::CTypeId) {
+        if let Some(base_type) = &type_id.base_type {
+            self.unparse_c_type_and_declarator(base_type, &type_id.declarator);
+        } else {
+            self.unparse_c_declarator(&type_id.declarator);
+        }
+    }
+
+    fn unparse_c_type(&mut self, base_type: &CType) {
+        match base_type {
+            CType::Name(ast::CTypeName {
+                path,
+                name,
+                signedness,
+                longness,
+                is_complex,
+                is_basic: _,
+                range: _,
+                node_index: _,
+            }) => {
+                // The sign and width are stored as meanings, so `long unsigned x` comes back as
+                // `unsigned long x`.
+                if *signedness != CSignedness::Unspecified {
+                    self.p(signedness.as_str());
+                    self.p(" ");
+                }
+                if *longness != CLongness::Unspecified {
+                    self.p(longness.as_str());
+                    self.p(" ");
+                }
+                for segment in path {
+                    self.p_id(segment);
+                    self.p(".");
+                }
+                if let Some(name) = name {
+                    self.p_id(name);
+                } else if *signedness != CSignedness::Unspecified
+                    || *longness != CLongness::Unspecified
+                {
+                    // `cdef unsigned x` means `unsigned int`, and the keywords above already left
+                    // a trailing space that would otherwise run into the declarator.
+                    self.buffer.pop();
+                }
+                self.p_if(*is_complex, " complex");
+            }
+            CType::Qualified(ast::CTypeQualified {
+                base_type,
+                is_const,
+                is_volatile,
+                range: _,
+                node_index: _,
+            }) => {
+                // Cython accepts `const volatile char` and `volatile const char` alike and records
+                // only the two flags, so both come back in this one order.
+                self.p_if(*is_const, "const ");
+                self.p_if(*is_volatile, "volatile ");
+                self.unparse_c_type(base_type);
+            }
+            CType::Grouped(ast::CTypeGrouped {
+                base_type,
+                declarator,
+                range: _,
+                node_index: _,
+            }) => {
+                self.p("(");
+                if let Some(base_type) = base_type {
+                    self.unparse_c_type_and_declarator(base_type, declarator);
+                } else {
+                    self.unparse_c_declarator(declarator);
+                }
+                self.p(")");
+            }
+            CType::Tuple(ast::CTypeTuple {
+                components,
+                range: _,
+                node_index: _,
+            }) => {
+                self.p("(");
+                let mut first = true;
+                for component in components {
+                    self.p_delim(&mut first, ", ");
+                    self.unparse_c_type_id(component);
+                }
+                // Without the trailing comma `(int)` would parse back as a grouped type.
+                self.p_if(components.len() == 1, ",");
+                self.p(")");
+            }
+            CType::Templated(ast::CTypeTemplated {
+                base_type,
+                arguments,
+                keywords,
+                range: _,
+                node_index: _,
+            }) => {
+                self.unparse_c_type(base_type);
+                self.p("[");
+                let mut first = true;
+                for argument in arguments {
+                    self.p_delim(&mut first, ", ");
+                    self.unparse_c_type_argument(argument);
+                }
+                for keyword in keywords {
+                    self.p_delim(&mut first, ", ");
+                    self.p_id(&keyword.name);
+                    self.p("=");
+                    self.unparse_c_type_argument(&keyword.value);
+                }
+                self.p("]");
+            }
+            CType::MemoryView(ast::CTypeMemoryView {
+                base_type,
+                axes,
+                range: _,
+                node_index: _,
+            }) => {
+                self.unparse_c_type(base_type);
+                self.p("[");
+                let mut first = true;
+                for axis in axes {
+                    self.p_delim(&mut first, ", ");
+                    self.unparse_expr(axis, precedence::SLICE);
+                }
+                self.p("]");
+            }
+            CType::Nested(ast::CTypeNested {
+                base_type,
+                name,
+                range: _,
+                node_index: _,
+            }) => {
+                self.unparse_c_type(base_type);
+                self.p(".");
+                self.p_id(name);
+            }
+        }
+    }
+
+    fn unparse_c_type_argument(&mut self, argument: &CTypeArgument) {
+        match argument {
+            CTypeArgument::Type(type_id) => self.unparse_c_type_id(type_id),
+            CTypeArgument::Value(value) => self.unparse_expr(value, precedence::COMMA),
+        }
+    }
+
+    fn unparse_c_declarator(&mut self, declarator: &CDeclarator) {
+        match declarator {
+            CDeclarator::Name(ast::CDeclaratorName {
+                name,
+                cname,
+                default,
+                calling_convention,
+                range: _,
+                node_index: _,
+            }) => {
+                let conv_str = calling_convention.as_str();
+                if !conv_str.is_empty() {
+                    self.p(conv_str);
+                    self.p(" ");
+                }
+                if let Some(name) = name {
+                    self.p_id(name);
+                }
+                if let Some(cname) = cname {
+                    self.p(" ");
+                    self.unparse_string_literal(cname);
+                }
+                if let Some(default) = default {
+                    self.p(" = ");
+                    self.unparse_expr(default, precedence::COMMA);
+                }
+            }
+            CDeclarator::Operator(ast::CDeclaratorOperator { op, .. }) => {
+                // The text already includes the `operator` keyword, as in `operator==`.
+                self.p(op);
+            }
+            CDeclarator::Pointer(ast::CDeclaratorPointer {
+                base,
+                written_as_double,
+                calling_convention,
+                range: _,
+                node_index: _,
+            }) => {
+                // The convention stays in front of the `*` it was written on, as in the
+                // `(__cdecl *handler)(int)` of a function pointer.
+                if *calling_convention != ast::CCallingConvention::Unspecified {
+                    self.p(calling_convention.as_str());
+                    self.p(" ");
+                }
+                if *written_as_double {
+                    // `**argv` is one token but two nodes, so the inner pointer is the other half
+                    // of the `**` that was just emitted and must not print a `*` of its own.
+                    self.p("**");
+                    match &**base {
+                        CDeclarator::Pointer(inner) => {
+                            self.unparse_c_declarator(&inner.base);
+                        }
+                        base => self.unparse_c_declarator(base),
+                    }
+                } else {
+                    self.p("*");
+                    // `PyObject* *p` is two pointer tokens, but `**` is a single one that parses
+                    // into a different tree, so the two stars have to stay apart.
+                    self.p_if(base.is_pointer_c_declarator(), " ");
+                    self.unparse_c_declarator(base);
+                }
+            }
+            CDeclarator::Qualified(ast::CDeclaratorQualified {
+                base,
+                is_const,
+                is_restrict,
+                range: _,
+                node_index: _,
+            }) => {
+                self.p_if(*is_const, "const ");
+                self.p_if(*is_restrict, "restrict ");
+                self.unparse_c_declarator(base);
+            }
+            CDeclarator::Reference(ast::CDeclaratorReference {
+                base,
+                is_rvalue,
+                calling_convention,
+                range: _,
+                node_index: _,
+            }) => {
+                if *calling_convention != ast::CCallingConvention::Unspecified {
+                    self.p(calling_convention.as_str());
+                    self.p(" ");
+                }
+                self.p(if *is_rvalue { "&&" } else { "&" });
+                self.unparse_c_declarator(base);
+            }
+            CDeclarator::Array(ast::CDeclaratorArray {
+                base,
+                dimension,
+                range: _,
+                node_index: _,
+            }) => {
+                self.unparse_c_declarator(base);
+                self.p("[");
+                if let Some(dimension) = dimension {
+                    self.unparse_expr(dimension, precedence::MIN);
+                }
+                self.p("]");
+            }
+            CDeclarator::Function(ast::CDeclaratorFunction {
+                base,
+                parameters,
+                has_varargs,
+                exception,
+                nogil,
+                with_gil,
+                is_const_method,
+                range: _,
+                node_index: _,
+            }) => {
+                self.unparse_c_declarator(base);
+                self.p("(");
+                let mut first = true;
+                for (index, parameter) in parameters.iter().enumerate() {
+                    self.p_delim(&mut first, ", ");
+                    if parameter.kw_only
+                        && !parameters[..index].iter().any(|earlier| earlier.kw_only)
+                    {
+                        self.p("*, ");
+                    }
+                    self.unparse_c_parameter(parameter);
+                    if parameter.pos_only
+                        && !parameters[index + 1..].iter().any(|later| later.pos_only)
+                    {
+                        self.p(", /");
+                    }
+                }
+                if *has_varargs {
+                    self.p_delim(&mut first, ", ");
+                    self.p("...");
+                }
+                self.p(")");
+                self.p_if(*is_const_method, " const");
+                if let Some(exception) = exception {
+                    self.p(" ");
+                    self.unparse_c_exception_spec(exception);
+                }
+                self.p_if(*nogil, " nogil");
+                self.p_if(*with_gil, " with gil");
+            }
+            CDeclarator::Grouped(ast::CDeclaratorGrouped { inner, .. }) => {
+                self.p("(");
+                self.unparse_c_declarator(inner);
+                self.p(")");
+            }
+        }
+    }
+
+    fn unparse_c_exception_spec(&mut self, exception: &CExceptionSpec) {
+        match &exception.kind {
+            CExceptionKind::NoExcept => self.p("noexcept"),
+            CExceptionKind::Star => self.p("except *"),
+            CExceptionKind::Value { value, check } => {
+                self.p(if *check { "except? " } else { "except " });
+                // Cython parses the value as a conditional expression, so `except? -1` needs no
+                // parentheses but a ternary or a tuple does.
+                self.unparse_expr(value, precedence::IF + 1);
+            }
+            CExceptionKind::Plus { handler } => {
+                self.p("except +");
+                match handler {
+                    None => {}
+                    Some(CPlusHandler::Star) => self.p("*"),
+                    Some(CPlusHandler::Name(name)) => self.p_id(name),
+                }
+            }
+        }
+    }
+
+    fn unparse_c_parameter(&mut self, parameter: &CParameter) {
+        let CParameter {
+            base_type,
+            declarator,
+            annotation,
+            default,
+            pxd_default,
+            none_check,
+            kw_only: _,
+            pos_only: _,
+            range: _,
+            node_index: _,
+        } = parameter;
+        if let Some(base_type) = base_type {
+            self.unparse_c_type_and_declarator(base_type, declarator);
+        } else {
+            self.unparse_c_declarator(declarator);
+        }
+        self.unparse_c_none_check(*none_check);
+        if let Some(annotation) = annotation {
+            self.p(": ");
+            self.unparse_expr(annotation, precedence::COMMA);
+        }
+        if let Some(default) = default {
+            self.p("=");
+            self.unparse_expr(default, precedence::COMMA);
+        }
+        // A `.pxd` declaration cannot repeat the default, so it writes a placeholder instead.
+        self.p(match pxd_default {
+            CPxdDefault::Unspecified => "",
+            CPxdDefault::Star => "=*",
+            CPxdDefault::Question => "=?",
+        });
+    }
+
+    fn unparse_c_enum_item(&mut self, item: &CEnumItem) {
+        self.p_id(&item.name);
+        if let Some(cname) = &item.cname {
+            self.p(" ");
+            self.unparse_string_literal(cname);
+        }
+        if let Some(value) = &item.value {
+            self.p(" = ");
+            self.unparse_expr(value, precedence::COMMA);
+        }
+    }
+
+    fn unparse_c_class_options(&mut self, options: &ast::CClassOptions) {
+        let ast::CClassOptions {
+            objstruct_name,
+            typeobj_name,
+            check_size,
+            range: _,
+            node_index: _,
+        } = options;
+        // Cython accepts the options in any order, and the order the source used is recoverable
+        // from the identifiers' positions, so `[type T, object S]` does not get reshuffled.
+        let mut written = [
+            objstruct_name.as_ref().map(|name| ("object ", name)),
+            typeobj_name.as_ref().map(|name| ("type ", name)),
+            check_size.as_ref().map(|name| ("check_size ", name)),
+        ]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>();
+        written.sort_unstable_by_key(|(_, name)| name.start());
+        self.p("[");
+        let mut first = true;
+        for (keyword, name) in written {
+            self.p_delim(&mut first, ", ");
+            self.p(keyword);
+            self.p_id(name);
+        }
+        self.p("]");
     }
 
     fn unparse_parameters(&mut self, parameters: &Parameters) {
@@ -1399,7 +2573,28 @@ impl<'a> Generator<'a> {
     }
 
     fn unparse_parameter(&mut self, parameter: &Parameter) {
-        self.p_id(&parameter.name);
+        // A `def` function in a `.pyx` file may give a parameter a C type: `def f(int x)`. The
+        // declarator, when there is one, already contains the name.
+        if let Some(cython) = &parameter.cython {
+            let CParameterType {
+                base_type,
+                declarator,
+                none_check,
+                range: _,
+                node_index: _,
+            } = &**cython;
+            if let Some(base_type) = base_type {
+                self.unparse_c_type(base_type);
+                self.p(" ");
+            }
+            match declarator {
+                Some(declarator) => self.unparse_c_declarator(declarator),
+                None => self.p_id(&parameter.name),
+            }
+            self.unparse_c_none_check(*none_check);
+        } else {
+            self.p_id(&parameter.name);
+        }
         if let Some(ann) = &parameter.annotation {
             self.p(": ");
             self.unparse_expr(ann, precedence::COMMA);
@@ -1417,13 +2612,47 @@ impl<'a> Generator<'a> {
             } else {
                 " for "
             });
-            self.unparse_expr(&comp.target, precedence::COMPREHENSION_TARGET);
-            self.p(" in ");
-            self.unparse_expr(&comp.iter, precedence::COMPREHENSION);
+            if let Expr::CForFromBounds(bounds) = &comp.iter {
+                if bounds.payload.has_from {
+                    self.unparse_expr(&comp.target, precedence::COMPREHENSION_TARGET);
+                    self.p(" ");
+                }
+                self.unparse_c_for_from_bounds(&bounds.payload);
+            } else {
+                self.unparse_expr(&comp.target, precedence::COMPREHENSION_TARGET);
+                self.p(" in ");
+                self.unparse_expr(&comp.iter, precedence::COMPREHENSION);
+            }
             for cond in &comp.ifs {
                 self.p(" if ");
                 self.unparse_expr(cond, precedence::COMPREHENSION);
             }
+        }
+    }
+
+    fn unparse_c_for_from_bounds(&mut self, bounds: &ast::CForFromBounds) {
+        if bounds.has_from {
+            self.p("from ");
+        }
+        self.unparse_expr(&bounds.bound1, precedence::BIT_OR);
+        self.p(" ");
+        self.p(bounds.relation1.as_str());
+        self.p(" ");
+        self.p_id(&bounds.name);
+        self.p(" ");
+        self.p(bounds.relation2.as_str());
+        self.p(" ");
+        self.unparse_expr(&bounds.bound2, precedence::BIT_OR);
+        if let Some(step) = &bounds.step {
+            self.p(" by ");
+            self.unparse_expr(step, precedence::BIT_OR);
+        }
+    }
+
+    fn unparse_c_path_literal(&mut self, path: &ast::CPathLiteral) {
+        match path {
+            ast::CPathLiteral::String(string) => self.unparse_string_literal(string),
+            ast::CPathLiteral::Bytes(bytes) => self.p_bytes_repr(&bytes.value, bytes.flags),
         }
     }
 
@@ -1604,7 +2833,7 @@ impl<'a> Generator<'a> {
 
 #[cfg(test)]
 mod tests {
-    use ruff_python_ast::{Mod, ModModule};
+    use ruff_python_ast::{Expr, Mod, ModModule, Stmt};
     use ruff_python_parser::{self, Mode, ParseOptions, parse_module};
     use ruff_source_file::LineEnding;
 
@@ -1667,6 +2896,263 @@ def f(a, **kw, b, /):
         generator.generate()
     }
 
+    /// Parses Cython and regenerates it from the AST.
+    fn cython_generate(contents: &str) -> String {
+        let indentation = Indentation::default();
+        let line_ending = LineEnding::default();
+        let parsed = ruff_python_parser::parse(contents, ParseOptions::from(Mode::Cython)).unwrap();
+        let Mod::Module(ModModule { body, .. }) = parsed.into_syntax() else {
+            panic!("Source code didn't return ModModule")
+        };
+        let mut generator = Generator::new(&indentation, line_ending);
+        generator.unparse_suite(&body);
+        generator.generate()
+    }
+
+    #[test]
+    fn cython_for_from_preserves_bound_parentheses() {
+        for header in [
+            "for i from (a if flag else b) <= i < (c if flag else d) by (e if flag else f):",
+            "for (a or b) <= i < (c and d) by (e < f):",
+        ] {
+            let source = format!("{header}\n    pass");
+            let generated = cython_generate(&source);
+            assert_eq!(generated, source);
+            assert!(
+                ruff_python_parser::parse(&generated, ParseOptions::from(Mode::Cython)).is_ok()
+            );
+        }
+    }
+
+    #[test]
+    fn codegen_separates_adjacent_c_address_operators() {
+        let parsed = ruff_python_parser::parse("& &x", ParseOptions::from(Mode::Cython)).unwrap();
+        let Mod::Module(ModModule { body, .. }) = parsed.into_syntax() else {
+            panic!("Source code didn't return ModModule");
+        };
+        let [Stmt::Expr(expr)] = body.as_slice() else {
+            panic!("Expected an expression statement");
+        };
+        assert!(matches!(expr.value.as_ref(), Expr::CAddressOf(_)));
+
+        let indentation = Indentation::default();
+        let generated = Generator::new(&indentation, LineEnding::default()).expr(&expr.value);
+        assert_eq!(generated, "& &x");
+        assert!(ruff_python_parser::parse(&generated, ParseOptions::from(Mode::Cython)).is_ok());
+    }
+
+    #[test]
+    fn unparse_cimports() {
+        assert_eq!(cython_generate("cimport x"), "cimport x");
+        assert_eq!(
+            cython_generate("cimport x.y as z, a"),
+            "cimport x.y as z, a"
+        );
+        assert_eq!(cython_generate("from m cimport x"), "from m cimport x");
+        assert_eq!(
+            cython_generate("from m.n cimport a as b, c"),
+            "from m.n cimport a as b, c"
+        );
+        assert_eq!(cython_generate("from . cimport x"), "from . cimport x");
+        assert_eq!(
+            cython_generate("from ..pkg cimport x"),
+            "from ..pkg cimport x"
+        );
+    }
+
+    #[test]
+    fn unparse_nested_cpp_classes() {
+        let source = r#"cdef extern from "types.h":
+    cdef cppclass Outer:
+        cppclass Inner:
+            cppclass Deep:
+                pass
+        cppclass Forward
+    cdef cppclass Sibling:
+        pass
+cdef cppclass After:
+    pass"#;
+        assert_eq!(cython_generate(source), source);
+    }
+
+    #[test]
+    fn unparse_calling_convention_where_written() {
+        let source = r#"cdef extern from *:
+    int (__cdecl *handler)(int)
+    ctypedef void (__stdcall *callback)(int)
+    int __stdcall direct(int)"#;
+        assert_eq!(cython_generate(source), source);
+    }
+
+    #[test]
+    fn unparse_c_declarations() {
+        assert_eq!(cython_generate("cdef int x = 1"), "cdef int x = 1");
+        assert_eq!(cython_generate("cdef int ps, as"), "cdef int ps, as");
+        assert_eq!(
+            cython_generate("cdef inline inline int f()"),
+            "cdef inline inline int f()"
+        );
+        assert_eq!(
+            cython_generate("cdef inline inline int f():\n    return 1"),
+            "cdef inline inline int f():\n    return 1"
+        );
+        assert_eq!(cython_generate("cdef:\n    int x"), "cdef:\n    int x");
+        let repeated = format!("cdef {}int f()", "inline ".repeat(256));
+        assert_eq!(cython_generate(&repeated), repeated);
+        assert_eq!(
+            cython_generate("cdef class Foo:\n    cdef int x"),
+            "cdef class Foo:\n    cdef int x"
+        );
+        assert_eq!(
+            cython_generate("cdef public readonly_name"),
+            "cdef public readonly_name"
+        );
+        assert_eq!(cython_generate("cdef int *a, b[4]"), "cdef int *a, b[4]");
+        assert_eq!(
+            cython_generate("ctypedef void (*cb)(void*) noexcept nogil"),
+            "ctypedef void (*cb)(void *) noexcept nogil"
+        );
+        assert_eq!(
+            cython_generate("cdef int divide(int a, int b) except? -1 nogil:\n    pass"),
+            "cdef int divide(int a, int b) except? -1 nogil:\n    pass"
+        );
+    }
+
+    #[test]
+    fn unparse_cython_keyword_attribute() {
+        assert_eq!(
+            cython_generate("value.ps = value.as = 0"),
+            "value.ps = value.as = 0"
+        );
+    }
+
+    #[test]
+    fn unparse_cython_except_comma_target() {
+        for source in [
+            "try:\n    pass\nexcept ValueError, error:\n    pass",
+            "try:\n    pass\nexcept (KeyError, IndexError), c[0]:\n    pass",
+            "try:\n    pass\nexcept ValueError, self.error:\n    pass",
+            "try:\n    pass\nexcept ValueError, (a, b):\n    pass",
+        ] {
+            assert_eq!(cython_generate(source), source);
+        }
+    }
+
+    /// `**p` is a single token that means two pointers, so the two spellings have to stay apart.
+    #[test]
+    fn unparse_c_pointer_spellings() {
+        assert_eq!(cython_generate("cdef char **argv"), "cdef char **argv");
+        assert_eq!(cython_generate("cdef char* *argv"), "cdef char * *argv");
+        assert_eq!(cython_generate("cdef int ** const p"), "cdef int **const p");
+    }
+
+    /// The AST records `const` and `volatile` as two flags, and the sign and length keywords as
+    /// two more, so the order the source wrote them in is lost and both orders normalise to one
+    /// spelling. A formatter that needs the original order has to read the tokens.
+    #[test]
+    fn unparse_c_type_keyword_order_is_normalized() {
+        assert_eq!(
+            cython_generate("cdef const volatile char *a"),
+            "cdef const volatile char *a"
+        );
+        assert_eq!(
+            cython_generate("cdef volatile const char *b"),
+            "cdef const volatile char *b"
+        );
+        assert_eq!(
+            cython_generate("cdef unsigned long x"),
+            "cdef unsigned long x"
+        );
+        assert_eq!(
+            cython_generate("cdef long unsigned y"),
+            "cdef unsigned long y"
+        );
+        assert_eq!(cython_generate("cdef unsigned z"), "cdef unsigned z");
+    }
+
+    /// Extension-type options may be written in any order, and unlike the type keywords above the
+    /// order is recoverable from the identifiers' positions, so it is preserved.
+    #[test]
+    fn unparse_c_class_option_order_is_preserved() {
+        assert_eq!(
+            cython_generate("cdef extern class m.C [object S, type T]:\n    pass"),
+            "cdef extern class m.C [object S, type T]:\n    pass"
+        );
+        assert_eq!(
+            cython_generate("cdef extern class m.C [type T, object S]:\n    pass"),
+            "cdef extern class m.C [type T, object S]:\n    pass"
+        );
+    }
+
+    #[test]
+    fn unparse_c_expressions() {
+        assert_eq!(cython_generate("x = <int>y"), "x = <int>y");
+        assert_eq!(cython_generate("x = <object?>y"), "x = <object?>y");
+        assert_eq!(cython_generate("x = (<int>y).z"), "x = (<int>y).z");
+        assert_eq!(cython_generate("x = <int>y + 1"), "x = <int>y + 1");
+        assert_eq!(cython_generate("x = sizeof(int*)"), "x = sizeof(int *)");
+        assert_eq!(cython_generate("x = sizeof(y)"), "x = sizeof(y)");
+        assert_eq!(
+            cython_generate("x = (sizeof(int))[0]"),
+            "x = (sizeof(int))[0]"
+        );
+        assert_eq!(cython_generate("x = (sizeof(y)).z"), "x = (sizeof(y)).z");
+        assert_eq!(cython_generate("x = -sizeof(y)"), "x = -sizeof(y)");
+        assert_eq!(cython_generate("x = (&y)[0]"), "x = (&y)[0]");
+        assert_eq!(cython_generate("x = &y"), "x = &y");
+        assert_eq!(cython_generate("x = NULL"), "x = NULL");
+        assert_eq!(
+            cython_generate("x = new vector[int](3)"),
+            "x = new vector[int](3)"
+        );
+    }
+
+    /// A C width suffix changes the literal's C type, so dropping it would change the program.
+    #[test]
+    fn unparse_c_integer_suffixes() {
+        assert_eq!(cython_generate("cdef long x = 1UL"), "cdef long x = 1UL");
+        assert_eq!(cython_generate("cdef long x = 1LL"), "cdef long x = 1LL");
+        assert_eq!(cython_generate("cdef long x = 1u"), "cdef long x = 1U");
+    }
+
+    /// C character literals keep their escapes unresolved, so the text goes back out as it came in
+    /// and only the quote is chosen.
+    #[test]
+    fn unparse_c_char_literals() {
+        assert_eq!(cython_generate("x = c'x'"), "x = c'x'");
+        assert_eq!(cython_generate("x = C'y'"), "x = c'y'");
+        assert_eq!(cython_generate(r"x = c'\n'"), r"x = c'\n'");
+        assert_eq!(cython_generate(r#"x = c"'""#), r#"x = c"'""#);
+    }
+
+    #[test]
+    fn unparse_cython_string_prefixes() {
+        assert_eq!(cython_generate("x = u'a'"), "x = u'a'");
+        assert_eq!(cython_generate("x = b'a'"), "x = b'a'");
+        assert_eq!(cython_generate("x = ru'a'"), "x = ru'a'");
+        assert_eq!(cython_generate("x = ur'a'"), "x = ur'a'");
+    }
+
+    /// A `def` function in a `.pyx` file may give a parameter a C type.
+    #[test]
+    fn unparse_cython_def_parameters() {
+        assert_eq!(
+            cython_generate("def f(int x):\n    pass"),
+            "def f(int x):\n    pass"
+        );
+        assert_eq!(
+            cython_generate("def f(int *x):\n    pass"),
+            "def f(int *x):\n    pass"
+        );
+        assert_eq!(
+            cython_generate("def f(dict d not None):\n    pass"),
+            "def f(dict d not None):\n    pass"
+        );
+    }
+
+    /// Cython's legacy inequality operator. The lexer does not produce a `<>` token today, so the
+    /// only way to reach this arm is to build the node directly.
+    #[cfg(test)]
     macro_rules! assert_round_trip {
         ($contents:expr) => {
             assert_eq!(

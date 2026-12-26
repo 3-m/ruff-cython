@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::Binding;
 use ruff_text_size::Ranged;
@@ -49,7 +50,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `-O`](https://docs.python.org/3/using/cmdline.html#cmdoption-O)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct AssignmentInAssert;
 
 impl Violation for AssignmentInAssert {

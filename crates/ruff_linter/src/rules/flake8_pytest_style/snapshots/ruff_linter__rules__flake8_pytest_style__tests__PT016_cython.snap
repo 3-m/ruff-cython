@@ -1,0 +1,63 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT016 No message passed to `pytest.fail()`
+  --> PT016.pyx:10:5
+   |
+ 8 | # Error: fail without message
+ 9 | def test_error():
+10 |     pytest.fail()  # PT016
+   |     ^^^^^^^^^^^
+11 |
+12 | # Error: fail with empty message
+   |
+
+PT016 No message passed to `pytest.fail()`
+  --> PT016.pyx:14:5
+   |
+12 | # Error: fail with empty message
+13 | def test_error_empty():
+14 |     pytest.fail("")  # PT016
+   |     ^^^^^^^^^^^
+15 |
+16 | # Error in cdef function
+   |
+
+PT016 No message passed to `pytest.fail()`
+  --> PT016.pyx:18:5
+   |
+16 | # Error in cdef function
+17 | cdef void cdef_test():
+18 |     pytest.fail()  # PT016
+   |     ^^^^^^^^^^^
+19 |     pytest.fail("ok")  # OK
+   |
+
+PT016 No message passed to `pytest.fail()`
+  --> PT016.pyx:23:5
+   |
+21 | # Error in cpdef function
+22 | cpdef void cpdef_test():
+23 |     pytest.fail()  # PT016
+   |     ^^^^^^^^^^^
+24 |     pytest.fail("ok")  # OK
+   |
+
+PT016 No message passed to `pytest.fail()`
+  --> PT016.pyx:30:9
+   |
+28 |     def test_method(self):
+29 |         # Error
+30 |         pytest.fail()  # PT016
+   |         ^^^^^^^^^^^
+31 |         
+32 |         # OK
+   |
+
+PT016 No message passed to `pytest.fail()`
+  --> PT016.pyx:37:5
+   |
+35 | def py_test():
+36 |     # Error
+37 |     pytest.fail()  # PT016
+   |     ^^^^^^^^^^^

@@ -1,0 +1,128 @@
+---
+source: crates/ruff_linter/src/rules/flake8_errmsg/mod.rs
+---
+EM102 [*] Exception must not use an f-string literal, assign to variable first
+ --> EM102.pyx:6:24
+  |
+4 | def python_f_string():
+5 |     example = "example"
+6 |     raise RuntimeError(f"This is an {example} exception")  # EM102
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove f-string literal
+  |
+5 |     example = "example"
+  -     raise RuntimeError(f"This is an {example} exception")  # EM102
+6 +     msg = f"This is an {example} exception"
+7 +     raise RuntimeError(msg)  # EM102
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+EM102 [*] Exception must not use an f-string literal, assign to variable first
+  --> EM102.pyx:24:24
+   |
+22 | cdef void cdef_f_string():
+23 |     cdef str example = "example"
+24 |     raise RuntimeError(f"This is an {example} exception")  # EM102
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove f-string literal
+   |
+23 |     cdef str example = "example"
+   -     raise RuntimeError(f"This is an {example} exception")  # EM102
+24 +     msg = f"This is an {example} exception"
+25 +     raise RuntimeError(msg)  # EM102
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM102 [*] Exception must not use an f-string literal, assign to variable first
+  --> EM102.pyx:30:24
+   |
+28 | cpdef void cpdef_f_string():
+29 |     cdef str example = "example"
+30 |     raise RuntimeError(f"This is an {example} exception")  # EM102
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove f-string literal
+   |
+29 |     cdef str example = "example"
+   -     raise RuntimeError(f"This is an {example} exception")  # EM102
+30 +     msg = f"This is an {example} exception"
+31 +     raise RuntimeError(msg)  # EM102
+32 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM102 [*] Exception must not use an f-string literal, assign to variable first
+  --> EM102.pyx:37:28
+   |
+35 |     def method_def(self):
+36 |         example = "example"
+37 |         raise RuntimeError(f"This is an {example} exception")  # EM102
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |
+39 |     cdef cdef_method(self):
+   |
+help: Assign to variable; remove f-string literal
+   |
+36 |         example = "example"
+   -         raise RuntimeError(f"This is an {example} exception")  # EM102
+37 +         msg = f"This is an {example} exception"
+38 +         raise RuntimeError(msg)  # EM102
+39 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM102 [*] Exception must not use an f-string literal, assign to variable first
+  --> EM102.pyx:41:28
+   |
+39 |     cdef cdef_method(self):
+40 |         cdef str example = "example"
+41 |         raise RuntimeError(f"This is an {example} exception")  # EM102
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |
+43 |     cpdef cpdef_method(self):
+   |
+help: Assign to variable; remove f-string literal
+   |
+40 |         cdef str example = "example"
+   -         raise RuntimeError(f"This is an {example} exception")  # EM102
+41 +         msg = f"This is an {example} exception"
+42 +         raise RuntimeError(msg)  # EM102
+43 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM102 [*] Exception must not use an f-string literal, assign to variable first
+  --> EM102.pyx:45:28
+   |
+43 |     cpdef cpdef_method(self):
+44 |         cdef str example = "example"
+45 |         raise RuntimeError(f"This is an {example} exception")  # EM102
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove f-string literal
+   |
+44 |         cdef str example = "example"
+   -         raise RuntimeError(f"This is an {example} exception")  # EM102
+45 +         msg = f"This is an {example} exception"
+46 +         raise RuntimeError(msg)  # EM102
+47 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM102 Exception must not use an f-string literal, assign to variable first
+  --> EM102.pyx:51:24
+   |
+49 | # assignment of the message, so no fix is offered.
+50 | cdef void nogil_f_string(int index) noexcept nogil:
+51 |     raise RuntimeError(f"Bad index {index}")  # EM102
+   |                        ^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove f-string literal
+
+EM102 Exception must not use an f-string literal, assign to variable first
+  --> EM102.pyx:56:28
+   |
+54 | def with_nogil_f_string(int index):
+55 |     with nogil:
+56 |         raise RuntimeError(f"Bad index {index}")  # EM102
+   |                            ^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove f-string literal

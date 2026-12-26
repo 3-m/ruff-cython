@@ -1,0 +1,116 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C403 [*] Unnecessary list comprehension (rewrite as a set comprehension)
+ --> C403.pyx:5:10
+  |
+3 | # Python baseline
+4 | items = [1, 2, 3]
+5 | result = set([x for x in items])  # C403
+  |          ^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+help: Rewrite as a set comprehension
+  |
+4 | items = [1, 2, 3]
+  - result = set([x for x in items])  # C403
+5 + result = {x for x in items}  # C403
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C403 [*] Unnecessary list comprehension (rewrite as a set comprehension)
+  --> C403.pyx:10:14
+   |
+ 8 | cdef void cdef_c403():
+ 9 |     cdef list items = [1, 2, 3]
+10 |     result = set([x for x in items])  # C403
+   |              ^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # cpdef function
+   |
+help: Rewrite as a set comprehension
+   |
+9  |     cdef list items = [1, 2, 3]
+   -     result = set([x for x in items])  # C403
+10 +     result = {x for x in items}  # C403
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C403 [*] Unnecessary list comprehension (rewrite as a set comprehension)
+  --> C403.pyx:15:14
+   |
+13 | cpdef void cpdef_c403():
+14 |     items = [1, 2, 3]
+15 |     result = set([x for x in items])  # C403
+   |              ^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class
+   |
+help: Rewrite as a set comprehension
+   |
+14 |     items = [1, 2, 3]
+   -     result = set([x for x in items])  # C403
+15 +     result = {x for x in items}  # C403
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C403 [*] Unnecessary list comprehension (rewrite as a set comprehension)
+  --> C403.pyx:21:16
+   |
+19 |     def py_method(self):
+20 |         items = [1, 2, 3]
+21 |         return set([x for x in items])  # C403
+   |                ^^^^^^^^^^^^^^^^^^^^^^^
+22 |     
+23 |     cdef cdef_method(self):
+   |
+help: Rewrite as a set comprehension
+   |
+20 |         items = [1, 2, 3]
+   -         return set([x for x in items])  # C403
+21 +         return {x for x in items}  # C403
+22 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C403 [*] Unnecessary list comprehension (rewrite as a set comprehension)
+  --> C403.pyx:25:16
+   |
+23 |     cdef cdef_method(self):
+24 |         items = [1, 2, 3]
+25 |         return set([x for x in items])  # C403
+   |                ^^^^^^^^^^^^^^^^^^^^^^^
+26 |     
+27 |     cpdef cpdef_method(self):
+   |
+help: Rewrite as a set comprehension
+   |
+24 |         items = [1, 2, 3]
+   -         return set([x for x in items])  # C403
+25 +         return {x for x in items}  # C403
+26 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C403 [*] Unnecessary list comprehension (rewrite as a set comprehension)
+  --> C403.pyx:29:16
+   |
+27 |     cpdef cpdef_method(self):
+28 |         items = [1, 2, 3]
+29 |         return set([x for x in items])  # C403
+   |                ^^^^^^^^^^^^^^^^^^^^^^^
+30 |
+31 | # Negative case - should not report
+   |
+help: Rewrite as a set comprehension
+   |
+28 |         items = [1, 2, 3]
+   -         return set([x for x in items])  # C403
+29 +         return {x for x in items}  # C403
+30 |
+   |
+note: This is an unsafe fix and may change runtime behavior

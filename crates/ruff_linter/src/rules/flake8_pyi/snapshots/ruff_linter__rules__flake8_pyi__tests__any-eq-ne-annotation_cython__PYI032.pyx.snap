@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI032 [*] Prefer `object` to `Any` for the second parameter to `__eq__`
+ --> PYI032.pyx:6:29
+  |
+4 | # Python baseline - reported
+5 | class PyClass:
+6 |     def __eq__(self, other: Any) -> bool:  # PYI032
+  |                             ^^^
+7 |         return True
+  |
+help: Replace with `object`
+  |
+5 | class PyClass:
+  -     def __eq__(self, other: Any) -> bool:  # PYI032
+6 +     def __eq__(self, other: object) -> bool:  # PYI032
+7 |         return True
+  |
+
+PYI032 [*] Prefer `object` to `Any` for the second parameter to `__eq__`
+  --> PYI032.pyx:12:33
+   |
+10 | cdef void cdef_func():
+11 |     class LocalClass:
+12 |         def __eq__(self, other: Any) -> bool:  # PYI032
+   |                                 ^^^
+13 |             return True
+   |
+help: Replace with `object`
+   |
+11 |     class LocalClass:
+   -         def __eq__(self, other: Any) -> bool:  # PYI032
+12 +         def __eq__(self, other: object) -> bool:  # PYI032
+13 |             return True
+   |
+
+PYI032 [*] Prefer `object` to `Any` for the second parameter to `__eq__`
+  --> PYI032.pyx:20:29
+   |
+18 | # Cdef class - reported
+19 | cdef class CdefClass:
+20 |     def __eq__(self, other: Any) -> bool:  # PYI032
+   |                             ^^^
+21 |         return True
+   |
+help: Replace with `object`
+   |
+19 | cdef class CdefClass:
+   -     def __eq__(self, other: Any) -> bool:  # PYI032
+20 +     def __eq__(self, other: object) -> bool:  # PYI032
+21 |         return True
+   |

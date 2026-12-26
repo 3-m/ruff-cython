@@ -6,6 +6,7 @@ use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::Locator;
+use crate::cython::CTokenRoles;
 use crate::line_width::IndentWidth;
 use crate::registry::Rule;
 use crate::rules::pycodestyle::rules::logical_lines::{
@@ -41,6 +42,7 @@ pub(crate) fn check_logical_lines(
     indexer: &Indexer,
     stylist: &Stylist,
     settings: &LinterSettings,
+    c_token_roles: Option<&CTokenRoles>,
     context: &LintContext,
 ) {
     let mut prev_line = None;
@@ -98,7 +100,7 @@ pub(crate) fn check_logical_lines(
         Rule::OverIndented,
     ]);
 
-    for line in &LogicalLines::from_tokens(tokens, locator) {
+    for line in &LogicalLines::from_tokens(tokens, locator, c_token_roles) {
         if line.flags().contains(TokenFlags::OPERATOR) {
             if enforce_space_around_operator {
                 space_around_operator(&line, context);

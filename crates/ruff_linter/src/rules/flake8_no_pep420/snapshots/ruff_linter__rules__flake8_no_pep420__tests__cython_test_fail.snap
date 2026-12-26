@@ -1,0 +1,5 @@
+---
+source: crates/ruff_linter/src/rules/flake8_no_pep420/mod.rs
+---
+INP001 File `./resources/test/fixtures/flake8_no_pep420/cython/test_fail/example.pyx` is part of an implicit namespace package. Add an `__init__.py`.
+--> example.pyx:1:1

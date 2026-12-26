@@ -3,13 +3,14 @@ use std::borrow::Cow;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Arguments, Comprehension, Expr, Int};
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::{in_nogil_context, may_be_cpdef_function};
 use ruff_python_stdlib::builtins::is_iterator;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix::snippet::SourceCodeSnippet;
-use crate::{AlwaysFixableViolation, Edit, Fix};
+use crate::{AlwaysFixableViolation, CythonSupport, Edit, Fix};
 
 /// ## What it does
 /// Checks the following constructs, all of which can be replaced by
@@ -55,7 +56,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Iterators and Iterables in Python: Run Efficient Iterations](https://realpython.com/python-iterators-iterables/#when-to-use-an-iterator-in-python)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.278", category = Category::Performance)]
+#[violation_metadata(
+    stable_since = "v0.0.278",
+    category = Category::Performance,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnnecessaryIterableAllocationForFirstElement {
     iterable: SourceCodeSnippet,
 }
@@ -110,6 +115,11 @@ pub(crate) fn unnecessary_iterable_allocation_for_first_element(checker: &Checke
     let Some(target) = match_iteration_target(value, checker.semantic()) else {
         return;
     };
+    if (may_be_cpdef_function(checker.semantic()) || in_nogil_context(checker.semantic()))
+        && target.creates_generator
+    {
+        return;
+    }
     let iterable = checker.locator().slice(target.range);
     let iterable = if target.iterable {
         Cow::Borrowed(iterable)
@@ -148,6 +158,8 @@ struct IterationTarget {
     /// Whether the target is an iterable (e.g., a generator). If not, the target must be wrapped
     /// in `iter(...)` prior to calling `next(...)`.
     iterable: bool,
+    /// Whether the fix turns a list comprehension into a generator expression.
+    creates_generator: bool,
 }
 
 /// Return the [`IterationTarget`] of an expression, if the expression can be sliced into (i.e.,
@@ -177,63 +189,86 @@ fn match_iteration_target(expr: &Expr, semantic: &SemanticModel) -> Option<Itera
             match arg {
                 Expr::Generator(ast::ExprGenerator {
                     elt, generators, ..
-                }) => match match_simple_comprehension(elt, generators) {
-                    Some(range) => IterationTarget {
-                        range,
-                        iterable: false,
-                    },
-                    None => IterationTarget {
-                        range: arg.range(),
-                        iterable: true,
-                    },
-                },
+                }) => {
+                    if has_c_for_from_bounds(generators) {
+                        return None;
+                    }
+                    match match_simple_comprehension(elt, generators) {
+                        Some(range) => IterationTarget {
+                            range,
+                            iterable: false,
+                            creates_generator: false,
+                        },
+                        None => IterationTarget {
+                            range: arg.range(),
+                            iterable: true,
+                            creates_generator: false,
+                        },
+                    }
+                }
                 Expr::ListComp(ast::ExprListComp {
                     elt, generators, ..
-                }) => match match_simple_comprehension(elt, generators) {
-                    Some(range) => IterationTarget {
-                        range,
-                        iterable: false,
-                    },
-                    None => IterationTarget {
-                        range: arg
-                            .range()
-                            // Remove the `[`
-                            .add_start(TextSize::from(1))
-                            // Remove the `]`
-                            .sub_end(TextSize::from(1)),
-                        iterable: true,
-                    },
-                },
+                }) => {
+                    if has_c_for_from_bounds(generators) {
+                        return None;
+                    }
+                    match match_simple_comprehension(elt, generators) {
+                        Some(range) => IterationTarget {
+                            range,
+                            iterable: false,
+                            creates_generator: false,
+                        },
+                        None => IterationTarget {
+                            range: arg
+                                .range()
+                                // Remove the `[`
+                                .add_start(TextSize::from(1))
+                                // Remove the `]`
+                                .sub_end(TextSize::from(1)),
+                            iterable: true,
+                            creates_generator: true,
+                        },
+                    }
+                }
                 Expr::Call(ast::ExprCall { func, .. }) => IterationTarget {
                     range: arg.range(),
                     iterable: semantic
                         .resolve_builtin_symbol(func)
                         .is_some_and(is_iterator),
+                    creates_generator: false,
                 },
                 _ => IterationTarget {
                     range: arg.range(),
                     iterable: false,
+                    creates_generator: false,
                 },
             }
         }
 
         Expr::ListComp(ast::ExprListComp {
             elt, generators, ..
-        }) => match match_simple_comprehension(elt, generators) {
-            Some(range) => IterationTarget {
-                range,
-                iterable: false,
-            },
-            None => IterationTarget {
-                range: expr
-                    .range()
-                    // Remove the `[`
-                    .add_start(TextSize::from(1))
-                    // Remove the `]`
-                    .sub_end(TextSize::from(1)),
-                iterable: true,
-            },
-        },
+        }) => {
+            if has_c_for_from_bounds(generators) {
+                return None;
+            }
+            match match_simple_comprehension(elt, generators) {
+                Some(range) => IterationTarget {
+                    range,
+                    iterable: false,
+                    creates_generator: false,
+                },
+                None => IterationTarget {
+                    range: expr
+                        .range()
+                        // Remove the `[`
+                        .add_start(TextSize::from(1))
+                        // Remove the `]`
+                        .sub_end(TextSize::from(1)),
+                    iterable: true,
+                    creates_generator: true,
+                },
+            }
+        }
         Expr::List(ast::ExprList { elts, .. }) => {
             let [elt] = elts.as_slice() else {
                 return None;
@@ -252,6 +287,7 @@ fn match_iteration_target(expr: &Expr, semantic: &SemanticModel) -> Option<Itera
             IterationTarget {
                 range: value.range(),
                 iterable,
+                creates_generator: false,
             }
         }
         _ => return None,
@@ -285,4 +321,10 @@ fn match_simple_comprehension(elt: &Expr, generators: &[Comprehension]) -> Optio
     }
 
     Some(generator.iter.range())
+}
+
+fn has_c_for_from_bounds(generators: &[Comprehension]) -> bool {
+    generators
+        .iter()
+        .any(|generator| generator.iter.is_c_for_from_bounds_expr())
 }

@@ -1,0 +1,65 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF106 [*] Rule code used instead of name in suppression comment
+ --> RUF106.pyx:1:27
+  |
+1 | import os  # ruff: ignore[F401]
+  |                           ^^^^
+2 | # ^ RUF106
+  |
+help: Replace rule code with name
+  |
+  - import os  # ruff: ignore[F401]
+1 + import os  # ruff: ignore[unused-import]
+2 | # ^ RUF106
+  |
+
+RUF106 [*] Rule code used instead of name in suppression comment
+ --> RUF106.pyx:5:32
+  |
+4 | cdef void cython_func():
+5 |     import sys  # ruff: ignore[F401]
+  |                                ^^^^
+6 |     # ^ RUF106
+  |
+help: Replace rule code with name
+  |
+4 | cdef void cython_func():
+  -     import sys  # ruff: ignore[F401]
+5 +     import sys  # ruff: ignore[unused-import]
+6 |     # ^ RUF106
+  |
+
+RUF106 [*] Rule code used instead of name in suppression comment
+  --> RUF106.pyx:10:31
+   |
+ 9 | cpdef void cpdef_func():
+10 |     import re  # ruff: ignore[F401]
+   |                               ^^^^
+11 |     # ^ RUF106
+   |
+help: Replace rule code with name
+   |
+9  | cpdef void cpdef_func():
+   -     import re  # ruff: ignore[F401]
+10 +     import re  # ruff: ignore[unused-import]
+11 |     # ^ RUF106
+   |
+
+RUF106 [*] Rule code used instead of name in suppression comment
+  --> RUF106.pyx:16:37
+   |
+14 | cdef class MyClass:
+15 |     def method(self):
+16 |         import json  # ruff: ignore[F401]
+   |                                     ^^^^
+17 |         # ^ RUF106
+   |
+help: Replace rule code with name
+   |
+15 |     def method(self):
+   -         import json  # ruff: ignore[F401]
+16 +         import json  # ruff: ignore[unused-import]
+17 |         # ^ RUF106
+   |

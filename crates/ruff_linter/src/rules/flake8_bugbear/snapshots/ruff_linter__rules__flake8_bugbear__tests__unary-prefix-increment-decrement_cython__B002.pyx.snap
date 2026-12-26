@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B002 Python does not support the unary prefix increment operator (`++`)
+ --> B002.pyx:5:5
+  |
+3 | # Python baseline - should report
+4 | x = 5
+5 | y = ++x  # B002
+  |     ^^^
+6 | z = --x  # B002
+  |
+
+B002 Python does not support the unary prefix decrement operator (`--`)
+ --> B002.pyx:6:5
+  |
+4 | x = 5
+5 | y = ++x  # B002
+6 | z = --x  # B002
+  |     ^^^
+7 |
+8 | # Negative cases - should not report
+  |
+
+B002 Python does not support the unary prefix increment operator (`++`)
+  --> B002.pyx:17:24
+   |
+15 | cdef void test_unary():
+16 |     cdef int n = 5
+17 |     cdef int result1 = ++n  # B002
+   |                        ^^^
+18 |     cdef int result2 = --n  # B002
+   |
+
+B002 Python does not support the unary prefix decrement operator (`--`)
+  --> B002.pyx:18:24
+   |
+16 |     cdef int n = 5
+17 |     cdef int result1 = ++n  # B002
+18 |     cdef int result2 = --n  # B002
+   |                        ^^^
+19 |
+20 | # cpdef function context
+   |
+
+B002 Python does not support the unary prefix increment operator (`++`)
+  --> B002.pyx:23:12
+   |
+21 | cpdef int cpdef_unary():
+22 |     cdef int n = 5
+23 |     return ++n  # B002
+   |            ^^^
+24 |
+25 | # cdef class context
+   |
+
+B002 Python does not support the unary prefix increment operator (`++`)
+  --> B002.pyx:33:16
+   |
+32 |     cdef int increment(self):
+33 |         return ++self.value  # B002
+   |                ^^^^^^^^^^^^
+34 |     
+35 |     def decrement(self):
+   |
+
+B002 Python does not support the unary prefix decrement operator (`--`)
+  --> B002.pyx:36:16
+   |
+35 |     def decrement(self):
+36 |         return --self.value  # B002
+   |                ^^^^^^^^^^^^

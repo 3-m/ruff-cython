@@ -68,6 +68,7 @@ Module(
                             value: Int(
                                 42,
                             ),
+                            suffix: None,
                         },
                     ),
                 },

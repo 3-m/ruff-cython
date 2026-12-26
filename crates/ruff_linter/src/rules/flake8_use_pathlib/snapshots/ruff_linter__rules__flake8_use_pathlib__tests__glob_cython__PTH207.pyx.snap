@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH207 Replace `glob` with `Path.glob` or `Path.rglob`
+ --> PTH207.pyx:5:1
+  |
+4 | pattern = "*.py"
+5 | glob.glob(pattern)  # PTH207
+  | ^^^^^^^^^
+6 |
+7 | cdef void test_glob():
+  |
+
+PTH207 Replace `glob` with `Path.glob` or `Path.rglob`
+  --> PTH207.pyx:9:5
+   |
+ 7 | cdef void test_glob():
+ 8 |     cdef str pattern = "*.py"
+ 9 |     glob.glob(pattern)  # PTH207
+   |     ^^^^^^^^^
+10 |
+11 | cpdef list test_glob_cpdef(str pattern):
+   |
+
+PTH207 Replace `glob` with `Path.glob` or `Path.rglob`
+  --> PTH207.pyx:12:12
+   |
+11 | cpdef list test_glob_cpdef(str pattern):
+12 |     return glob.glob(pattern)  # PTH207
+   |            ^^^^^^^^^
+13 |
+14 | # cdef class with method calling glob
+   |
+
+PTH207 Replace `glob` with `Path.glob` or `Path.rglob`
+  --> PTH207.pyx:17:16
+   |
+15 | cdef class GlobSearcher:
+16 |     def search(self, pattern):
+17 |         return glob.glob(pattern)  # PTH207
+   |                ^^^^^^^^^

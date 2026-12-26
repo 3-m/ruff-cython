@@ -465,3 +465,39 @@ help: Add missing whitespace
 119 +     return (i // 2 for i in range(n))
 120 | #: E227
     |
+
+E226 [*] Missing whitespace around arithmetic operator
+   --> E22.py:224:15
+    |
+222 | # Only the non-debug field is checked.
+223 | #: E226 E226
+224 | f"{3*x+15=} {4*y+2}"
+    |               ^
+225 |
+226 | # This is a comparison, not a debug expression.
+    |
+help: Add missing whitespace
+    |
+223 | #: E226 E226
+    - f"{3*x+15=} {4*y+2}"
+224 + f"{3*x+15=} {4 * y+2}"
+225 |
+    |
+
+E226 [*] Missing whitespace around arithmetic operator
+   --> E22.py:224:17
+    |
+222 | # Only the non-debug field is checked.
+223 | #: E226 E226
+224 | f"{3*x+15=} {4*y+2}"
+    |                 ^
+225 |
+226 | # This is a comparison, not a debug expression.
+    |
+help: Add missing whitespace
+    |
+223 | #: E226 E226
+    - f"{3*x+15=} {4*y+2}"
+224 + f"{3*x+15=} {4*y + 2}"
+225 |
+    |

@@ -3,14 +3,14 @@ use ruff_diagnostics::{Edit, Fix};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::QualifiedName;
 use ruff_python_ast::{self as ast, AtomicNodeIndex, Expr, Stmt, StmtExpr, StmtWith, WithItem};
-use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::{ScopeKind, SemanticModel};
 use ruff_python_trivia::{has_leading_content, has_trailing_content, leading_indentation};
 use ruff_source_file::UniversalNewlines;
 use ruff_text_size::{Ranged, TextRange};
 use std::fmt;
 
 use crate::codes::Category;
-use crate::{FixAvailability, Violation, checkers::ast::Checker};
+use crate::{CythonSupport, FixAvailability, Violation, checkers::ast::Checker};
 
 /// ## What it does
 /// Checks for non-context-manager use of `pytest.raises`, `pytest.warns`, and `pytest.deprecated_call`.
@@ -47,7 +47,11 @@ use crate::{FixAvailability, Violation, checkers::ast::Checker};
 /// - [`pytest` documentation: `pytest.warns`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-warns)
 /// - [`pytest` documentation: `pytest.deprecated_call`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-deprecated-call)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.15.0", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "0.15.0",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PytestLegacyCallableForm {
     context_type: PytestContextType,
 }
@@ -153,7 +157,10 @@ pub(crate) fn pytest_legacy_callable_form(
         checker.report_diagnostic(PytestLegacyCallableForm { context_type }, call.range());
 
     let stmt = semantic.current_statement();
-    if !has_leading_content(stmt.start(), checker.source())
+    if !semantic
+        .current_scopes()
+        .any(|scope| matches!(scope.kind, ScopeKind::CFunction(_)))
+        && !has_leading_content(stmt.start(), checker.source())
         && !has_trailing_content(stmt.end(), checker.source())
     {
         if let Some(with_stmt) = try_fix_legacy_call(context_type, stmt, semantic) {

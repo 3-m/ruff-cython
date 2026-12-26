@@ -1,0 +1,17 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E305 [*] Expected 2 blank lines after class or function definition, found (0)
+ --> E305.pyx:4:1
+  |
+2 | def f():
+3 |     pass
+4 | x = 1  # E305
+  | ^
+help: Add missing blank line(s)
+  |
+3 |     pass
+4 +
+5 +
+6 | x = 1  # E305
+  |

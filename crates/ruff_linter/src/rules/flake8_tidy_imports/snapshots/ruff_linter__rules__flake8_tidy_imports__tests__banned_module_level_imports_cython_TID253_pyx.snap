@@ -1,0 +1,19 @@
+---
+source: crates/ruff_linter/src/rules/flake8_tidy_imports/mod.rs
+---
+TID253 `os` is banned at the module level
+ --> TID253.pyx:4:8
+  |
+2 | # not-applicable(cdef, cpdef, cdef class): rule scope "Checks for module-level imports that should instead be imported lazily"
+3 |
+4 | import os  # TID253
+  |        ^^
+5 | from os import path  # TID253
+  |
+
+TID253 `os` is banned at the module level
+ --> TID253.pyx:5:1
+  |
+4 | import os  # TID253
+5 | from os import path  # TID253
+  | ^^^^^^^^^^^^^^^^^^^

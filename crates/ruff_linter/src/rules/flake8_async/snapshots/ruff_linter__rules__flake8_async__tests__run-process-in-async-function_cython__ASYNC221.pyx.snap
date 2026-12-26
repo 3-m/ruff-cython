@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC221 Async functions should not run processes with blocking methods
+  --> ASYNC221.pyx:10:5
+   |
+ 8 | # Python baseline
+ 9 | async def func():
+10 |     subprocess.run("foo")  # ASYNC221
+   |     ^^^^^^^^^^^^^^
+
+ASYNC221 Async functions should not run processes with blocking methods
+  --> ASYNC221.pyx:14:5
+   |
+13 | async def func2():
+14 |     subprocess.call("bar")  # ASYNC221
+   |     ^^^^^^^^^^^^^^^
+
+ASYNC221 Async functions should not run processes with blocking methods
+  --> ASYNC221.pyx:18:5
+   |
+17 | async def func3():
+18 |     os.system("cmd")  # ASYNC221
+   |     ^^^^^^^^^
+
+ASYNC221 Async functions should not run processes with blocking methods
+  --> ASYNC221.pyx:30:9
+   |
+28 | cdef class RunProcessClass:
+29 |     async def async_method(self):
+30 |         subprocess.run("foo")  # ASYNC221
+   |         ^^^^^^^^^^^^^^

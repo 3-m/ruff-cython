@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F707 An `except` block as not the last exception handler
+ --> F707.pyx:7:1
+  |
+5 | try:
+6 |     pass
+7 | except:  # F707
+  | ^^^^^^
+8 |     pass
+9 | except ValueError:
+  |
+
+F707 An `except` block as not the last exception handler
+  --> F707.pyx:24:5
+   |
+22 |     try:
+23 |         pass
+24 |     except:  # F707
+   |     ^^^^^^
+25 |         pass
+26 |     except ValueError:
+   |
+
+F707 An `except` block as not the last exception handler
+  --> F707.pyx:33:5
+   |
+31 |     try:
+32 |         pass
+33 |     except:  # F707
+   |     ^^^^^^
+34 |         pass
+35 |     except ValueError:
+   |
+
+F707 An `except` block as not the last exception handler
+  --> F707.pyx:43:9
+   |
+41 |         try:
+42 |             pass
+43 |         except:  # F707
+   |         ^^^^^^
+44 |             pass
+45 |         except ValueError:
+   |

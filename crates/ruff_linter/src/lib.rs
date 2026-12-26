@@ -5,6 +5,7 @@
 //!
 //! [Ruff]: https://github.com/astral-sh/ruff
 
+pub use cython::CythonSupport;
 pub use locator::Locator;
 pub use noqa::{SuppressionKind, generate_suppression_edits};
 #[cfg(feature = "clap")]
@@ -24,6 +25,8 @@ mod checkers;
 pub mod codes;
 mod comments;
 mod cst;
+mod cython;
+pub mod cython_companion;
 pub mod directives;
 mod doc_lines;
 mod docstrings;

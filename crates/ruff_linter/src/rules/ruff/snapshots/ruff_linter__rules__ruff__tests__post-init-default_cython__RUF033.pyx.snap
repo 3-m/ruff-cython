@@ -1,0 +1,76 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF033 `__post_init__` method with argument defaults
+  --> RUF033.pyx:10:33
+   |
+ 8 |     bar: InitVar[int] = 0
+ 9 |
+10 |     def __post_init__(self, bar=11):  # RUF033
+   |                                 ^^
+11 |         pass
+   |
+help: Use `dataclasses.InitVar` instead
+
+RUF033 `__post_init__` method with argument defaults
+  --> RUF033.pyx:27:33
+   |
+25 |     baz: InitVar[int] = 1
+26 |
+27 |     def __post_init__(self, bar=11, baz=22):  # RUF033
+   |                                 ^^
+28 |         pass
+   |
+help: Use `dataclasses.InitVar` instead
+
+RUF033 `__post_init__` method with argument defaults
+  --> RUF033.pyx:27:41
+   |
+25 |     baz: InitVar[int] = 1
+26 |
+27 |     def __post_init__(self, bar=11, baz=22):  # RUF033
+   |                                         ^^
+28 |         pass
+   |
+help: Use `dataclasses.InitVar` instead
+
+RUF033 `__post_init__` method with argument defaults
+  --> RUF033.pyx:34:33
+   |
+32 | class Foo3:
+33 |     bar: int = 0
+34 |     def __post_init__(self, bar=11):  # RUF033
+   |                                 ^^
+35 |         pass
+   |
+help: Use `dataclasses.InitVar` instead
+
+RUF033 [*] `__post_init__` method with argument defaults
+  --> RUF033.pyx:40:40
+   |
+38 | @dataclass
+39 | cdef class CythonClass:
+40 |     def __post_init__(self, bar: int = 11):  # RUF033
+   |                                        ^^
+41 |         pass
+   |
+help: Use `dataclasses.InitVar` instead
+   |
+39 | cdef class CythonClass:
+   -     def __post_init__(self, bar: int = 11):  # RUF033
+40 +     bar: InitVar[int] = 11
+41 +     def __post_init__(self, bar: int):  # RUF033
+42 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF033 `__post_init__` method with argument defaults
+  --> RUF033.pyx:46:33
+   |
+44 | @dataclass
+45 | cdef class CythonClassUnannotated:
+46 |     def __post_init__(self, bar=11):  # RUF033
+   |                                 ^^
+47 |         pass
+   |
+help: Use `dataclasses.InitVar` instead

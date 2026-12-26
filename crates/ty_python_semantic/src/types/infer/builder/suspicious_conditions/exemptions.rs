@@ -267,6 +267,14 @@ impl RedundantConditionContext {
             | ast::Expr::Slice(_)
             | ast::Expr::Starred(_)
             | ast::Expr::IpyEscapeCommand(_)
+            | ast::Expr::CCast(_)
+            | ast::Expr::CSizeof(_)
+            | ast::Expr::CAddressOf(_)
+            | ast::Expr::CNew(_)
+            | ast::Expr::CNull(_)
+            | ast::Expr::CGil(_)
+            | ast::Expr::CCharLiteral(_)
+            | ast::Expr::CForFromBounds(_)
             | ast::Expr::Compare(_) => any_over_expr(condition.expression, |expression| {
                 is_special_cased_condition_expression(
                     builder.db(),

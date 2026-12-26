@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N803 Argument name `BAD_ARG` should be lowercase
+ --> declarations.pxd:5:35
+  |
+4 | cdef class Methods:
+5 |     cdef int BAD_METHOD(this, int BAD_ARG)  # N802, N803, N805
+  |                                   ^^^^^^^
+6 |     cpdef int CP_METHOD(this, int BAD_ARG)  # N802, N803, N805
+7 |     cdef int *BAD_POINTER_RETURN(this)  # N802, N805
+  |
+
+N803 Argument name `BAD_ARG` should be lowercase
+ --> declarations.pxd:6:35
+  |
+4 | cdef class Methods:
+5 |     cdef int BAD_METHOD(this, int BAD_ARG)  # N802, N803, N805
+6 |     cpdef int CP_METHOD(this, int BAD_ARG)  # N802, N803, N805
+  |                                   ^^^^^^^
+7 |     cdef int *BAD_POINTER_RETURN(this)  # N802, N805
+8 |     cdef int good_method(self, int good_arg)
+  |
+
+N803 Argument name `BAD_ARG` should be lowercase
+  --> declarations.pxd:23:27
+   |
+21 |     cdef int bad_class_method(klass)  # N804
+22 |
+23 | cdef int BAD_FUNCTION(int BAD_ARG)  # N802, N803, no N805
+   |                           ^^^^^^^
+24 |
+25 | # Foreign names and their parameters are not ours to rename.
+   |
+
+N803 Argument name `BAD_ARG` should be lowercase
+  --> declarations.pxd:40:39
+   |
+39 | cdef int unnamed_imported(IMPORTED_TYPE)  # no N803
+40 | cdef int named_imported(IMPORTED_TYPE BAD_ARG)  # N803
+   |                                       ^^^^^^^

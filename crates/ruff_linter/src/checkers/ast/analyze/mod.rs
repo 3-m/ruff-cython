@@ -10,7 +10,7 @@ pub(super) use except_handler::except_handler;
 pub(super) use expression::expression;
 pub(super) use module::module;
 pub(super) use parameter::parameter;
-pub(super) use parameters::parameters;
+pub(super) use parameters::{c_parameters, parameters};
 pub(super) use pattern::pattern_name;
 pub(super) use statement::statement;
 pub(super) use string_like::string_like;

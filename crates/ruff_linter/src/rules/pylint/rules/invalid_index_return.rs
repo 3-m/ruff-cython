@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::ReturnStatementVisitor;
 use ruff_python_ast::identifier::Identifier;
@@ -42,7 +43,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: The `__index__` method](https://docs.python.org/3/reference/datamodel.html#object.__index__)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidIndexReturnType;
 
 impl Violation for InvalidIndexReturnType {
@@ -58,7 +59,7 @@ pub(crate) fn invalid_index_return(checker: &Checker, function_def: &ast::StmtFu
         return;
     }
 
-    if !checker.semantic().current_scope().kind.is_class() {
+    if !checker.semantic().current_scope().kind.is_class_body() {
         return;
     }
 

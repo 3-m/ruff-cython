@@ -1,6 +1,7 @@
 use std::fmt::Write;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Instant;
 
 use anyhow::Result;
@@ -14,6 +15,9 @@ use ruff_python_ast::{SourceType, TomlSourceType};
 use rustc_hash::FxHashMap;
 
 use ruff_db::panic::catch_unwind;
+use ruff_linter::cython_companion::{
+    ContextualCompanionSource, CythonIncluderMap, DISK_COMPANION_SOURCE,
+};
 use ruff_linter::package::PackageRoot;
 use ruff_linter::registry::Rule;
 use ruff_linter::settings::flags;
@@ -61,6 +65,24 @@ pub(crate) fn check(
         warn_user_once!("No Python files found under the given path(s)");
         return Ok(Diagnostics::default());
     }
+
+    let includer_paths = paths
+        .iter()
+        .filter_map(|path| path.as_ref().ok().map(ResolvedFile::path))
+        .filter_map(|path| {
+            let linter = &resolver.resolve(path).linter;
+            match linter
+                .extension
+                .get_source_type_for_preview(path, linter.preview.is_enabled())
+            {
+                ruff_python_ast::SourceType::Python(source_type) if source_type.is_cython() => {
+                    Some((path.to_path_buf(), source_type))
+                }
+                _ => None,
+            }
+        });
+    let includers = Arc::new(CythonIncluderMap::from_path_source_types(includer_paths));
+    let companion_source = ContextualCompanionSource::new(&DISK_COMPANION_SOURCE, &includers);
 
     // Discover the package root for each Python file.
     let package_roots = resolver.package_roots(
@@ -116,6 +138,7 @@ pub(crate) fn check(
                     noqa,
                     fix_mode,
                     unsafe_fixes,
+                    &companion_source,
                 )
                 .map_err(|e| {
                     (Some(path.to_path_buf()), {
@@ -194,9 +217,12 @@ pub(crate) fn check(
     Ok(all_diagnostics)
 }
 
-/// Wraps [`lint_path`](crate::diagnostics::lint_path) in a [`catch_unwind`](std::panic::catch_unwind) and emits
-/// a diagnostic if the linting the file panics.
-#[expect(clippy::too_many_arguments)]
+/// Wraps the contextual lint operation in [`catch_unwind`](std::panic::catch_unwind) and emits a
+/// diagnostic if linting the file panics.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "This wrapper forwards the independently configurable linting options."
+)]
 fn lint_path(
     path: &Path,
     package: Option<PackageRoot<'_>>,
@@ -207,9 +233,10 @@ fn lint_path(
     noqa: flags::Noqa,
     fix_mode: flags::FixMode,
     unsafe_fixes: UnsafeFixes,
+    companion_source: &dyn ruff_linter::cython_companion::CompanionSource,
 ) -> Result<Diagnostics> {
     let result = catch_unwind(|| {
-        crate::diagnostics::lint_path(
+        crate::diagnostics::lint_path_with_source(
             path,
             package,
             package_roots,
@@ -219,6 +246,7 @@ fn lint_path(
             noqa,
             fix_mode,
             unsafe_fixes,
+            companion_source,
         )
     });
 

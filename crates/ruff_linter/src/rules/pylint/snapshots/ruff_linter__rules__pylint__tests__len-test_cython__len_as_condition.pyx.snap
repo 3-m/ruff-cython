@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC1802 [*] `len([1, 2, 3])` used as condition without comparison
+ --> len_as_condition.pyx:2:4
+  |
+1 | # Python-style usage (should fire)
+2 | if len([1, 2, 3]):  # PLC1802
+  |    ^^^^^^^^^^^^^^
+3 |     pass
+  |
+help: Remove `len`
+  |
+1 | # Python-style usage (should fire)
+  - if len([1, 2, 3]):  # PLC1802
+2 + if [1, 2, 3]:  # PLC1802
+3 |     pass
+  |
+
+PLC1802 [*] `len("test")` used as condition without comparison
+ --> len_as_condition.pyx:5:7
+  |
+3 |     pass
+4 |
+5 | while len("test"):  # PLC1802
+  |       ^^^^^^^^^^^
+6 |     pass
+  |
+help: Remove `len`
+  |
+4 |
+  - while len("test"):  # PLC1802
+5 + while "test":  # PLC1802
+6 |     pass
+  |
+
+PLC1802 [*] `len([1, 2, 3])` used as condition without comparison
+  --> len_as_condition.pyx:10:8
+   |
+ 8 | # cdef function (should fire)
+ 9 | cdef void cdef_func():
+10 |     if len([1, 2, 3]):  # PLC1802
+   |        ^^^^^^^^^^^^^^
+11 |         pass
+   |
+help: Remove `len`
+   |
+9  | cdef void cdef_func():
+   -     if len([1, 2, 3]):  # PLC1802
+10 +     if [1, 2, 3]:  # PLC1802
+11 |         pass
+   |
+
+PLC1802 [*] `len({"a", "b"})` used as condition without comparison
+  --> len_as_condition.pyx:15:8
+   |
+13 | # cpdef function (should fire)
+14 | cpdef cpdef_func():
+15 |     if len({"a", "b"}):  # PLC1802
+   |        ^^^^^^^^^^^^^^^
+16 |         pass
+   |
+help: Remove `len`
+   |
+14 | cpdef cpdef_func():
+   -     if len({"a", "b"}):  # PLC1802
+15 +     if {"a", "b"}:  # PLC1802
+16 |         pass
+   |
+
+PLC1802 [*] `len("string")` used as condition without comparison
+  --> len_as_condition.pyx:21:12
+   |
+19 | cdef class MyClass:
+20 |     def check(self):
+21 |         if len("string"):  # PLC1802
+   |            ^^^^^^^^^^^^^
+22 |             return True
+   |
+help: Remove `len`
+   |
+20 |     def check(self):
+   -         if len("string"):  # PLC1802
+21 +         if "string":  # PLC1802
+22 |             return True
+   |

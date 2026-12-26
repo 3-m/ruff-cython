@@ -1,0 +1,45 @@
+---
+source: crates/ruff_linter/src/rules/flake8_builtins/mod.rs
+---
+A004 Import `print` is shadowing a Python builtin
+ --> A004.pyx:2:18
+  |
+1 | # Python case - should fire
+2 | from rich import print  # A004
+  |                  ^^^^^
+3 |
+4 | # cdef function case - import that shadows builtin
+  |
+
+A004 Import `type` is shadowing a Python builtin
+ --> A004.pyx:6:20
+  |
+4 | # cdef function case - import that shadows builtin
+5 | cdef void cdef_func():
+6 |     from os import type  # A004
+  |                    ^^^^
+7 |
+8 | # cpdef function case - regular import shadowing builtin
+  |
+
+A004 Import `format` is shadowing a Python builtin
+  --> A004.pyx:10:19
+   |
+ 8 | # cpdef function case - regular import shadowing builtin
+ 9 | cpdef void cpdef_func():
+10 |     import sys as format  # A004
+   |                   ^^^^^^
+11 |
+12 | # cdef class case - method with import shadowing builtin
+   |
+
+A004 Import `max` is shadowing a Python builtin
+  --> A004.pyx:15:24
+   |
+13 | cdef class CdefClass:
+14 |     def method(self):
+15 |         import math as max  # A004
+   |                        ^^^
+16 |
+17 | # Negative case - valid import that does not shadow a builtin
+   |

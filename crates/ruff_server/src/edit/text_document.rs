@@ -30,6 +30,7 @@ pub struct TextDocument {
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 pub(crate) enum LanguageId {
     Python,
+    Cython,
     Markdown,
     Other,
 }
@@ -39,6 +40,7 @@ impl From<LanguageKind> for LanguageId {
         match language_id {
             LanguageKind::Python => Self::Python,
             LanguageKind::Markdown => Self::Markdown,
+            kind if kind.as_str() == "cython" => Self::Cython,
             _ => Self::Other,
         }
     }

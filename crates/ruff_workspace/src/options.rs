@@ -291,7 +291,7 @@ pub struct Options {
     ///
     /// For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
     #[option(
-        default = r#"["*.py", "*.pyi", "*.pyw", "*.ipynb", "*.md", "**/pyproject.toml", "**/ruff.toml", "**/.ruff.toml"]"#,
+        default = r#"["*.py", "*.pyi", "*.pyw", "*.pyx", "*.pxd", "*.pxi", "*.ipynb", "*.md", "**/pyproject.toml", "**/ruff.toml", "**/.ruff.toml"]"#,
         value_type = "list[str]",
         example = r#"
             include = ["*.py"]
@@ -314,7 +314,7 @@ pub struct Options {
     /// A mapping of custom file extensions to known file types (overridden
     /// by the `--extension` command-line flag).
     ///
-    /// Supported file types include `python`, `pyi`, `ipynb`, and `markdown`.
+    /// Supported file types include `python`, `cython`, `pyi`, `ipynb`, and `markdown`.
     ///
     /// Any file extensions listed here will be automatically added to the
     /// default `include` list as a `*.{ext}` glob, so that they are linted

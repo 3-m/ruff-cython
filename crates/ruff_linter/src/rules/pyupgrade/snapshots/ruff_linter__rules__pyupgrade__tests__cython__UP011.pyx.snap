@@ -1,0 +1,37 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP011 [*] Unnecessary parentheses to `functools.lru_cache`
+ --> UP011.pyx:5:21
+  |
+4 | # Python baseline
+5 | @functools.lru_cache()  # UP011
+  |                     ^^
+6 | def f():
+7 |     pass
+  |
+help: Remove unnecessary parentheses
+  |
+4 | # Python baseline
+  - @functools.lru_cache()  # UP011
+5 + @functools.lru_cache  # UP011
+6 | def f():
+  |
+
+UP011 [*] Unnecessary parentheses to `functools.lru_cache`
+  --> UP011.pyx:27:25
+   |
+25 | # In cdef class with def method
+26 | cdef class CacheClass:
+27 |     @functools.lru_cache()  # UP011
+   |                         ^^
+28 |     def method(self):
+29 |         return 44
+   |
+help: Remove unnecessary parentheses
+   |
+26 | cdef class CacheClass:
+   -     @functools.lru_cache()  # UP011
+27 +     @functools.lru_cache  # UP011
+28 |     def method(self):
+   |

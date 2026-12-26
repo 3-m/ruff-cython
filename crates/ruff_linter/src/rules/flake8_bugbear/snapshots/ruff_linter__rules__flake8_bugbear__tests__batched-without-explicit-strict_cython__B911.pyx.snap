@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B911 `itertools.batched()` without an explicit `strict` parameter
+ --> B911.pyx:5:10
+  |
+4 | # Python case
+5 | result = itertools.batched(range(10), 3)  # B911
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Cython context
+  |
+help: Add an explicit `strict` parameter
+
+B911 `itertools.batched()` without an explicit `strict` parameter
+  --> B911.pyx:10:13
+   |
+ 8 | cdef void test_b911_cdef():
+ 9 |     # Should fire: no strict param
+10 |     iter1 = itertools.batched(range(10), 3)  # B911
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |     
+12 |     # Should not fire: has explicit strict
+   |
+help: Add an explicit `strict` parameter
+
+B911 `itertools.batched()` without an explicit `strict` parameter
+  --> B911.pyx:18:13
+   |
+16 | cpdef void test_b911_cpdef():
+17 |     # Should fire: no strict param
+18 |     iter4 = itertools.batched(range(10), 3)  # B911
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |     
+20 |     # Should not fire: has explicit strict
+   |
+help: Add an explicit `strict` parameter
+
+B911 `itertools.batched()` without an explicit `strict` parameter
+  --> B911.pyx:26:18
+   |
+24 |     def process(self):
+25 |         # Should fire
+26 |         result = itertools.batched(range(5), 2)  # B911
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Add an explicit `strict` parameter

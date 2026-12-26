@@ -1,0 +1,87 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging_format/mod.rs
+---
+G010 [*] Logging statement uses `warn` instead of `warning`
+ --> G010.pyx:6:9
+  |
+5 | # Python baseline
+6 | logging.warn("Warning message")  # G010
+  |         ^^^^
+7 |
+8 | # Negative case - proper logging
+  |
+help: Convert to `warning`
+  |
+5 | # Python baseline
+  - logging.warn("Warning message")  # G010
+6 + logging.warning("Warning message")  # G010
+7 |
+  |
+
+G010 [*] Logging statement uses `warn` instead of `warning`
+  --> G010.pyx:13:13
+   |
+11 | # cdef function
+12 | cdef void log_warn():
+13 |     logging.warn("Warning in cdef")  # G010
+   |             ^^^^
+14 |
+15 | # cpdef function
+   |
+help: Convert to `warning`
+   |
+12 | cdef void log_warn():
+   -     logging.warn("Warning in cdef")  # G010
+13 +     logging.warning("Warning in cdef")  # G010
+14 |
+   |
+
+G010 [*] Logging statement uses `warn` instead of `warning`
+  --> G010.pyx:17:13
+   |
+15 | # cpdef function
+16 | cpdef void cpdef_log_warn():
+17 |     logging.warn("cpdef warning")  # G010
+   |             ^^^^
+18 |
+19 | # cdef class with methods
+   |
+help: Convert to `warning`
+   |
+16 | cpdef void cpdef_log_warn():
+   -     logging.warn("cpdef warning")  # G010
+17 +     logging.warning("cpdef warning")  # G010
+18 |
+   |
+
+G010 [*] Logging statement uses `warn` instead of `warning`
+  --> G010.pyx:22:17
+   |
+20 | cdef class Logger:
+21 |     def py_method(self):
+22 |         logging.warn("py method warning")  # G010
+   |                 ^^^^
+23 |     
+24 |     cdef void c_method(self):
+   |
+help: Convert to `warning`
+   |
+21 |     def py_method(self):
+   -         logging.warn("py method warning")  # G010
+22 +         logging.warning("py method warning")  # G010
+23 |     
+   |
+
+G010 [*] Logging statement uses `warn` instead of `warning`
+  --> G010.pyx:25:17
+   |
+24 |     cdef void c_method(self):
+25 |         logging.warn("c method warning")  # G010
+   |                 ^^^^
+help: Convert to `warning`
+   |
+24 |     cdef void c_method(self):
+   -         logging.warn("c method warning")  # G010
+25 +         logging.warning("c method warning")  # G010
+26 |
+   |

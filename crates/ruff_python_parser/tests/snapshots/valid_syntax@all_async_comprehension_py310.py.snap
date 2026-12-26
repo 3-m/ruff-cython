@@ -132,6 +132,7 @@ Module(
                                                                             value: Int(
                                                                                 3,
                                                                             ),
+                                                                            suffix: None,
                                                                         },
                                                                     ),
                                                                 ],

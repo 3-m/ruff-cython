@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S201 Use of `debug=True` in Flask app detected
+  --> S201.pyx:8:13
+   |
+ 6 | def py_fn():
+ 7 |     app = Flask(__name__)
+ 8 |     app.run(debug=True)  # S201
+   |             ^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+
+S201 Use of `debug=True` in Flask app detected
+  --> S201.pyx:13:13
+   |
+11 | cdef void c_fn():
+12 |     app = Flask(__name__)
+13 |     app.run(debug=True)  # S201
+   |             ^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+
+S201 Use of `debug=True` in Flask app detected
+  --> S201.pyx:18:13
+   |
+16 | cpdef void cp_fn():
+17 |     app = Flask(__name__)
+18 |     app.run(debug=True)  # S201
+   |             ^^^^^^^^^^
+19 |
+20 | # cdef class with method
+   |
+
+S201 Use of `debug=True` in Flask app detected
+  --> S201.pyx:24:17
+   |
+22 |     def method(self):
+23 |         app = Flask(__name__)
+24 |         app.run(debug=True)  # S201
+   |                 ^^^^^^^^^^
+25 |
+26 | # Negative
+   |

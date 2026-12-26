@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ast::FStringFlags;
 use itertools::Itertools;
 
@@ -40,7 +41,11 @@ use crate::rules::flynt::helpers;
 /// ## References
 /// - [Python documentation: f-strings](https://docs.python.org/3/reference/lexical_analysis.html#f-strings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.266", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.266",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnnecessaryStrJoin {
     expression: SourceCodeSnippet,
 }

@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E228 [*] Missing whitespace around modulo operator
+ --> E228.pyx:4:6
+  |
+3 | # Python baseline
+4 | x = 5%2  # E228
+  |      ^
+5 | y = 5 % 2
+  |
+help: Add missing whitespace
+  |
+3 | # Python baseline
+  - x = 5%2  # E228
+4 + x = 5 % 2  # E228
+5 | y = 5 % 2
+  |
+
+E228 [*] Missing whitespace around modulo operator
+  --> E228.pyx:9:10
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a):
+ 9 |     z = 5%2  # E228
+   |          ^
+10 |     return a
+   |
+help: Add missing whitespace
+   |
+8  | cdef int f(int a):
+   -     z = 5%2  # E228
+9  +     z = 5 % 2  # E228
+10 |     return a
+   |
+
+E228 [*] Missing whitespace around modulo operator
+  --> E228.pyx:14:10
+   |
+12 | # cpdef function
+13 | cpdef int g(int a):
+14 |     z = 5%2  # E228
+   |          ^
+15 |     return a
+   |
+help: Add missing whitespace
+   |
+13 | cpdef int g(int a):
+   -     z = 5%2  # E228
+14 +     z = 5 % 2  # E228
+15 |     return a
+   |
+
+E228 [*] Missing whitespace around modulo operator
+  --> E228.pyx:22:14
+   |
+21 |     def method(self):
+22 |         z = 5%2  # E228
+   |              ^
+23 |         return z
+   |
+help: Add missing whitespace
+   |
+21 |     def method(self):
+   -         z = 5%2  # E228
+22 +         z = 5 % 2  # E228
+23 |         return z
+   |

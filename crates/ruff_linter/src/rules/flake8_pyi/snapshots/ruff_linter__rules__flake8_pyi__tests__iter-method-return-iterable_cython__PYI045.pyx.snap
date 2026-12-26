@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI045 `__iter__` methods should return an `Iterator`, not an `Iterable`
+  --> PYI045.pyx:9:27
+   |
+ 7 | # Python baseline: should fire
+ 8 | class PyIterableReturn:
+ 9 |     def __iter__(self) -> Iterable:  # PYI045
+   |                           ^^^^^^^^
+10 |         pass
+   |
+
+PYI045 `__iter__` methods should return an `Iterator`, not an `Iterable`
+  --> PYI045.pyx:19:27
+   |
+17 | # cdef class with __iter__ returning Iterable: should fire
+18 | cdef class CythonIterableReturn:
+19 |     def __iter__(self) -> Iterable:  # PYI045
+   |                           ^^^^^^^^
+20 |         return iter([])
+   |
+
+PYI045 `__iter__` methods should return an `Iterator`, not an `Iterable`
+  --> PYI045.pyx:29:27
+   |
+27 | # Python class in Cython file with __iter__ returning Iterable: should fire
+28 | class NestedIterableInCython:
+29 |     def __iter__(self) -> collections.abc.Iterable:  # PYI045
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+   |

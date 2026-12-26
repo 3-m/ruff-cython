@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt::{Display, Formatter};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -59,7 +60,7 @@ use crate::{AlwaysFixableViolation, Fix};
 /// [PEP 597]: https://peps.python.org/pep-0597/
 /// [PEP 686]: https://peps.python.org/pep-0686/
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.1", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "v0.1.1", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct UnspecifiedEncoding {
     function_name: String,
     mode: ModeArgument,

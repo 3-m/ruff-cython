@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E226 [*] Missing whitespace around arithmetic operator
+ --> E226.pyx:4:6
+  |
+3 | # Python baseline
+4 | x = 1+2  # E226
+  |      ^
+5 | y = 1 + 2
+  |
+help: Add missing whitespace
+  |
+3 | # Python baseline
+  - x = 1+2  # E226
+4 + x = 1 + 2  # E226
+5 | y = 1 + 2
+  |
+
+E226 [*] Missing whitespace around arithmetic operator
+  --> E226.pyx:9:10
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a):
+ 9 |     z = 1+2  # E226
+   |          ^
+10 |     return a
+   |
+help: Add missing whitespace
+   |
+8  | cdef int f(int a):
+   -     z = 1+2  # E226
+9  +     z = 1 + 2  # E226
+10 |     return a
+   |
+
+E226 [*] Missing whitespace around arithmetic operator
+  --> E226.pyx:14:10
+   |
+12 | # cpdef function
+13 | cpdef int g(int a):
+14 |     z = 1+2  # E226
+   |          ^
+15 |     return a
+   |
+help: Add missing whitespace
+   |
+13 | cpdef int g(int a):
+   -     z = 1+2  # E226
+14 +     z = 1 + 2  # E226
+15 |     return a
+   |
+
+E226 [*] Missing whitespace around arithmetic operator
+  --> E226.pyx:22:14
+   |
+21 |     def method(self):
+22 |         z = 1+2  # E226
+   |              ^
+23 |         return z
+   |
+help: Add missing whitespace
+   |
+21 |     def method(self):
+   -         z = 1+2  # E226
+22 +         z = 1 + 2  # E226
+23 |         return z
+   |

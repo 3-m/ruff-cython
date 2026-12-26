@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::str::Quote;
 use ruff_text_size::Ranged;
@@ -48,7 +49,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// [formatter]: https://docs.astral.sh/ruff/formatter/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.69", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.69",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnconventionalDocstringQuotes {
     expected_quote: Quote,
 }

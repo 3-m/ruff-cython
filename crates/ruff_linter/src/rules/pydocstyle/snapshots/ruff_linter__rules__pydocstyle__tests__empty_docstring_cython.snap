@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D419 Docstring is empty
+ --> D419.pyx:5:5
+  |
+4 | def python_function():
+5 |     """ """  # D419
+  |     ^^^^^^^
+
+D419 Docstring is empty
+ --> D419.pyx:9:5
+  |
+8 | cdef void c_function():
+9 |     """"""  # D419
+  |     ^^^^^^
+
+D419 Docstring is empty
+  --> D419.pyx:13:5
+   |
+12 |   cpdef int cp_function():
+13 | /     """  
+14 | |     """  # ^ D419
+   | |_______^
+
+D419 Docstring is empty
+  --> D419.pyx:19:9
+   |
+17 | cdef class c_class:
+18 |     def method(self):
+19 |         """ """  # D419
+   |         ^^^^^^^

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Expr;
 use ruff_python_semantic::Modules;
@@ -32,7 +33,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// np.all([True, False])
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.276", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.276", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct NumpyDeprecatedFunction {
     existing: String,
     replacement: String,

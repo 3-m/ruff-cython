@@ -4,6 +4,7 @@ use std::fs;
 use std::io;
 use std::process::{Command, Stdio};
 use std::str;
+use std::time::{Duration, UNIX_EPOCH};
 
 use anyhow::Result;
 use indoc::indoc;
@@ -114,6 +115,675 @@ inline-quotes = "single"
 
     ----- stderr -----
     ");
+
+    Ok(())
+}
+
+/// Runs `command`, returning its exit code and stdout.
+fn run(command: &mut Command) -> Result<(Option<i32>, String)> {
+    let output = command.output()?;
+    Ok((output.status.code(), String::from_utf8(output.stdout)?))
+}
+
+/// Outside preview, explicit Cython files are linted as Python: Cython-only syntax is a syntax
+/// error and valid Python is checked normally. In preview, they are Cython.
+#[test]
+fn cython_files_are_python_outside_preview() -> Result<()> {
+    for file in ["module.pyx", "definition.pxd", "include.pxi"] {
+        let case = CliTest::with_files([(file, "cdef int f(int a):\n    return a\n")])?;
+        let (code, stdout) = run(case.check_command().args(["--isolated", file]))?;
+        assert_eq!(code, Some(1), "{file}");
+        assert!(stdout.contains("invalid-syntax"), "{file}: {stdout}");
+
+        let (code, stdout) = run(case.check_command().args(["--isolated", "--preview", file]))?;
+        assert_eq!(code, Some(0), "{file}: {stdout}");
+
+        let case = CliTest::with_files([(file, "import os\n")])?;
+        let (code, stdout) =
+            run(case
+                .check_command()
+                .args(["--isolated", "--select", "F401", file]))?;
+        assert_eq!(code, Some(1), "{file}");
+        assert!(stdout.contains("F401"), "{file}: {stdout}");
+
+        let (code, _) =
+            run(case
+                .check_command()
+                .args(["--isolated", "--select", "F401", "--fix", file]))?;
+        assert_eq!(code, Some(0), "{file}");
+        assert_eq!(case.read_file(file)?, "", "{file}");
+    }
+    Ok(())
+}
+
+/// Only the linter's preview mode enables Cython for `ruff check`.
+#[test]
+fn cython_requires_lint_preview() -> Result<()> {
+    let case = CliTest::with_files([("module.pyx", "cdef int x\n")])?;
+
+    let (code, _) = run(case.check_command().args([
+        "--isolated",
+        "--config",
+        "format.preview = true",
+        "module.pyx",
+    ]))?;
+    assert_eq!(code, Some(1));
+
+    let (code, _) = run(case.check_command().args([
+        "--isolated",
+        "--config",
+        "lint.preview = true",
+        "module.pyx",
+    ]))?;
+    assert_eq!(code, Some(0));
+    Ok(())
+}
+
+/// Cython syntax on stdin is a syntax error outside preview and accepted in preview.
+#[test]
+fn cython_stdin_requires_preview() {
+    let case = CliTest::new().unwrap();
+
+    assert_cmd_snapshot!(
+        case.check_command()
+            .args(["--isolated", "--stdin-filename", "module.pyx", "-"])
+            .pass_stdin("cdef int x\n"),
+        @"
+    success: false
+    exit_code: 1
+    ----- stdout -----
+    module.pyx:1:6: invalid-syntax: Simple statements must be separated by newlines or semicolons
+    module.pyx:1:10: invalid-syntax: Simple statements must be separated by newlines or semicolons
+    Found 2 errors.
+
+    ----- stderr -----
+    ");
+
+    assert_cmd_snapshot!(
+        case.check_command()
+            .args(["--isolated", "--preview", "--stdin-filename", "module.pyx", "-"])
+            .pass_stdin("cdef int x\n"),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    All checks passed!
+
+    ----- stderr -----
+    ");
+}
+
+/// Extension mappings to Cython need preview, and an explicit non-Cython mapping of `.pyx` wins.
+#[test]
+fn cython_extension_mappings_require_preview() -> Result<()> {
+    let case = CliTest::with_files([
+        ("module.foo", "cdef int x\n"),
+        ("module.pyx", "cdef int x\n"),
+    ])?;
+
+    let (code, _) =
+        run(case
+            .check_command()
+            .args(["--isolated", "--extension", "foo:cython", "module.foo"]))?;
+    assert_eq!(code, Some(1));
+
+    let (code, _) = run(case.check_command().args([
+        "--isolated",
+        "--preview",
+        "--extension",
+        "foo:cython",
+        "module.foo",
+    ]))?;
+    assert_eq!(code, Some(0));
+
+    let (code, _) = run(case.check_command().args([
+        "--isolated",
+        "--preview",
+        "--extension",
+        "pyx:python",
+        "module.pyx",
+    ]))?;
+    assert_eq!(code, Some(1));
+    Ok(())
+}
+
+/// A file's cached result is not reused when preview changes whether it is Cython.
+#[test]
+fn cython_cache_tracks_preview() -> Result<()> {
+    let case = CliTest::with_files([("module.pyx", "cdef int x\n")])?;
+
+    // Inline `check_command` to keep the cache enabled.
+    let check = |preview: bool| {
+        let mut command = case.command();
+        command.args([
+            "check",
+            "--isolated",
+            "--output-format",
+            "concise",
+            "module.pyx",
+        ]);
+        if preview {
+            command.arg("--preview");
+        }
+        command
+    };
+
+    for (preview, expected) in [(true, 0), (false, 1), (true, 0), (false, 1)] {
+        let (code, stdout) = run(&mut check(preview))?;
+        assert_eq!(code, Some(expected), "preview={preview}: {stdout}");
+    }
+    Ok(())
+}
+
+/// `--add-noqa` treats explicit Cython files as Python outside preview, and skips them in preview.
+#[test]
+fn cython_add_noqa_requires_no_preview() -> Result<()> {
+    let case = CliTest::with_files([("module.pyx", "import os\n")])?;
+
+    let (code, _) = run(case.check_command().args([
+        "--isolated",
+        "--preview",
+        "--select",
+        "F401",
+        "--add-noqa",
+        "module.pyx",
+    ]))?;
+    assert_eq!(code, Some(0));
+    assert_eq!(case.read_file("module.pyx")?, "import os\n");
+
+    let (code, _) = run(case.check_command().args([
+        "--isolated",
+        "--select",
+        "F401",
+        "--add-noqa",
+        "module.pyx",
+    ]))?;
+    assert_eq!(code, Some(0));
+    assert_eq!(case.read_file("module.pyx")?, "import os  # noqa: F401\n");
+    Ok(())
+}
+
+/// Cython sources run the rules that have opted in through `CythonSupport`, whatever they inspect:
+/// `unsorted-imports` (I001), `line-too-long` (E501), `trailing-whitespace` (W291) and the
+/// AST-based `unused-import` (F401) are all reported on `module.pyx`.
+///
+/// F401 is silent on `definition.pxd` and `include.pxi`. A `.pxd` is a header whose
+/// imports are its exports, and a `.pxi` is pasted into whatever includes it, so in neither file
+/// does an unreferenced import mean an unused one.
+///
+/// The equivalent `.py` file shows that Python is unaffected.
+#[test]
+fn cython_sources_run_only_opted_in_rules() -> Result<()> {
+    const CONTENTS: &str = "import sys\nimport os\n\nprint(\"a line that is quite long so that the line-too-long rule has something to report\")\nvalue = 1   \n";
+
+    let case = CliTest::with_files([
+        ("module.pyx", CONTENTS),
+        ("definition.pxd", CONTENTS),
+        ("include.pxi", CONTENTS),
+        ("module.py", CONTENTS),
+    ])?;
+
+    assert_cmd_snapshot!(
+        case.check_command()
+            .args(["--isolated", "--select", "E501,F401,I001,W291", "--preview", "."]),
+        @"
+    success: false
+    exit_code: 1
+    ----- stdout -----
+    definition.pxd:1:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+    definition.pxd:4:89: line-too-long: Line too long (89 > 88)
+    definition.pxd:5:10: trailing-whitespace: [*] Trailing whitespace
+    include.pxi:1:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+    include.pxi:4:89: line-too-long: Line too long (89 > 88)
+    include.pxi:5:10: trailing-whitespace: [*] Trailing whitespace
+    module.py:1:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+    module.py:1:8: unused-import: [*] `sys` imported but unused
+    module.py:2:8: unused-import: [*] `os` imported but unused
+    module.py:4:89: line-too-long: Line too long (89 > 88)
+    module.py:5:10: trailing-whitespace: [*] Trailing whitespace
+    module.pyx:1:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+    module.pyx:1:8: unused-import: [*] `sys` imported but unused
+    module.pyx:2:8: unused-import: [*] `os` imported but unused
+    module.pyx:4:89: line-too-long: Line too long (89 > 88)
+    module.pyx:5:10: trailing-whitespace: [*] Trailing whitespace
+    Found 16 errors.
+    [*] 12 fixable with `--fix`.
+
+    ----- stderr -----
+    ",
+    );
+
+    Ok(())
+}
+
+/// A Cython source's cached result is invalidated when its companion `.pxd` or an `include`d file
+/// changes, because the names they declare decide whether the source has undefined names.
+#[test]
+fn cython_cache_tracks_companion_files() -> Result<()> {
+    let case = CliTest::with_files([
+        (
+            "module.pyx",
+            "include \"helpers.pxi\"\nvalue = declared + included\n",
+        ),
+        ("module.pxd", "cdef int declared\n"),
+        ("helpers.pxi", "cdef int included\n"),
+    ])?;
+
+    // Inline `check_command` to keep the cache enabled.
+    let check = || {
+        let mut command = case.command();
+        command.args([
+            "check",
+            "--isolated",
+            "--preview",
+            "--select",
+            "F821",
+            "--output-format",
+            "concise",
+            "--quiet",
+            "module.pyx",
+        ]);
+        command
+    };
+    // Make every rewrite visible to the cache, whatever the file system's timestamp resolution.
+    let rewrite = |path: &str, contents: &str, seconds: u64| -> Result<()> {
+        case.write_file(path, contents)?;
+        fs::File::options()
+            .write(true)
+            .open(case.root().join(path))?
+            .set_modified(UNIX_EPOCH + Duration::from_secs(seconds))?;
+        Ok(())
+    };
+
+    assert_cmd_snapshot!(check(), @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+
+    ----- stderr -----
+    ");
+
+    rewrite("module.pxd", "cdef int renamed\n", 1_000_000_000)?;
+    assert_cmd_snapshot!(check(), @"
+    success: false
+    exit_code: 1
+    ----- stdout -----
+    module.pyx:2:9: undefined-name: Undefined name `declared`
+
+    ----- stderr -----
+    ");
+
+    rewrite("module.pxd", "cdef int declared\n", 1_000_000_001)?;
+    assert_cmd_snapshot!(check(), @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+
+    ----- stderr -----
+    ");
+
+    rewrite("helpers.pxi", "cdef int renamed\n", 1_000_000_002)?;
+    assert_cmd_snapshot!(check(), @"
+    success: false
+    exit_code: 1
+    ----- stdout -----
+    module.pyx:2:20: undefined-name: Undefined name `included`
+
+    ----- stderr -----
+    ");
+
+    Ok(())
+}
+
+/// A cached included source is invalidated when an ancestor removes or restores the include edge
+/// that supplies its names.
+#[test]
+fn cython_cache_tracks_transitive_include_edges() -> Result<()> {
+    let case = CliTest::with_files([
+        ("module.pyx", "include \"helpers.pxi\"\n"),
+        ("module.pxd", "cdef int declared\n"),
+        ("helpers.pxi", "include \"inner.pyx\"\n"),
+        ("inner.pyx", "value = declared\n"),
+    ])?;
+
+    let check = || {
+        let mut command = case.command();
+        command.args([
+            "check",
+            "--isolated",
+            "--preview",
+            "--select",
+            "F821",
+            "--output-format",
+            "concise",
+            "--quiet",
+            "module.pyx",
+            "helpers.pxi",
+            "inner.pyx",
+        ]);
+        command
+    };
+    let rewrite = |path: &str, contents: &str, seconds: u64| -> Result<()> {
+        case.write_file(path, contents)?;
+        fs::File::options()
+            .write(true)
+            .open(case.root().join(path))?
+            .set_modified(UNIX_EPOCH + Duration::from_secs(seconds))?;
+        Ok(())
+    };
+
+    assert!(check().output()?.status.success());
+
+    rewrite("module.pxd", "cdef int renamed\n", 1_000_000_010)?;
+    let output = check().output()?;
+    assert!(!output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("inner.pyx:1:9"));
+    assert!(stdout.contains("Undefined name `declared`"));
+
+    rewrite("module.pxd", "cdef int declared\n", 1_000_000_011)?;
+    assert!(check().output()?.status.success());
+
+    rewrite("module.pyx", "", 1_000_000_012)?;
+    let output = check().output()?;
+    assert!(!output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("inner.pyx:1:9"));
+    assert!(stdout.contains("Undefined name `declared`"));
+
+    rewrite("module.pyx", "include \"helpers.pxi\"\n", 1_000_000_013)?;
+    assert!(check().output()?.status.success());
+
+    Ok(())
+}
+
+/// A cached Cython source is invalidated when its missing companion `.pxd` is created or its
+/// existing one is deleted, and when a file reached only through another include changes.
+#[test]
+fn cython_cache_tracks_companion_creation_and_nested_includes() -> Result<()> {
+    let case = CliTest::with_files([
+        ("module.pyx", "include \"outer.pxi\"\nvalue = nested\n"),
+        ("outer.pxi", "include \"inner.pxi\"\n"),
+        ("inner.pxi", "cdef int nested\n"),
+    ])?;
+
+    // Returns whether the run succeeded and whether it linted `module.pyx` instead of taking its
+    // result from the cache.
+    let check = || -> Result<(bool, bool)> {
+        let output = case
+            .command()
+            .args([
+                "check",
+                "--isolated",
+                "--preview",
+                "--select",
+                "F821",
+                "--output-format",
+                "concise",
+                "--verbose",
+                "module.pyx",
+            ])
+            .output()?;
+        let linted = String::from_utf8_lossy(&output.stderr)
+            .lines()
+            .any(|line| line.contains("Checking: ") && line.ends_with("module.pyx"));
+        Ok((output.status.success(), linted))
+    };
+    let rewrite = |path: &str, contents: &str, seconds: u64| -> Result<()> {
+        case.write_file(path, contents)?;
+        fs::File::options()
+            .write(true)
+            .open(case.root().join(path))?
+            .set_modified(UNIX_EPOCH + Duration::from_secs(seconds))?;
+        Ok(())
+    };
+
+    assert_eq!(check()?, (true, true));
+    assert_eq!(check()?, (true, false));
+
+    rewrite("module.pxd", "cdef int declared\n", 1_000_000_030)?;
+    assert_eq!(check()?, (true, true));
+    assert_eq!(check()?, (true, false));
+
+    rewrite("inner.pxi", "cdef int renamed\n", 1_000_000_031)?;
+    assert_eq!(check()?, (false, true));
+
+    rewrite("inner.pxi", "cdef int nested\n", 1_000_000_032)?;
+    assert_eq!(check()?, (true, true));
+    assert_eq!(check()?, (true, false));
+
+    fs::remove_file(case.root().join("module.pxd"))?;
+    assert_eq!(check()?, (true, true));
+
+    Ok(())
+}
+
+#[test]
+fn cython_included_imports_survive_safe_fixes() -> Result<()> {
+    let case = CliTest::with_files([
+        ("main.pyx", "include \"fragment.pyx\"\nprint(math.pi)\n"),
+        ("fragment.pyx", "import math\n"),
+        ("outer.pyx", "include \"middle.pxi\"\nprint(sys.version)\n"),
+        ("middle.pxi", "include \"inner.pyx\"\n"),
+        ("inner.pyx", "import sys\n"),
+        ("forward.pyx", "import os\ninclude \"use.pxi\"\n"),
+        ("use.pxi", "print(os.name)\n"),
+        ("standalone.pyx", "import math\n"),
+        ("ordinary.py", "import math\n"),
+    ])?;
+
+    let output = case
+        .check_command()
+        .args(["--isolated", "--preview", "--select", "F401", "--fix", "."])
+        .output()?;
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(case.read_file("fragment.pyx")?, "import math\n");
+    assert_eq!(case.read_file("inner.pyx")?, "import sys\n");
+    assert_eq!(
+        case.read_file("forward.pyx")?,
+        "import os\ninclude \"use.pxi\"\n"
+    );
+    assert_eq!(case.read_file("standalone.pyx")?, "");
+    assert_eq!(case.read_file("ordinary.py")?, "");
+    Ok(())
+}
+
+#[test]
+fn cython_cache_tracks_included_import_usage() -> Result<()> {
+    let case = CliTest::with_files([
+        ("main.pyx", "include \"middle.pxi\"\nprint(math.pi)\n"),
+        ("middle.pxi", "include \"fragment.pyx\"\n"),
+        ("fragment.pyx", "import math\n"),
+    ])?;
+    let check = || {
+        let mut command = case.command();
+        command.args([
+            "check",
+            "--isolated",
+            "--preview",
+            "--select",
+            "F401",
+            "--quiet",
+            ".",
+        ]);
+        command
+    };
+    assert!(check().output()?.status.success());
+    assert!(check().output()?.status.success());
+
+    // Remove all incoming edges so the fragment is once again checked as a standalone module.
+    case.write_file("middle.pxi", "")?;
+    fs::File::options()
+        .write(true)
+        .open(case.root().join("middle.pxi"))?
+        .set_modified(UNIX_EPOCH + Duration::from_secs(1_000_000_020))?;
+    let output = check().output()?;
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stdout).contains("`math` imported but unused"));
+
+    case.write_file("middle.pxi", "include \"fragment.pyx\"\n")?;
+    fs::File::options()
+        .write(true)
+        .open(case.root().join("middle.pxi"))?
+        .set_modified(UNIX_EPOCH + Duration::from_secs(1_000_000_021))?;
+    assert!(check().output()?.status.success());
+    Ok(())
+}
+
+#[test]
+fn cython_companion_shadowing_survives_safe_fixes() -> Result<()> {
+    let case = CliTest::with_files([
+        ("main.pyx", "include \"custom.pxi\"\nresult = type(1)\n"),
+        ("custom.pxi", "def type(value):\n    return 'custom'\n"),
+        ("ordinary.py", "result = type(1)\n"),
+        ("standalone.pyx", "result = type(1)\n"),
+    ])?;
+    let output = case
+        .check_command()
+        .args(["--isolated", "--preview", "--select", "UP003", "--fix", "."])
+        .output()?;
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        case.read_file("main.pyx")?,
+        "include \"custom.pxi\"\nresult = type(1)\n"
+    );
+    assert_eq!(case.read_file("ordinary.py")?, "result = int\n");
+    assert_eq!(case.read_file("standalone.pyx")?, "result = int\n");
+    Ok(())
+}
+
+/// A directory lint discovers the includer relationship, so an included Cython source sees
+/// declarations from its parent and the parent's companion while still reporting genuinely
+/// undefined names. Checking the included source directly has no includer context.
+#[test]
+fn cython_directory_includer_context_is_not_available_for_standalone_checks() -> Result<()> {
+    let case = CliTest::with_files([
+        ("a.pyx", "cdef int from_a\ninclude \"b.pyx\"\n"),
+        ("a.pxd", "cdef int from_pxd\n"),
+        ("b.pyx", "value = from_a + from_pxd + missing\n"),
+    ])?;
+
+    let check = |path: &str| {
+        let mut command = case.command();
+        command.args([
+            "check",
+            "--isolated",
+            "--preview",
+            "--select",
+            "F821",
+            "--output-format",
+            "concise",
+            "--quiet",
+            path,
+        ]);
+        command
+    };
+
+    assert_cmd_snapshot!(check("."));
+    assert_cmd_snapshot!(check("b.pyx"));
+
+    Ok(())
+}
+
+#[test]
+fn cython_companion_inheritance_covers_signature_rules() -> Result<()> {
+    let case = CliTest::with_files([
+        (
+            "module.pyx",
+            r#"cdef class Base:
+    cdef int method(self, bint first, bint second, bint third, bint fourth, bint fifth, bint sixth, bint seventh, bint eighth=True):
+        return 0
+
+cdef class Derived:
+    cdef int method(self, bint first, bint second, bint third, bint fourth, bint fifth, bint sixth, bint seventh, bint eighth=True):
+        return 1
+
+cdef class Uninherited:
+    cdef int method(self, bint first, bint second, bint third, bint fourth, bint fifth, bint sixth, bint seventh, bint eighth=True):
+        return 1
+"#,
+        ),
+        (
+            "module.pxd",
+            r#"cdef class Base:
+    cdef int method(self, bint first, bint second, bint third, bint fourth, bint fifth, bint sixth, bint seventh, bint eighth=*)
+
+cdef class Derived(Base):
+    cdef int method(self, bint first, bint second, bint third, bint fourth, bint fifth, bint sixth, bint seventh, bint eighth=*)
+"#,
+        ),
+    ])?;
+
+    assert_cmd_snapshot!(case.command().args([
+        "check",
+        "--isolated",
+        "--preview",
+        "--select",
+        "FBT001,FBT002,ARG001,ARG002,PLR6301,PLR0913,PLR0917",
+        "--output-format",
+        "concise",
+        "--quiet",
+        ".",
+    ]));
+
+    Ok(())
+}
+
+/// Cython file extensions are only discovered in preview, so the same directory reports nothing
+/// for the Cython files when preview is off.
+#[test]
+fn cython_sources_are_not_discovered_without_preview() -> Result<()> {
+    const CONTENTS: &str = "import sys\nimport os\n\nprint(\"a line that is quite long so that the line-too-long rule has something to report\")\nvalue = 1   \n";
+
+    let case = CliTest::with_files([
+        ("module.pyx", CONTENTS),
+        ("definition.pxd", CONTENTS),
+        ("include.pxi", CONTENTS),
+        ("module.py", CONTENTS),
+    ])?;
+
+    assert_cmd_snapshot!(
+        case.check_command()
+            .args(["--isolated", "--select", "E501,F401,I001,W291", "."]),
+        @"
+    success: false
+    exit_code: 1
+    ----- stdout -----
+    module.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+    module.py:1:8: F401 [*] `sys` imported but unused
+    module.py:2:8: F401 [*] `os` imported but unused
+    module.py:4:89: E501 Line too long (89 > 88)
+    module.py:5:10: W291 [*] Trailing whitespace
+    Found 5 errors.
+    [*] 4 fixable with `--fix`.
+
+    ----- stderr -----
+    ",
+    );
+
+    Ok(())
+}
+
+/// Import sorting is the one rule category that Cython support actually models, so its fix applies
+/// to Cython sources just as it does to Python sources.
+#[test]
+fn cython_sources_fix_unsorted_imports() -> Result<()> {
+    let case = CliTest::with_files([("module.pyx", "import sys\nimport os\n")])?;
+
+    assert_cmd_snapshot!(
+        case.check_command()
+            .args(["--isolated", "--select", "I001", "--preview", "--fix", "."]),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    Found 1 error (1 fixed, 0 remaining).
+
+    ----- stderr -----
+    ",
+    );
+
+    assert_eq!(case.read_file("module.pyx")?, "import os\nimport sys\n");
 
     Ok(())
 }
@@ -5709,11 +6379,11 @@ fn supported_file_extensions() -> Result<()> {
     fixture.write_file("src/thing.pyi", "import os\nclass foo:\n  ...\n")?;
     // windows gui
     fixture.write_file("src/thing.pyw", "import os\nprint('hello world')\n")?;
-    // cython
-    fixture.write_file(
-        "src/thing.pyx",
-        "import os\ncdef int add(int a, int b):\n  return a + b\n",
-    )?;
+    // Cython files are only discovered in preview, and only run the rules that do not depend on
+    // the AST, so the trailing whitespace rather than the unused import is what they report.
+    fixture.write_file("src/thing.pyx", "import os   \n")?;
+    fixture.write_file("src/thing.pxd", "import os   \n")?;
+    fixture.write_file("src/thing.pxi", "import os   \n")?;
     // notebook
     fixture.write_file(
         "src/thing.ipynb",
@@ -5758,7 +6428,7 @@ fn supported_file_extensions() -> Result<()> {
 
     assert_cmd_snapshot!(
         fixture.check_command()
-            .args(["--select", "F401"])
+            .args(["--select", "F401,W291"])
             .arg("src"),
         @"
     success: false
@@ -5789,11 +6459,11 @@ fn supported_file_extensions_preview_enabled() -> Result<()> {
     fixture.write_file("src/thing.pyi", "import os\nclass foo:\n  ...\n")?;
     // windows gui
     fixture.write_file("src/thing.pyw", "import os\nprint('hello world')\n")?;
-    // cython
-    fixture.write_file(
-        "src/thing.pyx",
-        "import os\ncdef int add(int a, int b):\n  return a + b\n",
-    )?;
+    // Cython files are only discovered in preview, and only run the rules that do not depend on
+    // the AST, so the trailing whitespace rather than the unused import is what they report.
+    fixture.write_file("src/thing.pyx", "import os   \n")?;
+    fixture.write_file("src/thing.pxd", "import os   \n")?;
+    fixture.write_file("src/thing.pxi", "import os   \n")?;
     // notebook
     fixture.write_file(
         "src/thing.ipynb",
@@ -5838,21 +6508,76 @@ fn supported_file_extensions_preview_enabled() -> Result<()> {
 
     assert_cmd_snapshot!(
         fixture.check_command()
-            .args(["--select", "F401", "--preview"])
+            .args(["--select", "F401,W291", "--preview"])
             .arg("src"),
         @"
     success: false
     exit_code: 1
     ----- stdout -----
     src/thing.ipynb:cell 1:1:8: unused-import: [*] `os` imported but unused
+    src/thing.pxd:1:10: trailing-whitespace: [*] Trailing whitespace
+    src/thing.pxi:1:10: trailing-whitespace: [*] Trailing whitespace
     src/thing.py:1:8: unused-import: [*] `os` imported but unused
     src/thing.pyi:1:8: unused-import: [*] `os` imported but unused
     src/thing.pyw:1:8: unused-import: [*] `os` imported but unused
-    Found 4 errors.
-    [*] 4 fixable with `--fix`.
+    src/thing.pyx:1:8: unused-import: [*] `os` imported but unused
+    src/thing.pyx:1:10: trailing-whitespace: [*] Trailing whitespace
+    Found 8 errors.
+    [*] 8 fixable with `--fix`.
 
     ----- stderr -----
     ");
+    Ok(())
+}
+
+/// A file mapped to Cython through `--extension` is linted as a Cython source, so only the
+/// physical-line rule applies; `unused-import` (F401) is skipped as it is for a `.pyx` file.
+#[test]
+fn extension_mapped_to_cython() -> Result<()> {
+    let fixture = CliTest::new()?;
+    fixture.write_file("module.foo", "import os   \n")?;
+
+    assert_cmd_snapshot!(
+        fixture
+            .check_command()
+            .args(["--extension", "foo:cython", "--select", "F401,W291"])
+            .arg("."),
+        @"
+    success: false
+    exit_code: 1
+    ----- stdout -----
+    module.foo:1:8: F401 [*] `os` imported but unused
+    module.foo:1:10: W291 [*] Trailing whitespace
+    Found 2 errors.
+    [*] 2 fixable with `--fix`.
+
+    ----- stderr -----
+    "
+    );
+
+    Ok(())
+}
+
+#[test]
+fn cython_definition_is_not_a_python_stub() -> Result<()> {
+    let fixture = CliTest::new()?;
+    fixture.write_file("module.pxd", "def function():\n    pass\n")?;
+
+    assert_cmd_snapshot!(
+        fixture
+            .check_command()
+            .args(["--preview", "--select", "PYI009"])
+            .arg("."),
+        @"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    All checks passed!
+
+    ----- stderr -----
+    "
+    );
+
     Ok(())
 }
 

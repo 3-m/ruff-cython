@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Comprehension, Expr};
 use ruff_python_semantic::analyze::typing;
@@ -60,7 +61,7 @@ use crate::rules::flake8_comprehensions::fixes;
 /// This rule's fix is always marked as unsafe because of the known problems described above and
 /// because comments may be dropped when rewriting the comprehension.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.73", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.73", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryComprehension {
     kind: ComprehensionKind,
 }
@@ -112,7 +113,8 @@ pub(crate) fn unnecessary_dict_comprehension(
     let [generator] = generators else {
         return;
     };
-    if !generator.ifs.is_empty() || generator.is_async {
+    if !generator.ifs.is_empty() || generator.is_async || generator.iter.is_c_for_from_bounds_expr()
+    {
         return;
     }
     let Expr::Tuple(ast::ExprTuple { elts, .. }) = &generator.target else {
@@ -149,7 +151,8 @@ pub(crate) fn unnecessary_list_set_comprehension(
     let [generator] = generators else {
         return;
     };
-    if !generator.ifs.is_empty() || generator.is_async {
+    if !generator.ifs.is_empty() || generator.is_async || generator.iter.is_c_for_from_bounds_expr()
+    {
         return;
     }
     if is_dict_items(checker, &generator.iter) {

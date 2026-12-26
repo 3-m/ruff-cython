@@ -1,0 +1,112 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM223 [*] Use `[]` instead of `[] and ...`
+ --> SIM223.pyx:7:20
+  |
+5 |     x = True
+6 |     y = True
+7 |     result = x and [] and y  # SIM223
+  |                    ^^^^^^^^
+8 |
+9 | # Python case - correct usage - should not trigger
+  |
+help: Replace with `[]`
+  |
+6 |     y = True
+  -     result = x and [] and y  # SIM223
+7 +     result = x and []  # SIM223
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM223 [*] Use `[]` instead of `[] and ...`
+  --> SIM223.pyx:19:20
+   |
+17 |     cdef bint x = True
+18 |     cdef bint y = True
+19 |     result = x and [] and y  # SIM223
+   |                    ^^^^^^^^
+20 |
+21 | # cpdef function
+   |
+help: Replace with `[]`
+   |
+18 |     cdef bint y = True
+   -     result = x and [] and y  # SIM223
+19 +     result = x and []  # SIM223
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM223 [*] Use `[]` instead of `[] and ...`
+  --> SIM223.pyx:25:20
+   |
+23 |     x = True
+24 |     y = True
+25 |     result = x and [] and y  # SIM223
+   |                    ^^^^^^^^
+26 |
+27 | # cdef class with methods
+   |
+help: Replace with `[]`
+   |
+24 |     y = True
+   -     result = x and [] and y  # SIM223
+25 +     result = x and []  # SIM223
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM223 [*] Use `[]` instead of `[] and ...`
+  --> SIM223.pyx:32:24
+   |
+30 |         x = True
+31 |         y = True
+32 |         result = x and [] and y  # SIM223
+   |                        ^^^^^^^^
+33 |     
+34 |     cdef void cdef_method(self):
+   |
+help: Replace with `[]`
+   |
+31 |         y = True
+   -         result = x and [] and y  # SIM223
+32 +         result = x and []  # SIM223
+33 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM223 [*] Use `[]` instead of `[] and ...`
+  --> SIM223.pyx:37:24
+   |
+35 |         cdef bint x = True
+36 |         cdef bint y = True
+37 |         result = x and [] and y  # SIM223
+   |                        ^^^^^^^^
+38 |     
+39 |     cpdef void cpdef_method(self):
+   |
+help: Replace with `[]`
+   |
+36 |         cdef bint y = True
+   -         result = x and [] and y  # SIM223
+37 +         result = x and []  # SIM223
+38 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM223 [*] Use `[]` instead of `[] and ...`
+  --> SIM223.pyx:42:24
+   |
+40 |         x = True
+41 |         y = True
+42 |         result = x and [] and y  # SIM223
+   |                        ^^^^^^^^
+help: Replace with `[]`
+   |
+41 |         y = True
+   -         result = x and [] and y  # SIM223
+42 +         result = x and []  # SIM223
+   |
+note: This is an unsafe fix and may change runtime behavior

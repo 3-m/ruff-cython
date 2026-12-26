@@ -1,0 +1,92 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM101 [*] Multiple `isinstance` calls for `a`, merge into a single call
+ --> SIM101.pyx:4:4
+  |
+2 | # Test in Python context
+3 | a = 5
+4 | if isinstance(a, int) or isinstance(a, float):  # SIM101
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |     pass
+  |
+help: Merge `isinstance` calls for `a`
+  |
+3 | a = 5
+  - if isinstance(a, int) or isinstance(a, float):  # SIM101
+4 + if isinstance(a, (int, float)):  # SIM101
+5 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM101 [*] Multiple `isinstance` calls for `obj`, merge into a single call
+  --> SIM101.pyx:10:8
+   |
+ 8 | cdef void test_cdef():
+ 9 |     cdef object obj = 5
+10 |     if isinstance(obj, int) or isinstance(obj, float):  # SIM101
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |         pass
+   |
+help: Merge `isinstance` calls for `obj`
+   |
+9  |     cdef object obj = 5
+   -     if isinstance(obj, int) or isinstance(obj, float):  # SIM101
+10 +     if isinstance(obj, (int, float)):  # SIM101
+11 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM101 [*] Multiple `isinstance` calls for `obj`, merge into a single call
+  --> SIM101.pyx:16:8
+   |
+14 | cpdef void test_cpdef():
+15 |     cdef object obj = 5
+16 |     if isinstance(obj, int) or isinstance(obj, float):  # SIM101
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |         pass
+   |
+help: Merge `isinstance` calls for `obj`
+   |
+15 |     cdef object obj = 5
+   -     if isinstance(obj, int) or isinstance(obj, float):  # SIM101
+16 +     if isinstance(obj, (int, float)):  # SIM101
+17 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM101 [*] Multiple `isinstance` calls for `obj`, merge into a single call
+  --> SIM101.pyx:22:12
+   |
+20 | cdef class TestClass:
+21 |     def method(self, obj):
+22 |         if isinstance(obj, int) or isinstance(obj, float):  # SIM101
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |             pass
+   |
+help: Merge `isinstance` calls for `obj`
+   |
+21 |     def method(self, obj):
+   -         if isinstance(obj, int) or isinstance(obj, float):  # SIM101
+22 +         if isinstance(obj, (int, float)):  # SIM101
+23 |             pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM101 [*] Multiple `isinstance` calls for `py_obj`, merge into a single call
+  --> SIM101.pyx:29:8
+   |
+27 |     cdef object py_obj = 5
+28 |     # Python isinstance on Python values
+29 |     if isinstance(py_obj, int) or isinstance(py_obj, str):  # SIM101
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+   |
+help: Merge `isinstance` calls for `py_obj`
+   |
+28 |     # Python isinstance on Python values
+   -     if isinstance(py_obj, int) or isinstance(py_obj, str):  # SIM101
+29 +     if isinstance(py_obj, (int, str)):  # SIM101
+30 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior

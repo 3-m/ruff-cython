@@ -1,6 +1,6 @@
 use crate::server::Result;
 use crate::server::api::LSPResult;
-use crate::server::api::diagnostics::clear_diagnostics_for_document;
+use crate::server::api::diagnostics::{clear_diagnostics_for_document, refresh_cython_diagnostics};
 use crate::session::{Client, Session};
 use lsp_types::{self as types, DidCloseTextDocumentNotification};
 
@@ -18,7 +18,7 @@ impl super::SyncNotificationHandler for DidClose {
             text_document: types::TextDocumentIdentifier { uri },
         }: types::DidCloseTextDocumentParams,
     ) -> Result<()> {
-        let key = session.key_from_uri(uri);
+        let key = session.key_from_uri(uri.clone());
         // Publish an empty diagnostic report for the document. This will de-register any existing diagnostics.
         let Some(snapshot) = session.take_snapshot(key.clone().into_uri()) else {
             tracing::debug!(
@@ -30,6 +30,8 @@ impl super::SyncNotificationHandler for DidClose {
 
         session
             .close_document(&key)
-            .with_failure_code(lsp_server::ErrorCode::InternalError)
+            .with_failure_code(lsp_server::ErrorCode::InternalError)?;
+        refresh_cython_diagnostics(session, client, &uri, None)?;
+        Ok(())
     }
 }

@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF055 [*] Plain string pattern passed to `re` function
+ --> RUF055.pyx:3:12
+  |
+1 | import re
+2 | def func(s):
+3 |     return re.sub("abc", "", s)  # RUF055
+  |            ^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | # cdef function
+  |
+help: Replace with `s.replace("abc", "")`
+  |
+2 | def func(s):
+  -     return re.sub("abc", "", s)  # RUF055
+3 +     return s.replace("abc", "")  # RUF055
+4 |
+  |
+
+RUF055 [*] Plain string pattern passed to `re` function
+ --> RUF055.pyx:7:12
+  |
+5 | # cdef function
+6 | cdef str cdef_re(str s):
+7 |     return re.sub("abc", "x", s)  # RUF055
+  |            ^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cpdef function
+  |
+help: Replace with `s.replace("abc", "x")`
+  |
+6 | cdef str cdef_re(str s):
+  -     return re.sub("abc", "x", s)  # RUF055
+7 +     return s.replace("abc", "x")  # RUF055
+8 |
+  |
+
+RUF055 [*] Plain string pattern passed to `re` function
+  --> RUF055.pyx:11:12
+   |
+ 9 | # cpdef function
+10 | cpdef str cpdef_re(str s):
+11 |     return re.split("abc", s)  # RUF055
+   |            ^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cdef class
+   |
+help: Replace with `s.split("abc")`
+   |
+10 | cpdef str cpdef_re(str s):
+   -     return re.split("abc", s)  # RUF055
+11 +     return s.split("abc")  # RUF055
+12 |
+   |
+
+RUF055 [*] Plain string pattern passed to `re` function
+  --> RUF055.pyx:16:16
+   |
+14 | cdef class RegexClass:
+15 |     def process(self, str s):
+16 |         return re.sub("abc", "", s)  # RUF055
+   |                ^^^^^^^^^^^^^^^^^^^^
+help: Replace with `s.replace("abc", "")`
+   |
+15 |     def process(self, str s):
+   -         return re.sub("abc", "", s)  # RUF055
+16 +         return s.replace("abc", "")  # RUF055
+   |

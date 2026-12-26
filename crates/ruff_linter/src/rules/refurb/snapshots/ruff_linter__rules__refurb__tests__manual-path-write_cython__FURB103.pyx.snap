@@ -1,0 +1,137 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB103 [*] `open` and `write` should be replaced by `Path("file.txt").write_text("data")`
+ --> FURB103.pyx:3:6
+  |
+1 | # FURB103: write-whole-file
+2 | # Python case
+3 | with open("file.txt", "w") as f:  # FURB103
+  |      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |     f.write("data")
+  |
+help: Replace with `Path("file.txt").write_text("data")`
+  |
+2 | # Python case
+  - with open("file.txt", "w") as f:  # FURB103
+  -     f.write("data")
+3 + import pathlib
+4 + pathlib.Path("file.txt").write_text("data")
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB103 [*] `open` and `write` should be replaced by `Path("file.txt").write_bytes(b"data")`
+ --> FURB103.pyx:6:6
+  |
+4 |     f.write("data")
+5 |
+6 | with open("file.txt", "wb") as f:  # FURB103
+  |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |     f.write(b"data")
+  |
+help: Replace with `Path("file.txt").write_bytes(b"data")`
+  |
+2 | # Python case
+3 + import pathlib
+4 | with open("file.txt", "w") as f:  # FURB103
+5 |     f.write("data")
+6 |
+  - with open("file.txt", "wb") as f:  # FURB103
+  -     f.write(b"data")
+7 + pathlib.Path("file.txt").write_bytes(b"data")
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB103 [*] `open` and `write` should be replaced by `Path("file.txt").write_text("data")`
+  --> FURB103.pyx:12:10
+   |
+10 | # Cython cdef case
+11 | cdef write_python_file():
+12 |     with open("file.txt", "w") as f:  # FURB103
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |         f.write("data")
+   |
+help: Replace with `Path("file.txt").write_text("data")`
+   |
+2  | # Python case
+3  + import pathlib
+4  | with open("file.txt", "w") as f:  # FURB103
+--------------------------------------------------------------------------------
+12 | cdef write_python_file():
+   -     with open("file.txt", "w") as f:  # FURB103
+   -         f.write("data")
+13 +     pathlib.Path("file.txt").write_text("data")
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB103 [*] `open` and `write` should be replaced by `Path("file.txt").write_bytes(b"data")`
+  --> FURB103.pyx:16:10
+   |
+15 | cdef write_binary_file():
+16 |     with open("file.txt", "wb") as f:  # FURB103
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |         f.write(b"data")
+   |
+help: Replace with `Path("file.txt").write_bytes(b"data")`
+   |
+2  | # Python case
+3  + import pathlib
+4  | with open("file.txt", "w") as f:  # FURB103
+--------------------------------------------------------------------------------
+16 | cdef write_binary_file():
+   -     with open("file.txt", "wb") as f:  # FURB103
+   -         f.write(b"data")
+17 +     pathlib.Path("file.txt").write_bytes(b"data")
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB103 [*] `open` and `write` should be replaced by `Path("file.txt").write_text("data")`
+  --> FURB103.pyx:22:10
+   |
+20 | # Cython cpdef case
+21 | cpdef write_python_cpdef():
+22 |     with open("file.txt", "w") as f:  # FURB103
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |         f.write("data")
+   |
+help: Replace with `Path("file.txt").write_text("data")`
+   |
+2  | # Python case
+3  + import pathlib
+4  | with open("file.txt", "w") as f:  # FURB103
+--------------------------------------------------------------------------------
+22 | cpdef write_python_cpdef():
+   -     with open("file.txt", "w") as f:  # FURB103
+   -         f.write("data")
+23 +     pathlib.Path("file.txt").write_text("data")
+24 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB103 [*] `open` and `write` should be replaced by `Path("file.txt").write_text("data")`
+  --> FURB103.pyx:29:14
+   |
+27 | cdef class FileWriter:
+28 |     def write_file(self):
+29 |         with open("file.txt", "w") as f:  # FURB103
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |             f.write("data")
+31 |         return None
+   |
+help: Replace with `Path("file.txt").write_text("data")`
+   |
+2  | # Python case
+3  + import pathlib
+4  | with open("file.txt", "w") as f:  # FURB103
+--------------------------------------------------------------------------------
+29 |     def write_file(self):
+   -         with open("file.txt", "w") as f:  # FURB103
+   -             f.write("data")
+30 +         pathlib.Path("file.txt").write_text("data")
+31 |         return None
+   |
+note: This is an unsafe fix and may change runtime behavior

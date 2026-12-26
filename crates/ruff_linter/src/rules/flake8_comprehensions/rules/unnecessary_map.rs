@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -6,6 +7,7 @@ use ruff_python_ast::visitor::Visitor;
 use ruff_python_ast::{self as ast, Expr, ExprContext, Parameters, Stmt};
 use ruff_python_ast::{ExprLambda, visitor};
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::{in_nogil_context, may_be_cpdef_function};
 use ruff_text_size::Ranged;
 
 use crate::Fix;
@@ -71,7 +73,7 @@ use crate::{FixAvailability, Violation};
 /// out of the resulting iterator, as described above. It may also drop comments
 /// when rewriting the call.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.74", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.74", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryMap {
     object_type: ObjectType,
 }
@@ -103,6 +105,11 @@ pub(crate) fn unnecessary_map(checker: &Checker, call: &ast::ExprCall) {
     let Some(object_type) = ObjectType::from(func, semantic) else {
         return;
     };
+    if object_type == ObjectType::Generator
+        && (may_be_cpdef_function(semantic) || in_nogil_context(semantic))
+    {
+        return;
+    }
 
     let parent = semantic.current_expression_parent();
 

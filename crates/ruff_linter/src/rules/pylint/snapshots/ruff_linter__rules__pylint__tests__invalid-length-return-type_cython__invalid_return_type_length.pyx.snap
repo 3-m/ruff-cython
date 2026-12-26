@@ -1,0 +1,26 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0303 `__len__` does not return a non-negative integer
+ --> invalid_return_type_length.pyx:6:16
+  |
+4 | class PyClass:
+5 |     def __len__(self):
+6 |         return "2"  # PLE0303
+  |                ^^^
+
+PLE0303 `__len__` does not return a non-negative integer
+  --> invalid_return_type_length.pyx:13:20
+   |
+11 |     class DefClass:
+12 |         def __len__(self):
+13 |             return "2"  # PLE0303
+   |                    ^^^
+
+PLE0303 `__len__` does not return a non-negative integer
+  --> invalid_return_type_length.pyx:23:16
+   |
+21 | cdef class CythonClass:
+22 |     def __len__(self):
+23 |         return "2"  # PLE0303
+   |                ^^^

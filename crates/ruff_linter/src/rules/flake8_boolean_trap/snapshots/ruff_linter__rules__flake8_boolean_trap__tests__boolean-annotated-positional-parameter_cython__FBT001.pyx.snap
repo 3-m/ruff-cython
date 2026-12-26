@@ -1,0 +1,174 @@
+---
+source: crates/ruff_linter/src/rules/flake8_boolean_trap/mod.rs
+---
+FBT001 Boolean-annotated positional parameter in function definition
+ --> FBT001.pyx:4:21
+  |
+3 | # Python baseline
+4 | def python_baseline(flag: bool):  # FBT001
+  |                     ^^^^
+5 |     pass
+  |
+
+FBT001 Boolean-annotated positional parameter in function definition
+ --> FBT001.pyx:8:21
+  |
+8 | def python_optional(flag: Optional[bool] = None):  # FBT001
+  |                     ^^^^
+9 |     pass
+  |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:12:18
+   |
+12 | def python_union(flag: Union[bool, int]):  # FBT001
+   |                  ^^^^
+13 |     pass
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:17:25
+   |
+16 | # Cython: the C boolean type `bint` is a boolean-typed parameter too
+17 | def bint_parameter(bint flag):  # FBT001
+   |                         ^^^^
+18 |     pass
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:21:39
+   |
+21 | def bint_with_default(int count, bint flag=True):  # FBT001
+   |                                       ^^^^
+22 |     pass
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:26:27
+   |
+25 | # Cython: a `const` or `volatile` qualifier doesn't change the C boolean type
+26 | def const_bint(const bint flag):  # FBT001
+   |                           ^^^^
+27 |     pass
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:30:33
+   |
+30 | def volatile_bint(volatile bint flag):  # FBT001
+   |                                 ^^^^
+31 |     pass
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:35:41
+   |
+34 | # Cython: only the `bint` parameter is reported
+35 | def mixed(int count, double ratio, bint flag):  # FBT001
+   |                                         ^^^^
+36 |     pass
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:70:25
+   |
+68 | # Cython: the parameters of `cdef` and `cpdef` functions are positional too. A bare `bool`
+69 | # annotation is the C type `bint`.
+70 | cdef int cdef_bint(bint flag):  # FBT001
+   |                         ^^^^
+71 |     return flag
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:74:26
+   |
+74 | cdef int cdef_annotation(flag: bool):  # FBT001
+   |                          ^^^^
+75 |     return flag
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:78:38
+   |
+78 | cpdef int cpdef_bint(int count, bint flag):  # FBT001
+   |                                      ^^^^
+79 |     return flag
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:82:28
+   |
+82 | cpdef int cpdef_annotation(flag: bool = True):  # FBT001
+   |                            ^^^^
+83 |     return flag
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:86:37
+   |
+86 | cdef int cdef_const_bint(const bint flag):  # FBT001
+   |                                     ^^^^
+87 |     return flag
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+  --> FBT001.pyx:90:39
+   |
+90 | cpdef int cpdef_const_bint(const bint flag):  # FBT001
+   |                                       ^^^^
+91 |     return flag
+   |
+
+FBT001 Boolean-annotated positional parameter in function definition
+   --> FBT001.pyx:115:30
+    |
+114 |     # Cython: `def` methods of an extension type
+115 |     def set_state(self, bint flag):  # FBT001
+    |                              ^^^^
+116 |         self.state = flag
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+FBT001 Boolean-annotated positional parameter in function definition
+   --> FBT001.pyx:118:25
+    |
+116 |         self.state = flag
+117 |
+118 |     def annotated(self, flag: bool):  # FBT001
+    |                         ^^^^
+119 |         self.state = flag
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+FBT001 Boolean-annotated positional parameter in function definition
+   --> FBT001.pyx:121:38
+    |
+119 |         self.state = flag
+120 |
+121 |     cdef void cdef_method(self, bint flag):  # FBT001
+    |                                      ^^^^
+122 |         self.state = flag
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+FBT001 Boolean-annotated positional parameter in function definition
+   --> FBT001.pyx:124:40
+    |
+122 |         self.state = flag
+123 |
+124 |     cpdef void cpdef_method(self, bint flag):  # FBT001
+    |                                        ^^^^
+125 |         self.state = flag
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+FBT001 Boolean-annotated positional parameter in function definition
+   --> FBT001.pyx:127:50
+    |
+125 |         self.state = flag
+126 |
+127 |     cdef void cdef_const_method(self, const bint flag):  # FBT001
+    |                                                  ^^^^
+128 |         self.state = flag
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle

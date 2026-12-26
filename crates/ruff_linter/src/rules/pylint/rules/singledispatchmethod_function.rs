@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_semantic::Scope;
@@ -42,7 +43,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// This rule's fix is marked as unsafe, as migrating from `@singledispatchmethod` to
 /// `@singledispatch` may change the behavior of the code.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SingledispatchmethodFunction;
 
 impl Violation for SingledispatchmethodFunction {

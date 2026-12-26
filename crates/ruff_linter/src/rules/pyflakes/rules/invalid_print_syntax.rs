@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Expr;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -48,7 +49,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `print`](https://docs.python.org/3/library/functions.html#print)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.39", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.39",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct InvalidPrintSyntax;
 
 impl Violation for InvalidPrintSyntax {

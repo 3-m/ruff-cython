@@ -1,0 +1,40 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_compile_time_def_missing_value.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..47,
+        body: [
+            CompileTimeDef(
+                StmtCompileTimeDef {
+                    node_index: NodeIndex(None),
+                    range: 36..46,
+                    name: Identifier {
+                        id: Name("SIZE"),
+                        range: 40..44,
+                        node_index: NodeIndex(None),
+                    },
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 46..46,
+                            id: Name(""),
+                            ctx: Invalid,
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | DEF SIZE =
+  |           ^ Syntax Error: Expected an expression

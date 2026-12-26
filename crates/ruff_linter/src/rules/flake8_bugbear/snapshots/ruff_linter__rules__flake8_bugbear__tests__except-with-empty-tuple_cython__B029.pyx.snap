@@ -1,0 +1,50 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B029 Using `except ():` with an empty tuple does not catch anything; add exceptions to handle
+ --> B029.pyx:4:1
+  |
+2 |   try:
+3 |       pass
+4 | / except ():  # B029
+5 | |     pass
+  | |________^
+6 |
+7 |   # Cython case: cpdef function with except empty tuple
+  |
+
+B029 Using `except ():` with an empty tuple does not catch anything; add exceptions to handle
+  --> B029.pyx:11:5
+   |
+ 9 |       try:
+10 |           pass
+11 | /     except ():  # B029
+12 | |         pass
+   | |____________^
+13 |
+14 |   # Cython case: cdef function with except empty tuple
+   |
+
+B029 Using `except ():` with an empty tuple does not catch anything; add exceptions to handle
+  --> B029.pyx:18:5
+   |
+16 |       try:
+17 |           pass
+18 | /     except ():  # B029
+19 | |         pass
+   | |____________^
+20 |
+21 |   # Cython cdef class case
+   |
+
+B029 Using `except ():` with an empty tuple does not catch anything; add exceptions to handle
+  --> B029.pyx:26:9
+   |
+24 |           try:
+25 |               pass
+26 | /         except ():  # B029
+27 | |             pass
+   | |________________^
+28 |
+29 |   # OK case: except with exception
+   |

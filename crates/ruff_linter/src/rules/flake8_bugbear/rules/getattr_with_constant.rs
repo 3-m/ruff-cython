@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr};
 use ruff_python_stdlib::identifiers::{is_identifier, is_mangled_private};
@@ -8,7 +9,7 @@ use unicode_normalization::UnicodeNormalization;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix::edits::pad;
-use crate::{AlwaysFixableViolation, Edit, Fix};
+use crate::{Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for uses of `getattr` that take a constant attribute value as an
@@ -52,10 +53,19 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: `getattr`](https://docs.python.org/3/library/functions.html#getattr)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.110", category = Category::Complexity)]
+// `SupportedWithoutFix`: on a variable typed as an extension type, `obj.attr` reads a C attribute
+// that `getattr(obj, "attr")` can't reach (it raises `AttributeError`).
+#[violation_metadata(
+    stable_since = "v0.0.110",
+    category = Category::Complexity,
+    cython = CythonSupport::SupportedWithoutFix
+)]
 pub(crate) struct GetattrWithConstant;
 
-impl AlwaysFixableViolation for GetattrWithConstant {
+impl Violation for GetattrWithConstant {
+    // The fix is withheld in Cython files (see `SupportedWithoutFix` above).
+    const FIX_AVAILABILITY: FixAvailability = FixAvailability::Sometimes;
+
     #[derive_message_formats]
     fn message(&self) -> String {
         "Do not call `getattr` with a constant attribute value. It is not any safer than \
@@ -63,8 +73,8 @@ impl AlwaysFixableViolation for GetattrWithConstant {
             .to_string()
     }
 
-    fn fix_title(&self) -> String {
-        "Replace `getattr` with attribute access".to_string()
+    fn fix_title(&self) -> Option<String> {
+        Some("Replace `getattr` with attribute access".to_string())
     }
 }
 

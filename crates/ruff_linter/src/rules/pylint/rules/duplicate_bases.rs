@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::Applicability;
 use ruff_python_ast::{self as ast, Arguments, Expr};
 use rustc_hash::{FxBuildHasher, FxHashSet};
@@ -56,7 +57,7 @@ use crate::{Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: Class definitions](https://docs.python.org/3/reference/compound_stmts.html#class-definitions)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.269", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct DuplicateBases {
     base: String,
     class: String,

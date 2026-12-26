@@ -94,3 +94,22 @@ D200 One-line docstring should fit on one line
 648 |   class StatementOnSameLineAsDocstring:
     |
 help: Reformat to one line
+
+D200 [*] One-line docstring should fit on one line
+   --> D.py:753:5
+    |
+752 |   def doctest_prompt_like_text():
+753 | /     """
+754 | |     >>>and
+755 | |     """
+    | |_______^
+help: Reformat to one line
+    |
+752 | def doctest_prompt_like_text():
+    -     """
+    -     >>>and
+    -     """
+753 +     """>>>and"""
+754 |
+    |
+note: This is an unsafe fix and may change runtime behavior

@@ -108,6 +108,7 @@ Module(
                             value: Int(
                                 10,
                             ),
+                            suffix: None,
                         },
                     ),
                 },

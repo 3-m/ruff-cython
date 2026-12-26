@@ -1,0 +1,149 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C418 [*] Unnecessary dict literal passed to `dict()` (remove the outer call to `dict()`)
+ --> C418.pyx:4:11
+  |
+3 | # Python baseline
+4 | result1 = dict({})  # C418
+  |           ^^^^^^^^
+5 | result2 = dict({"a": 1})  # C418
+  |
+help: Remove outer `dict()` call
+  |
+3 | # Python baseline
+  - result1 = dict({})  # C418
+4 + result1 = {}  # C418
+5 | result2 = dict({"a": 1})  # C418
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C418 [*] Unnecessary dict literal passed to `dict()` (remove the outer call to `dict()`)
+ --> C418.pyx:5:11
+  |
+3 | # Python baseline
+4 | result1 = dict({})  # C418
+5 | result2 = dict({"a": 1})  # C418
+  |           ^^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+help: Remove outer `dict()` call
+  |
+4 | result1 = dict({})  # C418
+  - result2 = dict({"a": 1})  # C418
+5 + result2 = {"a": 1}  # C418
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C418 [*] Unnecessary dict literal passed to `dict()` (remove the outer call to `dict()`)
+  --> C418.pyx:9:15
+   |
+ 7 | # cdef function
+ 8 | cdef void cdef_c418():
+ 9 |     result1 = dict({})  # C418
+   |               ^^^^^^^^
+10 |     result2 = dict({"x": 1, "y": 2})  # C418
+   |
+help: Remove outer `dict()` call
+   |
+8  | cdef void cdef_c418():
+   -     result1 = dict({})  # C418
+9  +     result1 = {}  # C418
+10 |     result2 = dict({"x": 1, "y": 2})  # C418
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C418 [*] Unnecessary dict literal passed to `dict()` (remove the outer call to `dict()`)
+  --> C418.pyx:10:15
+   |
+ 8 | cdef void cdef_c418():
+ 9 |     result1 = dict({})  # C418
+10 |     result2 = dict({"x": 1, "y": 2})  # C418
+   |               ^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # cpdef function
+   |
+help: Remove outer `dict()` call
+   |
+9  |     result1 = dict({})  # C418
+   -     result2 = dict({"x": 1, "y": 2})  # C418
+10 +     result2 = {"x": 1, "y": 2}  # C418
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C418 [*] Unnecessary dict literal passed to `dict()` (remove the outer call to `dict()`)
+  --> C418.pyx:14:14
+   |
+12 | # cpdef function
+13 | cpdef void cpdef_c418():
+14 |     result = dict({"a": 1})  # C418
+   |              ^^^^^^^^^^^^^^
+15 |
+16 | # cdef class
+   |
+help: Remove outer `dict()` call
+   |
+13 | cpdef void cpdef_c418():
+   -     result = dict({"a": 1})  # C418
+14 +     result = {"a": 1}  # C418
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C418 [*] Unnecessary dict literal passed to `dict()` (remove the outer call to `dict()`)
+  --> C418.pyx:19:16
+   |
+17 | cdef class C418Class:
+18 |     def py_method(self):
+19 |         return dict({})  # C418
+   |                ^^^^^^^^
+20 |     
+21 |     cdef cdef_method(self):
+   |
+help: Remove outer `dict()` call
+   |
+18 |     def py_method(self):
+   -         return dict({})  # C418
+19 +         return {}  # C418
+20 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C418 [*] Unnecessary dict literal passed to `dict()` (remove the outer call to `dict()`)
+  --> C418.pyx:22:16
+   |
+21 |     cdef cdef_method(self):
+22 |         return dict({"x": 1})  # C418
+   |                ^^^^^^^^^^^^^^
+23 |     
+24 |     cpdef cpdef_method(self):
+   |
+help: Remove outer `dict()` call
+   |
+21 |     cdef cdef_method(self):
+   -         return dict({"x": 1})  # C418
+22 +         return {"x": 1}  # C418
+23 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C418 [*] Unnecessary dict literal passed to `dict()` (remove the outer call to `dict()`)
+  --> C418.pyx:25:16
+   |
+24 |     cpdef cpdef_method(self):
+25 |         return dict({"a": 1})  # C418
+   |                ^^^^^^^^^^^^^^
+26 |
+27 | # Negative case - should not report
+   |
+help: Remove outer `dict()` call
+   |
+24 |     cpdef cpdef_method(self):
+   -         return dict({"a": 1})  # C418
+25 +         return {"a": 1}  # C418
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior

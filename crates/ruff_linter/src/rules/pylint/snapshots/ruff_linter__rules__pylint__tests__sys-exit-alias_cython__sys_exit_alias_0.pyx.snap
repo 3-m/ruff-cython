@@ -1,0 +1,185 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1722 [*] Use `sys.exit()` instead of `exit`
+ --> sys_exit_alias_0.pyx:5:5
+  |
+3 | # Python with exit() (should fire)
+4 | if True:
+5 |     exit()  # PLR1722
+  |     ^^^^
+6 |
+7 | # Python with quit() (should fire)
+  |
+help: Replace `exit` with `sys.exit()`
+  |
+3 | # Python with exit() (should fire)
+4 + import sys
+5 | if True:
+  -     exit()  # PLR1722
+6 +     sys.exit()  # PLR1722
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1722 [*] Use `sys.exit()` instead of `quit`
+  --> sys_exit_alias_0.pyx:9:5
+   |
+ 7 | # Python with quit() (should fire)
+ 8 | if True:
+ 9 |     quit()  # PLR1722
+   |     ^^^^
+10 |
+11 | # Cython cpdef with exit() (should fire)
+   |
+help: Replace `quit` with `sys.exit()`
+   |
+3  | # Python with exit() (should fire)
+4  + import sys
+5  | if True:
+--------------------------------------------------------------------------------
+9  | if True:
+   -     quit()  # PLR1722
+10 +     sys.exit()  # PLR1722
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1722 Use `sys.exit()` instead of `exit`
+  --> sys_exit_alias_0.pyx:14:9
+   |
+12 | cpdef void py_exit():
+13 |     if True:
+14 |         exit()  # PLR1722
+   |         ^^^^
+15 |
+16 | # Cython cdef function with exit (should fire)
+   |
+help: Replace `exit` with `sys.exit()`
+
+PLR1722 Use `sys.exit()` instead of `exit`
+  --> sys_exit_alias_0.pyx:18:5
+   |
+16 | # Cython cdef function with exit (should fire)
+17 | cdef void cdef_with_exit():
+18 |     exit()  # PLR1722
+   |     ^^^^
+19 |
+20 | # Cython with exit in cpdef (should fire)
+   |
+help: Replace `exit` with `sys.exit()`
+
+PLR1722 Use `sys.exit()` instead of `exit`
+  --> sys_exit_alias_0.pyx:23:9
+   |
+21 | cpdef void cpdef_with_exit():
+22 |     if __name__ == "__main__":
+23 |         exit()  # PLR1722
+   |         ^^^^
+24 |
+25 | # Cython with quit in cpdef (should fire)
+   |
+help: Replace `exit` with `sys.exit()`
+
+PLR1722 Use `sys.exit()` instead of `quit`
+  --> sys_exit_alias_0.pyx:28:9
+   |
+26 | cpdef void cpdef_with_quit():
+27 |     if __name__ == "__main__":
+28 |         quit()  # PLR1722
+   |         ^^^^
+29 |
+30 | # Correct usage with sys.exit (should not fire)
+   |
+help: Replace `quit` with `sys.exit()`
+
+PLR1722 [*] Use `sys.exit()` instead of `exit`
+  --> sys_exit_alias_0.pyx:40:13
+   |
+38 |     def close_app(self):
+39 |         if __name__ == "__main__":
+40 |             exit()  # PLR1722
+   |             ^^^^
+41 |     
+42 |     cpdef void cpdef_close(self):
+   |
+help: Replace `exit` with `sys.exit()`
+   |
+39 |         if __name__ == "__main__":
+   -             exit()  # PLR1722
+40 +             sys.exit()  # PLR1722
+41 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1722 [*] Use `sys.exit()` instead of `exit`
+  --> sys_exit_alias_0.pyx:44:13
+   |
+42 |     cpdef void cpdef_close(self):
+43 |         if True:
+44 |             exit()  # PLR1722
+   |             ^^^^
+45 |
+46 | # Cdef version with exit
+   |
+help: Replace `exit` with `sys.exit()`
+   |
+43 |         if True:
+   -             exit()  # PLR1722
+44 +             sys.exit()  # PLR1722
+45 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1722 [*] Use `sys.exit()` instead of `exit`
+  --> sys_exit_alias_0.pyx:48:5
+   |
+46 | # Cdef version with exit
+47 | cdef cdef_exit_call():
+48 |     exit()  # PLR1722
+   |     ^^^^
+49 |
+50 | # Cpdef version with quit
+   |
+help: Replace `exit` with `sys.exit()`
+   |
+47 | cdef cdef_exit_call():
+   -     exit()  # PLR1722
+48 +     sys.exit()  # PLR1722
+49 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1722 [*] Use `sys.exit()` instead of `quit`
+  --> sys_exit_alias_0.pyx:52:5
+   |
+50 | # Cpdef version with quit
+51 | cpdef cpdef_quit_call():
+52 |     quit()  # PLR1722
+   |     ^^^^
+53 |
+54 | # Cdef class version
+   |
+help: Replace `quit` with `sys.exit()`
+   |
+51 | cpdef cpdef_quit_call():
+   -     quit()  # PLR1722
+52 +     sys.exit()  # PLR1722
+53 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1722 [*] Use `sys.exit()` instead of `exit`
+  --> sys_exit_alias_0.pyx:57:9
+   |
+55 | cdef class ExitClass:
+56 |     def exit_method(self):
+57 |         exit()  # PLR1722
+   |         ^^^^
+help: Replace `exit` with `sys.exit()`
+   |
+56 |     def exit_method(self):
+   -         exit()  # PLR1722
+57 +         sys.exit()  # PLR1722
+   |
+note: This is an unsafe fix and may change runtime behavior

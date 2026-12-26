@@ -1,0 +1,21 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC251 Async functions should not call `time.sleep`
+ --> ASYNC251.pyx:9:5
+  |
+7 | # Python baseline - async def with time.sleep
+8 | async def python_async_baseline():
+9 |     time.sleep(1)  # ASYNC251
+  |     ^^^^^^^^^^
+
+ASYNC251 Async functions should not call `time.sleep`
+  --> ASYNC251.pyx:21:9
+   |
+19 |     # Regular def async method (async is a Python-only feature in Cython methods)
+20 |     async def async_method(self):
+21 |         time.sleep(1)  # ASYNC251
+   |         ^^^^^^^^^^
+22 |
+23 |     # Non-async cdef method (negative case)
+   |

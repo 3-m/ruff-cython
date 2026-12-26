@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use crate::checkers::ast::{Checker, TypingImporter};
 use crate::codes::Category;
 use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
@@ -11,6 +12,7 @@ use ruff_python_semantic::analyze::class::might_be_generic;
 use ruff_python_semantic::analyze::visibility::{is_abstract, is_final, is_overload};
 use ruff_python_semantic::{ScopeKind, SemanticModel};
 use ruff_text_size::Ranged;
+use rustc_hash::FxHashSet;
 
 /// ## What it does
 /// Checks for methods that are annotated with a fixed return type which
@@ -115,7 +117,7 @@ use ruff_text_size::Ranged;
 ///
 /// [PEP 673]: https://peps.python.org/pep-0673/#valid-locations-for-self
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct NonSelfReturnType {
     class_name: String,
     method_name: String,
@@ -157,8 +159,14 @@ pub(crate) fn non_self_return_type(
 ) {
     let semantic = checker.semantic();
 
-    let ScopeKind::Class(class_def) = semantic.current_scope().kind else {
-        return;
+    let class = match semantic.current_scope().kind {
+        ScopeKind::Class(class_def) => Class::Python(class_def),
+        ScopeKind::CClass(c_class_def)
+            if has_non_metaclass_extension_bases(&c_class_def.payload, semantic) =>
+        {
+            Class::Extension(&c_class_def.payload)
+        }
+        _ => return,
     };
 
     if parameters.first_positional().is_none() {
@@ -176,44 +184,137 @@ pub(crate) fn non_self_return_type(
 
     if is_async {
         if name == "__aenter__"
-            && is_name_or_stringized_name(returns, &class_def.name, checker)
-            && !is_final(&class_def.decorator_list, semantic)
+            && is_name_or_stringized_name(returns, class.name(), checker)
+            && !is_final(class.decorator_list(), semantic)
         {
-            add_diagnostic(checker, stmt, returns, class_def, name);
+            add_diagnostic(checker, stmt, returns, class, name);
         }
         return;
     }
 
     // In-place methods that are expected to return `Self`.
     if is_inplace_bin_op(name) {
-        if is_name_or_stringized_name(returns, &class_def.name, checker) {
-            add_diagnostic(checker, stmt, returns, class_def, name);
+        if is_name_or_stringized_name(returns, class.name(), checker) {
+            add_diagnostic(checker, stmt, returns, class, name);
         }
         return;
     }
 
-    if is_name_or_stringized_name(returns, &class_def.name, checker) {
-        if matches!(name, "__enter__" | "__new__") && !is_final(&class_def.decorator_list, semantic)
-        {
-            add_diagnostic(checker, stmt, returns, class_def, name);
+    if is_name_or_stringized_name(returns, class.name(), checker) {
+        if matches!(name, "__enter__" | "__new__") && !is_final(class.decorator_list(), semantic) {
+            add_diagnostic(checker, stmt, returns, class, name);
         }
         return;
     }
 
-    match name {
-        "__iter__"
+    match (name, class) {
+        ("__iter__", Class::Python(class_def))
             if is_iterable_or_iterator(returns, semantic)
                 && subclasses_iterator(class_def, semantic) =>
         {
-            add_diagnostic(checker, stmt, returns, class_def, name);
+            add_diagnostic(checker, stmt, returns, class, name);
         }
-        "__aiter__"
+        ("__aiter__", Class::Python(class_def))
             if is_async_iterable_or_iterator(returns, semantic)
                 && subclasses_async_iterator(class_def, semantic) =>
         {
-            add_diagnostic(checker, stmt, returns, class_def, name);
+            add_diagnostic(checker, stmt, returns, class, name);
         }
         _ => {}
+    }
+}
+
+/// The class whose method is checked.
+#[derive(Clone, Copy)]
+enum Class<'a> {
+    Python(&'a ast::StmtClassDef),
+    /// A `cdef class` whose bases are known not to be metaclasses.
+    Extension(&'a ast::CClassDefPayload),
+}
+
+/// Resolve local extension bases without assuming that an unknown C type is not a metaclass.
+fn has_non_metaclass_extension_bases(
+    class: &ast::CClassDefPayload,
+    semantic: &SemanticModel,
+) -> bool {
+    if class.visibility == ast::CVisibility::Extern
+        || !class.module_path.is_empty()
+        || !class.has_body
+    {
+        return false;
+    }
+    let Some(defining_scope) = semantic.first_non_type_parent_scope_id(semantic.scope_id) else {
+        return false;
+    };
+    let mut bases: Vec<_> = class
+        .bases
+        .iter()
+        .map(|base| (base, defining_scope))
+        .collect();
+    let mut seen = FxHashSet::default();
+    while let Some((base, defining_scope)) = bases.pop() {
+        let Some(ast::CType::Name(base_type)) = base.base_type.as_deref() else {
+            return false;
+        };
+        let Some(name) = &base_type.name else {
+            return false;
+        };
+        if !base_type.path.is_empty() || !base.declarator.is_empty() {
+            return false;
+        }
+        if name == "object" && semantic.has_builtin_binding_in_scope("object", defining_scope) {
+            continue;
+        }
+        let Some(id) = semantic
+            .lookup_symbol_in_scope(name, defining_scope, false)
+            .binding_id()
+        else {
+            return false;
+        };
+        if !seen.insert(id) {
+            return false;
+        }
+        let Some(ast::Stmt::CClassDef(base_class)) = semantic.binding(id).statement(semantic)
+        else {
+            return false;
+        };
+        if base_class.payload.visibility == ast::CVisibility::Extern
+            || !base_class.payload.module_path.is_empty()
+            || !base_class.payload.has_body
+        {
+            return false;
+        }
+        bases.extend(
+            base_class
+                .payload
+                .bases
+                .iter()
+                .map(|base| (base, semantic.binding(id).scope)),
+        );
+    }
+    true
+}
+
+impl<'a> Class<'a> {
+    fn name(self) -> &'a str {
+        match self {
+            Class::Python(class_def) => &class_def.name,
+            Class::Extension(payload) => &payload.name,
+        }
+    }
+
+    fn decorator_list(self) -> &'a [ast::Decorator] {
+        match self {
+            Class::Python(class_def) => &class_def.decorator_list,
+            Class::Extension(payload) => &payload.decorator_list,
+        }
+    }
+
+    fn might_be_generic(self, semantic: &SemanticModel) -> bool {
+        match self {
+            Class::Python(class_def) => might_be_generic(class_def, semantic),
+            Class::Extension(_) => false,
+        }
     }
 }
 
@@ -222,14 +323,16 @@ fn add_diagnostic(
     checker: &Checker,
     stmt: &ast::Stmt,
     returns: &ast::Expr,
-    class_def: &ast::StmtClassDef,
+    class: Class,
     method_name: &str,
 ) {
     // PEP 673 forbids the use of `typing(_extensions).Self` in metaclasses.
-    if !matches!(
-        analyze::class::is_metaclass(class_def, checker.semantic()),
-        analyze::class::IsMetaclass::No
-    ) {
+    if let Class::Python(class_def) = class
+        && !matches!(
+            analyze::class::is_metaclass(class_def, checker.semantic()),
+            analyze::class::IsMetaclass::No
+        )
+    {
         return;
     }
 
@@ -239,13 +342,13 @@ fn add_diagnostic(
 
     let mut diagnostic = checker.report_diagnostic(
         NonSelfReturnType {
-            class_name: class_def.name.to_string(),
+            class_name: class.name().to_string(),
             method_name: method_name.to_string(),
         },
         stmt.identifier(),
     );
 
-    diagnostic.try_set_fix(|| replace_with_self_fix(checker, &importer, stmt, returns, class_def));
+    diagnostic.try_set_fix(|| replace_with_self_fix(checker, &importer, stmt, returns, class));
 }
 
 fn replace_with_self_fix(
@@ -253,7 +356,7 @@ fn replace_with_self_fix(
     importer: &TypingImporter,
     stmt: &ast::Stmt,
     returns: &ast::Expr,
-    class_def: &ast::StmtClassDef,
+    class: Class,
 ) -> anyhow::Result<Fix> {
     let semantic = checker.semantic();
     let (self_import, self_binding) = importer.import(returns.start())?;
@@ -266,7 +369,7 @@ fn replace_with_self_fix(
         let annotation = first.annotation()?;
 
         // The parameter's range includes any parentheses around the annotation, e.g. `self: (Foo)`.
-        is_class_reference(semantic, annotation, &class_def.name).then(|| {
+        is_class_reference(semantic, annotation, class.name()).then(|| {
             Edit::deletion(
                 first.name().end(),
                 first.range_without_default(checker.tokens()).end(),
@@ -277,7 +380,7 @@ fn replace_with_self_fix(
     others.extend(remove_first_argument_type_hint());
     others.push(Edit::range_replacement(self_binding, returns.range()));
 
-    let applicability = if might_be_generic(class_def, semantic) {
+    let applicability = if class.might_be_generic(semantic) {
         Applicability::DisplayOnly
     } else {
         Applicability::Unsafe

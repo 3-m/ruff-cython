@@ -1572,4 +1572,32 @@ mod tests {
 
         Ok(())
     }
+
+    #[test]
+    fn cython_files_excluded_from_indexing() -> ruff_db::system::Result<()> {
+        let root = SystemPathBuf::from("/project");
+        let project = ProjectMetadata::new("test", root.clone());
+        let mut db = TestDb::new(project);
+        let project = db.project();
+
+        let py_path = root.join("a.py");
+        let pyx_path = root.join("b.pyx");
+        let pxd_path = root.join("c.pxd");
+
+        db.write_file(&py_path, "x = 1")?;
+        db.write_file(&pyx_path, "# Cython code")?;
+        db.write_file(&pxd_path, "# Cython declaration")?;
+
+        project.set_included_paths(&mut db, vec![root]);
+
+        let indexed_files: Vec<_> = project
+            .files(&db)
+            .iter()
+            .map(|file| file.path(&db).to_string())
+            .collect();
+
+        assert_eq!(indexed_files, ["/project/a.py"]);
+
+        Ok(())
+    }
 }

@@ -7,10 +7,10 @@ use ruff_python_stdlib::path::is_module_file;
 use ruff_python_stdlib::sys::is_known_standard_library;
 use ruff_text_size::TextRange;
 
-use crate::Violation;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::settings::LinterSettings;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for modules that use the same names as Python standard-library
@@ -54,7 +54,7 @@ use crate::settings::LinterSettings;
 /// - `lint.flake8-builtins.allowed-modules`
 /// - `lint.flake8-builtins.strict-checking`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.9.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.9.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct StdlibModuleShadowing {
     name: String,
 }
@@ -74,7 +74,10 @@ pub(crate) fn stdlib_module_shadowing(
     target_version: PythonVersion,
     context: &LintContext,
 ) {
-    if !PySourceType::try_from_path(path).is_some_and(PySourceType::is_py_file) {
+    // A Cython implementation file (`.pyx`) compiles to an importable module like a `.py` file.
+    if !PySourceType::try_from_path(path)
+        .is_some_and(|source_type| source_type.is_py_file() || source_type == PySourceType::Cython)
+    {
         return;
     }
 
@@ -86,7 +89,7 @@ pub(crate) fn stdlib_module_shadowing(
 
     // for modules like `modname/__init__.py`, use the parent directory name, otherwise just trim
     // the `.py` extension
-    let path = if is_module_file(path) {
+    let path = if is_module_file(path) || is_cython_init_file(path) {
         let Some(parent) = path.parent() else { return };
         Cow::from(parent)
     } else {
@@ -120,6 +123,12 @@ pub(crate) fn stdlib_module_shadowing(
         },
         TextRange::default(),
     );
+}
+
+/// Returns `true` if `path` is the `__init__.pyx` of a package that Cython compiles.
+fn is_cython_init_file(path: &Path) -> bool {
+    path.file_name()
+        .is_some_and(|file_name| file_name == "__init__.pyx")
 }
 
 /// Return the longest prefix of `path` between `settings.src` and `settings.project_root`.

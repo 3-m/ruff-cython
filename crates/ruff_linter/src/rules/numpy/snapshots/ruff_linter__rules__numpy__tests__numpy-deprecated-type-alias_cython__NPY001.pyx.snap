@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/numpy/mod.rs
+---
+NPY001 [*] Type alias `np.int` is deprecated, replace with builtin type
+ --> NPY001.pyx:5:10
+  |
+4 | # Direct usage
+5 | result = np.int  # NPY001
+  |          ^^^^^^
+6 | x = np.float  # NPY001
+7 | y = np.object  # NPY001
+  |
+help: Replace `np.int` with builtin type
+  |
+4 | # Direct usage
+  - result = np.int  # NPY001
+5 + result = int  # NPY001
+6 | x = np.float  # NPY001
+  |
+
+NPY001 [*] Type alias `np.float` is deprecated, replace with builtin type
+ --> NPY001.pyx:6:5
+  |
+4 | # Direct usage
+5 | result = np.int  # NPY001
+6 | x = np.float  # NPY001
+  |     ^^^^^^^^
+7 | y = np.object  # NPY001
+  |
+help: Replace `np.float` with builtin type
+  |
+5 | result = np.int  # NPY001
+  - x = np.float  # NPY001
+6 + x = float  # NPY001
+7 | y = np.object  # NPY001
+  |
+
+NPY001 [*] Type alias `np.object` is deprecated, replace with builtin type
+ --> NPY001.pyx:7:5
+  |
+5 | result = np.int  # NPY001
+6 | x = np.float  # NPY001
+7 | y = np.object  # NPY001
+  |     ^^^^^^^^^
+8 |
+9 | # Cython context: inside a cdef function with C-typed locals (should still fire)
+  |
+help: Replace `np.object` with builtin type
+  |
+6 | x = np.float  # NPY001
+  - y = np.object  # NPY001
+7 + y = object  # NPY001
+8 |
+  |
+
+NPY001 [*] Type alias `np.int` is deprecated, replace with builtin type
+  --> NPY001.pyx:12:9
+   |
+10 | cdef void cython_func():
+11 |     cdef long c_val = 42
+12 |     t = np.int  # NPY001
+   |         ^^^^^^
+13 |     
+14 | # Cython context: inside a cpdef function
+   |
+help: Replace `np.int` with builtin type
+   |
+11 |     cdef long c_val = 42
+   -     t = np.int  # NPY001
+12 +     t = int  # NPY001
+13 |     
+   |
+
+NPY001 [*] Type alias `np.float` is deprecated, replace with builtin type
+  --> NPY001.pyx:16:9
+   |
+14 | # Cython context: inside a cpdef function
+15 | cpdef void cpdef_func():
+16 |     x = np.float  # NPY001
+   |         ^^^^^^^^
+17 |
+18 | # Cython context: inside a cdef class method (should still fire)
+   |
+help: Replace `np.float` with builtin type
+   |
+15 | cpdef void cpdef_func():
+   -     x = np.float  # NPY001
+16 +     x = float  # NPY001
+17 |
+   |
+
+NPY001 [*] Type alias `np.object` is deprecated, replace with builtin type
+  --> NPY001.pyx:21:16
+   |
+19 | cdef class MyClass:
+20 |     def get_type(self):
+21 |         return np.object  # NPY001
+   |                ^^^^^^^^^
+help: Replace `np.object` with builtin type
+   |
+20 |     def get_type(self):
+   -         return np.object  # NPY001
+21 +         return object  # NPY001
+   |

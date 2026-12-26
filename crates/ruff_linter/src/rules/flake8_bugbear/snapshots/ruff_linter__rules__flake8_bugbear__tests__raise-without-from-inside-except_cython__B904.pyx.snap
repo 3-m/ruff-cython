@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+ --> B904.pyx:5:5
+  |
+3 |     raise ValueError
+4 | except ValueError:
+5 |     raise TypeError  # B904
+  |     ^^^^^^^^^^^^^^^
+6 |
+7 | # Cython case in cpdef function
+  |
+
+B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+  --> B904.pyx:12:9
+   |
+10 |         raise ValueError
+11 |     except ValueError:
+12 |         raise TypeError  # B904
+   |         ^^^^^^^^^^^^^^^
+13 |
+14 | # Cython case in cdef function
+   |
+
+B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+  --> B904.pyx:19:9
+   |
+17 |         raise ValueError
+18 |     except ValueError:
+19 |         raise TypeError  # B904
+   |         ^^^^^^^^^^^^^^^
+20 |
+21 | # Cython cdef class
+   |
+
+B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+  --> B904.pyx:27:13
+   |
+25 |             raise ValueError
+26 |         except ValueError:
+27 |             raise TypeError  # B904
+   |             ^^^^^^^^^^^^^^^
+28 |
+29 | # OK case: with from - should not fire
+   |

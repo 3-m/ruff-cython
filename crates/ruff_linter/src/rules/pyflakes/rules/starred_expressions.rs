@@ -3,6 +3,7 @@ use ruff_text_size::TextRange;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
+use crate::CythonSupport;
 use crate::codes::Category;
 use crate::{Violation, checkers::ast::Checker};
 
@@ -19,7 +20,11 @@ use crate::{Violation, checkers::ast::Checker};
 /// ## References
 /// - [PEP 3132 – Extended Iterable Unpacking](https://peps.python.org/pep-3132/)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.32", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.32",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ExpressionsInStarAssignment;
 
 impl Violation for ExpressionsInStarAssignment {
@@ -46,7 +51,11 @@ impl Violation for ExpressionsInStarAssignment {
 /// ## References
 /// - [PEP 3132 – Extended Iterable Unpacking](https://peps.python.org/pep-3132/)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.32", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.32",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultipleStarredExpressions;
 
 impl Violation for MultipleStarredExpressions {

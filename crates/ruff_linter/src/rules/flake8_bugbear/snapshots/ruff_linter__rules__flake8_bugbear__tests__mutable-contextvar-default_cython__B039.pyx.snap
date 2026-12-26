@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B039 Do not use mutable data structures for `ContextVar` defaults
+ --> B039.pyx:5:49
+  |
+4 | # Python case: mutable default
+5 | cv: ContextVar[list] = ContextVar("cv", default=[])  # B039
+  |                                                 ^^
+6 |
+7 | # Cython cdef function context
+  |
+help: Replace with `None`; initialize with `.set()``
+
+B039 Do not use mutable data structures for `ContextVar` defaults
+  --> B039.pyx:10:55
+   |
+ 8 | cdef void test_b039():
+ 9 |     # Should fire: mutable default
+10 |     cv1: ContextVar[list] = ContextVar("cv1", default=[])  # B039
+   |                                                       ^^
+11 |     cv2: ContextVar[dict] = ContextVar("cv2", default={})  # B039
+   |
+help: Replace with `None`; initialize with `.set()``
+
+B039 Do not use mutable data structures for `ContextVar` defaults
+  --> B039.pyx:11:55
+   |
+ 9 |     # Should fire: mutable default
+10 |     cv1: ContextVar[list] = ContextVar("cv1", default=[])  # B039
+11 |     cv2: ContextVar[dict] = ContextVar("cv2", default={})  # B039
+   |                                                       ^^
+12 |     
+13 |     # Should not fire: immutable default
+   |
+help: Replace with `None`; initialize with `.set()``
+
+B039 Do not use mutable data structures for `ContextVar` defaults
+  --> B039.pyx:19:53
+   |
+17 | # Cython cpdef function
+18 | cpdef void cpdef_test_b039():
+19 |     cv: ContextVar[list] = ContextVar("cv", default=[])  # B039
+   |                                                     ^^
+20 |
+21 | cdef class MyClass:
+   |
+help: Replace with `None`; initialize with `.set()``
+
+B039 Do not use mutable data structures for `ContextVar` defaults
+  --> B039.pyx:24:44
+   |
+22 |     def setup(self):
+23 |         # Should fire in methods too
+24 |         self.cv = ContextVar("cv", default=[])  # B039
+   |                                            ^^
+help: Replace with `None`; initialize with `.set()``

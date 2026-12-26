@@ -3,9 +3,9 @@ use ruff_python_ast::{self as ast, Expr};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks that `append`, `extend` and `remove` methods are not called on
@@ -42,7 +42,7 @@ use crate::codes::Category;
 ///     __all__ += ["C"]
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.281", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.281", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct UnsupportedMethodCallOnAll {
     name: String,
 }

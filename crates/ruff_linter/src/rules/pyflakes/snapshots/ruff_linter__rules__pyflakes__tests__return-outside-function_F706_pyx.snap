@@ -1,0 +1,15 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F706 `return` statement outside of a function/method
+  --> F706.pyx:19:5
+   |
+18 | class Foo:
+19 |     return 2  # F706
+   |     ^^^^^^^^
+
+F706 `return` statement outside of a function/method
+  --> F706.pyx:26:1
+   |
+26 | return 3  # F706
+   | ^^^^^^^^

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{Expr, StmtAssert};
 use ruff_text_size::Ranged;
@@ -27,7 +28,11 @@ use crate::codes::Category;
 /// assert len(fruits) == 2
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "0.10.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonStringLiteralAsAssertMessage;
 
 impl Violation for NonStringLiteralAsAssertMessage {

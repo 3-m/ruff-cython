@@ -1,0 +1,68 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E224 [*] Tab after operator
+ --> E224.pyx:4:4
+  |
+3 | # Python baseline
+4 | x =    1  # E224
+  |    ^^^^
+5 | y = 1
+  |
+help: Replace with single space
+  |
+3 | # Python baseline
+  - x =	1  # E224
+4 + x = 1  # E224
+5 | y = 1
+  |
+
+E224 [*] Tab after operator
+  --> E224.pyx:9:8
+   |
+ 7 | # cdef function
+ 8 | cdef int f(int a):
+ 9 |     z =    2  # E224
+   |        ^^^^
+10 |     return a
+   |
+help: Replace with single space
+   |
+8  | cdef int f(int a):
+   -     z =	2  # E224
+9  +     z = 2  # E224
+10 |     return a
+   |
+
+E224 [*] Tab after operator
+  --> E224.pyx:14:8
+   |
+12 | # cpdef function
+13 | cpdef int g(int a):
+14 |     z =    3  # E224
+   |        ^^^^
+15 |     return a
+   |
+help: Replace with single space
+   |
+13 | cpdef int g(int a):
+   -     z =	3  # E224
+14 +     z = 3  # E224
+15 |     return a
+   |
+
+E224 [*] Tab after operator
+  --> E224.pyx:22:12
+   |
+21 |     def method(self):
+22 |         z =    4  # E224
+   |            ^^^^
+23 |         return z
+   |
+help: Replace with single space
+   |
+21 |     def method(self):
+   -         z =	4  # E224
+22 +         z = 4  # E224
+23 |         return z
+   |

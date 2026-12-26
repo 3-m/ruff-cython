@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{Expr, ExprCompare};
 use ruff_text_size::Ranged;
@@ -30,7 +31,7 @@ use crate::fix::snippet::SourceCodeSnippet;
 /// ## References
 /// - [Python documentation: Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.273", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.273", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct ComparisonWithItself {
     actual: SourceCodeSnippet,
 }

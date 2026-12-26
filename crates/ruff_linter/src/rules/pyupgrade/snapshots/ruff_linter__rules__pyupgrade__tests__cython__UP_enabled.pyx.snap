@@ -1,0 +1,327 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP004 [*] Class `Plain` inherits from `object`
+  --> UP_enabled.pyx:11:13
+   |
+10 | # UP004: `object` is as redundant a base in Cython as it is in Python.
+11 | class Plain(object):  # UP004
+   |             ^^^^^^
+12 |     pass
+   |
+help: Remove `object` inheritance
+   |
+10 | # UP004: `object` is as redundant a base in Cython as it is in Python.
+   - class Plain(object):  # UP004
+11 + class Plain:  # UP004
+12 |     pass
+   |
+
+UP039 [*] Unnecessary parentheses after class definition
+  --> UP_enabled.pyx:16:12
+   |
+15 | # UP039: the empty parentheses carry no meaning here either.
+16 | class Empty():  # UP039
+   |            ^^
+17 |     pass
+   |
+help: Remove parentheses
+   |
+15 | # UP039: the empty parentheses carry no meaning here either.
+   - class Empty():  # UP039
+16 + class Empty:  # UP039
+17 |     pass
+   |
+
+UP050 [*] Class `Meta` uses `metaclass=type`, which is redundant
+  --> UP_enabled.pyx:21:12
+   |
+20 | # UP050: `metaclass=type` restates the default.
+21 | class Meta(metaclass=type):  # UP050
+   |            ^^^^^^^^^^^^^^
+22 |     pass
+   |
+help: Remove `metaclass=type`
+   |
+20 | # UP050: `metaclass=type` restates the default.
+   - class Meta(metaclass=type):  # UP050
+21 + class Meta:  # UP050
+22 |     pass
+   |
+
+UP018 [*] Unnecessary `str` call (rewrite as a literal)
+  --> UP_enabled.pyx:35:14
+   |
+34 | # UP018: the literal is already the value the call would build.
+35 | native_str = str('plain')  # UP018
+   |              ^^^^^^^^^^^^
+36 | native_int = int(0)  # UP018
+   |
+help: Replace with string literal
+   |
+34 | # UP018: the literal is already the value the call would build.
+   - native_str = str('plain')  # UP018
+35 + native_str = 'plain'  # UP018
+36 | native_int = int(0)  # UP018
+   |
+
+UP018 Unnecessary `int` call (rewrite as a literal)
+  --> UP_enabled.pyx:36:14
+   |
+34 | # UP018: the literal is already the value the call would build.
+35 | native_str = str('plain')  # UP018
+36 | native_int = int(0)  # UP018
+   |              ^^^^^^
+37 |
+38 | # UP012: the bytes literal spells the encoded form directly.
+   |
+help: Replace with integer literal
+
+UP012 [*] Unnecessary call to `encode` as UTF-8
+  --> UP_enabled.pyx:39:11
+   |
+38 | # UP012: the bytes literal spells the encoded form directly.
+39 | encoded = u'text'.encode('utf-8')  # UP012
+   |           ^^^^^^^^^^^^^^^^^^^^^^^
+40 |
+41 | # UP003: `type(...)` of a literal names a builtin.
+   |
+help: Rewrite as bytes literal
+   |
+38 | # UP012: the bytes literal spells the encoded form directly.
+   - encoded = u'text'.encode('utf-8')  # UP012
+39 + encoded = b'text'  # UP012
+40 |
+   |
+
+UP003 [*] Use `str` instead of `type(...)`
+  --> UP_enabled.pyx:42:13
+   |
+41 | # UP003: `type(...)` of a literal names a builtin.
+42 | primitive = type('')  # UP003
+   |             ^^^^^^^^
+help: Replace `type(...)` with `str`
+   |
+41 | # UP003: `type(...)` of a literal names a builtin.
+   - primitive = type('')  # UP003
+42 + primitive = str  # UP003
+43 |
+   |
+
+UP034 [*] Avoid extraneous parentheses
+  --> UP_enabled.pyx:47:24
+   |
+45 | # UP034: Cython's cast syntax puts parentheses next to parentheses, so the rule has to
+46 | # distinguish a cast's own parentheses from a redundant pair around its operand.
+47 | cdef int extraneous = ((1))  # UP034
+   |                        ^^^
+48 | cdef unsigned char cast_operand = <unsigned char>((<unsigned char>-1))  # UP034
+   |
+help: Remove extraneous parentheses
+   |
+46 | # distinguish a cast's own parentheses from a redundant pair around its operand.
+   - cdef int extraneous = ((1))  # UP034
+47 + cdef int extraneous = (1)  # UP034
+48 | cdef unsigned char cast_operand = <unsigned char>((<unsigned char>-1))  # UP034
+   |
+
+UP034 [*] Avoid extraneous parentheses
+  --> UP_enabled.pyx:48:51
+   |
+46 | # distinguish a cast's own parentheses from a redundant pair around its operand.
+47 | cdef int extraneous = ((1))  # UP034
+48 | cdef unsigned char cast_operand = <unsigned char>((<unsigned char>-1))  # UP034
+   |                                                   ^^^^^^^^^^^^^^^^^^^
+help: Remove extraneous parentheses
+   |
+47 | cdef int extraneous = ((1))  # UP034
+   - cdef unsigned char cast_operand = <unsigned char>((<unsigned char>-1))  # UP034
+48 + cdef unsigned char cast_operand = <unsigned char>(<unsigned char>-1)  # UP034
+49 |
+   |
+
+UP048 [*] Use `while True:` instead of `while 1:`
+  --> UP_enabled.pyx:54:11
+   |
+52 | cdef int countdown():
+53 |     cdef int n = 3
+54 |     while 1:  # UP048
+   |           ^
+55 |         n -= 1
+56 |         if n == 0:
+   |
+help: Replace with `True`
+   |
+53 |     cdef int n = 3
+   -     while 1:  # UP048
+54 +     while True:  # UP048
+55 |         n -= 1
+   |
+
+UP032 [*] Use f-string instead of `format` call
+  --> UP_enabled.pyx:63:14
+   |
+61 | # UP030 and UP031 and UP032: string formatting over Cython expressions.
+62 | cdef int value = 7
+63 | positional = '{0}'.format(value)  # UP030, UP032
+   |              ^^^^^^^^^^^^^^^^^^^
+64 | printf_style = '%s' % value  # UP031
+65 | concatenated = 'value: ' + str(value)
+   |
+help: Convert to f-string
+   |
+62 | cdef int value = 7
+   - positional = '{0}'.format(value)  # UP030, UP032
+63 + positional = f'{value}'  # UP030, UP032
+64 | printf_style = '%s' % value  # UP031
+   |
+
+UP030 [*] Use implicit references for positional format fields
+  --> UP_enabled.pyx:63:14
+   |
+61 | # UP030 and UP031 and UP032: string formatting over Cython expressions.
+62 | cdef int value = 7
+63 | positional = '{0}'.format(value)  # UP030, UP032
+   |              ^^^^^^^^^^^^^^^^^^^
+64 | printf_style = '%s' % value  # UP031
+65 | concatenated = 'value: ' + str(value)
+   |
+help: Remove explicit positional indices
+   |
+62 | cdef int value = 7
+   - positional = '{0}'.format(value)  # UP030, UP032
+63 + positional = '{}'.format(value)  # UP030, UP032
+64 | printf_style = '%s' % value  # UP031
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 [*] Use format specifiers instead of percent format
+  --> UP_enabled.pyx:64:16
+   |
+62 | cdef int value = 7
+63 | positional = '{0}'.format(value)  # UP030, UP032
+64 | printf_style = '%s' % value  # UP031
+   |                ^^^^^^^^^^^^
+65 | concatenated = 'value: ' + str(value)
+   |
+help: Replace with format specifiers
+   |
+63 | positional = '{0}'.format(value)  # UP030, UP032
+   - printf_style = '%s' % value  # UP031
+64 + printf_style = '{}'.format(value)  # UP031
+65 | concatenated = 'value: ' + str(value)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP011 [*] Unnecessary parentheses to `functools.lru_cache`
+  --> UP_enabled.pyx:72:11
+   |
+72 | @lru_cache()  # UP011
+   |           ^^
+73 | def cached():
+74 |     return 1
+   |
+help: Remove unnecessary parentheses
+   |
+71 |
+   - @lru_cache()  # UP011
+72 + @lru_cache  # UP011
+73 | def cached():
+   |
+
+UP015 [*] Unnecessary mode argument
+  --> UP_enabled.pyx:79:21
+   |
+77 | # UP015: "r" is the default mode.
+78 | def read(path):
+79 |     with open(path, "r") as f:  # UP015
+   |                     ^^^
+80 |         return f.read()
+   |
+help: Remove mode argument
+   |
+78 | def read(path):
+   -     with open(path, "r") as f:  # UP015
+79 +     with open(path) as f:  # UP015
+80 |         return f.read()
+   |
+
+UP005 [*] `assertEquals` is deprecated, use `assertEqual`
+  --> UP_enabled.pyx:89:9
+   |
+87 | class Case(unittest.TestCase):
+88 |     def runTest(self):
+89 |         self.assertEquals(1, 1)  # UP005
+   |         ^^^^^^^^^^^^^^^^^
+help: Replace `assertEqual` with `assertEquals`
+   |
+88 |     def runTest(self):
+   -         self.assertEquals(1, 1)  # UP005
+89 +         self.assertEqual(1, 1)  # UP005
+90 |
+   |
+
+UP021 [*] `universal_newlines` is deprecated, use `text`
+  --> UP_enabled.pyx:97:28
+   |
+96 | def run():
+97 |     subprocess.run(['ls'], universal_newlines=True)  # UP021
+   |                            ^^^^^^^^^^^^^^^^^^
+98 |     subprocess.run(['ls'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |
+help: Replace with `text` keyword argument
+   |
+96 | def run():
+   -     subprocess.run(['ls'], universal_newlines=True)  # UP021
+97 +     subprocess.run(['ls'], text=True)  # UP021
+98 |     subprocess.run(['ls'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |
+
+UP022 [*] Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> UP_enabled.pyx:98:5
+   |
+96 | def run():
+97 |     subprocess.run(['ls'], universal_newlines=True)  # UP021
+98 |     subprocess.run(['ls'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `capture_output` keyword argument
+   |
+97 |     subprocess.run(['ls'], universal_newlines=True)  # UP021
+   -     subprocess.run(['ls'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+98 +     subprocess.run(['ls'], capture_output=True)  # UP022
+99 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP008 [*] Use `super()` instead of `super(__class__, self)`
+   --> UP_enabled.pyx:109:21
+    |
+107 | class Derived(Base):
+108 |     def method(self):
+109 |         return super(Derived, self).method()  # UP008
+    |                     ^^^^^^^^^^^^^^^
+help: Remove `super()` arguments
+    |
+108 |     def method(self):
+    -         return super(Derived, self).method()  # UP008
+109 +         return super().method()  # UP008
+110 |
+    |
+
+UP008 [*] Use `super()` instead of `super(__class__, self)`
+   --> UP_enabled.pyx:121:21
+    |
+119 | cdef class CDerived(CBase):
+120 |     def method(self):
+121 |         return super(CDerived, self).method()  # UP008
+    |                     ^^^^^^^^^^^^^^^^
+122 |
+123 |     cpdef int cp_method(self):
+    |
+help: Remove `super()` arguments
+    |
+120 |     def method(self):
+    -         return super(CDerived, self).method()  # UP008
+121 +         return super().method()  # UP008
+122 |
+    |

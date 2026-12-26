@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF001 String contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+ --> RUF001.pyx:4:8
+  |
+3 | # Should fire: contains ambiguous Unicode character (Greek eta instead of H)
+4 | print("Ηello, world!")  # RUF001
+  |        ^
+5 |
+6 | # Valid: regular ASCII
+  |
+
+RUF001 String contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF001.pyx:10:13
+   |
+ 9 | # Should fire: ambiguous Unicode in variable name (would fire with RUF002, but test here)
+10 | greeting = "Ηi"  # RUF001
+   |             ^
+11 |
+12 | # Cython case: same logic applies
+   |
+
+RUF001 String contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF001.pyx:15:12
+   |
+13 | def cython_print():
+14 |     # Should fire: ambiguous Unicode in string
+15 |     print("Ηello from Cython")  # RUF001
+   |            ^
+16 |
+17 | cdef void cython_cdef_print():
+   |
+
+RUF001 String contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF001.pyx:19:21
+   |
+17 | cdef void cython_cdef_print():
+18 |     # Should fire: ambiguous Unicode in cdef function
+19 |     cdef str msg = "Ηello cdef"  # RUF001
+   |                     ^
+20 |
+21 | cpdef str cpdef_print(str prefix):
+   |
+
+RUF001 String contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF001.pyx:23:22
+   |
+21 | cpdef str cpdef_print(str prefix):
+22 |     # Should fire: ambiguous Unicode in cpdef function
+23 |     return prefix + "Ηello cpdef"  # RUF001
+   |                      ^
+24 |
+25 | cdef class StringChecker:
+   |
+
+RUF001 String contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF001.pyx:28:17
+   |
+26 |     def check(self):
+27 |         # Should fire: ambiguous Unicode in cdef class method
+28 |         return "Ηello from class"  # RUF001
+   |                 ^
+29 |
+30 | # Multi-line string equivalent (using string concatenation)
+   |
+
+RUF001 String contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF001.pyx:31:31
+   |
+30 | # Multi-line string equivalent (using string concatenation)
+31 | multi = "This string contains Η character (should fire)"  # RUF001
+   |                               ^
+32 |
+33 | # Cython: multi-line equivalent
+   |
+
+RUF001 String contains ambiguous `Η` (GREEK CAPITAL LETTER ETA). Did you mean `H` (LATIN CAPITAL LETTER H)?
+  --> RUF001.pyx:35:12
+   |
+33 | # Cython: multi-line equivalent
+34 | def cython_multiline():
+35 |     msg = "Ηello from Cython"  # RUF001
+   |            ^
+36 |     print(msg)
+   |

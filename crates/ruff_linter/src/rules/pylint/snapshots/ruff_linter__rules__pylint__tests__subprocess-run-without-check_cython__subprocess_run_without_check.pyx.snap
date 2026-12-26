@@ -1,0 +1,129 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW1510 [*] `subprocess.run` without explicit `check` argument
+ --> subprocess_run_without_check.pyx:6:1
+  |
+5 | # Should fire: no check argument
+6 | subprocess.run(["ls", "nonexistent"])  # PLW1510
+  | ^^^^^^^^^^^^^^
+7 |
+8 | # Should fire: check argument not present
+  |
+help: Add explicit `check=False`
+  |
+5 | # Should fire: no check argument
+  - subprocess.run(["ls", "nonexistent"])  # PLW1510
+6 + subprocess.run(["ls", "nonexistent"], check=False)  # PLW1510
+7 |
+  |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 [*] `subprocess.run` without explicit `check` argument
+  --> subprocess_run_without_check.pyx:9:10
+   |
+ 8 | # Should fire: check argument not present
+ 9 | result = subprocess.run(["cmd"])  # PLW1510
+   |          ^^^^^^^^^^^^^^
+10 |
+11 | # Valid: check=True
+   |
+help: Add explicit `check=False`
+   |
+8  | # Should fire: check argument not present
+   - result = subprocess.run(["cmd"])  # PLW1510
+9  + result = subprocess.run(["cmd"], check=False)  # PLW1510
+10 |
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 [*] `subprocess.run` without explicit `check` argument
+  --> subprocess_run_without_check.pyx:21:5
+   |
+19 |     # Should fire: no check argument in function
+20 |     import subprocess
+21 |     subprocess.run(["ls"])  # PLW1510
+   |     ^^^^^^^^^^^^^^
+22 |     
+23 |     # Valid: check=True
+   |
+help: Add explicit `check=False`
+   |
+20 |     import subprocess
+   -     subprocess.run(["ls"])  # PLW1510
+21 +     subprocess.run(["ls"], check=False)  # PLW1510
+22 |     
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 [*] `subprocess.run` without explicit `check` argument
+  --> subprocess_run_without_check.pyx:29:5
+   |
+27 | cdef void cython_cdef_subprocess_run():
+28 |     # Should fire: no check argument in cdef function
+29 |     subprocess.run(["ls"])  # PLW1510
+   |     ^^^^^^^^^^^^^^
+30 |
+31 | # Cython case: cpdef function
+   |
+help: Add explicit `check=False`
+   |
+28 |     # Should fire: no check argument in cdef function
+   -     subprocess.run(["ls"])  # PLW1510
+29 +     subprocess.run(["ls"], check=False)  # PLW1510
+30 |
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 [*] `subprocess.run` without explicit `check` argument
+  --> subprocess_run_without_check.pyx:34:5
+   |
+32 | cpdef void cython_cpdef_subprocess_run():
+33 |     # Should fire: no check argument in cpdef function
+34 |     subprocess.run(["cmd"])  # PLW1510
+   |     ^^^^^^^^^^^^^^
+35 |
+36 | # Cython case: cdef class method
+   |
+help: Add explicit `check=False`
+   |
+33 |     # Should fire: no check argument in cpdef function
+   -     subprocess.run(["cmd"])  # PLW1510
+34 +     subprocess.run(["cmd"], check=False)  # PLW1510
+35 |
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 [*] `subprocess.run` without explicit `check` argument
+  --> subprocess_run_without_check.pyx:40:9
+   |
+38 |     def run_def(self):
+39 |         import subprocess
+40 |         subprocess.run(["ls"])  # PLW1510
+   |         ^^^^^^^^^^^^^^
+41 |     
+42 |     cpdef void run_cpdef(self):
+   |
+help: Add explicit `check=False`
+   |
+39 |         import subprocess
+   -         subprocess.run(["ls"])  # PLW1510
+40 +         subprocess.run(["ls"], check=False)  # PLW1510
+41 |     
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 [*] `subprocess.run` without explicit `check` argument
+  --> subprocess_run_without_check.pyx:44:9
+   |
+42 |     cpdef void run_cpdef(self):
+43 |         import subprocess
+44 |         subprocess.run(["cmd"])  # PLW1510
+   |         ^^^^^^^^^^^^^^
+help: Add explicit `check=False`
+   |
+43 |         import subprocess
+   -         subprocess.run(["cmd"])  # PLW1510
+44 +         subprocess.run(["cmd"], check=False)  # PLW1510
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically

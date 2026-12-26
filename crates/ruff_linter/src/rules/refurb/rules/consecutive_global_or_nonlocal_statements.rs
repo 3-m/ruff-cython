@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_diagnostics::Applicability;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -41,7 +42,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// - [Python documentation: the `global` statement](https://docs.python.org/3/reference/simple_stmts.html#the-global-statement)
 /// - [Python documentation: the `nonlocal` statement](https://docs.python.org/3/reference/simple_stmts.html#the-nonlocal-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.4.9", category = Category::Restriction)]
+#[violation_metadata(
+    preview_since = "v0.4.9",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ConsecutiveGlobalOrNonlocalStatements {
     global_kind: GlobalKind,
 }

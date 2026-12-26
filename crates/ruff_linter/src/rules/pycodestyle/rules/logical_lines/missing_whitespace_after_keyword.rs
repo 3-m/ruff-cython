@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::TokenKind;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::rules::pycodestyle::rules::logical_lines::LogicalLine;
@@ -28,7 +29,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: Keywords](https://docs.python.org/3/reference/lexical_analysis.html#keywords)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingWhitespaceAfterKeyword;
 
 impl AlwaysFixableViolation for MissingWhitespaceAfterKeyword {
@@ -51,7 +56,15 @@ pub(crate) fn missing_whitespace_after_keyword(line: &LogicalLine, context: &Lin
         let tok0_kind = tok0.kind();
         let tok1_kind = tok1.kind();
 
+        if line.is_in_debug_expression(tok0.range()) || line.is_in_debug_expression(tok1.range()) {
+            continue;
+        }
+
+        // `cdef int f() except? -1` writes no space between `except` and `?`, exactly as
+        // `except*` does in Python.
         if tok0_kind.is_keyword()
+            && !tok0.is_c_syntax()
+            && !tok1.is_c_syntax()
             && !(tok0_kind.is_singleton()
                 || matches!(tok0_kind, TokenKind::Async | TokenKind::Await)
                 || tok0_kind == TokenKind::Except && tok1_kind == TokenKind::Star

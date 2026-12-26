@@ -1,0 +1,36 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B003 Assigning to `os.environ` doesn't clear the environment
+ --> B003.pyx:7:1
+  |
+6 | # Python: should report
+7 | os.environ = {}  # B003
+  | ^^^^^^^^^^
+8 |
+9 | # Python: should NOT report
+  |
+
+B003 Assigning to `os.environ` doesn't clear the environment
+  --> B003.pyx:23:5
+   |
+21 | cdef void c_fn():
+22 |     import os
+23 |     os.environ = {}  # B003
+   |     ^^^^^^^^^^
+
+B003 Assigning to `os.environ` doesn't clear the environment
+  --> B003.pyx:29:5
+   |
+27 | cpdef void cp_fn():
+28 |     import os
+29 |     os.environ = {}  # B003
+   |     ^^^^^^^^^^
+
+B003 Assigning to `os.environ` doesn't clear the environment
+  --> B003.pyx:36:9
+   |
+34 |     def method(self):
+35 |         import os
+36 |         os.environ = {}  # B003
+   |         ^^^^^^^^^^

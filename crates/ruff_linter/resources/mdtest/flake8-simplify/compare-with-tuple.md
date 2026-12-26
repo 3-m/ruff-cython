@@ -5,6 +5,30 @@ target-version = "py315"
 lint.select = ["SIM109"]
 ```
 
+## Comparisons with built-in types
+
+```py
+# snapshot: compare-with-tuple
+if value == int or value == float:
+    d
+```
+
+```snapshot
+error[SIM109]: Use `value in (int, float)` instead of multiple equality comparisons
+ --> src/mdtest_snippet.py:2:4
+  |
+2 | if value == int or value == float:
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `value in (int, float)`
+  |
+1 | # snapshot: compare-with-tuple
+  - if value == int or value == float:
+2 + if value in (int, float):
+3 |     d
+  |
+note: This is an unsafe fix and may change runtime behavior
+```
+
 ## Equality comparisons joined by or
 
 Repeated comparisons of the same name can be replaced with a tuple membership test. The unsafe fix

@@ -26,6 +26,7 @@ Module(
                                     value: Float(
                                         3.14,
                                     ),
+                                    suffix: None,
                                 },
                             ),
                         },

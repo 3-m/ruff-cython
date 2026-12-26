@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_python_ast::{self as ast, Expr};
@@ -49,7 +50,7 @@ use ruff_python_ast::PythonVersion;
 /// ## References
 /// - [Python documentation: `str.strip`](https://docs.python.org/3/library/stdtypes.html#str.strip)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.242", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.242", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct BadStrStripCall {
     strip: StripKind,
     removal: Option<RemovalKind>,

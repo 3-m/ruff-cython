@@ -1,0 +1,63 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT015 Assertion always fails, replace with `pytest.fail()`
+ --> PT015.pyx:4:5
+  |
+2 | # Error: assert False
+3 | def test_error_always_false():
+4 |     assert False  # PT015
+  |     ^^^^^^^^^^^^
+5 |
+6 | # OK: assert condition
+  |
+
+PT015 Assertion always fails, replace with `pytest.fail()`
+  --> PT015.pyx:13:5
+   |
+11 | # Error with message
+12 | def test_error_with_msg():
+13 |     assert False, "This will always fail"  # PT015
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # Error in Cython cdef function
+   |
+
+PT015 Assertion always fails, replace with `pytest.fail()`
+  --> PT015.pyx:17:5
+   |
+15 | # Error in Cython cdef function
+16 | cdef int cdef_test():
+17 |     assert False  # PT015
+   |     ^^^^^^^^^^^^
+18 |     return 1
+   |
+
+PT015 Assertion always fails, replace with `pytest.fail()`
+  --> PT015.pyx:22:5
+   |
+20 | # Error in Cython cpdef function
+21 | cpdef int cpdef_test():
+22 |     assert False  # PT015
+   |     ^^^^^^^^^^^^
+23 |     return 1
+   |
+
+PT015 Assertion always fails, replace with `pytest.fail()`
+  --> PT015.pyx:29:9
+   |
+27 |     def test_method(self):
+28 |         # Error: always false
+29 |         assert False  # PT015
+   |         ^^^^^^^^^^^^
+30 |         
+31 |         # OK
+   |
+
+PT015 Assertion always fails, replace with `pytest.fail()`
+  --> PT015.pyx:36:5
+   |
+34 | # Error in regular function
+35 | def py_test():
+36 |     assert False  # PT015
+   |     ^^^^^^^^^^^^

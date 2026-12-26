@@ -1,0 +1,175 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP036 [*] Version block is outdated for minimum Python version
+ --> UP036.pyx:7:4
+  |
+6 | # Python baseline: should fire for very old Python version check
+7 | if sys.version_info < (3, 0):  # UP036
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |     x = 1
+9 | else:
+  |
+help: Remove outdated version block
+  |
+6 | # Python baseline: should fire for very old Python version check
+  - if sys.version_info < (3, 0):  # UP036
+  -     x = 1
+  - else:
+  -     x = 2
+7 + x = 2
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+UP036 [*] Version block is outdated for minimum Python version
+  --> UP036.pyx:13:4
+   |
+12 | # Python baseline: should NOT fire for reasonable version checks
+13 | if sys.version_info >= (3, 8):  # UP036
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |     y = 3
+15 | else:
+   |
+help: Remove outdated version block
+   |
+12 | # Python baseline: should NOT fire for reasonable version checks
+   - if sys.version_info >= (3, 8):  # UP036
+   -     y = 3
+   - else:
+   -     y = 4
+13 + y = 3
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP036 [*] Version block is outdated for minimum Python version
+  --> UP036.pyx:20:8
+   |
+18 | # cdef function: should fire
+19 | cdef void check_cdef():
+20 |     if sys.version_info < (3, 5):  # UP036
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |         z = 5
+22 |     else:
+   |
+help: Remove outdated version block
+   |
+19 | cdef void check_cdef():
+   -     if sys.version_info < (3, 5):  # UP036
+   -         z = 5
+   -     else:
+   -         z = 6
+20 +     z = 6
+21 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP036 [*] Version block is outdated for minimum Python version
+  --> UP036.pyx:27:8
+   |
+25 | # cpdef function: should fire
+26 | cpdef void check_cpdef():
+27 |     if sys.version_info < (3, 6):  # UP036
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |         w = 7
+29 |     else:
+   |
+help: Remove outdated version block
+   |
+26 | cpdef void check_cpdef():
+   -     if sys.version_info < (3, 6):  # UP036
+   -         w = 7
+   -     else:
+   -         w = 8
+27 +     w = 8
+28 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP036 [*] Version block is outdated for minimum Python version
+  --> UP036.pyx:36:12
+   |
+34 |     # cdef method: should fire
+35 |     cdef void method_cdef(self):
+36 |         if sys.version_info < (3, 4):  # UP036
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+37 |             s = 9
+38 |         else:
+   |
+help: Remove outdated version block
+   |
+35 |     cdef void method_cdef(self):
+   -         if sys.version_info < (3, 4):  # UP036
+   -             s = 9
+   -         else:
+   -             s = 10
+36 +         s = 10
+37 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP036 [*] Version block is outdated for minimum Python version
+  --> UP036.pyx:43:12
+   |
+41 |     # cpdef method: should fire
+42 |     cpdef void method_cpdef(self):
+43 |         if sys.version_info < (3, 3):  # UP036
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+44 |             t = 11
+45 |         else:
+   |
+help: Remove outdated version block
+   |
+42 |     cpdef void method_cpdef(self):
+   -         if sys.version_info < (3, 3):  # UP036
+   -             t = 11
+   -         else:
+   -             t = 12
+43 +         t = 12
+44 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP036 [*] Version block is outdated for minimum Python version
+  --> UP036.pyx:50:12
+   |
+48 |     # def method: should fire
+49 |     def method_def(self):
+50 |         if sys.version_info < (3, 2):  # UP036
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+51 |             u = 13
+52 |         else:
+   |
+help: Remove outdated version block
+   |
+49 |     def method_def(self):
+   -         if sys.version_info < (3, 2):  # UP036
+   -             u = 13
+   -         else:
+   -             u = 14
+50 +         u = 14
+51 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP036 [*] Version block is outdated for minimum Python version
+  --> UP036.pyx:57:8
+   |
+55 | # Negative case: reasonable version check
+56 | def negative_case():
+57 |     if sys.version_info >= (3, 9):  # UP036
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+58 |         return 99
+59 |     else:
+   |
+help: Remove outdated version block
+   |
+56 | def negative_case():
+   -     if sys.version_info >= (3, 9):  # UP036
+   -         return 99
+   -     else:
+   -         return 0
+57 +     return 99
+   |
+note: This is an unsafe fix and may change runtime behavior

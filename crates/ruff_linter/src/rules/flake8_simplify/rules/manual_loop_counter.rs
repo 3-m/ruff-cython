@@ -7,8 +7,8 @@ use ruff_python_semantic::analyze::type_inference::{NumberLike, PythonType, Reso
 use ruff_python_semantic::analyze::typing;
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for `for` loops with explicit loop-index variables that can be replaced
@@ -44,7 +44,11 @@ use crate::checkers::ast::Checker;
 ///
 /// [preview]: https://docs.astral.sh/ruff/preview/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.2.0",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ManualLoopCounter {
     index: String,
 }
@@ -204,7 +208,11 @@ impl StatementVisitor<'_> for LoopControlFlowVisitor {
     fn visit_stmt(&mut self, stmt: &Stmt) {
         match stmt {
             Stmt::Continue(_) => self.has_continue = true,
-            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {
+            Stmt::FunctionDef(_)
+            | Stmt::ClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_) => {
                 // Don't recurse.
             }
             _ => walk_stmt(self, stmt),

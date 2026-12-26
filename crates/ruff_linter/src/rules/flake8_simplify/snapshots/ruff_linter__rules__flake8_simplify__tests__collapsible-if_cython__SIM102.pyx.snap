@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM102 Use a single `if` statement instead of nested `if` statements
+ --> SIM102.pyx:5:1
+  |
+3 |   a = True
+4 |   b = True
+5 | / if a:  # SIM102
+6 | |     if b:
+  | |_________^
+7 |           c = 1
+  |
+help: Combine `if` statements using `and`
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+  --> SIM102.pyx:13:5
+   |
+11 |       cdef bint a_flag = True
+12 |       cdef bint b_flag = True
+13 | /     if a_flag:  # SIM102
+14 | |         if b_flag:
+   | |__________________^
+15 |               pass
+   |
+help: Combine `if` statements using `and`
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+  --> SIM102.pyx:21:5
+   |
+19 |       cdef bint a_flag = True
+20 |       cdef bint b_flag = True
+21 | /     if a_flag:  # SIM102
+22 | |         if b_flag:
+   | |__________________^
+23 |               pass
+   |
+help: Combine `if` statements using `and`
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+  --> SIM102.pyx:28:9
+   |
+26 |   cdef class TestClass:
+27 |       def method(self, a, b):
+28 | /         if a:  # SIM102
+29 | |             if b:
+   | |_________________^
+30 |                   pass
+   |
+help: Combine `if` statements using `and`
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+  --> SIM102.pyx:35:5
+   |
+33 |   cdef void test_c_bool():
+34 |       cdef int x = 1
+35 | /     if x:  # SIM102
+36 | |         if True:
+   | |________________^
+37 |               pass
+   |
+help: Combine `if` statements using `and`

@@ -126,6 +126,18 @@ impl OperatorPrecedence {
 
             // Not a real python expression, so treat as lowest as well
             ExprRef::IpyEscapeCommand(_) => Self::None,
+
+            // Cython's `NULL` and `c'x'` are atoms; `sizeof(...)` and `new T(...)` are written
+            // like calls.
+            ExprRef::CNull(_)
+            | ExprRef::CCharLiteral(_)
+            | ExprRef::CGil(_)
+            | ExprRef::CForFromBounds(_) => Self::Atomic,
+            ExprRef::CSizeof(_) | ExprRef::CNew(_) => Self::CallAttribute,
+
+            // A cast `<int>x` and the address-of operator `&x` bind like Python's unary `-`:
+            // `<int>a + b` casts only `a`.
+            ExprRef::CCast(_) | ExprRef::CAddressOf(_) => Self::PosNegBitNot,
         }
     }
 

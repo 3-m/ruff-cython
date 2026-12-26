@@ -1,0 +1,90 @@
+---
+source: crates/ruff_linter/src/rules/flake8_print/mod.rs
+---
+T203 [*] `pprint` found
+ --> T203.pyx:6:1
+  |
+5 | # Python case: should fire
+6 | pprint("Hello, world!")  # T203
+  | ^^^^^^
+7 |
+8 | # Cython cpdef case: should fire
+  |
+help: Remove `pprint`
+  |
+5 | # Python case: should fire
+  - pprint("Hello, world!")  # T203
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+T203 [*] `pprint` found
+  --> T203.pyx:10:5
+   |
+ 8 | # Cython cpdef case: should fire
+ 9 | cpdef void cython_pprint():
+10 |     pprint("Hello, world!")  # T203
+   |     ^^^^^^
+11 |
+12 | # Cython cdef case: should fire
+   |
+help: Remove `pprint`
+   |
+9  | cpdef void cython_pprint():
+   -     pprint("Hello, world!")  # T203
+10 +     pass  # T203
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T203 [*] `pprint` found
+  --> T203.pyx:14:5
+   |
+12 | # Cython cdef case: should fire
+13 | cdef void cython_cdef_pprint():
+14 |     pprint("Hello, world!")  # T203
+   |     ^^^^^^
+15 |
+16 | # Negative case: does not trigger
+   |
+help: Remove `pprint`
+   |
+13 | cdef void cython_cdef_pprint():
+   -     pprint("Hello, world!")  # T203
+14 +     pass  # T203
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T203 [*] `pprint` found
+  --> T203.pyx:23:9
+   |
+21 | cdef class PPrintClass:
+22 |     def pprint_method(self):
+23 |         pprint("in method")  # T203
+   |         ^^^^^^
+24 |     
+25 |     cpdef void cpdef_method(self):
+   |
+help: Remove `pprint`
+   |
+22 |     def pprint_method(self):
+   -         pprint("in method")  # T203
+23 +         pass  # T203
+24 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T203 [*] `pprint` found
+  --> T203.pyx:26:9
+   |
+25 |     cpdef void cpdef_method(self):
+26 |         pprint("cpdef method")  # T203
+   |         ^^^^^^
+help: Remove `pprint`
+   |
+25 |     cpdef void cpdef_method(self):
+   -         pprint("cpdef method")  # T203
+26 +         pass  # T203
+   |
+note: This is an unsafe fix and may change runtime behavior

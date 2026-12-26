@@ -1,6 +1,8 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
+use ruff_python_ast as ast;
 use ruff_python_stdlib::str;
-use ruff_text_size::TextRange;
+use ruff_text_size::{Ranged, TextRange};
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
@@ -38,7 +40,7 @@ use crate::rules::pep8_naming::helpers;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#function-and-variable-names
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.89", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.89", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct NonLowercaseVariableInFunction {
     name: String,
 }
@@ -48,6 +50,16 @@ impl Violation for NonLowercaseVariableInFunction {
     fn message(&self) -> String {
         let NonLowercaseVariableInFunction { name } = self;
         format!("Variable `{name}` in function should be lowercase")
+    }
+}
+
+/// N806, for the variables a `cdef` declaration introduces in a function body.
+pub(crate) fn non_lowercase_c_variable_in_function(checker: &Checker, c_decl: &ast::StmtCDecl) {
+    if !checker.semantic().current_scope().kind.is_function_body() {
+        return;
+    }
+    for name in helpers::c_variable_names(checker.semantic(), c_decl) {
+        non_lowercase_variable_in_function(checker, name.range(), name.as_str());
     }
 }
 

@@ -1,0 +1,40 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D417 Missing argument description in the docstring for `python_func`: `y`
+ --> canonical_google_examples.pyx:4:5
+  |
+2 | # gapcheck: --config "lint.pydocstyle.convention='google'"
+3 | # Python case - undocumented parameter y
+4 | def python_func(x, y):  # D417
+  |     ^^^^^^^^^^^
+5 |     """Toggle the gizmo.
+  |
+
+D417 Missing argument description in the docstring for `cdef_func`: `y`
+  --> canonical_google_examples.pyx:14:10
+   |
+13 | # Cython cdef case
+14 | cdef int cdef_func(int x, int y):  # D417
+   |          ^^^^^^^^^
+15 |     """Toggle the gizmo.
+   |
+
+D417 Missing argument description in the docstring for `cpdef_func`: `y`
+  --> canonical_google_examples.pyx:24:11
+   |
+23 | # Cython cpdef case
+24 | cpdef int cpdef_func(int x, int y):  # D417
+   |           ^^^^^^^^^^
+25 |     """Toggle the gizmo.
+   |
+
+D417 Missing argument description in the docstring for `method`: `y`
+  --> canonical_google_examples.pyx:35:9
+   |
+33 | # Cython cdef class with method
+34 | cdef class CythonClass:
+35 |     def method(self, x, y):  # D417
+   |         ^^^^^^
+36 |         """Toggle the gizmo.
+   |

@@ -1,0 +1,65 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F506 `%`-format string has mixed positional and named placeholders
+ --> F506.pyx:4:5
+  |
+3 | # Python baseline
+4 | _ = "%(a)s %s" % {"a": 1}  # F506
+  |     ^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # cdef function
+  |
+
+F506 `%`-format string has mixed positional and named placeholders
+  --> F506.pyx:8:9
+   |
+ 6 | # cdef function
+ 7 | cdef cdef_f506():
+ 8 |     _ = "%(a)s %s" % {"a": 1}  # F506
+   |         ^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+
+F506 `%`-format string has mixed positional and named placeholders
+  --> F506.pyx:12:9
+   |
+10 | # cpdef function
+11 | cpdef cpdef_f506():
+12 |     _ = "%(a)s %s" % {"a": 1}  # F506
+   |         ^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+
+F506 `%`-format string has mixed positional and named placeholders
+  --> F506.pyx:17:13
+   |
+15 | cdef class F506Class:
+16 |     def py_method(self):
+17 |         _ = "%(a)s %s" % {"a": 1}  # F506
+   |             ^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 |     cdef cdef_method(self):
+   |
+
+F506 `%`-format string has mixed positional and named placeholders
+  --> F506.pyx:20:13
+   |
+19 |     cdef cdef_method(self):
+20 |         _ = "%(a)s %s" % {"a": 1}  # F506
+   |             ^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 |     cpdef cpdef_method(self):
+   |
+
+F506 `%`-format string has mixed positional and named placeholders
+  --> F506.pyx:23:13
+   |
+22 |     cpdef cpdef_method(self):
+23 |         _ = "%(a)s %s" % {"a": 1}  # F506
+   |             ^^^^^^^^^^^^^^^^^^^^^
+24 |
+25 | # Negative case - should not report
+   |

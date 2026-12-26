@@ -1,0 +1,125 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+  --> multiline.pyx:1:1
+   |
+ 1 | / from zeta cimport (  # I001
+ 2 | |     Zed,
+ 3 | |     Alpha,
+ 4 | |     Beta,
+ 5 | | )
+ 6 | | from alpha cimport (
+ 7 | |     C,
+ 8 | |     A,
+ 9 | |     B,
+10 | | )
+   | |_^
+11 |   import zeta, alpha  # I001
+   |
+help: Organize imports
+   |
+   - from zeta cimport (  # I001
+   -     Zed,
+   -     Alpha,
+   -     Beta,
+   - )
+1  | from alpha cimport (
+   -     C,
+2  |     A,
+3  |     B,
+4  +     C,
+5  | )
+6  + from zeta cimport (  # I001
+7  +     Alpha,
+8  +     Beta,
+9  +     Zed,
+10 + )
+11 +
+12 | import zeta, alpha  # I001
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> multiline.pyx:11:1
+   |
+ 9 |     B,
+10 | )
+11 | import zeta, alpha  # I001
+   | ^^^^^^^^^^^^^^^^^^
+help: Organize imports
+   |
+10 | )
+   - import zeta, alpha  # I001
+11 + import alpha
+12 + import zeta  # I001
+13 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> multiline.pyx:15:5
+   |
+14 |   cdef void c_imports():
+15 | /     from zeta import (  # I001
+16 | |         Zed,
+17 | |         Alpha,
+18 | |     )
+19 | |     import alpha
+   | |________________^
+help: Organize imports
+   |
+14 | cdef void c_imports():
+15 +     import alpha
+16 |     from zeta import (  # I001
+17 +         Alpha,
+18 |         Zed,
+   -         Alpha,
+19 |     )
+   -     import alpha
+20 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> multiline.pyx:23:5
+   |
+22 |   cpdef void cp_imports():
+23 | /     from zeta import (  # I001
+24 | |         Zed,
+25 | |         Alpha,
+26 | |     )
+27 | |     import alpha
+   | |________________^
+help: Organize imports
+   |
+22 | cpdef void cp_imports():
+23 +     import alpha
+24 |     from zeta import (  # I001
+25 +         Alpha,
+26 |         Zed,
+   -         Alpha,
+27 |     )
+   -     import alpha
+28 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> multiline.pyx:32:9
+   |
+30 |   cdef class Holder:
+31 |       def method(self):
+32 | /         from zeta import (  # I001
+33 | |             Zed,
+34 | |             Alpha,
+35 | |         )
+36 | |         import alpha
+   | |____________________^
+help: Organize imports
+   |
+31 |     def method(self):
+32 +         import alpha
+33 |         from zeta import (  # I001
+34 +             Alpha,
+35 |             Zed,
+   -             Alpha,
+36 |         )
+   -         import alpha
+   |

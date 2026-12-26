@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S312 Telnet is considered insecure. Use SSH or some other encrypted protocol.
+ --> S312.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     Telnet("localhost", 23)  # S312
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S312 Telnet is considered insecure. Use SSH or some other encrypted protocol.
+  --> S312.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     Telnet("localhost", 23)  # S312
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S312 Telnet is considered insecure. Use SSH or some other encrypted protocol.
+  --> S312.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     Telnet("localhost", 23)  # S312
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S312 Telnet is considered insecure. Use SSH or some other encrypted protocol.
+  --> S312.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         Telnet("localhost", 23)  # S312
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

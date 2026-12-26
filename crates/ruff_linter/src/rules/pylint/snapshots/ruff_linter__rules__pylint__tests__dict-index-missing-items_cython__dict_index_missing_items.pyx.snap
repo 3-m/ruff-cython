@@ -1,0 +1,58 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC0206 Extracting value from dictionary without calling `.items()`
+  --> dict_index_missing_items.pyx:11:5
+   |
+ 9 | }
+10 |
+11 | for instrument in ORCHESTRA:  # PLC0206
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+12 |     print(f"{instrument}: {ORCHESTRA[instrument]}")
+   |                            ---------------------
+13 |
+14 | # cdef function: same pattern
+   |
+help: Use `for instrument, value in ORCHESTRA.items()` instead
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+  --> dict_index_missing_items.pyx:18:9
+   |
+16 |     cdef dict my_dict = {"a": 1, "b": 2}
+17 |     cdef str k
+18 |     for k in my_dict:  # PLC0206
+   |         ^^^^^^^^^^^^
+19 |         print(my_dict[k])
+   |               ----------
+20 |
+21 | # cpdef function
+   |
+help: Use `for k, value in my_dict.items()` instead
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+  --> dict_index_missing_items.pyx:24:9
+   |
+22 | cpdef test_in_cpdef():
+23 |     my_dict = {"a": 1, "b": 2}
+24 |     for k in my_dict:  # PLC0206
+   |         ^^^^^^^^^^^^
+25 |         print(my_dict[k])
+   |               ----------
+26 |
+27 | # cdef class method
+   |
+help: Use `for k, value in my_dict.items()` instead
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+  --> dict_index_missing_items.pyx:31:13
+   |
+29 |     def test_in_method(self):
+30 |         my_dict = {"a": 1, "b": 2}
+31 |         for k in my_dict:  # PLC0206
+   |             ^^^^^^^^^^^^
+32 |             print(my_dict[k])
+   |                   ----------
+33 |
+34 | # Negative case: different dict
+   |
+help: Use `for k, value in my_dict.items()` instead

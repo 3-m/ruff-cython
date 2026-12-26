@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Expr;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix::edits::pad;
@@ -31,7 +32,11 @@ use crate::rules::pyupgrade::types::Primitive;
 /// - [Python documentation: `type()`](https://docs.python.org/3/library/functions.html#type)
 /// - [Python documentation: Built-in types](https://docs.python.org/3/library/stdtypes.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.155", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.155",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TypeOfPrimitive {
     primitive: Primitive,
 }

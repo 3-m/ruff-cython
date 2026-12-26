@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_python_ast::{self as ast, Expr};
 
@@ -55,7 +56,11 @@ use crate::rules::pylint::rules::StripKind;
 ///
 /// [preview]: https://docs.astral.sh/ruff/preview/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.106", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.106",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StripWithDuplicateCharacters {
     /// The method name is only reflected in the message in preview mode.
     strip: Option<StripKind>,

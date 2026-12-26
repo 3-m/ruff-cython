@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::cmp::Ordering;
 
 use ruff_python_ast::{Decorator, ParameterKind, Parameters, Stmt};
@@ -111,7 +112,7 @@ impl ExpectedParams {
 /// ## References
 /// - [Python documentation: Data model](https://docs.python.org/3/reference/datamodel.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.263", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.263", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct UnexpectedSpecialMethodSignature {
     method_name: String,
     expected_params: ExpectedParams,
@@ -144,7 +145,7 @@ pub(crate) fn unexpected_special_method_signature(
     decorator_list: &[Decorator],
     parameters: &Parameters,
 ) {
-    if !checker.semantic().current_scope().kind.is_class() {
+    if !checker.semantic().current_scope().kind.is_class_body() {
         return;
     }
 

@@ -48,6 +48,11 @@ pub static LARGE_DATASET: TestFile = TestFile::new(
     include_str!("../resources/large/dataset.py"),
 );
 
+pub static MSGPACK_UNPACKER: TestFile = TestFile::new(
+    "cython/msgpack_unpacker.pyx",
+    include_str!("../resources/cython/msgpack_unpacker.pyx"),
+);
+
 #[derive(Debug, Clone)]
 pub struct TestFile {
     name: &'static str,

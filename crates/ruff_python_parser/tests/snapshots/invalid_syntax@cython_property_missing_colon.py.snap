@@ -1,0 +1,148 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_property_missing_colon.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..93,
+        body: [
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 36..44,
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 36..44,
+                            id: Name("property"),
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 45..49,
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 45..49,
+                            id: Name("name"),
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 50..58,
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 50..58,
+                            id: Name("property"),
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 59..63,
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 59..63,
+                            id: Name("type"),
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 64..72,
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 64..72,
+                            id: Name("property"),
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 73..78,
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 73..78,
+                            id: Name("match"),
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 79..87,
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 79..87,
+                            id: Name("property"),
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 88..92,
+                    value: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 88..92,
+                            id: Name("case"),
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | property name
+  |          ^^^^ Syntax Error: Simple statements must be separated by newlines or semicolons
+
+
+  |
+3 | property type
+  |          ^^^^ Syntax Error: Simple statements must be separated by newlines or semicolons
+
+
+  |
+4 | property match
+  |          ^^^^^ Syntax Error: Simple statements must be separated by newlines or semicolons
+
+
+  |
+5 | property case
+  |          ^^^^ Syntax Error: Simple statements must be separated by newlines or semicolons

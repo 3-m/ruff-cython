@@ -7,6 +7,7 @@ use ruff_text_size::{Ranged, TextRange};
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for uses of cryptographic keys with vulnerable key sizes.
@@ -34,7 +35,7 @@ use crate::codes::Category;
 /// ## References
 /// - [CSRC: Transitioning the Use of Cryptographic Algorithms and Key Lengths](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct WeakCryptographicKey {
     cryptographic_key: CryptographicKey,
 }

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_diagnostics::{Applicability, Fix};
 use rustc_hash::FxHashMap;
 
@@ -44,7 +45,7 @@ use crate::{FixAvailability, Violation};
 /// }
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct DuplicateValue {
     value: String,
     existing: String,

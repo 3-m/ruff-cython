@@ -1,0 +1,118 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI055 [*] Multiple `type` members in a union. Combine them into one, e.g., `type[int | str]`.
+ --> PYI055.pyx:5:16
+  |
+4 | # Python baseline - reported
+5 | def py_func(x: type[int] | type[str]):  # PYI055
+  |                ^^^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+help: Combine multiple `type` members
+  |
+4 | # Python baseline - reported
+  - def py_func(x: type[int] | type[str]):  # PYI055
+5 + def py_func(x: type[int | str]):  # PYI055
+6 |     pass
+  |
+
+PYI055 [*] Multiple `type` members in a union. Combine them into one, e.g., `type[Union[int, str]]`.
+ --> PYI055.pyx:8:29
+  |
+6 |     pass
+7 |
+8 | def py_func_typing_union(x: Union[type[int], type[str], bytes]):  # PYI055
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 |     pass
+  |
+help: Combine multiple `type` members
+  |
+7 |
+  - def py_func_typing_union(x: Union[type[int], type[str], bytes]):  # PYI055
+8 + def py_func_typing_union(x: Union[type[Union[int, str]], bytes]):  # PYI055
+9 |     pass
+  |
+
+PYI055 [*] Multiple `type` members in a union. Combine them into one, e.g., `type[int | str]`.
+  --> PYI055.pyx:12:24
+   |
+11 | # Cdef function - reported
+12 | cdef void cdef_func(x: type[int] | type[str]):  # PYI055
+   |                        ^^^^^^^^^^^^^^^^^^^^^
+13 |     pass
+   |
+help: Combine multiple `type` members
+   |
+11 | # Cdef function - reported
+   - cdef void cdef_func(x: type[int] | type[str]):  # PYI055
+12 + cdef void cdef_func(x: type[int | str]):  # PYI055
+13 |     pass
+   |
+
+PYI055 [*] Multiple `type` members in a union. Combine them into one, e.g., `type[Union[int, str]]`.
+  --> PYI055.pyx:16:26
+   |
+15 | # Cpdef function - reported
+16 | cpdef void cpdef_func(x: Union[type[int], type[str]]):  # PYI055
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |     pass
+   |
+help: Combine multiple `type` members
+   |
+15 | # Cpdef function - reported
+   - cpdef void cpdef_func(x: Union[type[int], type[str]]):  # PYI055
+16 + cpdef void cpdef_func(x: type[Union[int, str]]):  # PYI055
+17 |     pass
+   |
+
+PYI055 [*] Multiple `type` members in a union. Combine them into one, e.g., `type[int | str]`.
+  --> PYI055.pyx:21:25
+   |
+19 | # Cdef class - reported
+20 | cdef class Holder:
+21 |     def method(self, x: type[int] | type[str] | None):  # PYI055
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |         pass
+   |
+help: Combine multiple `type` members
+   |
+20 | cdef class Holder:
+   -     def method(self, x: type[int] | type[str] | None):  # PYI055
+21 +     def method(self, x: type[int | str] | None):  # PYI055
+22 |         pass
+   |
+
+PYI055 [*] Multiple `type` members in a union. Combine them into one, e.g., `type[int | str]`.
+  --> PYI055.pyx:24:33
+   |
+22 |         pass
+23 |
+24 |     cdef void c_method(self, x: type[int] | type[str]):  # PYI055
+   |                                 ^^^^^^^^^^^^^^^^^^^^^
+25 |         pass
+   |
+help: Combine multiple `type` members
+   |
+23 |
+   -     cdef void c_method(self, x: type[int] | type[str]):  # PYI055
+24 +     cdef void c_method(self, x: type[int | str]):  # PYI055
+25 |         pass
+   |
+
+PYI055 [*] Multiple `type` members in a union. Combine them into one, e.g., `type[int | str]`.
+  --> PYI055.pyx:28:8
+   |
+27 | # Module-level - reported
+28 | field: type[int] | type[str]  # PYI055
+   |        ^^^^^^^^^^^^^^^^^^^^^
+29 |
+30 | # Negative cases: a single `type` member, or already combined
+   |
+help: Combine multiple `type` members
+   |
+27 | # Module-level - reported
+   - field: type[int] | type[str]  # PYI055
+28 + field: type[int | str]  # PYI055
+29 |
+   |

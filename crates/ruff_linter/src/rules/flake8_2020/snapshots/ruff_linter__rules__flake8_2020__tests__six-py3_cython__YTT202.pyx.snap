@@ -1,0 +1,64 @@
+---
+source: crates/ruff_linter/src/rules/flake8_2020/mod.rs
+---
+YTT202 `six.PY3` referenced (python4), use `not six.PY2`
+ --> YTT202.pyx:7:4
+  |
+6 | # Python baseline - should be flagged
+7 | if six.PY3:  # YTT202
+  |    ^^^^^^^
+8 |     pass
+  |
+
+YTT202 `six.PY3` referenced (python4), use `not six.PY2`
+  --> YTT202.pyx:16:8
+   |
+14 | # Cython cdef function - should be flagged
+15 | cdef int cdef_check_py3():
+16 |     if six.PY3:  # YTT202
+   |        ^^^^^^^
+17 |         return 1
+18 |     return 0
+   |
+
+YTT202 `six.PY3` referenced (python4), use `not six.PY2`
+  --> YTT202.pyx:22:8
+   |
+20 | # Cython cpdef function - should be flagged
+21 | cpdef int cpdef_check_py3():
+22 |     if six.PY3:  # YTT202
+   |        ^^^^^^^
+23 |         return 1
+24 |     return 0
+   |
+
+YTT202 `six.PY3` referenced (python4), use `not six.PY2`
+  --> YTT202.pyx:29:12
+   |
+27 | cdef class CythonClass:
+28 |     def regular_method(self):
+29 |         if six.PY3:  # YTT202
+   |            ^^^^^^^
+30 |             return True
+31 |         return False
+   |
+
+YTT202 `six.PY3` referenced (python4), use `not six.PY2`
+  --> YTT202.pyx:34:12
+   |
+33 |     cdef cdef_method(self):
+34 |         if six.PY3:  # YTT202
+   |            ^^^^^^^
+35 |             return True
+36 |         return False
+   |
+
+YTT202 `six.PY3` referenced (python4), use `not six.PY2`
+  --> YTT202.pyx:39:12
+   |
+38 |     cpdef cpdef_method(self):
+39 |         if six.PY3:  # YTT202
+   |            ^^^^^^^
+40 |             return True
+41 |         return False
+   |

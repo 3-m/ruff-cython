@@ -1,13 +1,14 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use regex::Regex;
 use rustc_hash::FxHashSet;
 use std::sync::LazyLock;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::Parameter;
 use ruff_python_ast::docstrings::{clean_space, leading_space};
 use ruff_python_ast::helpers::map_subscript;
 use ruff_python_ast::identifier::Identifier;
+use ruff_python_ast::{Parameter, StmtCFunctionDef};
 use ruff_python_semantic::analyze::visibility::is_staticmethod;
 use ruff_python_trivia::textwrap::dedent;
 use ruff_source_file::NewlineWithTrailingNewline;
@@ -92,7 +93,11 @@ use crate::{Edit, Fix};
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.73", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.73",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct OverIndentedDocstringSection {
     name: String,
 }
@@ -196,7 +201,11 @@ impl AlwaysFixableViolation for OverIndentedDocstringSection {
 /// - [PEP 287 – reStructuredText Docstring Format](https://peps.python.org/pep-0287/)
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.73", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.73",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct OverIndentedDocstringSectionUnderline {
     name: String,
 }
@@ -280,7 +289,11 @@ impl AlwaysFixableViolation for OverIndentedDocstringSectionUnderline {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IncorrectlyCapitalizedDocstringSectionName {
     name: String,
 }
@@ -379,7 +392,11 @@ impl AlwaysFixableViolation for IncorrectlyCapitalizedDocstringSectionName {
 /// - [PEP 287 – reStructuredText Docstring Format](https://peps.python.org/pep-0287/)
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingNewlineAfterDocstringSectionName {
     name: String,
 }
@@ -483,7 +500,11 @@ impl AlwaysFixableViolation for MissingNewlineAfterDocstringSectionName {
 /// - [PEP 287 – reStructuredText Docstring Format](https://peps.python.org/pep-0287/)
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingDocstringSectionUnderline {
     name: String,
 }
@@ -590,7 +611,11 @@ impl AlwaysFixableViolation for MissingDocstringSectionUnderline {
 /// - [PEP 287 – reStructuredText Docstring Format](https://peps.python.org/pep-0287/)
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BlankLineBeforeDocstringSectionUnderline {
     name: String,
 }
@@ -695,7 +720,11 @@ impl AlwaysFixableViolation for BlankLineBeforeDocstringSectionUnderline {
 /// - [PEP 287 – reStructuredText Docstring Format](https://peps.python.org/pep-0287/)
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IncorrectDocstringSectionUnderlineLength {
     name: String,
 }
@@ -793,7 +822,11 @@ impl AlwaysFixableViolation for IncorrectDocstringSectionUnderlineLength {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Style Guide](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingBlankLineAfterDocstringSection {
     name: String,
 }
@@ -887,7 +920,11 @@ impl AlwaysFixableViolation for MissingBlankLineAfterDocstringSection {
 /// - [PEP 287 – reStructuredText Docstring Format](https://peps.python.org/pep-0287/)
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingBlankLineBeforeDocstringSection {
     name: String,
 }
@@ -983,7 +1020,11 @@ impl AlwaysFixableViolation for MissingBlankLineBeforeDocstringSection {
 /// - [PEP 287 – reStructuredText Docstring Format](https://peps.python.org/pep-0287/)
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingBlankLineAfterLastDocstringSection {
     name: String,
 }
@@ -1077,7 +1118,7 @@ impl AlwaysFixableViolation for MissingBlankLineAfterLastDocstringSection {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Style Guide](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.71", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct EmptyDocstringSection {
     name: String,
 }
@@ -1155,7 +1196,11 @@ impl Violation for EmptyDocstringSection {
 /// - [PEP 287 – reStructuredText Docstring Format](https://peps.python.org/pep-0287/)
 /// - [Google Style Guide](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.74", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.74",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct DocstringSectionNameWithoutColon {
     name: String,
 }
@@ -1245,7 +1290,11 @@ impl AlwaysFixableViolation for DocstringSectionNameWithoutColon {
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 /// - [Python - Unpack for keyword arguments](https://typing.python.org/en/latest/spec/callables.html#unpack-kwargs)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.73", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.73",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UndocumentedParameter {
     /// The name of the function being documented.
     definition: String,
@@ -1332,7 +1381,11 @@ impl Violation for UndocumentedParameter {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.71", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.71",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ExtraBlankLineBeforeDocstringSectionContent {
     name: String,
 }
@@ -1429,7 +1482,11 @@ impl AlwaysFixableViolation for ExtraBlankLineBeforeDocstringSectionContent {
 /// - [NumPy docstring standard](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html#383-functions-and-methods)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.3", category = Category::Restriction)]
+#[violation_metadata(
+    preview_since = "0.15.3",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IncorrectDocstringSectionOrder {
     current: String,
     previous: String,
@@ -1895,6 +1952,11 @@ fn common_section(
 }
 
 fn missing_args(checker: &Checker, docstring: &Docstring, docstrings_args: &FxHashSet<String>) {
+    if let Some(function) = docstring.definition.as_c_function_def() {
+        missing_c_args(checker, docstring, function, docstrings_args);
+        return;
+    }
+
     let Some(function) = docstring.definition.as_function_def() else {
         return;
     };
@@ -1944,17 +2006,55 @@ fn missing_args(checker: &Checker, docstring: &Docstring, docstrings_args: &FxHa
         }
     }
 
-    if !missing_arg_names.is_empty() {
-        if let Some(definition) = docstring.definition.name() {
-            let names = missing_arg_names.into_iter().sorted().collect();
-            checker.report_diagnostic(
-                UndocumentedParameter {
-                    definition: definition.to_string(),
-                    names,
-                },
-                function.identifier(),
-            );
-        }
+    report_missing_args(checker, docstring, missing_arg_names, function.identifier());
+}
+
+/// The Cython counterpart of [`missing_args`] for `cdef` and `cpdef` functions, which have no
+/// variadic parameters.
+fn missing_c_args(
+    checker: &Checker,
+    docstring: &Docstring,
+    function: &StmtCFunctionDef,
+    docstrings_args: &FxHashSet<String>,
+) {
+    let parameters = function
+        .payload
+        .declarator
+        .parameters()
+        .unwrap_or_default()
+        .iter()
+        .skip(usize::from(
+            docstring.definition.is_method()
+                && !is_staticmethod(&function.payload.decorator_list, checker.semantic()),
+        ));
+
+    let missing_arg_names: FxHashSet<String> = parameters
+        .filter_map(|parameter| parameter.name())
+        .map(ruff_python_ast::Identifier::as_str)
+        .filter(|name| !name.starts_with('_') && !docstrings_args.contains(*name))
+        .map(str::to_string)
+        .collect();
+
+    report_missing_args(checker, docstring, missing_arg_names, function.identifier());
+}
+
+fn report_missing_args(
+    checker: &Checker,
+    docstring: &Docstring,
+    missing_arg_names: FxHashSet<String>,
+    range: TextRange,
+) {
+    if !missing_arg_names.is_empty()
+        && let Some(definition) = docstring.definition.name()
+    {
+        let names = missing_arg_names.into_iter().sorted().collect();
+        checker.report_diagnostic(
+            UndocumentedParameter {
+                definition: definition.to_string(),
+                names,
+            },
+            range,
+        );
     }
 }
 

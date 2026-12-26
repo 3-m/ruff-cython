@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::map_callable;
 use ruff_python_ast::{self as ast, Expr};
@@ -72,7 +73,7 @@ use crate::codes::Category;
 /// - [Python documentation: `functools.cache`](https://docs.python.org/3/library/functools.html#functools.cache)
 /// - [don't lru_cache methods!](https://www.youtube.com/watch?v=sVjtp6tGo0g)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.114", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.114", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct CachedInstanceMethod;
 
 impl Violation for CachedInstanceMethod {
@@ -87,10 +88,10 @@ impl Violation for CachedInstanceMethod {
 pub(crate) fn cached_instance_method(checker: &Checker, function_def: &ast::StmtFunctionDef) {
     let scope = checker.semantic().current_scope();
 
-    // Parent scope _must_ be a class.
-    let ScopeKind::Class(class_def) = scope.kind else {
+    // Parent scope _must_ be a class body.
+    if !scope.kind.is_class_body() {
         return;
-    };
+    }
 
     // The function must be an _instance_ method.
     let type_ = function_type::classify(
@@ -107,8 +108,11 @@ pub(crate) fn cached_instance_method(checker: &Checker, function_def: &ast::Stmt
 
     for decorator in &function_def.decorator_list {
         if is_cache_func(map_callable(&decorator.expression), checker.semantic()) {
-            // If we found a cached instance method, validate (lazily) that the class is not an enum.
-            if class::is_enumeration(class_def, checker.semantic()) {
+            // If we found a cached instance method, validate (lazily) that a Python class parent
+            // is not an enum.
+            if let ScopeKind::Class(class_def) = scope.kind
+                && class::is_enumeration(class_def, checker.semantic())
+            {
                 return;
             }
 

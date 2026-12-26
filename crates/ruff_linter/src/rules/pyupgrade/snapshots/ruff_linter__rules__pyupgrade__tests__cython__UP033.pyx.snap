@@ -1,0 +1,55 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP033 [*] Use `@functools.cache` instead of `@functools.lru_cache(maxsize=None)`
+ --> UP033.pyx:7:21
+  |
+6 | # Python baseline: should fire
+7 | @functools.lru_cache(maxsize=None)  # UP033
+  |                     ^^^^^^^^^^^^^^
+8 | def py_func():
+9 |     return 42
+  |
+help: Rewrite with `@functools.cache
+  |
+6 | # Python baseline: should fire
+  - @functools.lru_cache(maxsize=None)  # UP033
+7 + @functools.cache  # UP033
+8 | def py_func():
+  |
+
+UP033 [*] Use `@functools.cache` instead of `@functools.lru_cache(maxsize=None)`
+  --> UP033.pyx:18:25
+   |
+16 | # Regular Python function inside module: should fire
+17 | def regular_func_in_module():
+18 |     @functools.lru_cache(maxsize=None)  # UP033
+   |                         ^^^^^^^^^^^^^^
+19 |     def inner():
+20 |         return 100
+   |
+help: Rewrite with `@functools.cache
+   |
+17 | def regular_func_in_module():
+   -     @functools.lru_cache(maxsize=None)  # UP033
+18 +     @functools.cache  # UP033
+19 |     def inner():
+   |
+
+UP033 [*] Use `@functools.cache` instead of `@functools.lru_cache(maxsize=None)`
+  --> UP033.pyx:29:25
+   |
+27 | cdef class MyClass:
+28 |     # def method: should fire
+29 |     @functools.lru_cache(maxsize=None)  # UP033
+   |                         ^^^^^^^^^^^^^^
+30 |     def method_def(self):
+31 |         return 1
+   |
+help: Rewrite with `@functools.cache
+   |
+28 |     # def method: should fire
+   -     @functools.lru_cache(maxsize=None)  # UP033
+29 +     @functools.cache  # UP033
+30 |     def method_def(self):
+   |

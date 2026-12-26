@@ -4,9 +4,11 @@ use criterion::{
     BenchmarkId, Criterion, Throughput, criterion_group, criterion_main, measurement::WallTime,
 };
 use ruff_benchmark::{
-    LARGE_DATASET, NUMPY_CTYPESLIB, NUMPY_GLOBALS, PYDANTIC_TYPES, TestFile, UNICODE_PYPINYIN,
+    LARGE_DATASET, MSGPACK_UNPACKER, NUMPY_CTYPESLIB, NUMPY_GLOBALS, PYDANTIC_TYPES, TestFile,
+    UNICODE_PYPINYIN,
 };
-use ruff_python_parser::parse_module;
+use ruff_python_ast::PySourceType;
+use ruff_python_parser::{ParseOptions, parse};
 
 #[cfg(target_os = "windows")]
 #[global_allocator]
@@ -32,6 +34,7 @@ fn create_test_cases() -> Vec<TestFile> {
         PYDANTIC_TYPES.clone(),
         NUMPY_CTYPESLIB.clone(),
         LARGE_DATASET.clone(),
+        MSGPACK_UNPACKER.clone(),
     ]
 }
 
@@ -45,8 +48,12 @@ fn benchmark_parser(criterion: &mut Criterion<WallTime>) {
             BenchmarkId::from_parameter(case.name()),
             &case,
             |b, case| {
+                let source_type = PySourceType::from(case.path().as_path());
                 b.iter_with_large_drop(|| {
-                    parse_module(case.code()).expect("Input should be a valid Python code")
+                    parse(case.code(), ParseOptions::from(source_type))
+                        .expect("Input should be valid source code")
+                        .try_into_module()
+                        .expect("Source should parse as a module")
                 });
             },
         );

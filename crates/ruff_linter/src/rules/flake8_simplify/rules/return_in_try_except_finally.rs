@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{ExceptHandler, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -48,7 +49,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: Defining Clean-up Actions](https://docs.python.org/3/tutorial/errors.html#defining-clean-up-actions)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.211", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.211", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct ReturnInTryExceptFinally;
 
 impl Violation for ReturnInTryExceptFinally {

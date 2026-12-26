@@ -1,0 +1,140 @@
+---
+source: crates/ruff_linter/src/rules/numpy/mod.rs
+---
+NPY003 [*] `np.round_` is deprecated; use `np.round` instead
+ --> NPY003.pyx:5:11
+  |
+4 | # Deprecated functions
+5 | result1 = np.round_(np.array([1.2, 3.4]))  # NPY003
+  |           ^^^^^^^^^
+6 | result2 = np.product(np.array([1, 2, 3]))  # NPY003
+7 | result3 = np.cumproduct(np.array([1, 2, 3]))  # NPY003
+  |
+help: Replace with `np.round`
+  |
+4 | # Deprecated functions
+  - result1 = np.round_(np.array([1.2, 3.4]))  # NPY003
+5 + result1 = np.round(np.array([1.2, 3.4]))  # NPY003
+6 | result2 = np.product(np.array([1, 2, 3]))  # NPY003
+  |
+
+NPY003 [*] `np.product` is deprecated; use `np.prod` instead
+ --> NPY003.pyx:6:11
+  |
+4 | # Deprecated functions
+5 | result1 = np.round_(np.array([1.2, 3.4]))  # NPY003
+6 | result2 = np.product(np.array([1, 2, 3]))  # NPY003
+  |           ^^^^^^^^^^
+7 | result3 = np.cumproduct(np.array([1, 2, 3]))  # NPY003
+8 | result4 = np.sometrue(np.array([True, False]))  # NPY003
+  |
+help: Replace with `np.prod`
+  |
+5 | result1 = np.round_(np.array([1.2, 3.4]))  # NPY003
+  - result2 = np.product(np.array([1, 2, 3]))  # NPY003
+6 + result2 = np.prod(np.array([1, 2, 3]))  # NPY003
+7 | result3 = np.cumproduct(np.array([1, 2, 3]))  # NPY003
+  |
+
+NPY003 [*] `np.cumproduct` is deprecated; use `np.cumprod` instead
+ --> NPY003.pyx:7:11
+  |
+5 | result1 = np.round_(np.array([1.2, 3.4]))  # NPY003
+6 | result2 = np.product(np.array([1, 2, 3]))  # NPY003
+7 | result3 = np.cumproduct(np.array([1, 2, 3]))  # NPY003
+  |           ^^^^^^^^^^^^^
+8 | result4 = np.sometrue(np.array([True, False]))  # NPY003
+9 | result5 = np.alltrue(np.array([True, True]))  # NPY003
+  |
+help: Replace with `np.cumprod`
+  |
+6 | result2 = np.product(np.array([1, 2, 3]))  # NPY003
+  - result3 = np.cumproduct(np.array([1, 2, 3]))  # NPY003
+7 + result3 = np.cumprod(np.array([1, 2, 3]))  # NPY003
+8 | result4 = np.sometrue(np.array([True, False]))  # NPY003
+  |
+
+NPY003 [*] `np.sometrue` is deprecated; use `np.any` instead
+ --> NPY003.pyx:8:11
+  |
+6 | result2 = np.product(np.array([1, 2, 3]))  # NPY003
+7 | result3 = np.cumproduct(np.array([1, 2, 3]))  # NPY003
+8 | result4 = np.sometrue(np.array([True, False]))  # NPY003
+  |           ^^^^^^^^^^^
+9 | result5 = np.alltrue(np.array([True, True]))  # NPY003
+  |
+help: Replace with `np.any`
+  |
+7 | result3 = np.cumproduct(np.array([1, 2, 3]))  # NPY003
+  - result4 = np.sometrue(np.array([True, False]))  # NPY003
+8 + result4 = np.any(np.array([True, False]))  # NPY003
+9 | result5 = np.alltrue(np.array([True, True]))  # NPY003
+  |
+
+NPY003 [*] `np.alltrue` is deprecated; use `np.all` instead
+  --> NPY003.pyx:9:11
+   |
+ 7 | result3 = np.cumproduct(np.array([1, 2, 3]))  # NPY003
+ 8 | result4 = np.sometrue(np.array([True, False]))  # NPY003
+ 9 | result5 = np.alltrue(np.array([True, True]))  # NPY003
+   |           ^^^^^^^^^^
+10 |
+11 | # Cython context: inside a cdef function (should still fire)
+   |
+help: Replace with `np.all`
+   |
+8  | result4 = np.sometrue(np.array([True, False]))  # NPY003
+   - result5 = np.alltrue(np.array([True, True]))  # NPY003
+9  + result5 = np.all(np.array([True, True]))  # NPY003
+10 |
+   |
+
+NPY003 [*] `np.round_` is deprecated; use `np.round` instead
+  --> NPY003.pyx:13:14
+   |
+11 | # Cython context: inside a cdef function (should still fire)
+12 | cdef void test_deprecated():
+13 |     result = np.round_(np.array([1.0, 2.0]))  # NPY003
+   |              ^^^^^^^^^
+14 |
+15 | # Cython context: inside a cpdef function
+   |
+help: Replace with `np.round`
+   |
+12 | cdef void test_deprecated():
+   -     result = np.round_(np.array([1.0, 2.0]))  # NPY003
+13 +     result = np.round(np.array([1.0, 2.0]))  # NPY003
+14 |
+   |
+
+NPY003 [*] `np.product` is deprecated; use `np.prod` instead
+  --> NPY003.pyx:17:14
+   |
+15 | # Cython context: inside a cpdef function
+16 | cpdef void test_deprecated_cpdef():
+17 |     result = np.product(np.array([1, 2, 3]))  # NPY003
+   |              ^^^^^^^^^^
+18 |
+19 | # Cython context: inside a cdef class (should still fire)
+   |
+help: Replace with `np.prod`
+   |
+16 | cpdef void test_deprecated_cpdef():
+   -     result = np.product(np.array([1, 2, 3]))  # NPY003
+17 +     result = np.prod(np.array([1, 2, 3]))  # NPY003
+18 |
+   |
+
+NPY003 [*] `np.cumproduct` is deprecated; use `np.cumprod` instead
+  --> NPY003.pyx:22:16
+   |
+20 | cdef class MyClass:
+21 |     def use_deprecated(self):
+22 |         return np.cumproduct(np.array([1, 2, 3]))  # NPY003
+   |                ^^^^^^^^^^^^^
+help: Replace with `np.cumprod`
+   |
+21 |     def use_deprecated(self):
+   -         return np.cumproduct(np.array([1, 2, 3]))  # NPY003
+22 +         return np.cumprod(np.array([1, 2, 3]))  # NPY003
+   |

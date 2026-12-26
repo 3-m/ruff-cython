@@ -1,0 +1,161 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1714 [*] Consider merging multiple comparisons: `x in {1, 2}`.
+ --> repeated_equality_comparison.pyx:3:4
+  |
+1 | # Repeated equality comparison - multiple values
+2 | x = 1
+3 | if x == 1 or x == 2:  # PLR1714
+  |    ^^^^^^^^^^^^^^^^
+4 |     pass
+  |
+help: Merge multiple comparisons
+  |
+2 | x = 1
+  - if x == 1 or x == 2:  # PLR1714
+3 + if x in {1, 2}:  # PLR1714
+4 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1714 [*] Consider merging multiple comparisons: `x in {1, 2}`.
+  --> repeated_equality_comparison.pyx:8:12
+   |
+ 6 | # Cython version
+ 7 | cdef bint check_repeated(int x):
+ 8 |     return x == 1 or x == 2  # PLR1714
+   |            ^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Cython cpdef version
+   |
+help: Merge multiple comparisons
+  |
+7 | cdef bint check_repeated(int x):
+  -     return x == 1 or x == 2  # PLR1714
+8 +     return x in {1, 2}  # PLR1714
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1714 [*] Consider merging multiple comparisons: `x in {1, 2}`.
+  --> repeated_equality_comparison.pyx:12:12
+   |
+10 | # Cython cpdef version
+11 | cpdef bint check_repeated_cpdef(int x):
+12 |     return x == 1 or x == 2  # PLR1714
+   |            ^^^^^^^^^^^^^^^^
+13 |
+14 | # Cython cdef class
+   |
+help: Merge multiple comparisons
+   |
+11 | cpdef bint check_repeated_cpdef(int x):
+   -     return x == 1 or x == 2  # PLR1714
+12 +     return x in {1, 2}  # PLR1714
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1714 [*] Consider merging multiple comparisons: `x in {1, 2}`.
+  --> repeated_equality_comparison.pyx:17:12
+   |
+15 | cdef class ValueChecker:
+16 |     def check_values(self, int x):
+17 |         if x == 1 or x == 2:  # PLR1714
+   |            ^^^^^^^^^^^^^^^^
+18 |             return True
+19 |         return False
+   |
+help: Merge multiple comparisons
+   |
+16 |     def check_values(self, int x):
+   -         if x == 1 or x == 2:  # PLR1714
+17 +         if x in {1, 2}:  # PLR1714
+18 |             return True
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1714 [*] Consider merging multiple comparisons: `val in {5, 10}`.
+  --> repeated_equality_comparison.pyx:23:8
+   |
+21 | # Cdef function repeated
+22 | cdef check_in_cdef(int val):
+23 |     if val == 5 or val == 10:  # PLR1714
+   |        ^^^^^^^^^^^^^^^^^^^^^
+24 |         pass
+   |
+help: Merge multiple comparisons
+   |
+22 | cdef check_in_cdef(int val):
+   -     if val == 5 or val == 10:  # PLR1714
+23 +     if val in {5, 10}:  # PLR1714
+24 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1714 [*] Consider merging multiple comparisons: `val in {3, 6}`.
+  --> repeated_equality_comparison.pyx:28:8
+   |
+26 | # Cpdef function repeated
+27 | cpdef check_in_cpdef(int val):
+28 |     if val == 3 or val == 6:  # PLR1714
+   |        ^^^^^^^^^^^^^^^^^^^^
+29 |         pass
+   |
+help: Merge multiple comparisons
+   |
+27 | cpdef check_in_cpdef(int val):
+   -     if val == 3 or val == 6:  # PLR1714
+28 +     if val in {3, 6}:  # PLR1714
+29 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1714 [*] Consider merging multiple comparisons: `n in {7, 14}`.
+  --> repeated_equality_comparison.pyx:34:16
+   |
+32 | cdef class RepeatedClass:
+33 |     def check(self, int n):
+34 |         return n == 7 or n == 14  # PLR1714
+   |                ^^^^^^^^^^^^^^^^^
+help: Merge multiple comparisons
+   |
+33 |     def check(self, int n):
+   -         return n == 7 or n == 14  # PLR1714
+34 +         return n in {7, 14}  # PLR1714
+35 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1714 [*] Consider merging multiple comparisons: `value in (float, int)`. Use a `set` if the elements are hashable.
+  --> repeated_equality_comparison.pyx:63:12
+   |
+62 | def python_type_comparison(value):
+63 |     return value == float or value == int  # PLR1714
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Merge multiple comparisons
+   |
+62 | def python_type_comparison(value):
+   -     return value == float or value == int  # PLR1714
+63 +     return value in (float, int)  # PLR1714
+64 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1714 [*] Consider merging multiple comparisons: `numeric_t in {1, 2}`.
+  --> repeated_equality_comparison.pyx:80:8
+   |
+79 | def shadowed_numeric(numeric_t):
+80 |     if numeric_t == 1 or numeric_t == 2:  # PLR1714
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+81 |         pass
+   |
+help: Merge multiple comparisons
+   |
+79 | def shadowed_numeric(numeric_t):
+   -     if numeric_t == 1 or numeric_t == 2:  # PLR1714
+80 +     if numeric_t in {1, 2}:  # PLR1714
+81 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior

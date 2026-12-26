@@ -3,12 +3,14 @@ use rustc_hash::FxHashMap;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Stmt;
 use ruff_python_semantic::{
-    Binding, BindingKind, Imported, NodeId, Scope, ScopeId, SemanticModel, ShadowedBinding,
+    Binding, BindingFlags, BindingKind, Imported, NodeId, Scope, ScopeId, SemanticModel,
+    ShadowedBinding,
     analyze::{typing::is_type_checking_block, visibility},
 };
 use ruff_source_file::SourceRow;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix::edits;
@@ -71,7 +73,11 @@ use crate::{Fix, FixAvailability, Violation};
 ///
 /// - `lint.dummy-variable-rgx`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.171", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.171",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RedefinedWhileUnused {
     pub name: String,
     pub row: SourceRow,
@@ -108,7 +114,22 @@ pub(crate) fn redefined_while_unused(checker: &Checker, scope_id: ScopeId, scope
 
             // If the shadowed binding is used, abort.
             let shadowed = &checker.semantic().bindings[shadow.shadowed_id()];
-            if shadowed.is_used() {
+            if shadowed.is_used()
+                || checker
+                    .semantic()
+                    .is_cython_companion_reference(shadow.shadowed_id())
+            {
+                continue;
+            }
+
+            // Cython keeps C declarations and Python objects in separate namespaces, so a
+            // `cimport` and an `import` of the same name coexist rather than shadow. This is the
+            // standard way to use NumPy from Cython:
+            //     cimport numpy as np
+            //     import numpy as np
+            if binding.flags.contains(BindingFlags::CIMPORT)
+                != shadowed.flags.contains(BindingFlags::CIMPORT)
+            {
                 continue;
             }
 
@@ -172,8 +193,9 @@ pub(crate) fn redefined_while_unused(checker: &Checker, scope_id: ScopeId, scope
                 }
             } else {
                 // A binding in a class body creates a class attribute; it doesn't rebind names
-                // in an enclosing module or function scope.
-                if scope.kind.is_class() {
+                // in an enclosing module or function scope. A `cdef class` body behaves the same
+                // way, so it is included here.
+                if scope.kind.is_class_body() {
                     continue;
                 }
 

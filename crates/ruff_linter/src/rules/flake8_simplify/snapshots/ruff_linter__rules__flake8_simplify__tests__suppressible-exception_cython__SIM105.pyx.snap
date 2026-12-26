@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM105 Use `contextlib.suppress(ValueError)` instead of `try`-`except`-`pass`
+  --> SIM105.pyx:6:5
+   |
+ 4 |   # SIM105: suppressible-exception
+ 5 |   def test_sim105():
+ 6 | /     try:  # SIM105
+ 7 | |         foo()
+ 8 | |     except ValueError:
+ 9 | |         pass
+   | |____________^
+10 |
+11 |   # Cython cpdef context
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ValueError): ...`
+
+SIM105 Use `contextlib.suppress(ValueError)` instead of `try`-`except`-`pass`
+  --> SIM105.pyx:13:5
+   |
+11 |   # Cython cpdef context
+12 |   cpdef void test_sim105_cpdef():
+13 | /     try:  # SIM105
+14 | |         foo()
+15 | |     except ValueError:
+16 | |         pass
+   | |____________^
+17 |
+18 |   # Cython cdef context
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ValueError): ...`
+
+SIM105 Use `contextlib.suppress(ValueError)` instead of `try`-`except`-`pass`
+  --> SIM105.pyx:20:5
+   |
+18 |   # Cython cdef context
+19 |   cdef void cython_test_sim105():
+20 | /     try:  # SIM105
+21 | |         foo()
+22 | |     except ValueError:
+23 | |         pass
+   | |____________^
+24 |
+25 |   # Cython cdef class context
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ValueError): ...`
+
+SIM105 Use `contextlib.suppress(ValueError)` instead of `try`-`except`-`pass`
+  --> SIM105.pyx:28:9
+   |
+26 |   cdef class TestClass:
+27 |       def method(self):
+28 | /         try:  # SIM105
+29 | |             foo()
+30 | |         except ValueError:
+31 | |             pass
+   | |________________^
+32 |
+33 |   # Cython context with exception variable (OK, has semantics)
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ValueError): ...`
+
+SIM105 Use `contextlib.suppress(ValueError)` instead of `try`-`except`-`pass`
+  --> SIM105.pyx:55:5
+   |
+53 |   # A plain name after the comma is just an unused binding, like `as e`
+54 |   def test_sim105_name_after_comma():
+55 | /     try:  # SIM105
+56 | |         foo()
+57 | |     except ValueError, e:
+58 | |         pass
+   | |____________^
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ValueError): ...`

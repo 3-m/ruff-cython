@@ -1,6 +1,7 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::identifier::Identifier;
-use ruff_python_semantic::{Scope, ScopeKind};
+use ruff_python_semantic::{BindingKind, Scope, ScopeKind};
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
@@ -21,7 +22,7 @@ use crate::codes::Category;
 /// ## Options
 /// - `lint.pylint.max-locals`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.1.9", category = Category::Restriction)]
+#[violation_metadata(preview_since = "v0.1.9", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct TooManyLocals {
     current_amount: usize,
     max_amount: usize,
@@ -40,22 +41,27 @@ impl Violation for TooManyLocals {
 
 /// PLR0914
 pub(crate) fn too_many_locals(checker: &Checker, scope: &Scope) {
+    // A `cdef int x` local is a declaration rather than an assignment, so it never counts as an
+    // assignment even though it introduces a local variable.
     let num_locals = scope
         .binding_ids()
         .filter(|id| {
             let binding = checker.semantic().binding(*id);
-            binding.kind.is_assignment()
+            binding.kind.is_assignment() || matches!(binding.kind, BindingKind::CDeclaration)
         })
         .count();
     if num_locals > checker.settings().pylint.max_locals {
-        if let ScopeKind::Function(func) = scope.kind {
-            checker.report_diagnostic(
-                TooManyLocals {
-                    current_amount: num_locals,
-                    max_amount: checker.settings().pylint.max_locals,
-                },
-                func.identifier(),
-            );
-        }
+        let range = match scope.kind {
+            ScopeKind::Function(function) => function.identifier(),
+            ScopeKind::CFunction(function) => function.identifier(),
+            _ => return,
+        };
+        checker.report_diagnostic(
+            TooManyLocals {
+                current_amount: num_locals,
+                max_amount: checker.settings().pylint.max_locals,
+            },
+            range,
+        );
     }
 }

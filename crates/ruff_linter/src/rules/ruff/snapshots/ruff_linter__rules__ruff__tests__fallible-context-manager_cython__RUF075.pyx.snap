@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF075 Context manager does not catch exceptions
+ --> RUF075.pyx:7:5
+  |
+5 | def my_context():
+6 |     print("setup")
+7 |     yield  # RUF075
+  |     ^^^^^
+8 |     print("cleanup")
+  |
+
+RUF075 Context manager does not catch exceptions
+  --> RUF075.pyx:28:9
+   |
+26 |     def my_method(self):
+27 |         print("setup")
+28 |         yield  # RUF075
+   |         ^^^^^
+29 |         print("cleanup")
+   |

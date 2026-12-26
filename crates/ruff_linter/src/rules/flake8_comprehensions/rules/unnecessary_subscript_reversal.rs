@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr, UnaryOp};
 use ruff_text_size::Ranged;
@@ -29,7 +30,7 @@ use crate::codes::Category;
 /// iterable
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.64", category = Category::Performance)]
+#[violation_metadata(stable_since = "v0.0.64", category = Category::Performance, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessarySubscriptReversal {
     func: String,
 }

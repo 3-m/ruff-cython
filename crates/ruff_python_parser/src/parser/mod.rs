@@ -23,11 +23,15 @@ use crate::parser::scratch_buffer::ScratchBuffer;
 use crate::string::InterpolatedStringKind;
 use crate::token_set::TokenSet;
 use crate::token_source::{TokenSource, TokenSourceCheckpoint};
-use crate::{Mode, ParseError, ParseErrorType, UnsupportedSyntaxErrorKind};
+use crate::{
+    CythonLanguageLevelError, Mode, ParseError, ParseErrorType, UnsupportedSyntaxErrorKind,
+    check_language_level,
+};
 use crate::{Parsed, Tokens};
 
 pub use crate::parser::options::ParseOptions;
 
+mod cython;
 mod expression;
 mod helpers;
 mod options;
@@ -96,6 +100,16 @@ pub(crate) struct Parser<'src> {
     #[cfg(feature = "stacker")]
     recursion_depth: usize,
 
+    /// Whether a `# cython: language_level=2` directive was found, in which case Python 2
+    /// statements are not reported individually.
+    python2_language_level: bool,
+
+    /// Number of `async def` definitions whose header or body the parser is currently inside.
+    ///
+    /// Only consulted in [`Mode::Cython`], where `async` and `await` are keywords exactly there
+    /// and ordinary names everywhere else.
+    async_depth: usize,
+
     /// Reusable, nesting-safe scratch storage for expression lists.
     expr_scratch: ScratchBuffer<Expr>,
 
@@ -127,19 +141,31 @@ impl<'src> Parser<'src> {
         start_offset: TextSize,
         options: ParseOptions,
     ) -> Self {
+        let language_level = if options.mode == Mode::Cython && start_offset == TextSize::new(0) {
+            check_language_level(source)
+        } else {
+            Ok(())
+        };
+        let python2_language_level =
+            matches!(language_level, Err(CythonLanguageLevelError::Python2));
+        let cython_error = language_level.err().map(|error| ParseError {
+            error: ParseErrorType::OtherError(error.to_string()),
+            location: TextRange::empty(TextSize::new(0)),
+        });
         let tokens = TokenSource::from_source(source, options.mode, start_offset);
 
         // Standalone expressions (such as quoted annotations) never contain statements
         // and often don't need scratch storage for expression lists either.
         let (expr_capacity, stmt_capacity) = match options.mode {
-            Mode::Module | Mode::Ipython => (16, 32),
+            Mode::Module | Mode::Cython | Mode::Ipython => (16, 32),
             Mode::Expression | Mode::ParenthesizedExpression => (0, 0),
         };
 
         Parser {
             options,
             source,
-            errors: Vec::new(),
+            python2_language_level,
+            errors: cython_error.into_iter().collect(),
             unsupported_syntax_errors: Vec::new(),
             tokens,
             name_interner: NameInterner::default(),
@@ -149,6 +175,7 @@ impl<'src> Parser<'src> {
             start_offset,
             #[cfg(feature = "stacker")]
             recursion_depth: 0,
+            async_depth: 0,
             current_token_id: TokenId::default(),
             expr_scratch: ScratchBuffer::with_capacity(expr_capacity),
             keyword_scratch: ScratchBuffer::new(),
@@ -165,7 +192,7 @@ impl<'src> Parser<'src> {
             Mode::Expression | Mode::ParenthesizedExpression => {
                 Mod::Expression(parser.parse_single_expression())
             }
-            Mode::Module | Mode::Ipython => Mod::Module(parser.parse_module()),
+            Mode::Module | Mode::Cython | Mode::Ipython => Mod::Module(parser.parse_module()),
         });
 
         self.finish(syntax)
@@ -214,7 +241,7 @@ impl<'src> Parser<'src> {
 
     /// Parses a Python module.
     ///
-    /// This is to be used for [`Mode::Module`] and [`Mode::Ipython`].
+    /// This is to be used for [`Mode::Module`], [`Mode::Cython`], and [`Mode::Ipython`].
     fn parse_module(&mut self) -> ModModule {
         let body = self.parse_list_into_thin_vec(RecoveryContextKind::ModuleStatements, |p| {
             p.parse_statement()
@@ -450,7 +477,14 @@ impl<'src> Parser<'src> {
     }
 
     fn bump_int(&mut self) -> Int {
-        let text = self.current_token_text();
+        // In `Mode::Cython` an integer token covers a trailing C suffix, as in `0xFFUL`. The
+        // suffix does not change the value, so it is dropped before the digits are read; callers
+        // that care about which suffix was written ask for it separately.
+        let text = if self.options.mode == Mode::Cython {
+            cython::expr::split_c_int_suffix(self.current_token_text()).0
+        } else {
+            self.current_token_text()
+        };
         let value = if let Some(digits) =
             text.strip_prefix("0x").or_else(|| text.strip_prefix("0X"))
         {
@@ -459,6 +493,8 @@ impl<'src> Parser<'src> {
             Int::from_str_radix(&strip_underscores(digits), 8, text)
         } else if let Some(digits) = text.strip_prefix("0b").or_else(|| text.strip_prefix("0B")) {
             Int::from_str_radix(&strip_underscores(digits), 2, text)
+        } else if self.options.mode == Mode::Cython && text.starts_with('0') && text.len() > 1 {
+            Int::from_str_radix(&strip_underscores(text), 8, text)
         } else {
             Int::from_str(&strip_underscores(text))
         }
@@ -601,13 +637,13 @@ impl<'src> Parser<'src> {
         self.do_bump(kind);
     }
 
-    /// Bumps the soft keyword token as an `Identifier` token.
+    /// Bumps a soft keyword, or a Cython name spelled `await`/`async`, as an `Identifier` token.
     ///
     /// # Panics
     ///
-    /// If the current token is not a soft keyword.
+    /// If the current token is neither.
     fn bump_soft_keyword_as_identifier(&mut self) {
-        assert!(self.at_soft_keyword());
+        assert!(self.at_soft_keyword() || self.at_async_keyword_used_as_name());
 
         self.do_bump(TokenKind::Identifier);
     }
@@ -932,6 +968,7 @@ impl<'src> Parser<'src> {
             current_token_id: self.current_token_id,
             prev_token_end: self.prev_token_end,
             recovery_context: self.recovery_context,
+            async_depth: self.async_depth,
         }
     }
 
@@ -944,6 +981,7 @@ impl<'src> Parser<'src> {
             current_token_id,
             prev_token_end,
             recovery_context,
+            async_depth,
         } = checkpoint;
 
         self.tokens.rewind(tokens);
@@ -953,6 +991,7 @@ impl<'src> Parser<'src> {
         self.current_token_id = current_token_id;
         self.prev_token_end = prev_token_end;
         self.recovery_context = recovery_context;
+        self.async_depth = async_depth;
     }
 }
 
@@ -1030,6 +1069,7 @@ struct ParserCheckpoint {
     current_token_id: TokenId,
     prev_token_end: TextSize,
     recovery_context: RecoveryContext,
+    async_depth: usize,
 }
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -1505,11 +1545,12 @@ impl RecoveryContextKind {
             RecoveryContextKind::Arguments => p.at_expr(),
             RecoveryContextKind::DeleteTargets => p.at_expr(),
             RecoveryContextKind::Identifiers => p.at_identifier_or_soft_keyword(),
-            RecoveryContextKind::Parameters(_) => {
+            RecoveryContextKind::Parameters(function_kind) => {
                 matches!(
                     p.current_token_kind(),
                     TokenKind::Star | TokenKind::DoubleStar | TokenKind::Slash
                 ) || p.at_identifier_or_soft_keyword()
+                    || p.at_c_parenthesized_parameter(function_kind)
             }
             RecoveryContextKind::WithItems(_) => p.at_expr(),
             RecoveryContextKind::InterpolatedStringElements(elements_kind) => match elements_kind {

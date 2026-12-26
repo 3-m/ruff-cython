@@ -1,8 +1,10 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::identifier::Identifier;
 use ruff_python_semantic::analyze::function_type::is_subject_to_liskov_substitution_principle;
 use ruff_python_semantic::analyze::{function_type, visibility};
+use ruff_text_size::TextRange;
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
@@ -58,7 +60,11 @@ use crate::codes::Category;
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.238", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.238",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TooManyParameters {
     c_args: usize,
     max_args: usize,
@@ -74,17 +80,66 @@ impl Violation for TooManyParameters {
 
 /// PLR0913
 pub(crate) fn too_many_parameters(checker: &Checker, function_def: &ast::StmtFunctionDef) {
-    // https://github.com/astral-sh/ruff/issues/14535
-    if checker.source_type.is_stub() {
-        return;
-    }
-    let semantic = checker.semantic();
-
     let num_arguments = function_def
         .parameters
         .iter_non_variadic()
         .filter(|param| !checker.settings().dummy_variable_rgx.is_match(param.name()))
         .count();
+
+    check_parameters(
+        checker,
+        &function_def.name,
+        &function_def.decorator_list,
+        num_arguments,
+        function_def.identifier(),
+    );
+}
+
+/// PLR0913, for a Cython `cdef` or `cpdef` function.
+pub(crate) fn c_too_many_parameters(checker: &Checker, function_def: &ast::StmtCFunctionDef) {
+    if function_type::is_cython_vtable_override_candidate(checker.semantic().current_scope()) {
+        return;
+    }
+
+    let Some(name) = function_def.payload.declarator.name() else {
+        return;
+    };
+
+    // A C declarator's `...` is not a parameter, so `parameters()` holds only the named ones.
+    let num_arguments = function_def
+        .payload
+        .declarator
+        .parameters()
+        .unwrap_or_default()
+        .iter()
+        .filter(|param| {
+            param.name().is_none_or(|param_name| {
+                !checker.settings().dummy_variable_rgx.is_match(param_name)
+            })
+        })
+        .count();
+
+    check_parameters(
+        checker,
+        name,
+        &function_def.payload.decorator_list,
+        num_arguments,
+        function_def.identifier(),
+    );
+}
+
+fn check_parameters(
+    checker: &Checker,
+    name: &str,
+    decorator_list: &[ast::Decorator],
+    num_arguments: usize,
+    range: TextRange,
+) {
+    // https://github.com/astral-sh/ruff/issues/14535
+    if checker.source_type.is_stub() {
+        return;
+    }
+    let semantic = checker.semantic();
 
     if num_arguments <= checker.settings().pylint.max_args {
         return;
@@ -92,8 +147,8 @@ pub(crate) fn too_many_parameters(checker: &Checker, function_def: &ast::StmtFun
 
     // Allow excessive arguments in `@override` or `@overload` methods, since they're required
     // to adhere to the parent signature.
-    if visibility::is_override(&function_def.decorator_list, checker.semantic())
-        || visibility::is_overload(&function_def.decorator_list, checker.semantic())
+    if visibility::is_override(decorator_list, semantic)
+        || visibility::is_overload(decorator_list, semantic)
     {
         return;
     }
@@ -101,8 +156,8 @@ pub(crate) fn too_many_parameters(checker: &Checker, function_def: &ast::StmtFun
     // Check if the function is a method or class method.
     let num_arguments = if matches!(
         function_type::classify(
-            &function_def.name,
-            &function_def.decorator_list,
+            name,
+            decorator_list,
             semantic.current_scope(),
             semantic,
             &checker.settings().pep8_naming.classmethod_decorators,
@@ -128,11 +183,11 @@ pub(crate) fn too_many_parameters(checker: &Checker, function_def: &ast::StmtFun
             c_args: num_arguments,
             max_args: checker.settings().pylint.max_args,
         },
-        function_def.identifier(),
+        range,
     );
     if is_subject_to_liskov_substitution_principle(
-        &function_def.name,
-        &function_def.decorator_list,
+        name,
+        decorator_list,
         semantic.current_scope(),
         semantic,
         &checker.settings().pep8_naming.classmethod_decorators,

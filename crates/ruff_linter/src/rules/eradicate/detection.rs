@@ -29,6 +29,9 @@ static ALLOWLIST_REGEX: LazyLock<Regex> = LazyLock::new(|| {
         |   SPDX-License-Identifier:
         |   fmt:\s*(on|off|skip)
         |   region|endregion
+            # Cython compiler directives, e.g. `# cython: boundscheck=False`.
+        |   cython\s*:
+        |   distutils\s*:
 
             # Case-insensitive
         |   (?i:
@@ -265,6 +268,17 @@ mod tests {
     #[test]
     fn comment_contains_code_with_sentences() {
         assert!(!comment_contains_code("#code is good", &[]));
+    }
+
+    #[test]
+    fn comment_contains_cython_directive() {
+        assert!(!comment_contains_code("# cython: boundscheck=False", &[]));
+        assert!(!comment_contains_code(
+            "# cython: language_level=3, wraparound=False",
+            &[]
+        ));
+        assert!(!comment_contains_code("# distutils: language = c++", &[]));
+        assert!(comment_contains_code("# cython = 1", &[]));
     }
 
     #[test]

@@ -1,0 +1,45 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B034 `re.sub` should pass `count` and `flags` as keyword arguments to avoid confusion due to unintuitive argument positions
+ --> B034.pyx:5:10
+  |
+4 | # Python case: positional count argument
+5 | result = re.sub("pattern", "replacement", "text", 1)  # B034
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Cython cdef function context
+  |
+
+B034 `re.sub` should pass `count` and `flags` as keyword arguments to avoid confusion due to unintuitive argument positions
+  --> B034.pyx:13:5
+   |
+11 |     cdef str text = "text"
+12 |     # Should fire: positional count arg
+13 |     re.sub(pattern, repl, text, 1)  # B034
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # Cython cpdef function
+   |
+
+B034 `re.sub` should pass `count` and `flags` as keyword arguments to avoid confusion due to unintuitive argument positions
+  --> B034.pyx:17:5
+   |
+15 | # Cython cpdef function
+16 | cpdef void cpdef_test_b034():
+17 |     re.sub("pat", "repl", "text", 1)  # B034
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 | # Cython cdef class
+   |
+
+B034 `re.sub` should pass `count` and `flags` as keyword arguments to avoid confusion due to unintuitive argument positions
+  --> B034.pyx:22:9
+   |
+20 | cdef class ReSubChecker:
+21 |     def check_sub(self):
+22 |         re.sub("pattern", "replacement", "text", 1)  # B034
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |
+24 |     # Should not fire: keyword arg
+   |

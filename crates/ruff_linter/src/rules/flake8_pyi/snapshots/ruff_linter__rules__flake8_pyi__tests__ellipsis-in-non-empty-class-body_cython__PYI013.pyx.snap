@@ -1,0 +1,89 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI013 [*] Non-empty class body must not contain `...`
+ --> PYI013.pyx:5:5
+  |
+3 | # Python baseline
+4 | class Python:
+5 |     ...  # PYI013
+  |     ^^^
+6 |     value = 1
+  |
+help: Remove unnecessary `...`
+  |
+4 | class Python:
+  -     ...  # PYI013
+5 +     # PYI013
+6 |     value = 1
+  |
+
+PYI013 [*] Non-empty class body must not contain `...`
+  --> PYI013.pyx:13:9
+   |
+11 | cdef void cdef_func():
+12 |     class Local:
+13 |         ...  # PYI013
+   |         ^^^
+14 |         value = 1
+   |
+help: Remove unnecessary `...`
+   |
+12 |     class Local:
+   -         ...  # PYI013
+13 +         # PYI013
+14 |         value = 1
+   |
+
+PYI013 [*] Non-empty class body must not contain `...`
+  --> PYI013.pyx:21:5
+   |
+19 | cdef class Declared:
+20 |     cdef int value
+21 |     ...  # PYI013
+   |     ^^^
+22 |
+23 | # cdef class whose only statement is an ellipsis
+   |
+help: Remove unnecessary `...`
+   |
+20 |     cdef int value
+   -     ...  # PYI013
+21 +     # PYI013
+22 |
+   |
+
+PYI013 [*] Non-empty class body must not contain `...`
+  --> PYI013.pyx:29:5
+   |
+27 | # A cdef class with methods
+28 | cdef class WithMethods:
+29 |     ...  # PYI013
+   |     ^^^
+30 |
+31 |     cdef int c_method(self):
+   |
+help: Remove unnecessary `...`
+   |
+28 | cdef class WithMethods:
+   -     ...  # PYI013
+29 +     # PYI013
+30 |
+   |
+
+PYI013 [*] Non-empty class body must not contain `...`
+  --> PYI013.pyx:41:13
+   |
+39 |     def method(self):
+40 |         class Inner:
+41 |             ...  # PYI013
+   |             ^^^
+42 |             value = 1
+   |
+help: Remove unnecessary `...`
+   |
+40 |         class Inner:
+   -             ...  # PYI013
+41 +             # PYI013
+42 |             value = 1
+   |

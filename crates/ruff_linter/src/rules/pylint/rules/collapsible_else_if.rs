@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Result;
 
 use ast::whitespace::indentation;
@@ -52,7 +53,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `if` Statements](https://docs.python.org/3/tutorial/controlflow.html#if-statements)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.253", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.253", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct CollapsibleElseIf;
 
 impl Violation for CollapsibleElseIf {

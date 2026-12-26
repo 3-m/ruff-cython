@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E401 [*] Multiple imports on one line
+ --> E401.pyx:2:1
+  |
+1 | # E401: multiple-imports-on-one-line
+2 | import os, sys  # E401
+  | ^^^^^^^^^^^^^^
+3 | import re
+  |
+help: Split imports
+  |
+1 | # E401: multiple-imports-on-one-line
+  - import os, sys  # E401
+2 + import os
+3 + import sys  # E401
+4 | import re
+  |
+
+E401 [*] Multiple imports on one line
+ --> E401.pyx:8:5
+  |
+6 | # cdef version
+7 | cdef int cdef_f():
+8 |     import json, csv  # E401
+  |     ^^^^^^^^^^^^^^^^
+9 |     return 0
+  |
+help: Split imports
+   |
+7  | cdef int cdef_f():
+   -     import json, csv  # E401
+8  +     import json
+9  +     import csv  # E401
+10 |     return 0
+   |
+
+E401 [*] Multiple imports on one line
+  --> E401.pyx:14:5
+   |
+12 | # cpdef version
+13 | cpdef int cpdef_f():
+14 |     import xml, pickle  # E401
+   |     ^^^^^^^^^^^^^^^^^^
+15 |     return 0
+   |
+help: Split imports
+   |
+13 | cpdef int cpdef_f():
+   -     import xml, pickle  # E401
+14 +     import xml
+15 +     import pickle  # E401
+16 |     return 0
+   |
+
+E401 [*] Multiple imports on one line
+  --> E401.pyx:21:9
+   |
+19 | cdef class MyClass:
+20 |     def method(self):
+21 |         import glob, shutil  # E401
+   |         ^^^^^^^^^^^^^^^^^^^
+help: Split imports
+   |
+20 |     def method(self):
+   -         import glob, shutil  # E401
+21 +         import glob
+22 +         import shutil  # E401
+   |

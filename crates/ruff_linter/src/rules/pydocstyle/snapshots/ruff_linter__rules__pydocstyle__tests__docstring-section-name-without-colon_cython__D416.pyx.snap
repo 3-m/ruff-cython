@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D416 [*] Section name should end with a colon ("Args")
+ --> D416.pyx:7:5
+  |
+5 |     """Summary.
+6 |
+7 |     Args
+  |     ^^^^
+8 |         x : int
+9 |             Description.
+  |
+help: Add colon to "Args"
+  |
+6 |
+  -     Args
+7 +     Args:
+8 |         x : int
+  |
+
+D416 [*] Section name should end with a colon ("Args")
+  --> D416.pyx:18:5
+   |
+16 |     """Summary.
+17 |
+18 |     Args
+   |     ^^^^
+19 |         x : int
+20 |             Description.
+   |
+help: Add colon to "Args"
+   |
+17 |
+   -     Args
+18 +     Args:
+19 |         x : int
+   |
+
+D416 [*] Section name should end with a colon ("Args")
+  --> D416.pyx:29:5
+   |
+27 |     """Summary.
+28 |
+29 |     Args
+   |     ^^^^
+30 |         x : int
+31 |             Description.
+   |
+help: Add colon to "Args"
+   |
+28 |
+   -     Args
+29 +     Args:
+30 |         x : int
+   |
+
+D416 [*] Section name should end with a colon ("Args")
+  --> D416.pyx:41:9
+   |
+39 |         """Summary.
+40 |
+41 |         Args
+   |         ^^^^
+42 |             x : int
+43 |                 Description.
+   |
+help: Add colon to "Args"
+   |
+40 |
+   -         Args
+41 +         Args:
+42 |             x : int
+   |

@@ -3,9 +3,9 @@ use ruff_python_ast::{self as ast, Expr};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 #[derive(Debug, PartialEq, Eq)]
 enum Reason {
@@ -34,7 +34,7 @@ enum Reason {
 /// my_mock.assert_called()
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.266", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.266", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidMockAccess {
     reason: Reason,
 }

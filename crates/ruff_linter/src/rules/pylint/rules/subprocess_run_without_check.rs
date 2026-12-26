@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_semantic::Modules;
@@ -50,7 +51,7 @@ use crate::{Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `subprocess.run`](https://docs.python.org/3/library/subprocess.html#subprocess.run)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.285", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.285", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SubprocessRunWithoutCheck;
 
 impl Violation for SubprocessRunWithoutCheck {

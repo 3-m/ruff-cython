@@ -1,0 +1,21 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW1641 Object does not implement `__hash__` method
+  --> eq_without_hash.pyx:11:12
+   |
+11 | cdef class MissingHash:  # PLW1641
+   |            ^^^^^^^^^^^
+12 |     def __eq__(self, other):
+13 |         return self is other
+   |
+
+PLW1641 Object does not implement `__hash__` method
+  --> eq_without_hash.pyx:25:7
+   |
+24 | # Regular Python class (also should fire)
+25 | class PythonMissingHash:  # PLW1641
+   |       ^^^^^^^^^^^^^^^^^
+26 |     def __eq__(self, other):
+27 |         return self is other
+   |

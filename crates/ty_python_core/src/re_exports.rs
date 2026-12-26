@@ -282,6 +282,8 @@ impl<'db> Visitor<'db> for ExportFinder<'db> {
             }
 
             ast::Stmt::Import(_)
+            | ast::Stmt::CImport(_)
+            | ast::Stmt::CImportFrom(_)
             | ast::Stmt::AugAssign(_)
             | ast::Stmt::While(_)
             | ast::Stmt::If(_)
@@ -301,7 +303,24 @@ impl<'db> Visitor<'db> for ExportFinder<'db> {
             | ast::Stmt::IpyEscapeCommand(_)
             | ast::Stmt::Delete(_)
             | ast::Stmt::Nonlocal(_)
-            | ast::Stmt::Pass(_) => {}
+            | ast::Stmt::Pass(_)
+            | ast::Stmt::COpaque(_)
+            | ast::Stmt::CDecl(_)
+            | ast::Stmt::CFunctionDef(_)
+            | ast::Stmt::CDefBlock(_)
+            | ast::Stmt::CExtern(_)
+            | ast::Stmt::CTypedef(_)
+            | ast::Stmt::CStruct(_)
+            | ast::Stmt::CEnum(_)
+            | ast::Stmt::CFused(_)
+            | ast::Stmt::CppClass(_)
+            | ast::Stmt::CClassDef(_)
+            | ast::Stmt::CProperty(_)
+            | ast::Stmt::CInclude(_)
+            | ast::Stmt::CompileTimeDef(_)
+            | ast::Stmt::CompileTimeIf(_)
+            | ast::Stmt::CForFrom(_)
+            | ast::Stmt::CWithTemplate(_) => {}
         }
     }
 
@@ -358,7 +377,15 @@ impl<'db> Visitor<'db> for ExportFinder<'db> {
             | ast::Expr::IpyEscapeCommand(_)
             | ast::Expr::Dict(_)
             | ast::Expr::Set(_)
-            | ast::Expr::Await(_) => walk_expr(self, expr),
+            | ast::Expr::Await(_)
+            | ast::Expr::CCast(_)
+            | ast::Expr::CSizeof(_)
+            | ast::Expr::CAddressOf(_)
+            | ast::Expr::CNew(_)
+            | ast::Expr::CNull(_)
+            | ast::Expr::CGil(_)
+            | ast::Expr::CCharLiteral(_)
+            | ast::Expr::CForFromBounds(_) => walk_expr(self, expr),
         }
     }
 }
@@ -425,7 +452,15 @@ impl<'db> Visitor<'db> for WalrusFinder<'_, 'db> {
             | ast::Expr::IpyEscapeCommand(_)
             | ast::Expr::Dict(_)
             | ast::Expr::Set(_)
-            | ast::Expr::Await(_) => walk_expr(self, expr),
+            | ast::Expr::Await(_)
+            | ast::Expr::CCast(_)
+            | ast::Expr::CSizeof(_)
+            | ast::Expr::CAddressOf(_)
+            | ast::Expr::CNew(_)
+            | ast::Expr::CNull(_)
+            | ast::Expr::CGil(_)
+            | ast::Expr::CCharLiteral(_)
+            | ast::Expr::CForFromBounds(_) => walk_expr(self, expr),
         }
     }
 }

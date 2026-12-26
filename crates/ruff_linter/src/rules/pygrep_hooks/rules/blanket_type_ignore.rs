@@ -8,6 +8,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_trivia::CommentRanges;
 use ruff_text_size::TextSize;
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::Violation;
 use crate::checkers::ast::LintContext;
@@ -43,7 +44,11 @@ use crate::codes::Category;
 /// enable_error_code = ["ignore-without-code"]
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.187", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.187",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BlanketTypeIgnore;
 
 impl Violation for BlanketTypeIgnore {

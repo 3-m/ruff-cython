@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
 
@@ -65,7 +66,11 @@ impl UnknownRuleCommentKind {
 ///
 /// - `lint.external`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.15.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "0.15.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnknownRuleInSuppressionComment {
     pub(crate) rule: String,
     pub(crate) kind: UnknownRuleCommentKind,

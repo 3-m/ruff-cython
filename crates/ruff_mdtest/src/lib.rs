@@ -141,13 +141,13 @@ fn run_test(
                         .expect("mdtest files are on the system")
                         .as_std_path();
                     match SourceType::from(path) {
-                        SourceType::Python(_) => {
+                        SourceType::Python(source_type) => {
                             let source_kind = if let Some(notebook) = source.as_notebook() {
                                 SourceKind::ipy_notebook(notebook.clone())
                             } else {
                                 SourceKind::Python {
                                     code: source.as_str().to_string(),
-                                    is_stub: file.is_stub(db),
+                                    source_type,
                                 }
                             };
                             test_contents(&source_kind, path, &settings.linter).0

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S507 Paramiko call with policy set to automatically trust the unknown host key
+  --> S507.pyx:8:37
+   |
+ 6 | def py_fn():
+ 7 |     ssh = paramiko.SSHClient()
+ 8 |     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy)  # S507
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+
+S507 Paramiko call with policy set to automatically trust the unknown host key
+  --> S507.pyx:13:37
+   |
+11 | cdef void c_fn():
+12 |     ssh = paramiko.SSHClient()
+13 |     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy)  # S507
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+
+S507 Paramiko call with policy set to automatically trust the unknown host key
+  --> S507.pyx:18:37
+   |
+16 | cpdef void cp_fn():
+17 |     ssh = paramiko.SSHClient()
+18 |     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy)  # S507
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^
+19 |
+20 | # cdef class with method
+   |
+
+S507 Paramiko call with policy set to automatically trust the unknown host key
+  --> S507.pyx:24:41
+   |
+22 |     def method(self):
+23 |         ssh = paramiko.SSHClient()
+24 |         ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy)  # S507
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^
+25 |
+26 | # Negative
+   |

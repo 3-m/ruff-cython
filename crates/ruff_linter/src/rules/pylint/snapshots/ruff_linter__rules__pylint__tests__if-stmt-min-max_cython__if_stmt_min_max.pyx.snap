@@ -1,0 +1,128 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1730 Replace `if` statement with `value = max(value, other)`
+ --> if_stmt_min_max.pyx:6:5
+  |
+4 |   cdef int local_c_numeric(int other):
+5 |       cdef int value = 1
+6 | /     if value < other:  # PLR1730
+7 | |         value = other
+  | |_____________________^
+8 |       return value
+  |
+help: Replace with `value = max(value, other)`
+
+PLR1730 Replace `if` statement with `value = max(value, other)`
+  --> if_stmt_min_max.pyx:13:5
+   |
+11 |   cdef int* local_c_pointer(int* other):
+12 |       cdef int* value = NULL
+13 | /     if value < other:  # PLR1730
+14 | |         value = other
+   | |_____________________^
+15 |       return value
+   |
+help: Replace with `value = max(value, other)`
+
+PLR1730 Replace `if` statement with `values[0] = max(values[0], other)`
+  --> if_stmt_min_max.pyx:19:5
+   |
+18 |   cdef int pointer_element(int* values, int other):
+19 | /     if values[0] < other:  # PLR1730
+20 | |         values[0] = other
+   | |_________________________^
+21 |       return values[0]
+   |
+help: Replace with `values[0] = max(values[0], other)`
+
+PLR1730 Replace `if` statement with `left = max(left, right)`
+  --> if_stmt_min_max.pyx:25:5
+   |
+24 |   cdef int typed_c_parameters(int left, int right):
+25 | /     if left < right:  # PLR1730
+26 | |         left = right
+   | |____________________^
+27 |       return left
+   |
+help: Replace with `left = max(left, right)`
+
+PLR1730 Replace `if` statement with `left = max(left, right)`
+  --> if_stmt_min_max.pyx:31:5
+   |
+30 |   cpdef int min_cpdef(int left, int right):
+31 | /     if left < right:  # PLR1730
+32 | |         left = right
+   | |____________________^
+33 |       return left
+   |
+help: Replace with `left = max(left, right)`
+
+PLR1730 [*] Replace `if` statement with `left = max(left, right)`
+  --> if_stmt_min_max.pyx:37:5
+   |
+36 |   def python_objects(object left, object right):
+37 | /     if left < right:  # PLR1730
+38 | |         left = right
+   | |____________________^
+39 |       return left
+   |
+help: Replace with `left = max(left, right)`
+   |
+36 | def python_objects(object left, object right):
+   -     if left < right:  # PLR1730
+   -         left = right
+37 +     left = max(left, right)
+38 |     return left
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1730 Replace `if` statement with `self.value = max(self.value, other)`
+  --> if_stmt_min_max.pyx:46:9
+   |
+45 |       def update(self, int other):
+46 | /         if self.value < other:  # PLR1730
+47 | |             self.value = other
+   | |______________________________^
+48 |
+49 |       cpdef int get_max(self, int other):
+   |
+help: Replace with `self.value = max(self.value, other)`
+
+PLR1730 Replace `if` statement with `self.value = max(self.value, other)`
+  --> if_stmt_min_max.pyx:50:9
+   |
+49 |       cpdef int get_max(self, int other):
+50 | /         if self.value < other:  # PLR1730
+51 | |             self.value = other
+   | |______________________________^
+52 |           return self.value
+   |
+help: Replace with `self.value = max(self.value, other)`
+
+PLR1730 Replace `if` statement with `value = max(value, other)`
+  --> if_stmt_min_max.pyx:77:5
+   |
+75 |   def cython_locals_c_value(other):
+76 |       value = 1
+77 | /     if value < other:
+78 | |         value = other
+   | |_____________________^
+help: Replace with `value = max(value, other)`
+
+PLR1730 [*] Replace `if` statement with `value = max(value, other)`
+  --> if_stmt_min_max.pyx:84:5
+   |
+82 |   def cython_locals_python_object(other):
+83 |       value = 1
+84 | /     if value < other:  # PLR1730
+85 | |         value = other
+   | |_____________________^
+help: Replace with `value = max(value, other)`
+   |
+83 |     value = 1
+   -     if value < other:  # PLR1730
+   -         value = other
+84 +     value = max(value, other)
+   |
+note: This is an unsafe fix and may change runtime behavior

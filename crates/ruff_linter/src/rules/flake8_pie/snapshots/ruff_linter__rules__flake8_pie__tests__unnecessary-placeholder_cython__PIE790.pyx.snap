@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pie/mod.rs
+---
+PIE790 [*] Unnecessary `pass` statement
+ --> PIE790.pyx:6:5
+  |
+4 | def python_func():
+5 |     """Docstring."""
+6 |     pass  # PIE790
+  |     ^^^^
+7 |
+8 | # cdef function
+  |
+help: Remove unnecessary `pass`
+  |
+5 |     """Docstring."""
+  -     pass  # PIE790
+6 +     # PIE790
+7 |
+  |
+
+PIE790 [*] Unnecessary `pass` statement
+  --> PIE790.pyx:11:5
+   |
+ 9 | cdef void cdef_func():
+10 |     """Docstring."""
+11 |     pass  # PIE790
+   |     ^^^^
+12 |
+13 | # cpdef function
+   |
+help: Remove unnecessary `pass`
+   |
+10 |     """Docstring."""
+   -     pass  # PIE790
+11 +     # PIE790
+12 |
+   |
+
+PIE790 [*] Unnecessary `pass` statement
+  --> PIE790.pyx:16:5
+   |
+14 | cpdef void cpdef_func():
+15 |     """Docstring."""
+16 |     pass  # PIE790
+   |     ^^^^
+help: Remove unnecessary `pass`
+   |
+15 |     """Docstring."""
+   -     pass  # PIE790
+16 +     # PIE790
+17 |
+   |
+
+PIE790 [*] Unnecessary `pass` statement
+  --> PIE790.pyx:22:5
+   |
+20 | cdef class CythonClass:
+21 |     """Docstring."""
+22 |     pass  # PIE790
+   |     ^^^^
+23 |
+24 | # Negative: pass is only statement
+   |
+help: Remove unnecessary `pass`
+   |
+21 |     """Docstring."""
+   -     pass  # PIE790
+22 +     # PIE790
+23 |
+   |

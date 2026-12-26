@@ -1,0 +1,187 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+ --> RUF026.pyx:5:5
+  |
+3 | # Python case - should fire
+4 | def python_func():
+5 |     defaultdict(default_factory=int)  # RUF026
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     defaultdict(default_factory=list)  # RUF026
+7 |     defaultdict(default_factory=dict)  # RUF026
+  |
+help: Replace with `defaultdict(default_factory=int)`
+  |
+4 | def python_func():
+  -     defaultdict(default_factory=int)  # RUF026
+5 +     defaultdict(int)  # RUF026
+6 |     defaultdict(default_factory=list)  # RUF026
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+ --> RUF026.pyx:6:5
+  |
+4 | def python_func():
+5 |     defaultdict(default_factory=int)  # RUF026
+6 |     defaultdict(default_factory=list)  # RUF026
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |     defaultdict(default_factory=dict)  # RUF026
+  |
+help: Replace with `defaultdict(default_factory=list)`
+  |
+5 |     defaultdict(default_factory=int)  # RUF026
+  -     defaultdict(default_factory=list)  # RUF026
+6 +     defaultdict(list)  # RUF026
+7 |     defaultdict(default_factory=dict)  # RUF026
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+ --> RUF026.pyx:7:5
+  |
+5 |     defaultdict(default_factory=int)  # RUF026
+6 |     defaultdict(default_factory=list)  # RUF026
+7 |     defaultdict(default_factory=dict)  # RUF026
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Cython cdef function - should fire
+  |
+help: Replace with `defaultdict(default_factory=dict)`
+  |
+6 |     defaultdict(default_factory=list)  # RUF026
+  -     defaultdict(default_factory=dict)  # RUF026
+7 +     defaultdict(dict)  # RUF026
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+  --> RUF026.pyx:11:5
+   |
+ 9 | # Cython cdef function - should fire
+10 | cdef void cdef_func():
+11 |     defaultdict(default_factory=int)  # RUF026
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     defaultdict(default_factory=list)  # RUF026
+   |
+help: Replace with `defaultdict(default_factory=int)`
+   |
+10 | cdef void cdef_func():
+   -     defaultdict(default_factory=int)  # RUF026
+11 +     defaultdict(int)  # RUF026
+12 |     defaultdict(default_factory=list)  # RUF026
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+  --> RUF026.pyx:12:5
+   |
+10 | cdef void cdef_func():
+11 |     defaultdict(default_factory=int)  # RUF026
+12 |     defaultdict(default_factory=list)  # RUF026
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Cython cpdef function - should fire
+   |
+help: Replace with `defaultdict(default_factory=list)`
+   |
+11 |     defaultdict(default_factory=int)  # RUF026
+   -     defaultdict(default_factory=list)  # RUF026
+12 +     defaultdict(list)  # RUF026
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+  --> RUF026.pyx:16:5
+   |
+14 | # Cython cpdef function - should fire
+15 | cpdef void cpdef_func():
+16 |     defaultdict(default_factory=int)  # RUF026
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |     defaultdict(default_factory=list)  # RUF026
+   |
+help: Replace with `defaultdict(default_factory=int)`
+   |
+15 | cpdef void cpdef_func():
+   -     defaultdict(default_factory=int)  # RUF026
+16 +     defaultdict(int)  # RUF026
+17 |     defaultdict(default_factory=list)  # RUF026
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+  --> RUF026.pyx:17:5
+   |
+15 | cpdef void cpdef_func():
+16 |     defaultdict(default_factory=int)  # RUF026
+17 |     defaultdict(default_factory=list)  # RUF026
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 | # Cython class method - should fire
+   |
+help: Replace with `defaultdict(default_factory=list)`
+   |
+16 |     defaultdict(default_factory=int)  # RUF026
+   -     defaultdict(default_factory=list)  # RUF026
+17 +     defaultdict(list)  # RUF026
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+  --> RUF026.pyx:22:9
+   |
+20 | cdef class CythonClass:
+21 |     def method(self):
+22 |         defaultdict(default_factory=list)  # RUF026
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |         defaultdict(default_factory=tuple)  # RUF026
+   |
+help: Replace with `defaultdict(default_factory=list)`
+   |
+21 |     def method(self):
+   -         defaultdict(default_factory=list)  # RUF026
+22 +         defaultdict(list)  # RUF026
+23 |         defaultdict(default_factory=tuple)  # RUF026
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+  --> RUF026.pyx:23:9
+   |
+21 |     def method(self):
+22 |         defaultdict(default_factory=list)  # RUF026
+23 |         defaultdict(default_factory=tuple)  # RUF026
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     
+25 |     cpdef void cdef_method(self):
+   |
+help: Replace with `defaultdict(default_factory=tuple)`
+   |
+22 |         defaultdict(default_factory=list)  # RUF026
+   -         defaultdict(default_factory=tuple)  # RUF026
+23 +         defaultdict(tuple)  # RUF026
+24 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF026 [*] `default_factory` is a positional-only argument to `defaultdict`
+  --> RUF026.pyx:26:9
+   |
+25 |     cpdef void cdef_method(self):
+26 |         defaultdict(default_factory=int)  # RUF026
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+27 |
+28 | # Okay - should not fire
+   |
+help: Replace with `defaultdict(default_factory=int)`
+   |
+25 |     cpdef void cdef_method(self):
+   -         defaultdict(default_factory=int)  # RUF026
+26 +         defaultdict(int)  # RUF026
+27 |
+   |
+note: This is an unsafe fix and may change runtime behavior

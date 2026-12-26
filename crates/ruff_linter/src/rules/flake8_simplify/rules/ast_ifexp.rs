@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Arguments, Expr, ExprContext, UnaryOp};
 use ruff_text_size::{Ranged, TextRange};
 
@@ -38,7 +39,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: Truth Value Testing](https://docs.python.org/3/library/stdtypes.html#truth-value-testing)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.214", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.214", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct IfExprWithTrueFalse {
     is_compare: bool,
 }
@@ -87,7 +88,7 @@ impl Violation for IfExprWithTrueFalse {
 /// ## References
 /// - [Python documentation: Truth Value Testing](https://docs.python.org/3/library/stdtypes.html#truth-value-testing)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.214", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.214", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct IfExprWithFalseTrue;
 
 impl AlwaysFixableViolation for IfExprWithFalseTrue {
@@ -122,7 +123,11 @@ impl AlwaysFixableViolation for IfExprWithFalseTrue {
 /// ## References
 /// - [Python documentation: Truth Value Testing](https://docs.python.org/3/library/stdtypes.html#truth-value-testing)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.214", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.214",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IfExprWithNegatedElseAsCondition {
     expr_body: String,
     expr_else: String,

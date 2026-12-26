@@ -1,0 +1,118 @@
+---
+source: crates/ruff_linter/src/rules/flake8_quotes/mod.rs
+---
+Q001 [*] Single quote multiline found but double quotes preferred
+  --> Q001.pyx:6:5
+   |
+ 4 |   # Python baseline - bad quote (single when double expected)
+ 5 |   # v Q001
+ 6 |   x = '''
+   |  _____^
+ 7 | | multiline single quotes
+ 8 | | '''
+   | |___^
+ 9 |
+10 |   y = """
+   |
+help: Replace single multiline quotes with double quotes
+  |
+5 | # v Q001
+  - x = '''
+6 + x = """
+7 | multiline single quotes
+  - '''
+8 + """
+9 |
+  |
+
+Q001 [*] Single quote multiline found but double quotes preferred
+  --> Q001.pyx:17:11
+   |
+15 |   cdef void test_cdef():
+16 |       # v Q001
+17 |       msg = '''
+   |  ___________^
+18 | |     multiline in cdef
+19 | |     '''
+   | |_______^
+20 |       
+21 |       correct = """
+   |
+help: Replace single multiline quotes with double quotes
+   |
+16 |     # v Q001
+   -     msg = '''
+17 +     msg = """
+18 |     multiline in cdef
+   -     '''
+19 +     """
+20 |     
+   |
+
+Q001 [*] Single quote multiline found but double quotes preferred
+  --> Q001.pyx:28:11
+   |
+26 |   cpdef void test_cpdef():
+27 |       # v Q001
+28 |       msg = '''
+   |  ___________^
+29 | |     multiline in cpdef
+30 | |     '''
+   | |_______^
+31 |
+32 |   # cdef class
+   |
+help: Replace single multiline quotes with double quotes
+   |
+27 |     # v Q001
+   -     msg = '''
+28 +     msg = """
+29 |     multiline in cpdef
+   -     '''
+30 +     """
+31 |
+   |
+
+Q001 [*] Single quote multiline found but double quotes preferred
+  --> Q001.pyx:37:21
+   |
+35 |           # def method in cdef class
+36 |           # v Q001
+37 |           docstring = '''
+   |  _____________________^
+38 | |         multiline docstring
+39 | |         '''
+   | |___________^
+40 |       
+41 |       cdef void c_method(self):
+   |
+help: Replace single multiline quotes with double quotes
+   |
+36 |         # v Q001
+   -         docstring = '''
+37 +         docstring = """
+38 |         multiline docstring
+   -         '''
+39 +         """
+40 |     
+   |
+
+Q001 [*] Single quote multiline found but double quotes preferred
+  --> Q001.pyx:44:15
+   |
+42 |           # cdef method in cdef class
+43 |           # v Q001
+44 |           msg = '''
+   |  _______________^
+45 | |         multiline cdef method
+46 | |         '''
+   | |___________^
+help: Replace single multiline quotes with double quotes
+   |
+43 |         # v Q001
+   -         msg = '''
+44 +         msg = """
+45 |         multiline cdef method
+   -         '''
+46 +         """
+   |

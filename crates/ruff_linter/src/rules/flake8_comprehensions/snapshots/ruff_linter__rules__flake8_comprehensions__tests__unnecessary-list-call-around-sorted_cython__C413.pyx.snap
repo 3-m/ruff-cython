@@ -1,0 +1,108 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C413 [*] Unnecessary `list()` call around `sorted()`
+ --> C413.pyx:5:11
+  |
+3 | # Python baseline
+4 | x = [3, 2, 1]
+5 | result1 = list(sorted(x))  # C413
+  |           ^^^^^^^^^^^^^^^
+6 | result2 = tuple(sorted(x))
+  |
+help: Remove unnecessary `list()` call
+  |
+4 | x = [3, 2, 1]
+  - result1 = list(sorted(x))  # C413
+5 + result1 = sorted(x)  # C413
+6 | result2 = tuple(sorted(x))
+  |
+
+C413 [*] Unnecessary `list()` call around `sorted()`
+  --> C413.pyx:11:15
+   |
+ 9 | cdef void cdef_c413():
+10 |     cdef list x = [3, 2, 1]
+11 |     result1 = list(sorted(x))  # C413
+   |               ^^^^^^^^^^^^^^^
+12 |     result2 = tuple(sorted(x))
+   |
+help: Remove unnecessary `list()` call
+   |
+10 |     cdef list x = [3, 2, 1]
+   -     result1 = list(sorted(x))  # C413
+11 +     result1 = sorted(x)  # C413
+12 |     result2 = tuple(sorted(x))
+   |
+
+C413 [*] Unnecessary `list()` call around `sorted()`
+  --> C413.pyx:17:14
+   |
+15 | cpdef void cpdef_c413():
+16 |     x = [3, 2, 1]
+17 |     result = list(sorted(x))  # C413
+   |              ^^^^^^^^^^^^^^^
+18 |
+19 | # cdef class
+   |
+help: Remove unnecessary `list()` call
+   |
+16 |     x = [3, 2, 1]
+   -     result = list(sorted(x))  # C413
+17 +     result = sorted(x)  # C413
+18 |
+   |
+
+C413 [*] Unnecessary `list()` call around `sorted()`
+  --> C413.pyx:23:16
+   |
+21 |     def py_method(self):
+22 |         x = [3, 2, 1]
+23 |         return list(sorted(x))  # C413
+   |                ^^^^^^^^^^^^^^^
+24 |     
+25 |     cdef cdef_method(self):
+   |
+help: Remove unnecessary `list()` call
+   |
+22 |         x = [3, 2, 1]
+   -         return list(sorted(x))  # C413
+23 +         return sorted(x)  # C413
+24 |     
+   |
+
+C413 [*] Unnecessary `list()` call around `sorted()`
+  --> C413.pyx:27:16
+   |
+25 |     cdef cdef_method(self):
+26 |         x = [3, 2, 1]
+27 |         return list(sorted(x))  # C413
+   |                ^^^^^^^^^^^^^^^
+28 |     
+29 |     cpdef cpdef_method(self):
+   |
+help: Remove unnecessary `list()` call
+   |
+26 |         x = [3, 2, 1]
+   -         return list(sorted(x))  # C413
+27 +         return sorted(x)  # C413
+28 |     
+   |
+
+C413 [*] Unnecessary `list()` call around `sorted()`
+  --> C413.pyx:31:16
+   |
+29 |     cpdef cpdef_method(self):
+30 |         x = [3, 2, 1]
+31 |         return list(sorted(x))  # C413
+   |                ^^^^^^^^^^^^^^^
+32 |
+33 | # Negative case - should not report
+   |
+help: Remove unnecessary `list()` call
+   |
+30 |         x = [3, 2, 1]
+   -         return list(sorted(x))  # C413
+31 +         return sorted(x)  # C413
+32 |
+   |

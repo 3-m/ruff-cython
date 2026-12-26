@@ -195,8 +195,6 @@ fn noqa_comments(snapshot: &DocumentSnapshot, fixes: &[DiagnosticFix]) -> Vec<Co
 }
 
 fn fix_all(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResponse> {
-    let document = snapshot.query();
-
     let (edit, data) = if snapshot
         .resolved_client_capabilities()
         .code_action_deferred_edit_resolution
@@ -212,7 +210,7 @@ fn fix_all(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResponse> {
     } else {
         (
             Some(resolve_edit_for_fix_all(
-                document,
+                snapshot,
                 snapshot.resolved_client_capabilities(),
                 snapshot.encoding(),
             )?),
@@ -230,8 +228,6 @@ fn fix_all(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResponse> {
 }
 
 fn notebook_fix_all(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResponse> {
-    let document = snapshot.query();
-
     let (edit, data) = if snapshot
         .resolved_client_capabilities()
         .code_action_deferred_edit_resolution
@@ -247,7 +243,7 @@ fn notebook_fix_all(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResp
     } else {
         (
             Some(resolve_edit_for_fix_all(
-                document,
+                snapshot,
                 snapshot.resolved_client_capabilities(),
                 snapshot.encoding(),
             )?),
@@ -265,8 +261,6 @@ fn notebook_fix_all(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResp
 }
 
 fn organize_imports(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResponse> {
-    let document = snapshot.query();
-
     let (edit, data) = if snapshot
         .resolved_client_capabilities()
         .code_action_deferred_edit_resolution
@@ -282,7 +276,7 @@ fn organize_imports(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResp
     } else {
         (
             Some(resolve_edit_for_organize_imports(
-                document,
+                snapshot,
                 snapshot.resolved_client_capabilities(),
                 snapshot.encoding(),
             )?),
@@ -300,8 +294,6 @@ fn organize_imports(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResp
 }
 
 fn notebook_organize_imports(snapshot: &DocumentSnapshot) -> crate::Result<CodeActionResponse> {
-    let document = snapshot.query();
-
     let (edit, data) = if snapshot
         .resolved_client_capabilities()
         .code_action_deferred_edit_resolution
@@ -317,7 +309,7 @@ fn notebook_organize_imports(snapshot: &DocumentSnapshot) -> crate::Result<CodeA
     } else {
         (
             Some(resolve_edit_for_organize_imports(
-                document,
+                snapshot,
                 snapshot.resolved_client_capabilities(),
                 snapshot.encoding(),
             )?),

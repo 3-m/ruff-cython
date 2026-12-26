@@ -1,0 +1,89 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF038 [*] `Literal[True, False]` can be replaced with `bool`
+ --> RUF038.pyx:6:17
+  |
+5 | # Should fire: both True and False in Literal (Python baseline)
+6 | def func1(arg1: Literal[True, False]):  # RUF038
+  |                 ^^^^^^^^^^^^^^^^^^^^
+7 |     ...
+  |
+help: Replace with `bool`
+  |
+5 | # Should fire: both True and False in Literal (Python baseline)
+  - def func1(arg1: Literal[True, False]):  # RUF038
+6 + def func1(arg1: bool):  # RUF038
+7 |     ...
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF038 [*] `Literal[True, False]` can be replaced with `bool`
+  --> RUF038.pyx:10:26
+   |
+ 9 | # Python-like function in .pyx file
+10 | def func_py_in_pyx(arg1: Literal[True, False]):  # RUF038
+   |                          ^^^^^^^^^^^^^^^^^^^^
+11 |     return arg1
+   |
+help: Replace with `bool`
+   |
+9  | # Python-like function in .pyx file
+   - def func_py_in_pyx(arg1: Literal[True, False]):  # RUF038
+10 + def func_py_in_pyx(arg1: bool):  # RUF038
+11 |     return arg1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF038 [*] `Literal[True, False]` can be replaced with `bool`
+  --> RUF038.pyx:26:21
+   |
+25 | # Cython: cdef function with Literal annotation
+26 | cdef void c_func(x: Literal[True, False]):  # RUF038
+   |                     ^^^^^^^^^^^^^^^^^^^^
+27 |     pass
+   |
+help: Replace with `bool`
+   |
+25 | # Cython: cdef function with Literal annotation
+   - cdef void c_func(x: Literal[True, False]):  # RUF038
+26 + cdef void c_func(x: bool):  # RUF038
+27 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF038 [*] `Literal[True, False]` can be replaced with `bool`
+  --> RUF038.pyx:30:23
+   |
+29 | # Cython: cpdef function with Literal annotation
+30 | cpdef void cp_func(y: Literal[True, False]):  # RUF038
+   |                       ^^^^^^^^^^^^^^^^^^^^
+31 |     pass
+   |
+help: Replace with `bool`
+   |
+29 | # Cython: cpdef function with Literal annotation
+   - cpdef void cp_func(y: Literal[True, False]):  # RUF038
+30 + cpdef void cp_func(y: bool):  # RUF038
+31 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF038 [*] `Literal[True, False]` can be replaced with `bool`
+  --> RUF038.pyx:35:25
+   |
+33 | # Cython: cdef class method
+34 | cdef class BoolLiteralClass:
+35 |     def method(self, z: Literal[True, False]):  # RUF038
+   |                         ^^^^^^^^^^^^^^^^^^^^
+36 |         """Method in cdef class"""
+37 |         pass
+   |
+help: Replace with `bool`
+   |
+34 | cdef class BoolLiteralClass:
+   -     def method(self, z: Literal[True, False]):  # RUF038
+35 +     def method(self, z: bool):  # RUF038
+36 |         """Method in cdef class"""
+   |
+note: This is an unsafe fix and may change runtime behavior

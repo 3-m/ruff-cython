@@ -158,6 +158,7 @@ impl IncludeResult {
             || path
                 .extension()
                 .and_then(PySourceType::try_from_extension)
+                .filter(|source_type| !source_type.is_cython())
                 .or_else(|| system.source_type(path))
                 .is_some()
     }

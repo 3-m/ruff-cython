@@ -567,3 +567,34 @@ help: Insert line break and indentation after opening quotes
 722 +     There's a non-breaking space (2-bytes) after 3 spaces (https://github.com/astral-sh/ruff/issues/9080).
 723 |
     |
+
+D213 [*] Multi-line docstring summary should start at the second line
+   --> D.py:770:5
+    |
+769 |   def doctest_with_overindented_description():
+770 | /     """Summary.
+771 | |
+772 | |        Description outside the doctest.
+773 | |
+774 | |     >>> 1 + 1
+775 | |         2
+776 | |     """
+    | |_______^
+help: Insert line break and indentation after opening quotes
+    |
+769 | def doctest_with_overindented_description():
+    -     """Summary.
+770 +     """
+771 +     Summary.
+772 |
+    |
+
+D213 Multi-line docstring summary should start at the second line
+   --> D.py:780:5
+    |
+779 |   def doctest_prompt_on_opening_line():
+780 | /     """>>> 1 + 1
+781 | |     2
+782 | |     """
+    | |_______^
+help: Insert line break and indentation after opening quotes

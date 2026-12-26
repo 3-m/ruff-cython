@@ -6,7 +6,7 @@ use ruff_text_size::{Ranged, TextRange};
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
-use crate::{AlwaysFixableViolation, Violation};
+use crate::{AlwaysFixableViolation, CythonSupport, Violation};
 use crate::{Edit, Fix};
 
 /// Simplified token type.
@@ -154,7 +154,11 @@ impl Context {
 ///
 /// [formatter]:https://docs.astral.sh/ruff/formatter/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.223", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.223",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingTrailingComma;
 
 impl AlwaysFixableViolation for MissingTrailingComma {

@@ -1,0 +1,61 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/with_template_python_mode.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..27,
+        body: [
+            With(
+                StmtWith {
+                    node_index: NodeIndex(None),
+                    range: 0..26,
+                    is_async: false,
+                    items: [
+                        WithItem {
+                            range: 5..16,
+                            node_index: NodeIndex(None),
+                            context_expr: Subscript(
+                                ExprSubscript {
+                                    node_index: NodeIndex(None),
+                                    range: 5..16,
+                                    value: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 5..13,
+                                            id: Name("template"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                    slice: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 14..15,
+                                            id: Name("T"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                    ctx: Load,
+                                },
+                            ),
+                            optional_vars: None,
+                        },
+                    ],
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 22..26,
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

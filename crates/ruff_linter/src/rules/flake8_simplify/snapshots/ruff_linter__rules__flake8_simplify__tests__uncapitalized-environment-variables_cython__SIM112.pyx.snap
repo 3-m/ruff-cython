@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM112 Use capitalized environment variable `HOME` instead of `home`
+ --> SIM112.pyx:5:29
+  |
+3 | # SIM112: uncapitalized-environment-variables
+4 | HOME = os.environ.get("HOME", "")  # OK: HOME is capitalized
+5 | HOME_LOWER = os.environ.get("home", "")  # SIM112
+  |                             ^^^^^^
+6 |
+7 | # Cython cdef context
+  |
+help: Replace `home` with `HOME`
+
+SIM112 Use capitalized environment variable `BAD_ENV` instead of `bad_env`
+  --> SIM112.pyx:11:35
+   |
+ 9 |     import os
+10 |     cdef str path = os.environ.get("PATH", "")  # OK
+11 |     cdef str bad = os.environ.get("bad_env", "")  # SIM112
+   |                                   ^^^^^^^^^
+12 |     cdef str home = os.environ.get("home", "")  # SIM112
+13 |     return home
+   |
+help: Replace `bad_env` with `BAD_ENV`
+
+SIM112 Use capitalized environment variable `HOME` instead of `home`
+  --> SIM112.pyx:12:36
+   |
+10 |     cdef str path = os.environ.get("PATH", "")  # OK
+11 |     cdef str bad = os.environ.get("bad_env", "")  # SIM112
+12 |     cdef str home = os.environ.get("home", "")  # SIM112
+   |                                    ^^^^^^
+13 |     return home
+   |
+help: Replace `home` with `HOME`
+
+SIM112 Use capitalized environment variable `HOME` instead of `home`
+  --> SIM112.pyx:19:36
+   |
+17 |     import os
+18 |     cdef str path = os.environ.get("PATH", "")  # OK
+19 |     cdef str home = os.environ.get("home", "")  # SIM112
+   |                                    ^^^^^^
+20 |     return home
+   |
+help: Replace `home` with `HOME`
+
+SIM112 Use capitalized environment variable `HOME` instead of `home`
+  --> SIM112.pyx:26:31
+   |
+24 |     def get_home(self):
+25 |         import os
+26 |         return os.environ.get("home", "")  # SIM112
+   |                               ^^^^^^
+help: Replace `home` with `HOME`

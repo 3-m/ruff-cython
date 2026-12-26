@@ -297,7 +297,12 @@ impl FormatRule<Suite, PyFormatContext<'_>> for FormatSuite {
                                 PySourceType::Stub => {
                                     empty_line().fmt(f)?;
                                 }
-                                PySourceType::Python | PySourceType::Ipynb => {
+                                PySourceType::Python
+                                | PySourceType::Cython
+                                | PySourceType::CythonDefinition
+                                | PySourceType::CythonInclude
+                                | PySourceType::CythonPure
+                                | PySourceType::Ipynb => {
                                     write!(f, [empty_line(), empty_line()])?;
                                 }
                             },
@@ -338,7 +343,12 @@ impl FormatRule<Suite, PyFormatContext<'_>> for FormatSuite {
                             PySourceType::Stub => {
                                 empty_line().fmt(f)?;
                             }
-                            PySourceType::Python | PySourceType::Ipynb => {
+                            PySourceType::Python
+                            | PySourceType::Cython
+                            | PySourceType::CythonDefinition
+                            | PySourceType::CythonInclude
+                            | PySourceType::CythonPure
+                            | PySourceType::Ipynb => {
                                 write!(f, [empty_line(), empty_line()])?;
                             }
                         },
@@ -390,7 +400,12 @@ impl FormatRule<Suite, PyFormatContext<'_>> for FormatSuite {
                             PySourceType::Stub => {
                                 empty_line().fmt(f)?;
                             }
-                            PySourceType::Python | PySourceType::Ipynb => {
+                            PySourceType::Python
+                            | PySourceType::Cython
+                            | PySourceType::CythonDefinition
+                            | PySourceType::CythonInclude
+                            | PySourceType::CythonPure
+                            | PySourceType::Ipynb => {
                                 write!(f, [empty_line(), empty_line()])?;
                             }
                         },
@@ -553,12 +568,7 @@ fn trailing_function_or_class_def<'a>(
     //     print("below function with trailing own line comment")
     // ```
     .take_while(|last_child| !comments.has_trailing_own_line(*last_child))
-    .find(|last_child| {
-        matches!(
-            last_child,
-            AnyNodeRef::StmtFunctionDef(_) | AnyNodeRef::StmtClassDef(_)
-        )
-    })
+    .find(|last_child| is_class_or_function_definition_node(*last_child))
 }
 
 /// Stub files have bespoke rules for empty lines.
@@ -758,13 +768,32 @@ pub(crate) fn as_only_an_ellipsis<'a>(body: &'a [Stmt], comments: &Comments) -> 
 }
 
 /// Returns `true` if a [`Stmt`] is a class or function definition.
-const fn is_class_or_function_definition(stmt: &Stmt) -> bool {
-    matches!(stmt, Stmt::FunctionDef(_) | Stmt::ClassDef(_))
+fn is_class_or_function_definition(stmt: &Stmt) -> bool {
+    is_class_or_function_definition_node(stmt.into())
+}
+
+/// Returns `true` if a node is a class or function definition.
+///
+/// A decorated Cython function declaration, as in a `.pxd` file's
+/// `@cython.locals(n=cython.int)` above `cpdef int f(int n)`, counts as a function definition,
+/// like a function in a stub file.
+pub(crate) fn is_class_or_function_definition_node(node: AnyNodeRef) -> bool {
+    match node {
+        AnyNodeRef::StmtFunctionDef(_)
+        | AnyNodeRef::StmtClassDef(_)
+        | AnyNodeRef::StmtCFunctionDef(_)
+        | AnyNodeRef::StmtCClassDef(_) => true,
+        AnyNodeRef::StmtCDecl(declaration) => !declaration.payload.decorator_list.is_empty(),
+        _ => false,
+    }
 }
 
 /// Returns `true` if a [`Stmt`] is an import.
 const fn is_import_definition(stmt: &Stmt) -> bool {
-    matches!(stmt, Stmt::Import(_) | Stmt::ImportFrom(_))
+    matches!(
+        stmt,
+        Stmt::Import(_) | Stmt::ImportFrom(_) | Stmt::CImport(_) | Stmt::CImportFrom(_)
+    )
 }
 
 impl FormatRuleWithOptions<Suite, PyFormatContext<'_>> for FormatSuite {

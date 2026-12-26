@@ -226,11 +226,22 @@ impl<'a> FormatImplicitConcatenatedStringFlat<'a> {
             // The string is either a regular string, f-string, or bytes string.
             let mut merged_quotes: Option<QuoteMetadata> = None;
 
-            // Only preserve the string type but disregard the `u` and `r` prefixes.
-            // * It's not necessary to preserve the `r` prefix because Ruff doesn't support joining raw strings (we shouldn't get here).
-            // * It's not necessary to preserve the `u` prefix because Ruff discards the `u` prefix (it's meaningless in Python 3+)
+            // Cython needs `u` for Unicode-to-C-string coercion; raw strings aren't joined.
             let prefix = match string {
-                StringLike::String(_) => AnyStringPrefix::Regular(StringLiteralPrefix::Empty),
+                StringLike::String(_) => {
+                    let has_unicode_prefix = context.options().source_type().is_cython()
+                        && string.parts().any(|part| {
+                            matches!(
+                                part.flags().prefix(),
+                                AnyStringPrefix::Regular(StringLiteralPrefix::Unicode)
+                            )
+                        });
+                    AnyStringPrefix::Regular(if has_unicode_prefix {
+                        StringLiteralPrefix::Unicode
+                    } else {
+                        StringLiteralPrefix::Empty
+                    })
+                }
                 StringLike::Bytes(_) => AnyStringPrefix::Bytes(ByteStringPrefix::Regular),
                 StringLike::FString(_) => AnyStringPrefix::Format(FStringPrefix::Regular),
                 StringLike::TString(_) => AnyStringPrefix::Template(TStringPrefix::Regular),
@@ -388,6 +399,7 @@ impl Format<PyFormatContext<'_>> for FormatLiteralContent {
             0,
             self.flags,
             self.flags.is_interpolated_string() && !self.is_interpolated_string,
+            f.options().source_type().is_cython(),
         );
 
         // Trim the start and end of the string if it's the first or last part of a docstring.

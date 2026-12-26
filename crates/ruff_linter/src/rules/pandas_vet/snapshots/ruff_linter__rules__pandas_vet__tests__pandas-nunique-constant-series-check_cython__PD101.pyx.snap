@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD101 Using `series.nunique()` for checking that a series is constant is inefficient
+ --> PD101.pyx:5:4
+  |
+3 | # Python case: .nunique() <= 1 (should fire)
+4 | data = pd.Series(range(1000))
+5 | if data.nunique() <= 1:  # PD101
+  |    ^^^^^^^^^^^^^^^^^^^
+6 |     print("Series is constant")
+  |
+
+PD101 Using `series.nunique()` for checking that a series is constant is inefficient
+  --> PD101.pyx:9:4
+   |
+ 8 | # Python case: .nunique() == 1 (should fire)
+ 9 | if data.nunique() == 1:  # PD101
+   |    ^^^^^^^^^^^^^^^^^^^
+10 |     print("Series is constant")
+   |
+
+PD101 Using `series.nunique()` for checking that a series is constant is inefficient
+  --> PD101.pyx:13:4
+   |
+12 | # Python case: .nunique() > 1 (should fire)
+13 | if data.nunique() > 1:  # PD101
+   |    ^^^^^^^^^^^^^^^^^^
+14 |     pass
+   |
+
+PD101 Using `series.nunique()` for checking that a series is constant is inefficient
+  --> PD101.pyx:24:8
+   |
+22 |     cdef int n
+23 |     data = pd.Series(range(100))
+24 |     if data.nunique() <= 1:  # PD101
+   |        ^^^^^^^^^^^^^^^^^^^
+25 |         pass
+   |
+
+PD101 Using `series.nunique()` for checking that a series is constant is inefficient
+  --> PD101.pyx:31:8
+   |
+29 |     cdef int n
+30 |     data = pd.Series(range(100))
+31 |     if data.nunique() == 1:  # PD101
+   |        ^^^^^^^^^^^^^^^^^^^
+32 |         pass
+   |
+
+PD101 Using `series.nunique()` for checking that a series is constant is inefficient
+  --> PD101.pyx:38:12
+   |
+36 |     def method(self):
+37 |         data = pd.Series(range(100))
+38 |         if data.nunique() > 1:  # PD101
+   |            ^^^^^^^^^^^^^^^^^^
+39 |             pass
+   |
+
+PD101 Using `series.nunique()` for checking that a series is constant is inefficient
+  --> PD101.pyx:43:12
+   |
+41 |     cdef void cdef_method(self):
+42 |         data = pd.Series(range(100))
+43 |         if data.nunique() == 1:  # PD101
+   |            ^^^^^^^^^^^^^^^^^^^
+44 |             pass
+   |

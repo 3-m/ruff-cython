@@ -4,7 +4,7 @@ use itertools::izip;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
-use ruff_python_semantic::Binding;
+use ruff_python_semantic::{Binding, ScopeKind};
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange};
 
@@ -15,7 +15,7 @@ use crate::rules::ruff::rules::sequence_sorting::{
     CommentComplexity, MultilineStringSequenceValue, SequenceKind, SortClassification,
     SortingStyle, sort_single_line_elements_sequence,
 };
-use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
+use crate::{Applicability, CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for `__slots__` definitions that are not ordered according to a
@@ -84,7 +84,11 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// `__slots__` definition occurs, in which case this rule's fix could
 /// theoretically cause breakage.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "0.8.0",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnsortedDunderSlots {
     class_name: ast::name::Name,
 }
@@ -142,8 +146,14 @@ pub(crate) fn sort_dunder_slots(checker: &Checker, binding: &Binding) {
     }
 
     // We're only interested in `__slots__` in the class scope
-    let Some(enclosing_class) = semantic.scopes[binding.scope].kind.as_class() else {
-        return;
+    let class_name = match semantic.scopes[binding.scope].kind {
+        ScopeKind::Class(class_def) => &class_def.name,
+        ScopeKind::CClass(class_def) => class_def
+            .payload
+            .as_name
+            .as_ref()
+            .unwrap_or(&class_def.payload.name),
+        _ => return,
     };
 
     // and it has to be an assignment to a "display literal" (a literal dict/set/tuple/list)
@@ -158,7 +168,7 @@ pub(crate) fn sort_dunder_slots(checker: &Checker, binding: &Binding) {
 
     let mut diagnostic = checker.report_diagnostic(
         UnsortedDunderSlots {
-            class_name: enclosing_class.name.id.clone(),
+            class_name: class_name.id.clone(),
         },
         display.range,
     );

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D420 Section "Parameters" appears after section "Returns" but should be before it
+  --> D420.pyx:11:5
+   |
+ 9 |     A value.
+10 |
+11 |     Parameters
+   |     ^^^^^^^^^^
+12 |     ----------
+13 |     None.
+   |
+
+D420 Section "Parameters" appears after section "Returns" but should be before it
+  --> D420.pyx:25:5
+   |
+23 |     A value.
+24 |
+25 |     Parameters
+   |     ^^^^^^^^^^
+26 |     ----------
+27 |     None.
+   |
+
+D420 Section "Parameters" appears after section "Returns" but should be before it
+  --> D420.pyx:39:5
+   |
+37 |     A value.
+38 |
+39 |     Parameters
+   |     ^^^^^^^^^^
+40 |     ----------
+41 |     None.
+   |
+
+D420 Section "Parameters" appears after section "Returns" but should be before it
+  --> D420.pyx:54:9
+   |
+52 |         A value.
+53 |
+54 |         Parameters
+   |         ^^^^^^^^^^
+55 |         ----------
+56 |         None.
+   |

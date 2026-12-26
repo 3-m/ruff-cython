@@ -3,10 +3,10 @@ use ruff_python_ast::Expr;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::rules::pylint::helpers::in_dunder_method;
+use crate::rules::pylint::helpers::{in_cython_dunder_method, in_dunder_method};
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for `__init__` methods that are turned into generators by the
@@ -30,7 +30,11 @@ use crate::rules::pylint::helpers::in_dunder_method;
 /// ## References
 /// - [CodeQL: `py-init-method-is-generator`](https://codeql.github.com/codeql-query-help/python/py-init-method-is-generator/)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.245", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.245",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct YieldInInit;
 
 impl Violation for YieldInInit {
@@ -42,7 +46,9 @@ impl Violation for YieldInInit {
 
 /// PLE0100
 pub(crate) fn yield_in_init(checker: &Checker, expr: &Expr) {
-    if in_dunder_method("__init__", checker.semantic(), checker.settings()) {
+    if in_dunder_method("__init__", checker.semantic(), checker.settings())
+        || in_cython_dunder_method("__init__", checker.semantic(), checker.settings())
+    {
         checker.report_diagnostic(YieldInInit, expr.range());
     }
 }

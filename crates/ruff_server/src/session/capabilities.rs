@@ -10,6 +10,7 @@ pub(crate) struct ResolvedClientCapabilities {
     pub(crate) workspace_refresh: bool,
     pub(crate) pull_diagnostics: bool,
     pub(crate) diagnostic_related_information: bool,
+    pub(crate) dynamic_watched_files: bool,
 }
 
 impl ResolvedClientCapabilities {
@@ -62,6 +63,13 @@ impl ResolvedClientCapabilities {
             })
             .unwrap_or_default();
 
+        let dynamic_watched_files = client_capabilities
+            .workspace
+            .as_ref()
+            .and_then(|workspace| workspace.did_change_watched_files)
+            .and_then(|watched_files| watched_files.dynamic_registration)
+            .unwrap_or_default();
+
         Self {
             code_action_deferred_edit_resolution: code_action_data_support
                 && code_action_edit_resolution,
@@ -70,6 +78,7 @@ impl ResolvedClientCapabilities {
             workspace_refresh,
             pull_diagnostics,
             diagnostic_related_information,
+            dynamic_watched_files,
         }
     }
 }
@@ -86,6 +95,7 @@ impl std::fmt::Display for ResolvedClientCapabilities {
                 self.workspace_refresh,
                 self.pull_diagnostics,
                 self.diagnostic_related_information,
+                self.dynamic_watched_files,
             ]
         };
         Ok(())

@@ -1,0 +1,20 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E204 [*] Whitespace after decorator
+  --> E204.pyx:9:2
+   |
+ 7 |     return f
+ 8 |
+ 9 | @ deco  # E204
+   |  ^
+10 | def f():
+11 |     pass
+   |
+help: Remove whitespace
+   |
+8  |
+   - @ deco  # E204
+9  + @deco  # E204
+10 | def f():
+   |

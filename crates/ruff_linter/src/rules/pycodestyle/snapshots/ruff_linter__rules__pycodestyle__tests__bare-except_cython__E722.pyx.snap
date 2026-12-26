@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E722 Do not use bare `except`
+ --> E722.pyx:6:1
+  |
+4 | try:
+5 |     pass
+6 | except:  # E722
+  | ^^^^^^
+7 |     pass
+  |
+
+E722 Do not use bare `except`
+  --> E722.pyx:19:5
+   |
+17 |     try:
+18 |         pass
+19 |     except:  # E722
+   |     ^^^^^^
+20 |         pass
+   |
+
+E722 Do not use bare `except`
+  --> E722.pyx:26:5
+   |
+24 |     try:
+25 |         pass
+26 |     except:  # E722
+   |     ^^^^^^
+27 |         pass
+   |
+
+E722 Do not use bare `except`
+  --> E722.pyx:34:9
+   |
+32 |         try:
+33 |             pass
+34 |         except:  # E722
+   |         ^^^^^^
+35 |             pass
+   |
+
+E722 Do not use bare `except`
+  --> E722.pyx:40:9
+   |
+38 |         try:
+39 |             pass
+40 |         except:  # E722
+   |         ^^^^^^
+41 |             pass
+   |
+
+E722 Do not use bare `except`
+  --> E722.pyx:46:9
+   |
+44 |         try:
+45 |             pass
+46 |         except:  # E722
+   |         ^^^^^^
+47 |             pass
+   |

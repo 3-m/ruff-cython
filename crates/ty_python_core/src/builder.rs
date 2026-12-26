@@ -15,7 +15,7 @@ use ruff_index::IndexVec;
 use ruff_python_ast::name::Name;
 use ruff_python_ast::visitor::{Visitor, walk_expr, walk_keyword, walk_pattern, walk_stmt};
 use ruff_python_ast::{
-    self as ast, AtomicNodeIndex, HasNodeIndex, NodeIndex, PySourceType, PythonVersion,
+    self as ast, AtomicNodeIndex, CIntSuffix, HasNodeIndex, NodeIndex, PySourceType, PythonVersion,
 };
 use ruff_python_parser::semantic_errors::{
     LazyImportContext, SemanticSyntaxChecker, SemanticSyntaxContext, SemanticSyntaxError,
@@ -1830,6 +1830,7 @@ impl<'db, 'ast> SemanticIndexBuilder<'db, 'ast> {
                     target,
                     &ast::Expr::NumberLiteral(ast::ExprNumberLiteral {
                         value: ast::Number::Int(ast::Int::from(i as u64)),
+                        suffix: CIntSuffix::None,
                         range: TextRange::default(),
                         node_index: AtomicNodeIndex::NONE,
                     }),
@@ -5386,6 +5387,8 @@ impl<'db, 'ast> SemanticIndexBuilder<'db, 'ast> {
                             name: symbol_name,
                             type_: handled_exceptions,
                             body: handler_body,
+                            name_after_comma: _,
+                            cython_target: _,
                             range: _,
                             node_index: _,
                         } = except_handler;

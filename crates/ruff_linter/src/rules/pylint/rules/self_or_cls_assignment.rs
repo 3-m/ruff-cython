@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr};
 use ruff_python_semantic::ScopeKind;
@@ -52,7 +53,7 @@ use crate::codes::Category;
 /// - `lint.pep8-naming.classmethod-decorators`
 /// - `lint.pep8-naming.staticmethod-decorators`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SelfOrClsAssignment {
     method_type: MethodType,
 }

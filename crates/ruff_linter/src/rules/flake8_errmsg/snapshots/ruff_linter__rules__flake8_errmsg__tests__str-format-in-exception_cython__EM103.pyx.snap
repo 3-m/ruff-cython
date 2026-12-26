@@ -1,0 +1,109 @@
+---
+source: crates/ruff_linter/src/rules/flake8_errmsg/mod.rs
+---
+EM103 [*] Exception must not use a `.format()` string directly, assign to variable first
+ --> EM103.pyx:6:24
+  |
+4 | def python_format():
+5 |     example = "example"
+6 |     raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove `.format()` string
+  |
+5 |     example = "example"
+  -     raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+6 +     msg = "This is an {example} exception".format(example=example)
+7 +     raise RuntimeError(msg)  # EM103
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+EM103 [*] Exception must not use a `.format()` string directly, assign to variable first
+  --> EM103.pyx:24:24
+   |
+22 | cdef void cdef_format():
+23 |     cdef str example = "example"
+24 |     raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove `.format()` string
+   |
+23 |     cdef str example = "example"
+   -     raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+24 +     msg = "This is an {example} exception".format(example=example)
+25 +     raise RuntimeError(msg)  # EM103
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM103 [*] Exception must not use a `.format()` string directly, assign to variable first
+  --> EM103.pyx:30:24
+   |
+28 | cpdef void cpdef_format():
+29 |     cdef str example = "example"
+30 |     raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove `.format()` string
+   |
+29 |     cdef str example = "example"
+   -     raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+30 +     msg = "This is an {example} exception".format(example=example)
+31 +     raise RuntimeError(msg)  # EM103
+32 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM103 [*] Exception must not use a `.format()` string directly, assign to variable first
+  --> EM103.pyx:37:28
+   |
+35 |     def method_def(self):
+36 |         example = "example"
+37 |         raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |
+39 |     cdef cdef_method(self):
+   |
+help: Assign to variable; remove `.format()` string
+   |
+36 |         example = "example"
+   -         raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+37 +         msg = "This is an {example} exception".format(example=example)
+38 +         raise RuntimeError(msg)  # EM103
+39 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM103 [*] Exception must not use a `.format()` string directly, assign to variable first
+  --> EM103.pyx:41:28
+   |
+39 |     cdef cdef_method(self):
+40 |         cdef str example = "example"
+41 |         raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |
+43 |     cpdef cpdef_method(self):
+   |
+help: Assign to variable; remove `.format()` string
+   |
+40 |         cdef str example = "example"
+   -         raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+41 +         msg = "This is an {example} exception".format(example=example)
+42 +         raise RuntimeError(msg)  # EM103
+43 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM103 [*] Exception must not use a `.format()` string directly, assign to variable first
+  --> EM103.pyx:45:28
+   |
+43 |     cpdef cpdef_method(self):
+44 |         cdef str example = "example"
+45 |         raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove `.format()` string
+   |
+44 |         cdef str example = "example"
+   -         raise RuntimeError("This is an {example} exception".format(example=example))  # EM103
+45 +         msg = "This is an {example} exception".format(example=example)
+46 +         raise RuntimeError(msg)  # EM103
+   |
+note: This is an unsafe fix and may change runtime behavior

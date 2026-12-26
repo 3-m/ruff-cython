@@ -1,0 +1,64 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF061 [*] Use context-manager form of `pytest.raises()`
+ --> RUF061.pyx:9:5
+  |
+8 | def python_function():
+9 |     pytest.raises(ValueError, fail)  # RUF061
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Use `pytest.raises()` as a context-manager
+   |
+8  | def python_function():
+   -     pytest.raises(ValueError, fail)  # RUF061
+9  +     with pytest.raises(ValueError):
+10 +         fail()  # RUF061
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF061 Use context-manager form of `pytest.raises()`
+  --> RUF061.pyx:13:5
+   |
+12 | cdef void cdef_function():
+13 |     pytest.raises(ValueError, fail)  # RUF061
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 |     def closure():
+   |
+help: Use `pytest.raises()` as a context-manager
+
+RUF061 Use context-manager form of `pytest.raises()`
+  --> RUF061.pyx:16:9
+   |
+15 |     def closure():
+16 |         pytest.raises(ValueError, fail)  # RUF061
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 |     closure()
+   |
+help: Use `pytest.raises()` as a context-manager
+
+RUF061 Use context-manager form of `pytest.raises()`
+  --> RUF061.pyx:22:5
+   |
+21 | cpdef void cpdef_function():
+22 |     pytest.raises(ValueError, fail)  # RUF061
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Use `pytest.raises()` as a context-manager
+
+RUF061 [*] Use context-manager form of `pytest.raises()`
+  --> RUF061.pyx:27:9
+   |
+25 | cdef class CythonClass:
+26 |     def method(self):
+27 |         pytest.raises(ValueError, fail)  # RUF061
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Use `pytest.raises()` as a context-manager
+   |
+26 |     def method(self):
+   -         pytest.raises(ValueError, fail)  # RUF061
+27 +         with pytest.raises(ValueError):
+28 +             fail()  # RUF061
+   |
+note: This is an unsafe fix and may change runtime behavior

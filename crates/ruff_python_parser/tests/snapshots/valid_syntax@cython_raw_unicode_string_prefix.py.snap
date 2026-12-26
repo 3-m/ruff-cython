@@ -1,0 +1,256 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_raw_unicode_string_prefix.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..112,
+        body: [
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 36..56,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 36..37,
+                                id: Name("a"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: StringLiteral(
+                        ExprStringLiteral {
+                            node_index: NodeIndex(None),
+                            range: 40..56,
+                            value: StringLiteralValue {
+                                inner: Single(
+                                    StringLiteral {
+                                        range: 40..56,
+                                        node_index: NodeIndex(None),
+                                        value: "ø\\x20\\u0020",
+                                        flags: StringLiteralFlags {
+                                            quote_style: Single,
+                                            prefix: RawUnicode {
+                                                uppercase_r: false,
+                                                unicode_first: false,
+                                            },
+                                            triple_quoted: false,
+                                            unclosed: false,
+                                        },
+                                    },
+                                ),
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 57..66,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 57..58,
+                                id: Name("b"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: StringLiteral(
+                        ExprStringLiteral {
+                            node_index: NodeIndex(None),
+                            range: 61..66,
+                            value: StringLiteralValue {
+                                inner: Single(
+                                    StringLiteral {
+                                        range: 61..66,
+                                        node_index: NodeIndex(None),
+                                        value: "x",
+                                        flags: StringLiteralFlags {
+                                            quote_style: Single,
+                                            prefix: RawUnicode {
+                                                uppercase_r: false,
+                                                unicode_first: true,
+                                            },
+                                            triple_quoted: false,
+                                            unclosed: false,
+                                        },
+                                    },
+                                ),
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 67..80,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 67..68,
+                                id: Name("c"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: StringLiteral(
+                        ExprStringLiteral {
+                            node_index: NodeIndex(None),
+                            range: 71..80,
+                            value: StringLiteralValue {
+                                inner: Single(
+                                    StringLiteral {
+                                        range: 71..80,
+                                        node_index: NodeIndex(None),
+                                        value: "x",
+                                        flags: StringLiteralFlags {
+                                            quote_style: Single,
+                                            prefix: RawUnicode {
+                                                uppercase_r: true,
+                                                unicode_first: false,
+                                            },
+                                            triple_quoted: true,
+                                            unclosed: false,
+                                        },
+                                    },
+                                ),
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 81..90,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 81..82,
+                                id: Name("d"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: StringLiteral(
+                        ExprStringLiteral {
+                            node_index: NodeIndex(None),
+                            range: 85..90,
+                            value: StringLiteralValue {
+                                inner: Single(
+                                    StringLiteral {
+                                        range: 85..90,
+                                        node_index: NodeIndex(None),
+                                        value: "x",
+                                        flags: StringLiteralFlags {
+                                            quote_style: Double,
+                                            prefix: RawUnicode {
+                                                uppercase_r: true,
+                                                unicode_first: true,
+                                            },
+                                            triple_quoted: false,
+                                            unclosed: false,
+                                        },
+                                    },
+                                ),
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 91..100,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 91..92,
+                                id: Name("e"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: StringLiteral(
+                        ExprStringLiteral {
+                            node_index: NodeIndex(None),
+                            range: 95..100,
+                            value: StringLiteralValue {
+                                inner: Single(
+                                    StringLiteral {
+                                        range: 95..100,
+                                        node_index: NodeIndex(None),
+                                        value: "x",
+                                        flags: StringLiteralFlags {
+                                            quote_style: Single,
+                                            prefix: RawUnicode {
+                                                uppercase_r: true,
+                                                unicode_first: false,
+                                            },
+                                            triple_quoted: false,
+                                            unclosed: false,
+                                        },
+                                    },
+                                ),
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 101..111,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 101..102,
+                                id: Name("f"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: StringLiteral(
+                        ExprStringLiteral {
+                            node_index: NodeIndex(None),
+                            range: 105..111,
+                            value: StringLiteralValue {
+                                inner: Single(
+                                    StringLiteral {
+                                        range: 105..111,
+                                        node_index: NodeIndex(None),
+                                        value: "\\d",
+                                        flags: StringLiteralFlags {
+                                            quote_style: Single,
+                                            prefix: RawUnicode {
+                                                uppercase_r: false,
+                                                unicode_first: false,
+                                            },
+                                            triple_quoted: false,
+                                            unclosed: false,
+                                        },
+                                    },
+                                ),
+                            },
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```

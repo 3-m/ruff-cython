@@ -1,0 +1,147 @@
+---
+source: crates/ruff_linter/src/rules/pydoclint/mod.rs
+---
+DOC201 `return` is not documented in docstring
+ --> DOC201.pyx:3:5
+  |
+1 |   # gapcheck: --config "lint.pydocstyle.convention='google'"
+2 |   def foo(num: int) -> str:
+3 | /     """
+4 | |     Do something
+5 | |
+6 | |     Args:
+7 | |         num (int): A number
+8 | |     """  # ^5 DOC201
+  | |_______^
+9 |       return 'test'
+  |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+  --> DOC201.pyx:43:9
+   |
+42 |       def bar(self) -> str:
+43 | /         """
+44 | |         Do something
+45 | |
+46 | |         Args:
+47 | |             num (int): A number
+48 | |         """  # ^5 DOC201
+   | |___________^
+49 |           return 'test'
+   |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+  --> DOC201.pyx:68:9
+   |
+66 |     """Do something."""
+67 |     def nested():
+68 |         """Do something nested."""  # DOC201
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |         return 5
+   |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+   --> DOC201.pyx:117:9
+    |
+115 |     @abc.abstractmethod
+116 |     def f(self):
+117 |         """Lorem ipsum."""  # DOC201
+    |         ^^^^^^^^^^^^^^^^^^
+118 |         return True
+    |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+   --> DOC201.pyx:175:5
+    |
+173 |   # DOC201 - non-early return explicit None
+174 |   def foo(x: int) -> int | None:
+175 | /     """A very helpful docstring.
+176 | |
+177 | |     Args:
+178 | |         x (int): An integer.
+179 | |     """  # ^4 DOC201
+    | |_______^
+180 |       if x < 0:
+181 |           return None
+    |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+   --> DOC201.pyx:188:5
+    |
+186 |   # DOC201 - non-early return explicit None w/o useful type annotations
+187 |   def foo(x):
+188 | /     """A very helpful docstring.
+189 | |
+190 | |     Args:
+191 | |         x (int): An integer.
+192 | |     """  # ^4 DOC201
+    | |_______^
+193 |       if x < 0:
+194 |           return None
+    |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+   --> DOC201.pyx:201:5
+    |
+199 |   # DOC201 - only returns None, but return annotation is not None
+200 |   def foo(s: str) -> str | None:
+201 | /     """A very helpful docstring.
+202 | |
+203 | |     Args:
+204 | |         s (str): A string.
+205 | |     """  # ^4 DOC201
+    | |_______^
+206 |       return None
+    |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+   --> DOC201.pyx:218:5
+    |
+216 |   # Cython cdef function
+217 |   cdef object cdef_func(int x):
+218 | /     """A function.
+219 | |
+220 | |     Args:
+221 | |         x (int): A number.
+222 | |     """  # ^4 DOC201
+    | |_______^
+223 |       return "test"
+    |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+   --> DOC201.pyx:228:5
+    |
+226 |   # Cython cpdef function
+227 |   cpdef object cpdef_func(int x):
+228 | /     """A function.
+229 | |
+230 | |     Args:
+231 | |         x (int): A number.
+232 | |     """  # ^4 DOC201
+    | |_______^
+233 |       return "test"
+    |
+help: Add a "Returns" section to the docstring
+
+DOC201 `return` is not documented in docstring
+   --> DOC201.pyx:239:9
+    |
+237 |   cdef class CdefClass:
+238 |       def method_with_return(self) -> str:
+239 | /         """A method.
+240 | |
+241 | |         Args:
+242 | |             self: The instance.
+243 | |         """  # ^4 DOC201
+    | |___________^
+244 |           return "test"
+    |
+help: Add a "Returns" section to the docstring

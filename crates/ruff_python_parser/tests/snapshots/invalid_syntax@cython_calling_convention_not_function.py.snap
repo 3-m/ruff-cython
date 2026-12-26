@@ -1,0 +1,274 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_calling_convention_not_function.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..161,
+        body: [
+            CExtern(
+                StmtCExtern {
+                    node_index: NodeIndex(None),
+                    range: 36..160,
+                    payload: CExternPayload {
+                        include_file: None,
+                        namespace: None,
+                        verbatim: None,
+                        nogil: false,
+                        is_legacy_import: false,
+                    },
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 60..95,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 60..63,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 60..63,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Pointer(
+                                            CDeclaratorPointer {
+                                                node_index: NodeIndex(None),
+                                                range: 64..95,
+                                                base: Function(
+                                                    CDeclaratorFunction {
+                                                        node_index: NodeIndex(None),
+                                                        range: 75..95,
+                                                        base: Name(
+                                                            CDeclaratorName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 75..90,
+                                                                name: Some(
+                                                                    Identifier {
+                                                                        id: Name("returns_pointer"),
+                                                                        range: 75..90,
+                                                                        node_index: NodeIndex(None),
+                                                                    },
+                                                                ),
+                                                                cname: None,
+                                                                default: None,
+                                                                calling_convention: Unspecified,
+                                                            },
+                                                        ),
+                                                        parameters: [
+                                                            CParameter {
+                                                                range: 91..94,
+                                                                node_index: NodeIndex(None),
+                                                                base_type: Some(
+                                                                    Name(
+                                                                        CTypeName {
+                                                                            node_index: NodeIndex(None),
+                                                                            range: 91..94,
+                                                                            path: [],
+                                                                            name: Some(
+                                                                                Identifier {
+                                                                                    id: Name("int"),
+                                                                                    range: 91..94,
+                                                                                    node_index: NodeIndex(None),
+                                                                                },
+                                                                            ),
+                                                                            signedness: Unspecified,
+                                                                            longness: Unspecified,
+                                                                            is_complex: false,
+                                                                            is_basic: true,
+                                                                        },
+                                                                    ),
+                                                                ),
+                                                                declarator: Name(
+                                                                    CDeclaratorName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 94..94,
+                                                                        name: None,
+                                                                        cname: None,
+                                                                        default: None,
+                                                                        calling_convention: Unspecified,
+                                                                    },
+                                                                ),
+                                                                annotation: None,
+                                                                default: None,
+                                                                pxd_default: Unspecified,
+                                                                none_check: Unspecified,
+                                                                kw_only: false,
+                                                                pos_only: false,
+                                                            },
+                                                        ],
+                                                        has_varargs: false,
+                                                        exception: None,
+                                                        nogil: false,
+                                                        with_gil: false,
+                                                        is_const_method: false,
+                                                    },
+                                                ),
+                                                written_as_double: false,
+                                                calling_convention: Stdcall,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 100..122,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 100..103,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 100..103,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 104..122,
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("variable"),
+                                                        range: 114..122,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                default: None,
+                                                calling_convention: Stdcall,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 127..160,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 127..130,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 127..130,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Grouped(
+                                            CDeclaratorGrouped {
+                                                node_index: NodeIndex(None),
+                                                range: 131..160,
+                                                inner: Pointer(
+                                                    CDeclaratorPointer {
+                                                        node_index: NodeIndex(None),
+                                                        range: 132..159,
+                                                        base: Name(
+                                                            CDeclaratorName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 141..159,
+                                                                name: Some(
+                                                                    Identifier {
+                                                                        id: Name("missing_parameters"),
+                                                                        range: 141..159,
+                                                                        node_index: NodeIndex(None),
+                                                                    },
+                                                                ),
+                                                                cname: None,
+                                                                default: None,
+                                                                calling_convention: Unspecified,
+                                                            },
+                                                        ),
+                                                        written_as_double: false,
+                                                        calling_convention: Cdecl,
+                                                    },
+                                                ),
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+3 |     int __stdcall *returns_pointer(int)
+  |         ^^^^^^^^^ Syntax Error: `__stdcall` can only be applied to a function or a function pointer
+
+
+  |
+4 |     int __stdcall variable
+  |         ^^^^^^^^^ Syntax Error: `__stdcall` can only be applied to a function or a function pointer
+
+
+  |
+5 |     int (__cdecl *missing_parameters)
+  |          ^^^^^^^ Syntax Error: `__cdecl` can only be applied to a function or a function pointer

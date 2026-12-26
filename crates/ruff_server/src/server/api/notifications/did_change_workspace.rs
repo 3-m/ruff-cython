@@ -1,5 +1,6 @@
 use crate::server::Result;
 use crate::server::api::LSPResult;
+use crate::server::api::diagnostics::refresh_cython_dependents;
 use crate::session::{Client, Session};
 use lsp_types::{self as types, DidChangeWorkspaceFoldersNotification};
 
@@ -25,6 +26,10 @@ impl super::SyncNotificationHandler for DidChangeWorkspace {
                 .close_workspace_folder(&uri)
                 .with_failure_code(lsp_server::ErrorCode::InvalidParams)?;
         }
+        let (context, affected) = session
+            .update_cython_dependencies(client, &[], None)
+            .with_failure_code(lsp_server::ErrorCode::InternalError)?;
+        refresh_cython_dependents(session, client, &context, affected)?;
         Ok(())
     }
 }

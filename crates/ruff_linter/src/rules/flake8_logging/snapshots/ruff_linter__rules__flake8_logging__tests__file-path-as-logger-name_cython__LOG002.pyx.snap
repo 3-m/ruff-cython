@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging/mod.rs
+---
+LOG002 [*] Use `__name__` with `logging.getLogger()`
+ --> LOG002.pyx:7:19
+  |
+6 | # Python baseline: __file__
+7 | logging.getLogger(__file__)  # LOG002
+  |                   ^^^^^^^^
+8 |
+9 | # In cdef function
+  |
+help: Replace with `__name__`
+  |
+6 | # Python baseline: __file__
+  - logging.getLogger(__file__)  # LOG002
+7 + logging.getLogger(__name__)  # LOG002
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG002 [*] Use `__name__` with `logging.getLogger()`
+  --> LOG002.pyx:11:32
+   |
+ 9 | # In cdef function
+10 | cdef void get_logger_bad_file():
+11 |     logger = logging.getLogger(__file__)  # LOG002
+   |                                ^^^^^^^^
+12 |
+13 | # In cpdef function
+   |
+help: Replace with `__name__`
+   |
+10 | cdef void get_logger_bad_file():
+   -     logger = logging.getLogger(__file__)  # LOG002
+11 +     logger = logging.getLogger(__name__)  # LOG002
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG002 [*] Use `__name__` with `logging.getLogger()`
+  --> LOG002.pyx:15:32
+   |
+13 | # In cpdef function
+14 | cpdef void get_logger_bad_cpdef():
+15 |     logger = logging.getLogger(__file__)  # LOG002
+   |                                ^^^^^^^^
+16 |
+17 | # In cdef class
+   |
+help: Replace with `__name__`
+   |
+14 | cpdef void get_logger_bad_cpdef():
+   -     logger = logging.getLogger(__file__)  # LOG002
+15 +     logger = logging.getLogger(__name__)  # LOG002
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG002 [*] Use `__name__` with `logging.getLogger()`
+  --> LOG002.pyx:20:41
+   |
+18 | cdef class LogClass:
+19 |     def __init__(self):
+20 |         self.logger = logging.getLogger(__file__)  # LOG002
+   |                                         ^^^^^^^^
+21 |
+22 | # Negative case
+   |
+help: Replace with `__name__`
+   |
+19 |     def __init__(self):
+   -         self.logger = logging.getLogger(__file__)  # LOG002
+20 +         self.logger = logging.getLogger(__name__)  # LOG002
+21 |
+   |
+note: This is an unsafe fix and may change runtime behavior

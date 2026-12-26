@@ -1,0 +1,201 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_decorated_cpp_class_members.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..242,
+        body: [
+            CExtern(
+                StmtCExtern {
+                    node_index: NodeIndex(None),
+                    range: 36..241,
+                    payload: CExternPayload {
+                        include_file: None,
+                        namespace: None,
+                        verbatim: None,
+                        nogil: false,
+                        is_legacy_import: false,
+                    },
+                    body: [
+                        CppClass(
+                            StmtCppClass {
+                                node_index: NodeIndex(None),
+                                range: 60..241,
+                                payload: CppClassPayload {
+                                    decorator_list: [],
+                                    name: Identifier {
+                                        id: Name("Outer"),
+                                        range: 69..74,
+                                        node_index: NodeIndex(None),
+                                    },
+                                    cname: None,
+                                    templates: None,
+                                    bases: [],
+                                    nogil: false,
+                                    has_body: true,
+                                },
+                                body: [
+                                    CppClass(
+                                        StmtCppClass {
+                                            node_index: NodeIndex(None),
+                                            range: 84..135,
+                                            payload: CppClassPayload {
+                                                decorator_list: [
+                                                    Decorator {
+                                                        range: 84..94,
+                                                        node_index: NodeIndex(None),
+                                                        expression: Name(
+                                                            ExprName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 85..94,
+                                                                id: Name("decorator"),
+                                                                ctx: Load,
+                                                            },
+                                                        ),
+                                                    },
+                                                ],
+                                                name: Identifier {
+                                                    id: Name("Inner"),
+                                                    range: 112..117,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                                cname: None,
+                                                templates: None,
+                                                bases: [],
+                                                nogil: false,
+                                                has_body: true,
+                                            },
+                                            body: [
+                                                Pass(
+                                                    StmtPass {
+                                                        node_index: NodeIndex(None),
+                                                        range: 131..135,
+                                                    },
+                                                ),
+                                            ],
+                                        },
+                                    ),
+                                    CTypedef(
+                                        StmtCTypedef {
+                                            node_index: NodeIndex(None),
+                                            range: 144..185,
+                                            decorator_list: [
+                                                Decorator {
+                                                    range: 144..154,
+                                                    node_index: NodeIndex(None),
+                                                    expression: Name(
+                                                        ExprName {
+                                                            node_index: NodeIndex(None),
+                                                            range: 145..154,
+                                                            id: Name("decorator"),
+                                                            ctx: Load,
+                                                        },
+                                                    ),
+                                                },
+                                            ],
+                                            base_type: Name(
+                                                CTypeName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 172..175,
+                                                    path: [],
+                                                    name: Some(
+                                                        Identifier {
+                                                            id: Name("int"),
+                                                            range: 172..175,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                    ),
+                                                    signedness: Unspecified,
+                                                    longness: Unspecified,
+                                                    is_complex: false,
+                                                    is_basic: true,
+                                                },
+                                            ),
+                                            declarators: [
+                                                Name(
+                                                    CDeclaratorName {
+                                                        node_index: NodeIndex(None),
+                                                        range: 176..185,
+                                                        name: Some(
+                                                            Identifier {
+                                                                id: Name("size_type"),
+                                                                range: 176..185,
+                                                                node_index: NodeIndex(None),
+                                                            },
+                                                        ),
+                                                        cname: None,
+                                                        default: None,
+                                                        calling_convention: Unspecified,
+                                                    },
+                                                ),
+                                            ],
+                                            visibility: Private,
+                                            api: false,
+                                        },
+                                    ),
+                                    CEnum(
+                                        StmtCEnum {
+                                            node_index: NodeIndex(None),
+                                            range: 194..241,
+                                            payload: CEnumPayload {
+                                                decorator_list: [
+                                                    Decorator {
+                                                        range: 194..204,
+                                                        node_index: NodeIndex(None),
+                                                        expression: Name(
+                                                            ExprName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 195..204,
+                                                                id: Name("decorator"),
+                                                                ctx: Load,
+                                                            },
+                                                        ),
+                                                    },
+                                                ],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("Kind"),
+                                                        range: 218..222,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                underlying_type: None,
+                                                items: [
+                                                    CEnumItem {
+                                                        range: 236..241,
+                                                        node_index: NodeIndex(None),
+                                                        name: Identifier {
+                                                            id: Name("FIRST"),
+                                                            range: 236..241,
+                                                            node_index: NodeIndex(None),
+                                                        },
+                                                        cname: None,
+                                                        value: None,
+                                                    },
+                                                ],
+                                                doc: None,
+                                                scoped_kind: Unscoped,
+                                                create_wrapper: false,
+                                                single_line: false,
+                                                visibility: Private,
+                                                api: false,
+                                                is_ctypedef: false,
+                                            },
+                                        },
+                                    ),
+                                ],
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

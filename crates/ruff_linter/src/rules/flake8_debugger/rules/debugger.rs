@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{ExprCall, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -32,7 +33,7 @@ use crate::rules::flake8_debugger::types::DebuggerUsingType;
 /// - [Python documentation: `pdb` — The Python Debugger](https://docs.python.org/3/library/pdb.html)
 /// - [Python documentation: `logging` — Logging facility for Python](https://docs.python.org/3/library/logging.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.141", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.141", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct Debugger {
     using_type: DebuggerUsingType,
 }

@@ -3,6 +3,7 @@ use ruff_python_ast::token::TokenKind;
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::AlwaysFixableViolation;
+use crate::CythonSupport;
 use crate::Edit;
 use crate::Fix;
 use crate::checkers::ast::LintContext;
@@ -32,7 +33,11 @@ use super::{LogicalLine, Whitespace};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#pet-peeves
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct WhitespaceAfterOpenBracket {
     symbol: char,
 }
@@ -72,7 +77,11 @@ impl AlwaysFixableViolation for WhitespaceAfterOpenBracket {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#pet-peeves
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct WhitespaceBeforeCloseBracket {
     symbol: char,
 }
@@ -110,7 +119,11 @@ impl AlwaysFixableViolation for WhitespaceBeforeCloseBracket {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#pet-peeves
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct WhitespaceBeforePunctuation {
     symbol: char,
 }
@@ -155,6 +168,10 @@ pub(crate) fn extraneous_whitespace(line: &LogicalLine, context: &LintContext) {
                 brackets.pop();
             }
             _ => {}
+        }
+        if line.is_in_debug_expression(token.range()) {
+            prev_token = Some(kind);
+            continue;
         }
         if let Some(symbol) = BracketOrPunctuation::from_kind(kind) {
             // Whitespace before "{" or after "}" might be required in f-strings.

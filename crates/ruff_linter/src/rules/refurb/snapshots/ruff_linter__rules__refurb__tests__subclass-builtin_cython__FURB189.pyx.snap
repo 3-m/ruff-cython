@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB189 [*] Subclassing `str` can be error prone, use `collections.UserString` instead
+ --> FURB189.pyx:4:13
+  |
+3 | # Python baseline - should fire
+4 | class MyStr(str):  # FURB189
+  |             ^^^
+5 |     pass
+  |
+help: Replace with `collections.UserString`
+  |
+3 | # Python baseline - should fire
+  - class MyStr(str):  # FURB189
+4 + from collections import UserString
+5 + class MyStr(UserString):  # FURB189
+6 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB189 [*] Subclassing `dict` can be error prone, use `collections.UserDict` instead
+  --> FURB189.pyx:14:18
+   |
+12 | # cdef function with class definition
+13 | cdef void cdef_with_class():
+14 |     class MyDict(dict):  # FURB189
+   |                  ^^^^
+15 |         pass
+   |
+help: Replace with `collections.UserDict`
+   |
+3  | # Python baseline - should fire
+4  + from collections import UserDict
+5  | class MyStr(str):  # FURB189
+--------------------------------------------------------------------------------
+14 | cdef void cdef_with_class():
+   -     class MyDict(dict):  # FURB189
+15 +     class MyDict(UserDict):  # FURB189
+16 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB189 [*] Subclassing `list` can be error prone, use `collections.UserList` instead
+  --> FURB189.pyx:23:22
+   |
+21 | cdef class FileHandler:
+22 |     def py_method(self):
+23 |         class MyList(list):  # FURB189
+   |                      ^^^^
+24 |             pass
+   |
+help: Replace with `collections.UserList`
+   |
+3  | # Python baseline - should fire
+4  + from collections import UserList
+5  | class MyStr(str):  # FURB189
+--------------------------------------------------------------------------------
+23 |     def py_method(self):
+   -         class MyList(list):  # FURB189
+24 +         class MyList(UserList):  # FURB189
+25 |             pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB189 [*] Subclassing `dict` can be error prone, use `collections.UserDict` instead
+  --> FURB189.pyx:27:24
+   |
+26 |     cdef cdef_method(self):
+27 |         class CdefDict(dict):  # FURB189
+   |                        ^^^^
+28 |             pass
+   |
+help: Replace with `collections.UserDict`
+   |
+3  | # Python baseline - should fire
+4  + from collections import UserDict
+5  | class MyStr(str):  # FURB189
+--------------------------------------------------------------------------------
+27 |     cdef cdef_method(self):
+   -         class CdefDict(dict):  # FURB189
+28 +         class CdefDict(UserDict):  # FURB189
+29 |             pass
+   |
+note: This is an unsafe fix and may change runtime behavior

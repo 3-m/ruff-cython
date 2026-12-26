@@ -1,0 +1,59 @@
+---
+source: crates/ruff_linter/src/rules/perflint/mod.rs
+---
+PERF203 `try`-`except` within a loop incurs performance overhead
+  --> PERF203.pyx:8:5
+   |
+ 6 |       try:
+ 7 |           int(num)
+ 8 | /     except ValueError:  # PERF203
+ 9 | |         pass
+   | |____________^
+10 |
+11 |   # Negative case - good
+   |
+
+PERF203 `try`-`except` within a loop incurs performance overhead
+  --> PERF203.pyx:24:9
+   |
+22 |           try:
+23 |               value = int(num)
+24 | /         except ValueError:  # PERF203
+25 | |             pass
+   | |________________^
+26 |
+27 |   # cpdef function
+   |
+
+PERF203 `try`-`except` within a loop incurs performance overhead
+  --> PERF203.pyx:33:9
+   |
+31 |           try:
+32 |               value = int(num)
+33 | /         except ValueError:  # PERF203
+34 | |             pass
+   | |________________^
+35 |
+36 |   # cdef class
+   |
+
+PERF203 `try`-`except` within a loop incurs performance overhead
+  --> PERF203.pyx:42:13
+   |
+40 |               try:
+41 |                   int(num)
+42 | /             except ValueError:  # PERF203
+43 | |                 pass
+   | |____________________^
+44 |       
+45 |       cdef void c_method(self):
+   |
+
+PERF203 `try`-`except` within a loop incurs performance overhead
+  --> PERF203.pyx:50:13
+   |
+48 |               try:
+49 |                   value = int(num)
+50 | /             except ValueError:  # PERF203
+51 | |                 pass
+   | |____________________^

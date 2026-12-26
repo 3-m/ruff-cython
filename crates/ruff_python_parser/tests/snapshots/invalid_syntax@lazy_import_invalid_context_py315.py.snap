@@ -42,6 +42,7 @@ Module(
                             node_index: NodeIndex(None),
                             type_: None,
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -92,6 +93,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Import(
                                     StmtImport {

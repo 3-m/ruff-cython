@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D404 First word of the docstring should not be "This"
+ --> D404.pyx:5:5
+  |
+4 | def python_baseline():
+5 |     """This function does something."""  # D404
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+
+D404 First word of the docstring should not be "This"
+  --> D404.pyx:10:5
+   |
+ 9 | cdef void cdef_func():
+10 |     """This function does something."""  # D404
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |     pass
+   |
+
+D404 First word of the docstring should not be "This"
+  --> D404.pyx:15:5
+   |
+14 | cpdef void cpdef_func():
+15 |     """This function does something."""  # D404
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |     pass
+   |
+
+D404 First word of the docstring should not be "This"
+  --> D404.pyx:21:9
+   |
+19 | cdef class MyClass:
+20 |     cdef void cdef_method(self):
+21 |         """This method does something."""  # D404
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |         pass
+   |
+
+D404 First word of the docstring should not be "This"
+  --> D404.pyx:25:9
+   |
+24 |     def def_method(self):
+25 |         """This method does something."""  # D404
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         pass
+   |
+
+D404 First word of the docstring should not be "This"
+  --> D404.pyx:29:9
+   |
+28 |     cpdef void cpdef_method(self):
+29 |         """This method does something."""  # D404
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+   |

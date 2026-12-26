@@ -9,6 +9,116 @@ use ruff_text_size::{Ranged, TextRange, TextSize};
 
 use crate::error::{LexicalError, LexicalErrorType};
 
+/// The code points represented by one parsed string literal.
+///
+/// A parsed `StringLiteral` and `parsed_source` must come from the same source
+/// text. The AST stores ordinary strings directly, but replaces surrogate
+/// escapes with U+FFFD. This function consults the source only when that
+/// replacement makes the AST value ambiguous.
+#[derive(Debug, PartialEq, Eq)]
+pub enum LiteralCodePoints<'a> {
+    /// An exact string that can be represented as UTF-8.
+    Exact(&'a str),
+    /// Exact code points for a string containing one or more surrogate escapes.
+    WithSurrogates(Box<[u32]>),
+}
+
+/// Returns the exact code points for a parsed string literal, if they can be recovered.
+///
+/// `part` must originate from parsing `parsed_source`. Invalid or unclosed
+/// literals, and source text that does not match the literal's recorded range
+/// and flags, return `None`.
+///
+/// The AST does not retain a source fingerprint. The caller must therefore pair
+/// the node with the exact source text used to parse it; structurally similar
+/// source that decodes to the same lossy AST value cannot always be distinguished.
+/// Ordinary values use the AST fast path after literal-shape validation; a value
+/// containing U+FFFD is decoded again and must round-trip to the AST value.
+pub fn string_literal_code_points<'a>(
+    part: &'a ast::StringLiteral,
+    parsed_source: &str,
+) -> Option<LiteralCodePoints<'a>> {
+    let flags = part.flags;
+    if flags.is_invalid() || flags.is_unclosed() {
+        return None;
+    }
+
+    let token = parsed_source.get(part.range.start().to_usize()..part.range.end().to_usize())?;
+    let prefix = flags.prefix();
+    let prefix_len = prefix.text_len().to_usize();
+    let opener_len = flags.opener_len().to_usize();
+    let closer_len = flags.closer_len().to_usize();
+    if !source_prefix_matches(token.get(..prefix_len)?, prefix.as_str())
+        || token.get(prefix_len..opener_len)? != flags.quote_str()
+        || !token.ends_with(flags.quote_str())
+    {
+        return None;
+    }
+
+    let content_end = token.len().checked_sub(closer_len)?;
+    let token_content = token.get(opener_len..content_end)?;
+    let content_range = part.content_range();
+    let content =
+        parsed_source.get(content_range.start().to_usize()..content_range.end().to_usize())?;
+    if token_content != content {
+        return None;
+    }
+
+    if prefix.is_raw() {
+        return (content == part.value.as_ref()).then_some(LiteralCodePoints::Exact(&part.value));
+    }
+
+    if !part.value.contains(std::char::REPLACEMENT_CHARACTER) {
+        return Some(LiteralCodePoints::Exact(&part.value));
+    }
+
+    let code_points = StringParser::new(
+        content,
+        flags.as_any_string_flags(),
+        content_range.start(),
+        part.range,
+    )
+    .parse_code_points()
+    .ok()?;
+
+    let mut lossy_value = String::with_capacity(part.value.len());
+    let mut has_surrogate = false;
+    for code_point in &code_points {
+        match *code_point {
+            0xD800..=0xDFFF => {
+                has_surrogate = true;
+                lossy_value.push(std::char::REPLACEMENT_CHARACTER);
+            }
+            scalar => lossy_value.push(char::from_u32(scalar)?),
+        }
+    }
+    if lossy_value != part.value.as_ref() {
+        return None;
+    }
+
+    if has_surrogate {
+        Some(LiteralCodePoints::WithSurrogates(
+            code_points.into_boxed_slice(),
+        ))
+    } else {
+        Some(LiteralCodePoints::Exact(&part.value))
+    }
+}
+
+fn source_prefix_matches(source: &str, expected: &str) -> bool {
+    source.len() == expected.len()
+        && source
+            .bytes()
+            .zip(expected.bytes())
+            .all(|(actual, expected)| {
+                if expected == b'u' {
+                    actual.eq_ignore_ascii_case(&expected)
+                } else {
+                    actual == expected
+                }
+            })
+}
+
 #[derive(Debug)]
 pub(crate) enum StringType {
     Str(ast::StringLiteral),
@@ -82,6 +192,7 @@ impl fmt::Display for InterpolatedStringKind {
 
 enum EscapedChar {
     Literal(char),
+    Surrogate(u32),
     Escape(char),
 }
 
@@ -115,7 +226,9 @@ pub fn escape_sequence_ranges(
             parser.skip_bytes(index + 1);
 
             // A line continuation consumes the escape without producing a character.
-            if let Ok(Some(EscapedChar::Literal(_)) | None) = parser.parse_escaped_char() {
+            if let Ok(Some(EscapedChar::Literal(_) | EscapedChar::Surrogate(_)) | None) =
+                parser.parse_escaped_char()
+            {
                 return Some(TextRange::new(
                     parser.compute_position(index),
                     parser.position(),
@@ -125,6 +238,69 @@ pub fn escape_sequence_ranges(
 
         None
     })
+}
+
+impl EscapedChar {
+    fn from_code_point(code_point: u32) -> Self {
+        char::from_u32(code_point).map_or(Self::Surrogate(code_point), Self::Literal)
+    }
+}
+
+trait StringLiteralSink {
+    type Output;
+
+    fn push_str(&mut self, value: &str);
+
+    fn push_char(&mut self, value: char);
+
+    fn push_surrogate(&mut self, value: u32);
+
+    fn finish(self) -> Self::Output;
+}
+
+struct Utf8StringSink(String);
+
+impl StringLiteralSink for Utf8StringSink {
+    type Output = String;
+
+    fn push_str(&mut self, value: &str) {
+        self.0.push_str(value);
+    }
+
+    fn push_char(&mut self, value: char) {
+        self.0.push(value);
+    }
+
+    fn push_surrogate(&mut self, _value: u32) {
+        self.0.push(std::char::REPLACEMENT_CHARACTER);
+    }
+
+    fn finish(self) -> Self::Output {
+        self.0
+    }
+}
+
+#[derive(Default)]
+struct CodePointSink(Vec<u32>);
+
+impl StringLiteralSink for CodePointSink {
+    type Output = Vec<u32>;
+
+    fn push_str(&mut self, value: &str) {
+        self.0.extend(value.chars().map(u32::from));
+    }
+
+    fn push_char(&mut self, value: char) {
+        self.0.push(u32::from(value));
+    }
+
+    fn push_surrogate(&mut self, value: u32) {
+        self.0.push(value);
+    }
+
+    fn finish(self) -> Self::Output {
+        self.0
+    }
 }
 
 struct StringParser<'src> {
@@ -195,7 +371,7 @@ impl<'src> StringParser<'src> {
         self.source.as_bytes()[self.cursor..].first().copied()
     }
 
-    fn parse_unicode_literal<const N: usize>(&mut self) -> Result<char, LexicalError> {
+    fn parse_unicode_literal<const N: usize>(&mut self) -> Result<u32, LexicalError> {
         let mut value = 0;
         for _ in 0..N {
             let Some(digit) = self
@@ -212,12 +388,14 @@ impl<'src> StringParser<'src> {
             self.cursor += 1;
             value = (value << 4) | digit;
         }
-        match value {
-            0xD800..=0xDFFF => Ok(std::char::REPLACEMENT_CHARACTER),
-            _ => std::char::from_u32(value).ok_or(LexicalError::new(
+        // Surrogates are kept as code points; the caller decides how to represent them.
+        if value <= 0x10_FFFF {
+            Ok(value)
+        } else {
+            Err(LexicalError::new(
                 LexicalErrorType::UnicodeError,
                 TextRange::empty(self.position()),
-            )),
+            ))
         }
     }
 
@@ -295,9 +473,21 @@ impl<'src> StringParser<'src> {
             't' => '\t',
             'v' => '\x0b',
             o @ '0'..='7' => self.parse_octet(o as u8),
-            'x' => self.parse_unicode_literal::<2>()?,
-            'u' if !self.flags.is_byte_string() => self.parse_unicode_literal::<4>()?,
-            'U' if !self.flags.is_byte_string() => self.parse_unicode_literal::<8>()?,
+            'x' => {
+                return self
+                    .parse_unicode_literal::<2>()
+                    .map(|code_point| Some(EscapedChar::from_code_point(code_point)));
+            }
+            'u' if !self.flags.is_byte_string() => {
+                return self
+                    .parse_unicode_literal::<4>()
+                    .map(|code_point| Some(EscapedChar::from_code_point(code_point)));
+            }
+            'U' if !self.flags.is_byte_string() => {
+                return self
+                    .parse_unicode_literal::<8>()
+                    .map(|code_point| Some(EscapedChar::from_code_point(code_point)));
+            }
             'N' if !self.flags.is_byte_string() => self.parse_unicode_name()?,
             // Special cases where the escape sequence is not a single character
             '\n' => return Ok(None),
@@ -312,6 +502,44 @@ impl<'src> StringParser<'src> {
         };
 
         Ok(Some(EscapedChar::Literal(new_char)))
+    }
+
+    fn parse_string_into<S: StringLiteralSink>(
+        mut self,
+        mut sink: S,
+    ) -> Result<S::Output, LexicalError> {
+        let Some(mut escape) = memchr::memchr(b'\\', self.source.as_bytes()) else {
+            sink.push_str(self.source);
+            return Ok(sink.finish());
+        };
+
+        loop {
+            let before_with_slash = self.skip_bytes(escape + 1);
+            let before = &before_with_slash[..before_with_slash.len() - 1];
+            sink.push_str(before);
+
+            match self.parse_escaped_char()? {
+                None => {}
+                Some(EscapedChar::Literal(c)) => sink.push_char(c),
+                Some(EscapedChar::Surrogate(code_point)) => sink.push_surrogate(code_point),
+                Some(EscapedChar::Escape(c)) => {
+                    sink.push_char('\\');
+                    sink.push_char(c);
+                }
+            }
+
+            let Some(next_escape) = self.source[self.cursor..].find('\\') else {
+                sink.push_str(&self.source[self.cursor..]);
+                break;
+            };
+            escape = next_escape;
+        }
+
+        Ok(sink.finish())
+    }
+
+    fn parse_code_points(self) -> Result<Vec<u32>, LexicalError> {
+        self.parse_string_into(CodePointSink::default())
     }
 
     fn parse_interpolated_string_middle(
@@ -376,6 +604,9 @@ impl<'src> StringParser<'src> {
                             match self.parse_escaped_char()? {
                                 None => {}
                                 Some(EscapedChar::Literal(c)) => value.push(c),
+                                Some(EscapedChar::Surrogate(_)) => {
+                                    value.push(std::char::REPLACEMENT_CHARACTER);
+                                }
                                 Some(EscapedChar::Escape(c)) => {
                                     value.push('\\');
                                     value.push(c);
@@ -450,6 +681,12 @@ impl<'src> StringParser<'src> {
                 match self.parse_escaped_char()? {
                     None => {}
                     Some(EscapedChar::Literal(c)) => value.push(c as u8),
+                    Some(EscapedChar::Surrogate(_)) => {
+                        return Err(LexicalError::new(
+                            LexicalErrorType::UnicodeError,
+                            TextRange::empty(self.position()),
+                        ));
+                    }
                     Some(EscapedChar::Escape(c)) => {
                         value.push(b'\\');
                         value.push(c as u8);
@@ -468,7 +705,7 @@ impl<'src> StringParser<'src> {
         }))
     }
 
-    fn parse_string(mut self) -> Result<StringType, LexicalError> {
+    fn parse_string(self) -> Result<StringType, LexicalError> {
         if self.flags.is_raw_string() {
             // For raw strings, no escaping is necessary.
             return Ok(StringType::Str(ast::StringLiteral {
@@ -479,7 +716,7 @@ impl<'src> StringParser<'src> {
             }));
         }
 
-        let Some(mut escape) = memchr::memchr(b'\\', self.source.as_bytes()) else {
+        if !self.source.as_bytes().contains(&b'\\') {
             // If the string doesn't contain any escape sequences, return the owned string.
             return Ok(StringType::Str(ast::StringLiteral {
                 value: self.source.into(),
@@ -487,42 +724,16 @@ impl<'src> StringParser<'src> {
                 flags: self.flags.into(),
                 node_index: AtomicNodeIndex::NONE,
             }));
-        };
-
-        // If the string contains escape sequences, we need to parse them.
-        let mut value = String::with_capacity(self.source.len());
-
-        loop {
-            // Add the characters before the escape sequence to the string.
-            let before_with_slash = self.skip_bytes(escape + 1);
-            let before = &before_with_slash[..before_with_slash.len() - 1];
-            value.push_str(before);
-
-            // Add the escaped character to the string.
-            match self.parse_escaped_char()? {
-                None => {}
-                Some(EscapedChar::Literal(c)) => value.push(c),
-                Some(EscapedChar::Escape(c)) => {
-                    value.push('\\');
-                    value.push(c);
-                }
-            }
-
-            let Some(next_escape) = self.source[self.cursor..].find('\\') else {
-                // Add the rest of the string to the value.
-                let rest = &self.source[self.cursor..];
-                value.push_str(rest);
-                break;
-            };
-
-            // Update the position of the next escape sequence.
-            escape = next_escape;
         }
 
+        let range = self.range;
+        let flags = self.flags.into();
+        let capacity = self.source.len();
+        let value = self.parse_string_into(Utf8StringSink(String::with_capacity(capacity)))?;
         Ok(StringType::Str(ast::StringLiteral {
             value: value.into_boxed_str(),
-            range: self.range,
-            flags: self.flags.into(),
+            range,
+            flags,
             node_index: AtomicNodeIndex::NONE,
         }))
     }
@@ -554,10 +765,13 @@ pub(crate) fn parse_interpolated_string_literal_element(
 
 #[cfg(test)]
 mod tests {
-    use ruff_python_ast::Suite;
+    use ruff_python_ast::{self as ast, AtomicNodeIndex, StringLiteralFlags, Suite};
+    use ruff_text_size::{TextRange, TextSize};
 
     use crate::error::LexicalErrorType;
     use crate::{InterpolatedStringErrorType, ParseError, ParseErrorType, Parsed, parse_module};
+
+    use super::{LiteralCodePoints, string_literal_code_points};
 
     const WINDOWS_EOL: &str = "\r\n";
     const MAC_EOL: &str = "\r";
@@ -565,6 +779,141 @@ mod tests {
 
     fn parse_suite(source: &str) -> Result<Suite, ParseError> {
         parse_module(source).map(Parsed::into_suite)
+    }
+
+    fn parse_string_parts(source: &str) -> Vec<ast::StringLiteral> {
+        let suite = parse_suite(source).unwrap();
+        let [ast::Stmt::Expr(ast::StmtExpr { value, .. })] = suite.as_slice() else {
+            panic!("expected a single string expression");
+        };
+        let ast::Expr::StringLiteral(expression) = value.as_ref() else {
+            panic!("expected a string literal expression");
+        };
+        expression.value.iter().cloned().collect()
+    }
+
+    #[test]
+    fn string_literal_code_points_preserves_surrogate_escapes() {
+        for (source, expected) in [
+            (r#""\uD800""#, vec![0xD800]),
+            (r#""\U0000DFFF""#, vec![0xDFFF]),
+        ] {
+            let part = &parse_string_parts(source)[0];
+            assert_eq!(part.value.as_ref(), "\u{FFFD}");
+            assert_eq!(
+                string_literal_code_points(part, source),
+                Some(LiteralCodePoints::WithSurrogates(
+                    expected.into_boxed_slice()
+                ))
+            );
+        }
+    }
+
+    #[test]
+    fn string_literal_code_points_distinguishes_surrogate_pairs_from_scalars() {
+        let pair_source = r#""\uD83D\ude00""#;
+        let pair = &parse_string_parts(pair_source)[0];
+        assert_eq!(
+            string_literal_code_points(pair, pair_source),
+            Some(LiteralCodePoints::WithSurrogates(
+                vec![0xD83D, 0xDE00].into_boxed_slice()
+            ))
+        );
+
+        let scalar_source = r#""\U0001F600""#;
+        let scalar = &parse_string_parts(scalar_source)[0];
+        assert!(matches!(
+            string_literal_code_points(scalar, scalar_source),
+            Some(LiteralCodePoints::Exact("😀"))
+        ));
+
+        let mixed_source = r#""\ud800\ufffd""#;
+        let mixed = &parse_string_parts(mixed_source)[0];
+        assert_eq!(
+            string_literal_code_points(mixed, mixed_source),
+            Some(LiteralCodePoints::WithSurrogates(
+                vec![0xD800, 0xFFFD].into_boxed_slice()
+            ))
+        );
+    }
+
+    #[test]
+    fn string_literal_code_points_keeps_replacement_characters_and_raw_text_exact() {
+        let replacement_source = "\"\u{FFFD}\"";
+        let replacement = &parse_string_parts(replacement_source)[0];
+        assert!(matches!(
+            string_literal_code_points(replacement, replacement_source),
+            Some(LiteralCodePoints::Exact("\u{FFFD}"))
+        ));
+
+        let escaped_replacement_source = r#""\ufffd""#;
+        let escaped_replacement = &parse_string_parts(escaped_replacement_source)[0];
+        assert!(matches!(
+            string_literal_code_points(escaped_replacement, escaped_replacement_source),
+            Some(LiteralCodePoints::Exact("\u{FFFD}"))
+        ));
+
+        for source in [r#"r"\ud800""#, r#"r"�""#] {
+            let raw = &parse_string_parts(source)[0];
+            assert!(matches!(
+                string_literal_code_points(raw, source),
+                Some(LiteralCodePoints::Exact(value)) if value == raw.value.as_ref()
+            ));
+        }
+    }
+
+    #[test]
+    fn string_literal_code_points_supports_triple_quoted_and_implicitly_concatenated_parts() {
+        let triple_source = r#"'''\uD800'''"#;
+        let triple = &parse_string_parts(triple_source)[0];
+        assert_eq!(
+            string_literal_code_points(triple, triple_source),
+            Some(LiteralCodePoints::WithSurrogates(
+                vec![0xD800].into_boxed_slice()
+            ))
+        );
+
+        let concatenated_source = r#""\ud800" "suffix""#;
+        let parts = parse_string_parts(concatenated_source);
+        assert_eq!(parts.len(), 2);
+        assert_eq!(
+            string_literal_code_points(&parts[0], concatenated_source),
+            Some(LiteralCodePoints::WithSurrogates(
+                vec![0xD800].into_boxed_slice()
+            ))
+        );
+        assert!(matches!(
+            string_literal_code_points(&parts[1], concatenated_source),
+            Some(LiteralCodePoints::Exact("suffix"))
+        ));
+    }
+
+    #[test]
+    fn string_literal_code_points_rejects_mismatched_or_invalid_source() {
+        let source = r#""\ud800""#;
+        let part = &parse_string_parts(source)[0];
+        assert_eq!(string_literal_code_points(part, r#""\u0061""#), None);
+        assert_eq!(string_literal_code_points(part, r#"r"\ud800""#), None);
+        assert_eq!(string_literal_code_points(part, r#"'\ud800'"#), None);
+        assert_eq!(string_literal_code_points(part, ""), None);
+
+        let invalid = ast::StringLiteral::invalid(TextRange::new(
+            TextSize::new(0),
+            TextSize::try_from(source.len()).unwrap(),
+        ));
+        assert_eq!(string_literal_code_points(&invalid, source), None);
+
+        let unclosed_source = r#""\ud800"#;
+        let unclosed = ast::StringLiteral {
+            range: TextRange::new(
+                TextSize::new(0),
+                TextSize::try_from(unclosed_source.len()).unwrap(),
+            ),
+            node_index: AtomicNodeIndex::NONE,
+            value: "\u{FFFD}".into(),
+            flags: StringLiteralFlags::empty().with_unclosed(true),
+        };
+        assert_eq!(string_literal_code_points(&unclosed, unclosed_source), None);
     }
 
     fn nested_format_spec(prefix: char, depth: usize) -> String {

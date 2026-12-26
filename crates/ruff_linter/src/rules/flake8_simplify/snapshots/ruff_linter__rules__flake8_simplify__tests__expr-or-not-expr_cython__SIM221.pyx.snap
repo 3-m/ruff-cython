@@ -1,0 +1,112 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM221 [*] Use `True` instead of `x or not x`
+ --> SIM221.pyx:6:14
+  |
+4 | def test1():
+5 |     x = True
+6 |     result = x or not x  # SIM221
+  |              ^^^^^^^^^^
+7 |
+8 | # Python case - correct usage - should not trigger
+  |
+help: Replace with `True`
+  |
+5 |     x = True
+  -     result = x or not x  # SIM221
+6 +     result = True  # SIM221
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM221 [*] Use `True` instead of `x or not x`
+  --> SIM221.pyx:16:14
+   |
+14 | cdef void cdef_func():
+15 |     cdef bint x = True
+16 |     result = x or not x  # SIM221
+   |              ^^^^^^^^^^
+17 |
+18 | # cpdef function
+   |
+help: Replace with `True`
+   |
+15 |     cdef bint x = True
+   -     result = x or not x  # SIM221
+16 +     result = True  # SIM221
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM221 [*] Use `True` instead of `x or not x`
+  --> SIM221.pyx:21:14
+   |
+19 | cpdef void cpdef_func():
+20 |     x = True
+21 |     result = x or not x  # SIM221
+   |              ^^^^^^^^^^
+22 |
+23 | # cdef class with methods
+   |
+help: Replace with `True`
+   |
+20 |     x = True
+   -     result = x or not x  # SIM221
+21 +     result = True  # SIM221
+22 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM221 [*] Use `True` instead of `x or not x`
+  --> SIM221.pyx:27:18
+   |
+25 |     def def_method(self):
+26 |         x = True
+27 |         result = x or not x  # SIM221
+   |                  ^^^^^^^^^^
+28 |     
+29 |     cdef void cdef_method(self):
+   |
+help: Replace with `True`
+   |
+26 |         x = True
+   -         result = x or not x  # SIM221
+27 +         result = True  # SIM221
+28 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM221 [*] Use `True` instead of `x or not x`
+  --> SIM221.pyx:31:18
+   |
+29 |     cdef void cdef_method(self):
+30 |         cdef bint x = True
+31 |         result = x or not x  # SIM221
+   |                  ^^^^^^^^^^
+32 |     
+33 |     cpdef void cpdef_method(self):
+   |
+help: Replace with `True`
+   |
+30 |         cdef bint x = True
+   -         result = x or not x  # SIM221
+31 +         result = True  # SIM221
+32 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM221 [*] Use `True` instead of `x or not x`
+  --> SIM221.pyx:35:18
+   |
+33 |     cpdef void cpdef_method(self):
+34 |         x = True
+35 |         result = x or not x  # SIM221
+   |                  ^^^^^^^^^^
+help: Replace with `True`
+   |
+34 |         x = True
+   -         result = x or not x  # SIM221
+35 +         result = True  # SIM221
+   |
+note: This is an unsafe fix and may change runtime behavior

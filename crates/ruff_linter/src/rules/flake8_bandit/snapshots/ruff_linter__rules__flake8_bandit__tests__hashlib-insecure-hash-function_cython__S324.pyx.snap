@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S324 Probable use of insecure hash functions in `hashlib`: `md5`
+ --> S324.pyx:7:17
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     hashlib.new("md5")  # S324
+  |                 ^^^^^
+8 |
+9 | # cdef function
+  |
+
+S324 Probable use of insecure hash functions in `hashlib`: `md5`
+  --> S324.pyx:11:17
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     hashlib.new("md5")  # S324
+   |                 ^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S324 Probable use of insecure hash functions in `hashlib`: `md5`
+  --> S324.pyx:15:17
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     hashlib.new("md5")  # S324
+   |                 ^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S324 Probable use of insecure hash functions in `hashlib`: `md5`
+  --> S324.pyx:20:21
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         hashlib.new("md5")  # S324
+   |                     ^^^^^
+21 |
+22 | # Negative
+   |

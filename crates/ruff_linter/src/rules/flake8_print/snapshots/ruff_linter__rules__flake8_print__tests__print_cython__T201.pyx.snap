@@ -1,0 +1,108 @@
+---
+source: crates/ruff_linter/src/rules/flake8_print/mod.rs
+---
+T201 [*] `print` found
+ --> T201.pyx:6:1
+  |
+4 | # Python's builtin `print` remains visible after a bundled Cython wildcard
+5 | # import that does not declare it.
+6 | print("builtin after cimport *")  # T201
+  | ^^^^^
+7 |
+8 | # Python case: should fire
+  |
+help: Remove `print`
+  |
+5 | # import that does not declare it.
+  - print("builtin after cimport *")  # T201
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 [*] `print` found
+  --> T201.pyx:9:1
+   |
+ 8 | # Python case: should fire
+ 9 | print("Hello, world!")  # T201
+   | ^^^^^
+10 |
+11 | # Cython cpdef case: should fire
+   |
+help: Remove `print`
+  |
+8 | # Python case: should fire
+  - print("Hello, world!")  # T201
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 [*] `print` found
+  --> T201.pyx:13:5
+   |
+11 | # Cython cpdef case: should fire
+12 | cpdef void cython_print():
+13 |     print("Hello, world!")  # T201
+   |     ^^^^^
+14 |
+15 | # Cython cdef case: should fire
+   |
+help: Remove `print`
+   |
+12 | cpdef void cython_print():
+   -     print("Hello, world!")  # T201
+13 +     pass  # T201
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 [*] `print` found
+  --> T201.pyx:17:5
+   |
+15 | # Cython cdef case: should fire
+16 | cdef void cython_cdef_print():
+17 |     print("Hello, world!")  # T201
+   |     ^^^^^
+18 |
+19 | # Negative case: does not trigger
+   |
+help: Remove `print`
+   |
+16 | cdef void cython_cdef_print():
+   -     print("Hello, world!")  # T201
+17 +     pass  # T201
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 [*] `print` found
+  --> T201.pyx:26:9
+   |
+24 | cdef class PrintClass:
+25 |     def print_method(self):
+26 |         print("in method")  # T201
+   |         ^^^^^
+27 |     
+28 |     cpdef void cpdef_method(self):
+   |
+help: Remove `print`
+   |
+25 |     def print_method(self):
+   -         print("in method")  # T201
+26 +         pass  # T201
+27 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 [*] `print` found
+  --> T201.pyx:29:9
+   |
+28 |     cpdef void cpdef_method(self):
+29 |         print("cpdef method")  # T201
+   |         ^^^^^
+help: Remove `print`
+   |
+28 |     cpdef void cpdef_method(self):
+   -         print("cpdef method")  # T201
+29 +         pass  # T201
+   |
+note: This is an unsafe fix and may change runtime behavior

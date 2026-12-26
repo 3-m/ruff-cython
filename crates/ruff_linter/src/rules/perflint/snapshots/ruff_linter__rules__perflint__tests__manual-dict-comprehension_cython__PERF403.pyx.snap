@@ -1,0 +1,59 @@
+---
+source: crates/ruff_linter/src/rules/perflint/mod.rs
+---
+PERF403 Use a dictionary comprehension instead of a for-loop
+  --> PERF403.pyx:8:9
+   |
+ 6 |     result = {}
+ 7 |     for idx, name in enumerate(fruit):
+ 8 |         result[idx] = name  # PERF403
+   |         ^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Python baseline: good
+   |
+help: Replace for loop with dict comprehension
+
+PERF403 Use a dictionary comprehension instead of a for-loop
+  --> PERF403.pyx:21:9
+   |
+19 |     cdef int idx
+20 |     for idx, name in enumerate(fruit):
+21 |         result[idx] = name  # PERF403
+   |         ^^^^^^^^^^^^^^^^^^
+22 |
+23 | # cpdef
+   |
+help: Replace for loop with dict comprehension
+
+PERF403 Use a dictionary comprehension instead of a for-loop
+  --> PERF403.pyx:29:9
+   |
+27 |     cdef int idx
+28 |     for idx, name in enumerate(fruit):
+29 |         result[idx] = name  # PERF403
+   |         ^^^^^^^^^^^^^^^^^^
+30 |
+31 | # cdef class
+   |
+help: Replace for loop with dict comprehension
+
+PERF403 Use a dictionary comprehension instead of a for-loop
+  --> PERF403.pyx:37:13
+   |
+35 |         result = {}
+36 |         for idx, name in enumerate(fruit):
+37 |             result[idx] = name  # PERF403
+   |             ^^^^^^^^^^^^^^^^^^
+38 |     
+39 |     cdef void c_method(self):
+   |
+help: Replace for loop with dict comprehension
+
+PERF403 Use a dictionary comprehension instead of a for-loop
+  --> PERF403.pyx:44:13
+   |
+42 |         cdef int idx
+43 |         for idx, name in enumerate(fruit):
+44 |             result[idx] = name  # PERF403
+   |             ^^^^^^^^^^^^^^^^^^
+help: Replace for loop with dict comprehension

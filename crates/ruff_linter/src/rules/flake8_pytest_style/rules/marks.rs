@@ -1,5 +1,6 @@
 use ruff_diagnostics::Applicability;
 use ruff_python_ast::{self as ast, Arguments, Decorator, Expr};
+use ruff_python_semantic::ScopeKind;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
@@ -7,7 +8,7 @@ use ruff_text_size::Ranged;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::registry::Rule;
-use crate::{AlwaysFixableViolation, Edit, Fix};
+use crate::{AlwaysFixableViolation, CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 use crate::rules::flake8_pytest_style::helpers::{Parentheses, get_mark_decorators};
 
@@ -59,26 +60,37 @@ use crate::rules::flake8_pytest_style::helpers::{Parentheses, get_mark_decorator
 /// def test_something(): ...
 /// ```
 ///
+/// Ruff omits the fix that removes parentheses from methods defined directly in a Cython
+/// `cdef class`, because Cython rejects the resulting dotted decorator.
+///
 /// ## Options
 /// - `lint.flake8-pytest-style.mark-parentheses`
 ///
 /// ## References
 /// - [`pytest` documentation: Marks](https://docs.pytest.org/en/latest/reference/reference.html#marks)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.208",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PytestIncorrectMarkParenthesesStyle {
     mark_name: String,
     expected_parens: Parentheses,
     actual_parens: Parentheses,
+    fixable: bool,
 }
 
-impl AlwaysFixableViolation for PytestIncorrectMarkParenthesesStyle {
+impl Violation for PytestIncorrectMarkParenthesesStyle {
+    const FIX_AVAILABILITY: FixAvailability = FixAvailability::Sometimes;
+
     #[derive_message_formats]
     fn message(&self) -> String {
         let PytestIncorrectMarkParenthesesStyle {
             mark_name,
             expected_parens,
             actual_parens,
+            fixable: _,
         } = self;
         format!(
             "Use `@pytest.mark.{mark_name}{expected_parens}` over \
@@ -86,11 +98,11 @@ impl AlwaysFixableViolation for PytestIncorrectMarkParenthesesStyle {
         )
     }
 
-    fn fix_title(&self) -> String {
-        match &self.expected_parens {
+    fn fix_title(&self) -> Option<String> {
+        self.fixable.then(|| match &self.expected_parens {
             Parentheses::None => "Remove parentheses".to_string(),
             Parentheses::Empty => "Add parentheses".to_string(),
-        }
+        })
     }
 }
 
@@ -121,7 +133,11 @@ impl AlwaysFixableViolation for PytestIncorrectMarkParenthesesStyle {
 /// ## References
 /// - [`pytest` documentation: `pytest.mark.usefixtures`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-mark-usefixtures)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.208",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PytestUseFixturesWithoutArguments;
 
 impl AlwaysFixableViolation for PytestUseFixturesWithoutArguments {
@@ -139,7 +155,7 @@ fn pytest_mark_parentheses(
     checker: &Checker,
     decorator: &Decorator,
     marker: &str,
-    fix: Fix,
+    fix: Option<Fix>,
     preferred: Parentheses,
     actual: Parentheses,
 ) {
@@ -148,10 +164,13 @@ fn pytest_mark_parentheses(
             mark_name: marker.to_string(),
             expected_parens: preferred,
             actual_parens: actual,
+            fixable: fix.is_some(),
         },
         decorator.range(),
     );
-    diagnostic.set_fix(fix);
+    if let Some(fix) = fix {
+        diagnostic.set_fix(fix);
+    }
 }
 
 fn check_mark_parentheses(checker: &Checker, decorator: &Decorator, marker: &str) {
@@ -166,14 +185,21 @@ fn check_mark_parentheses(checker: &Checker, decorator: &Decorator, marker: &str
                 && arguments.args.is_empty()
                 && arguments.keywords.is_empty()
             {
-                let fix = Fix::applicable_edit(
-                    Edit::range_deletion(arguments.range()),
-                    if checker.comment_ranges().intersects(arguments.range()) {
-                        Applicability::Unsafe
-                    } else {
-                        Applicability::Safe
-                    },
-                );
+                let fix = if matches!(
+                    checker.semantic().current_scope().kind,
+                    ScopeKind::CClass(_)
+                ) {
+                    None
+                } else {
+                    Some(Fix::applicable_edit(
+                        Edit::range_deletion(arguments.range()),
+                        if checker.comment_ranges().intersects(arguments.range()) {
+                            Applicability::Unsafe
+                        } else {
+                            Applicability::Safe
+                        },
+                    ))
+                };
                 pytest_mark_parentheses(
                     checker,
                     decorator,
@@ -194,7 +220,7 @@ fn check_mark_parentheses(checker: &Checker, decorator: &Decorator, marker: &str
                     checker,
                     decorator,
                     marker,
-                    fix,
+                    Some(fix),
                     Parentheses::Empty,
                     Parentheses::None,
                 );

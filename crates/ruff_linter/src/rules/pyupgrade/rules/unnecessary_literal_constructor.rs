@@ -2,13 +2,16 @@ use std::fmt;
 use std::str::FromStr;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{self as ast, Expr, Int, LiteralExpressionRef, OperatorPrecedence, UnaryOp};
+use ruff_python_ast::{
+    self as ast, CIntSuffix, Expr, Int, LiteralExpressionRef, OperatorPrecedence, UnaryOp,
+};
 use ruff_source_file::find_newline;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
+use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]
 enum LiteralType {
@@ -55,18 +58,21 @@ impl LiteralType {
             .into(),
             LiteralType::Int => ast::ExprNumberLiteral {
                 value: ast::Number::Int(Int::from(0u8)),
+                suffix: CIntSuffix::None,
                 range: TextRange::default(),
                 node_index: ruff_python_ast::AtomicNodeIndex::NONE,
             }
             .into(),
             LiteralType::Float => ast::ExprNumberLiteral {
                 value: ast::Number::Float(0.0),
+                suffix: CIntSuffix::None,
                 range: TextRange::default(),
                 node_index: ruff_python_ast::AtomicNodeIndex::NONE,
             }
             .into(),
             LiteralType::Bool => ast::ExprBooleanLiteral::default().into(),
             LiteralType::Complex => ast::ExprNumberLiteral {
+                suffix: CIntSuffix::None,
                 value: ast::Number::Complex {
                     real: 0.0,
                     imag: 0.0,
@@ -142,28 +148,34 @@ impl fmt::Display for LiteralType {
 /// - [Python documentation: `bool`](https://docs.python.org/3/library/functions.html#bool)
 /// - [Python documentation: `complex`](https://docs.python.org/3/library/functions.html#complex)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.193", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.193",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnnecessaryLiteralConstructor {
     literal_type: LiteralType,
 }
 
-impl AlwaysFixableViolation for UnnecessaryLiteralConstructor {
+impl Violation for UnnecessaryLiteralConstructor {
+    const FIX_AVAILABILITY: FixAvailability = FixAvailability::Sometimes;
+
     #[derive_message_formats]
     fn message(&self) -> String {
         let UnnecessaryLiteralConstructor { literal_type } = self;
         format!("Unnecessary `{literal_type}` call (rewrite as a literal)")
     }
 
-    fn fix_title(&self) -> String {
+    fn fix_title(&self) -> Option<String> {
         let UnnecessaryLiteralConstructor { literal_type } = self;
-        match literal_type {
+        Some(match literal_type {
             LiteralType::Str => "Replace with string literal".to_string(),
             LiteralType::Bytes => "Replace with bytes literal".to_string(),
             LiteralType::Int => "Replace with integer literal".to_string(),
             LiteralType::Float => "Replace with float literal".to_string(),
             LiteralType::Bool => "Replace with boolean literal".to_string(),
             LiteralType::Complex => "Replace with complex literal".to_string(),
-        }
+        })
     }
 }
 
@@ -237,6 +249,12 @@ pub(crate) fn unnecessary_literal_constructor(
             let mut diagnostic = checker
                 .report_diagnostic(UnnecessaryLiteralConstructor { literal_type }, call.range());
 
+            if checker.source_type.is_cython()
+                && !matches!(literal_type, LiteralType::Str | LiteralType::Bytes)
+            {
+                return;
+            }
+
             let expr = literal_type.as_zero_value_expr(checker);
             let mut content = checker.generator().expr(&expr);
 
@@ -278,6 +296,19 @@ pub(crate) fn unnecessary_literal_constructor(
             };
 
             if arg_literal_type != literal_type {
+                return;
+            }
+
+            // Cython infers numeric literals as C values, while the corresponding constructor
+            // produces a Python object. Keep the diagnostic, but do not offer a rewrite for those
+            // constructors.
+            if checker.source_type.is_cython()
+                && !matches!(literal_type, LiteralType::Str | LiteralType::Bytes)
+            {
+                checker.report_diagnostic(
+                    UnnecessaryLiteralConstructor { literal_type },
+                    call.range(),
+                );
                 return;
             }
 

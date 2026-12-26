@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0128 Redeclared variable `FIRST` in assignment
+ --> redeclared_assigned_name.pyx:6:8
+  |
+5 | # Plain Python: name repeated within one unpacking target (should fire)
+6 | FIRST, FIRST = (1, 2)  # PLW0128
+  |        ^^^^^
+7 | FIRST, (FIRST, SECOND) = (1, (1, 2))  # PLW0128
+  |
+
+PLW0128 Redeclared variable `FIRST` in assignment
+ --> redeclared_assigned_name.pyx:7:9
+  |
+5 | # Plain Python: name repeated within one unpacking target (should fire)
+6 | FIRST, FIRST = (1, 2)  # PLW0128
+7 | FIRST, (FIRST, SECOND) = (1, (1, 2))  # PLW0128
+  |         ^^^^^
+8 |
+9 | # OK: no repeated name in the same target
+  |
+
+PLW0128 Redeclared variable `a` in assignment
+  --> redeclared_assigned_name.pyx:15:8
+   |
+13 | cdef check_redecl():
+14 |     cdef int a
+15 |     a, a = (1, 2)  # PLW0128
+   |        ^
+16 |     return a
+   |
+
+PLW0128 Redeclared variable `b` in assignment
+  --> redeclared_assigned_name.pyx:20:8
+   |
+18 | # Cython: cpdef function
+19 | cpdef check_cpdef():
+20 |     b, b = (1, 2)  # PLW0128
+   |        ^
+21 |     return b
+   |
+
+PLW0128 Redeclared variable `x` in assignment
+  --> redeclared_assigned_name.pyx:26:12
+   |
+24 | cdef class Example:
+25 |     def method(self):
+26 |         x, x = (1, 2)  # PLW0128
+   |            ^
+27 |         return x
+   |

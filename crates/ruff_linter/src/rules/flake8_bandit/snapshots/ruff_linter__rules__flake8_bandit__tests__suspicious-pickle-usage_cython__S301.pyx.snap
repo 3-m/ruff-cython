@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S301 `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue
+  --> S301.pyx:8:5
+   |
+ 6 | def py_fn():
+ 7 |     data = b"x"
+ 8 |     pickle.loads(data)  # S301
+   |     ^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+
+S301 `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue
+  --> S301.pyx:13:5
+   |
+11 | cdef void c_fn():
+12 |     data = b"x"
+13 |     pickle.loads(data)  # S301
+   |     ^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+
+S301 `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue
+  --> S301.pyx:18:5
+   |
+16 | cpdef void cp_fn():
+17 |     data = b"x"
+18 |     pickle.loads(data)  # S301
+   |     ^^^^^^^^^^^^^^^^^^
+19 |
+20 | # cdef class with method
+   |
+
+S301 `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue
+  --> S301.pyx:24:9
+   |
+22 |     def method(self):
+23 |         data = b"x"
+24 |         pickle.loads(data)  # S301
+   |         ^^^^^^^^^^^^^^^^^^
+25 |
+26 | # Negative
+   |

@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF072 Empty `finally` clause
+ --> RUF072.pyx:5:5
+  |
+3 |       try:
+4 |           return 1
+5 | /     finally:  # RUF072
+6 | |         pass
+  | |____________^
+7 |
+8 |   # Cython cdef version
+  |
+help: Remove the `finally` clause
+
+RUF072 Empty `finally` clause
+  --> RUF072.pyx:12:5
+   |
+10 |       try:
+11 |           return 1
+12 | /     finally:  # RUF072
+13 | |         pass
+   | |____________^
+help: Remove the `finally` clause
+
+RUF072 Empty `finally` clause
+  --> RUF072.pyx:20:5
+   |
+18 |       try:
+19 |           return 2
+20 | /     finally:  # RUF072
+21 | |         pass
+   | |____________^
+help: Remove the `finally` clause
+
+RUF072 Empty `finally` clause
+  --> RUF072.pyx:29:9
+   |
+27 |           try:
+28 |               return 3
+29 | /         finally:  # RUF072
+30 | |             pass
+   | |________________^
+help: Remove the `finally` clause
+
+RUF072 Empty `finally` clause
+  --> RUF072.pyx:36:9
+   |
+34 |     if True:
+35 |         try: value
+36 |         finally: pass  # RUF072
+   |         ^^^^^^^^^^^^^
+help: Remove the `finally` clause
+
+RUF072 Empty `finally` clause
+  --> RUF072.pyx:41:5
+   |
+39 | cdef int cdef_inline_try():
+40 |     try: return 4
+41 |     finally: pass  # RUF072
+   |     ^^^^^^^^^^^^^
+help: Remove the `finally` clause
+
+RUF072 Empty `finally` clause
+  --> RUF072.pyx:46:5
+   |
+44 | cpdef int cpdef_inline_try():
+45 |     try: first(); second()
+46 |     finally: pass  # RUF072
+   |     ^^^^^^^^^^^^^
+help: Remove the `finally` clause

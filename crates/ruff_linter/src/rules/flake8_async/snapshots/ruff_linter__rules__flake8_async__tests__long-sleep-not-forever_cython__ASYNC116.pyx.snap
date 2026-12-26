@@ -1,0 +1,48 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC116 [*] `trio.sleep()` with >24 hour interval should usually be `trio.sleep_forever()`
+ --> ASYNC116.pyx:9:11
+  |
+7 | # Python baseline
+8 | async def func():
+9 |     await trio.sleep(86401)  # ASYNC116
+  |           ^^^^^^^^^^^^^^^^^
+help: Replace with `trio.sleep_forever()`
+   |
+8  | async def func():
+   -     await trio.sleep(86401)  # ASYNC116
+9  +     await trio.sleep_forever()  # ASYNC116
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ASYNC116 [*] `anyio.sleep()` with >24 hour interval should usually be `anyio.sleep_forever()`
+  --> ASYNC116.pyx:13:11
+   |
+12 | async def func2():
+13 |     await anyio.sleep(100000)  # ASYNC116
+   |           ^^^^^^^^^^^^^^^^^^^
+help: Replace with `anyio.sleep_forever()`
+   |
+12 | async def func2():
+   -     await anyio.sleep(100000)  # ASYNC116
+13 +     await anyio.sleep_forever()  # ASYNC116
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ASYNC116 [*] `trio.sleep()` with >24 hour interval should usually be `trio.sleep_forever()`
+  --> ASYNC116.pyx:25:15
+   |
+23 | cdef class LongSleepClass:
+24 |     async def async_method(self):
+25 |         await trio.sleep(86401)  # ASYNC116
+   |               ^^^^^^^^^^^^^^^^^
+help: Replace with `trio.sleep_forever()`
+   |
+24 |     async def async_method(self):
+   -         await trio.sleep(86401)  # ASYNC116
+25 +         await trio.sleep_forever()  # ASYNC116
+   |
+note: This is an unsafe fix and may change runtime behavior

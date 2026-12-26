@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E702 Multiple statements on one line (semicolon)
+ --> E702.pyx:2:6
+  |
+1 | # E702: multiple-statements-on-one-line-semicolon
+2 | x = 1; y = 2  # E702
+  |      ^
+3 | z = 3
+  |
+
+E702 Multiple statements on one line (semicolon)
+  --> E702.pyx:8:10
+   |
+ 6 | # cdef version
+ 7 | cdef int cdef_f():
+ 8 |     a = 4; b = 5  # E702
+   |          ^
+ 9 |     c = 6
+10 |     return 0
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> E702.pyx:15:10
+   |
+13 | # cpdef version
+14 | cpdef int cpdef_f():
+15 |     d = 7; e = 8  # E702
+   |          ^
+16 |     f = 9
+17 |     return 0
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> E702.pyx:23:15
+   |
+21 | cdef class MyClass:
+22 |     def method(self):
+23 |         g = 10; h = 11  # E702
+   |               ^
+24 |         i = 12
+   |

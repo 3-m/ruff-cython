@@ -1,0 +1,75 @@
+---
+source: crates/ruff_linter/src/rules/mccabe/mod.rs
+---
+C901 `complex_function` is too complex (11 > 10)
+ --> C901.pyx:4:5
+  |
+2 | # This should trigger because it has 11 decision points
+3 |
+4 | def complex_function(n):  # C901
+  |     ^^^^^^^^^^^^^^^^
+5 |     if n > 1:
+6 |         if n > 2:
+  |
+
+C901 `complex_cdef` is too complex (11 > 10)
+  --> C901.pyx:28:10
+   |
+27 | # Cython version in cdef function
+28 | cdef int complex_cdef(int n):  # C901
+   |          ^^^^^^^^^^^^
+29 |     if n > 1:
+30 |         if n > 2:
+   |
+
+C901 `complex_cpdef` is too complex (11 > 10)
+  --> C901.pyx:52:11
+   |
+51 | # cpdef version (callable from Python)
+52 | cpdef int complex_cpdef(int n):  # C901
+   |           ^^^^^^^^^^^^^
+53 |     if n > 1:
+54 |         if n > 2:
+   |
+
+C901 `complex_method` is too complex (11 > 10)
+  --> C901.pyx:77:9
+   |
+75 | # cdef class with complex methods
+76 | cdef class ComplexClass:
+77 |     def complex_method(self, n):  # C901
+   |         ^^^^^^^^^^^^^^
+78 |         if n > 1:
+79 |             if n > 2:
+   |
+
+C901 `complex_cpdef_method` is too complex (11 > 10)
+   --> C901.pyx:100:15
+    |
+ 98 |         return "complex1"
+ 99 |     
+100 |     cpdef int complex_cpdef_method(self, int n):  # C901
+    |               ^^^^^^^^^^^^^^^^^^^^
+101 |         if n > 1:
+102 |             if n > 2:
+    |
+
+C901 `complex_for_from` is too complex (11 > 10)
+   --> C901.pyx:124:10
+    |
+123 | # `for ... from` loops, which only Cython supports, are decision points too
+124 | cdef int complex_for_from(int n):  # C901
+    |          ^^^^^^^^^^^^^^^^
+125 |     cdef int i
+126 |     for i from 0 <= i < n:
+    |
+
+C901 `compile_time_complexity` is too complex (11 > 10)
+   --> C901.pyx:149:5
+    |
+148 | # Compile-time branches contribute to complexity without evaluating conditions.
+149 | def compile_time_complexity(x):  # C901
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+150 |     IF HAVE_FIRST:
+151 |         if x:
+    |

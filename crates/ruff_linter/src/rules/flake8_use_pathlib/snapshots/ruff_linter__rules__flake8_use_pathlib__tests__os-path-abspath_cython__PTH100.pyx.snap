@@ -1,0 +1,60 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH100 `os.path.abspath()` should be replaced by `Path.resolve()`
+ --> PTH100.pyx:5:18
+  |
+4 | # Baseline: os.path.abspath in module scope
+5 | abspath_result = os.path.abspath("/foo")  # PTH100
+  |                  ^^^^^^^^^^^^^^^
+6 |
+7 | # Baseline: os.path.abspath in def function
+  |
+help: Replace with `Path(...).resolve()`
+
+PTH100 `os.path.abspath()` should be replaced by `Path.resolve()`
+  --> PTH100.pyx:9:12
+   |
+ 7 | # Baseline: os.path.abspath in def function
+ 8 | def python_func():
+ 9 |     path = os.path.abspath(".")  # PTH100
+   |            ^^^^^^^^^^^^^^^
+10 |     return path
+   |
+help: Replace with `Path(...).resolve()`
+
+PTH100 `os.path.abspath()` should be replaced by `Path.resolve()`
+  --> PTH100.pyx:14:12
+   |
+12 | # Cython: os.path.abspath in cdef function
+13 | cdef void cdef_func():
+14 |     path = os.path.abspath(".")  # PTH100
+   |            ^^^^^^^^^^^^^^^
+15 |
+16 | # Cython: os.path.abspath in cpdef function
+   |
+help: Replace with `Path(...).resolve()`
+
+PTH100 `os.path.abspath()` should be replaced by `Path.resolve()`
+  --> PTH100.pyx:18:12
+   |
+16 | # Cython: os.path.abspath in cpdef function
+17 | cpdef object cpdef_func(str path):
+18 |     return os.path.abspath(path)  # PTH100
+   |            ^^^^^^^^^^^^^^^
+19 |
+20 | # Cython: os.path.abspath in cdef class
+   |
+help: Replace with `Path(...).resolve()`
+
+PTH100 `os.path.abspath()` should be replaced by `Path.resolve()`
+  --> PTH100.pyx:23:16
+   |
+21 | cdef class PathResolver:
+22 |     def resolve(self, str path):
+23 |         return os.path.abspath(path)  # PTH100
+   |                ^^^^^^^^^^^^^^^
+24 |
+25 | # Negative case: using pathlib instead (should NOT trigger PTH100)
+   |
+help: Replace with `Path(...).resolve()`

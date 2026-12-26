@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::helpers::map_subscript;
@@ -60,7 +61,11 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// unsafe for any `__iter__` or `__aiter__` method in a `.py` file that has
 /// more than two statements (including docstrings) in its body.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "v0.2.0",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IterMethodWithGeneratorReturnAnnotation {
     return_type: Iterator,
     method: Method,
@@ -102,7 +107,7 @@ pub(crate) fn iter_method_with_generator_return_annotation(
 
     let semantic = checker.semantic();
 
-    if !semantic.current_scope().kind.is_class() {
+    if !semantic.current_scope().kind.is_class_body() {
         return;
     }
 

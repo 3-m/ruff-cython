@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{CmpOp, ExprCompare};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -28,7 +29,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.221", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.221", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct ComparisonOfConstant {
     left_constant: String,
     op: CmpOp,

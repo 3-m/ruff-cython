@@ -7,7 +7,7 @@ use ruff_text_size::{TextRange, TextSize};
 use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
-use crate::{Edit, Fix, FixAvailability, Violation};
+use crate::{CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for a # symbol appearing on a line not followed by an actual comment.
@@ -31,7 +31,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Pylint documentation](https://pylint.pycqa.org/en/latest/user_guide/messages/refactor/empty-comment.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "0.5.0",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct EmptyComment;
 
 impl Violation for EmptyComment {

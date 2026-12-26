@@ -1,0 +1,113 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C406 [*] Unnecessary tuple literal (rewrite as a dict literal)
+ --> C406.pyx:4:10
+  |
+3 | # Python baseline
+4 | result = dict(((1, 2), (3, 4)))  # C406
+  |          ^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # cdef function
+  |
+help: Rewrite as a dict literal
+  |
+3 | # Python baseline
+  - result = dict(((1, 2), (3, 4)))  # C406
+4 + result = {1: 2, 3: 4}  # C406
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C406 [*] Unnecessary tuple literal (rewrite as a dict literal)
+  --> C406.pyx:8:14
+   |
+ 6 | # cdef function
+ 7 | cdef void cdef_c406():
+ 8 |     result = dict(((1, 2), (3, 4)))  # C406
+   |              ^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+help: Rewrite as a dict literal
+  |
+7 | cdef void cdef_c406():
+  -     result = dict(((1, 2), (3, 4)))  # C406
+8 +     result = {1: 2, 3: 4}  # C406
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C406 [*] Unnecessary tuple literal (rewrite as a dict literal)
+  --> C406.pyx:12:14
+   |
+10 | # cpdef function
+11 | cpdef void cpdef_c406():
+12 |     result = dict(((1, 2), (3, 4)))  # C406
+   |              ^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+help: Rewrite as a dict literal
+   |
+11 | cpdef void cpdef_c406():
+   -     result = dict(((1, 2), (3, 4)))  # C406
+12 +     result = {1: 2, 3: 4}  # C406
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C406 [*] Unnecessary tuple literal (rewrite as a dict literal)
+  --> C406.pyx:17:16
+   |
+15 | cdef class C406Class:
+16 |     def py_method(self):
+17 |         return dict(((1, 2), (3, 4)))  # C406
+   |                ^^^^^^^^^^^^^^^^^^^^^^
+18 |     
+19 |     cdef cdef_method(self):
+   |
+help: Rewrite as a dict literal
+   |
+16 |     def py_method(self):
+   -         return dict(((1, 2), (3, 4)))  # C406
+17 +         return {1: 2, 3: 4}  # C406
+18 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C406 [*] Unnecessary tuple literal (rewrite as a dict literal)
+  --> C406.pyx:20:16
+   |
+19 |     cdef cdef_method(self):
+20 |         return dict(((1, 2), (3, 4)))  # C406
+   |                ^^^^^^^^^^^^^^^^^^^^^^
+21 |     
+22 |     cpdef cpdef_method(self):
+   |
+help: Rewrite as a dict literal
+   |
+19 |     cdef cdef_method(self):
+   -         return dict(((1, 2), (3, 4)))  # C406
+20 +         return {1: 2, 3: 4}  # C406
+21 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C406 [*] Unnecessary tuple literal (rewrite as a dict literal)
+  --> C406.pyx:23:16
+   |
+22 |     cpdef cpdef_method(self):
+23 |         return dict(((1, 2), (3, 4)))  # C406
+   |                ^^^^^^^^^^^^^^^^^^^^^^
+24 |
+25 | # Negative case - should not report
+   |
+help: Rewrite as a dict literal
+   |
+22 |     cpdef cpdef_method(self):
+   -         return dict(((1, 2), (3, 4)))  # C406
+23 +         return {1: 2, 3: 4}  # C406
+24 |
+   |
+note: This is an unsafe fix and may change runtime behavior

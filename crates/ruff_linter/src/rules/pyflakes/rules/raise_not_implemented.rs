@@ -3,6 +3,7 @@ use ruff_python_ast::{self as ast, Expr};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::{Edit, Fix, FixAvailability, Violation};
@@ -36,7 +37,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `NotImplemented`](https://docs.python.org/3/library/constants.html#NotImplemented)
 /// - [Python documentation: `NotImplementedError`](https://docs.python.org/3/library/exceptions.html#NotImplementedError)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.18", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.18",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RaiseNotImplemented;
 
 impl Violation for RaiseNotImplemented {

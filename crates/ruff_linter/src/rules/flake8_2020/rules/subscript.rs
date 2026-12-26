@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr};
 use ruff_text_size::Ranged;
@@ -39,7 +40,7 @@ use crate::rules::flake8_2020::helpers::is_sys;
 /// - [Python documentation: `sys.version`](https://docs.python.org/3/library/sys.html#sys.version)
 /// - [Python documentation: `sys.version_info`](https://docs.python.org/3/library/sys.html#sys.version_info)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SysVersionSlice3;
 
 impl Violation for SysVersionSlice3 {
@@ -80,7 +81,7 @@ impl Violation for SysVersionSlice3 {
 /// - [Python documentation: `sys.version`](https://docs.python.org/3/library/sys.html#sys.version)
 /// - [Python documentation: `sys.version_info`](https://docs.python.org/3/library/sys.html#sys.version_info)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SysVersion2;
 
 impl Violation for SysVersion2 {
@@ -121,7 +122,7 @@ impl Violation for SysVersion2 {
 /// - [Python documentation: `sys.version`](https://docs.python.org/3/library/sys.html#sys.version)
 /// - [Python documentation: `sys.version_info`](https://docs.python.org/3/library/sys.html#sys.version_info)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SysVersion0;
 
 impl Violation for SysVersion0 {
@@ -162,7 +163,7 @@ impl Violation for SysVersion0 {
 /// - [Python documentation: `sys.version`](https://docs.python.org/3/library/sys.html#sys.version)
 /// - [Python documentation: `sys.version_info`](https://docs.python.org/3/library/sys.html#sys.version_info)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.113", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SysVersionSlice1;
 
 impl Violation for SysVersionSlice1 {

@@ -1,0 +1,170 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_cdef_return_annotation.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..105,
+        body: [
+            CFunctionDef(
+                StmtCFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 36..61,
+                    payload: CFunctionDefPayload {
+                        return_type: None,
+                        declarator: Function(
+                            CDeclaratorFunction {
+                                node_index: NodeIndex(None),
+                                range: 41..44,
+                                base: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 41..42,
+                                        name: Some(
+                                            Identifier {
+                                                id: Name("f"),
+                                                range: 41..42,
+                                                node_index: NodeIndex(None),
+                                            },
+                                        ),
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                                parameters: [],
+                                has_varargs: false,
+                                exception: None,
+                                nogil: false,
+                                with_gil: false,
+                                is_const_method: false,
+                            },
+                        ),
+                        decorator_list: [],
+                        kind: Cdef,
+                        visibility: Private,
+                        api: false,
+                        inline_count: 0,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 57..61,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CFunctionDef(
+                StmtCFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 62..104,
+                    payload: CFunctionDefPayload {
+                        return_type: Some(
+                            Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 67..70,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("int"),
+                                            range: 67..70,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unspecified,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: true,
+                                },
+                            ),
+                        ),
+                        declarator: Function(
+                            CDeclaratorFunction {
+                                node_index: NodeIndex(None),
+                                range: 71..84,
+                                base: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 71..72,
+                                        name: Some(
+                                            Identifier {
+                                                id: Name("g"),
+                                                range: 71..72,
+                                                node_index: NodeIndex(None),
+                                            },
+                                        ),
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                                parameters: [],
+                                has_varargs: false,
+                                exception: Some(
+                                    CExceptionSpec {
+                                        range: 75..84,
+                                        node_index: NodeIndex(None),
+                                        kind: Value {
+                                            value: UnaryOp(
+                                                ExprUnaryOp {
+                                                    node_index: NodeIndex(None),
+                                                    range: 82..84,
+                                                    op: USub,
+                                                    operand: NumberLiteral(
+                                                        ExprNumberLiteral {
+                                                            node_index: NodeIndex(None),
+                                                            range: 83..84,
+                                                            value: Int(
+                                                                1,
+                                                            ),
+                                                            suffix: None,
+                                                        },
+                                                    ),
+                                                },
+                                            ),
+                                            check: false,
+                                        },
+                                    },
+                                ),
+                                nogil: false,
+                                with_gil: false,
+                                is_const_method: false,
+                            },
+                        ),
+                        decorator_list: [],
+                        kind: Cdef,
+                        visibility: Private,
+                        api: false,
+                        inline_count: 0,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 100..104,
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | cdef f() -> int:
+  |          ^^^^^^ Syntax Error: A C function's return type is written before its name, not as a `->` annotation
+
+
+  |
+4 | cdef int g() except -1 -> object:
+  |                        ^^^^^^^^^ Syntax Error: A C function's return type is written before its name, not as a `->` annotation

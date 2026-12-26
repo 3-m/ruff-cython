@@ -2,12 +2,13 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::visitor::Visitor;
 use ruff_python_ast::{self as ast, Expr, Int, Number, StmtFor};
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::name_has_declared_c_type;
 use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::pylint::helpers::SequenceIndexVisitor;
-use crate::{AlwaysFixableViolation, Edit, Fix};
+use crate::{AlwaysFixableViolation, CythonSupport, Edit, Fix};
 
 /// ## What it does
 /// Checks for index-based list accesses during `enumerate` iterations.
@@ -33,7 +34,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///     print(letter)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "0.5.0",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnnecessaryListIndexLookup;
 
 impl AlwaysFixableViolation for UnnecessaryListIndexLookup {
@@ -54,6 +59,14 @@ pub(crate) fn unnecessary_list_index_lookup(checker: &Checker, stmt_for: &StmtFo
     else {
         return;
     };
+
+    // A loop variable declared with a C type, as in `cdef int a`, holds a converted copy of the
+    // item, so it is not interchangeable with `sequence[index]`.
+    if checker.source_type.is_cython()
+        && name_has_declared_c_type(checker.semantic(), &value_name.id)
+    {
+        return;
+    }
 
     let ranges = {
         let mut visitor = SequenceIndexVisitor::new(&sequence.id, &index_name.id, &value_name.id);
@@ -95,6 +108,12 @@ pub(crate) fn unnecessary_list_index_lookup_comprehension(checker: &Checker, exp
         else {
             continue;
         };
+
+        if checker.source_type.is_cython()
+            && name_has_declared_c_type(checker.semantic(), &value_name.id)
+        {
+            continue;
+        }
 
         let ranges = {
             let mut visitor =

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::bail;
 use ast::Expr;
 
@@ -57,7 +58,7 @@ use crate::{FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: The `with` statement](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.211", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.211", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct MultipleWithStatements;
 
 impl Violation for MultipleWithStatements {

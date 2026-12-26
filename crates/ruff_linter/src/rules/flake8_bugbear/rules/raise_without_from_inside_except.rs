@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast as ast;
 use ruff_python_ast::Stmt;
 
@@ -50,7 +51,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `raise` statement](https://docs.python.org/3/reference/simple_stmts.html#the-raise-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.138", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.138", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct RaiseWithoutFromInsideExcept {
     is_star: bool,
 }

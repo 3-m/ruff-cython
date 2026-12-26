@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::cmp::Ordering;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -33,7 +34,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///     bar()
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.9.3", category = Category::Complexity)]
+#[violation_metadata(preview_since = "0.9.3", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct NeedlessElse;
 
 impl AlwaysFixableViolation for NeedlessElse {

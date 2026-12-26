@@ -1,15 +1,17 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::identifier::Identifier;
 use ruff_python_ast::name::UnqualifiedName;
-use ruff_python_ast::{Decorator, Expr, Parameters};
+use ruff_python_ast::{CParameter, Decorator, Expr, Parameters};
+use ruff_python_semantic::analyze::function_type::is_cython_vtable_override_candidate;
 use ruff_python_semantic::analyze::visibility;
+use ruff_text_size::{Ranged, TextRange};
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::flake8_boolean_trap::helpers::{
     add_liskov_substitution_principle_help, is_allowed_func_def,
 };
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for the use of boolean positional parameters in function definitions,
@@ -100,7 +102,11 @@ use crate::rules::flake8_boolean_trap::helpers::{
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.127", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.127",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BooleanPositionalParameterDefault;
 
 impl Violation for BooleanPositionalParameterDefault {
@@ -117,6 +123,46 @@ pub(crate) fn boolean_positional_parameter_default(
     decorator_list: &[Decorator],
     parameters: &Parameters,
 ) {
+    let candidates = parameters
+        .iter_positionals()
+        .filter(|param| param.default().is_some_and(Expr::is_boolean_literal_expr))
+        .map(Identifier::identifier);
+    check_boolean_defaults(checker, name, decorator_list, candidates);
+}
+
+/// FBT002, for the parameters of a `cdef` or `cpdef` function.
+pub(crate) fn boolean_positional_parameter_default_c(
+    checker: &Checker,
+    name: &str,
+    decorator_list: &[Decorator],
+    parameters: &[CParameter],
+) {
+    // A `cdef` or `cpdef` method of an extension type with a base class may override an inherited
+    // vtable entry, and can't be marked with `@typing.override`.
+    if is_cython_vtable_override_candidate(checker.semantic().current_scope()) {
+        return;
+    }
+
+    let candidates = parameters
+        .iter()
+        .filter(|param| !param.kw_only)
+        .filter(|param| {
+            param
+                .default
+                .as_deref()
+                .is_some_and(Expr::is_boolean_literal_expr)
+        })
+        .map(|param| param.name().map_or(param.range, Ranged::range));
+    check_boolean_defaults(checker, name, decorator_list, candidates);
+}
+
+/// Reports each positional parameter, given by its range, that has a boolean default.
+fn check_boolean_defaults(
+    checker: &Checker,
+    name: &str,
+    decorator_list: &[Decorator],
+    candidates: impl Iterator<Item = TextRange>,
+) {
     // https://github.com/astral-sh/ruff/issues/14535
     if checker.source_type.is_stub() {
         return;
@@ -126,25 +172,22 @@ pub(crate) fn boolean_positional_parameter_default(
         return;
     }
 
-    for param in parameters.iter_positionals() {
-        if param.default().is_some_and(Expr::is_boolean_literal_expr) {
-            // Allow Boolean defaults in setters.
-            if decorator_list.iter().any(|decorator| {
-                UnqualifiedName::from_expr(&decorator.expression)
-                    .is_some_and(|unqualified_name| unqualified_name.segments() == [name, "setter"])
-            }) {
-                return;
-            }
-
-            // Allow Boolean defaults in `@override` methods, since they're required to adhere to
-            // the parent signature.
-            if visibility::is_override(decorator_list, checker.semantic()) {
-                return;
-            }
-
-            let mut diagnostic =
-                checker.report_diagnostic(BooleanPositionalParameterDefault, param.identifier());
-            add_liskov_substitution_principle_help(&mut diagnostic, name, decorator_list, checker);
+    for range in candidates {
+        // Allow Boolean defaults in setters.
+        if decorator_list.iter().any(|decorator| {
+            UnqualifiedName::from_expr(&decorator.expression)
+                .is_some_and(|unqualified_name| unqualified_name.segments() == [name, "setter"])
+        }) {
+            return;
         }
+
+        // Allow Boolean defaults in `@override` methods, since they're required to adhere to
+        // the parent signature.
+        if visibility::is_override(decorator_list, checker.semantic()) {
+            return;
+        }
+
+        let mut diagnostic = checker.report_diagnostic(BooleanPositionalParameterDefault, range);
+        add_liskov_substitution_principle_help(&mut diagnostic, name, decorator_list, checker);
     }
 }

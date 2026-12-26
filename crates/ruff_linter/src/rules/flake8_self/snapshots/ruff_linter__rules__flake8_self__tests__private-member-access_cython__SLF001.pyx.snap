@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/flake8_self/mod.rs
+---
+SLF001 Private member accessed: `_private_thing`
+  --> SLF001.pyx:10:7
+   |
+ 9 | foo = Foo()
+10 | print(foo._private_thing)  # SLF001
+   |       ^^^^^^^^^^^^^^^^^^
+11 |
+12 | # Cython context: class with Cython methods
+   |
+
+SLF001 Private member accessed: `_private_attr`
+  --> SLF001.pyx:33:20
+   |
+31 | cdef test_access():
+32 |     cdef CythonClassFoo obj = CythonClassFoo()
+33 |     cdef str val = obj._private_attr  # SLF001
+   |                    ^^^^^^^^^^^^^^^^^
+34 |
+35 | # cpdef function with external private access
+   |
+
+SLF001 Private member accessed: `_private_attr`
+  --> SLF001.pyx:38:9
+   |
+36 | cpdef void cpdef_test():
+37 |     cdef CythonClassFoo obj2 = CythonClassFoo()
+38 |     x = obj2._private_attr  # SLF001
+   |         ^^^^^^^^^^^^^^^^^^
+39 |
+40 | # cdef class method with external access to another instance
+   |
+
+SLF001 Private member accessed: `_data`
+  --> SLF001.pyx:49:16
+   |
+47 |     def check_other(self, other: "AnotherCython"):
+48 |         # Access private on parameter (external instance)
+49 |         return other._data  # SLF001
+   |                ^^^^^^^^^^^

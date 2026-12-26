@@ -1,0 +1,113 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1712 [*] Unnecessary temporary variable
+  --> swap_with_temporary_variable.pyx:6:1
+   |
+ 4 |   x = 1
+ 5 |   y = 2
+ 6 | / temp = x  # PLR1712
+ 7 | | x = y
+ 8 | | y = temp
+   | |________^
+ 9 |
+10 |   # Better way
+   |
+help: Use `x, y = y, x` instead
+  |
+5 | y = 2
+  - temp = x  # PLR1712
+  - x = y
+  - y = temp
+6 + x, y = y, x
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1712 [*] Unnecessary temporary variable
+  --> swap_with_temporary_variable.pyx:22:5
+   |
+20 |   # Cdef version
+21 |   cdef void swap_cdef(m, n):
+22 | /     cdef object t = m  # PLR1712
+23 | |     m = n
+24 | |     n = t
+   | |_________^
+25 |
+26 |   # Cpdef version
+   |
+help: Use `m, n = n, m` instead
+   |
+21 | cdef void swap_cdef(m, n):
+   -     cdef object t = m  # PLR1712
+   -     m = n
+   -     n = t
+22 +     m, n = n, m
+23 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1712 [*] Unnecessary temporary variable
+  --> swap_with_temporary_variable.pyx:28:5
+   |
+26 |   # Cpdef version
+27 |   cpdef void swap_cpdef(object p, object q):
+28 | /     s = p  # PLR1712
+29 | |     p = q
+30 | |     q = s
+   | |_________^
+31 |
+32 |   # Cdef class version
+   |
+help: Use `p, q = q, p` instead
+   |
+27 | cpdef void swap_cpdef(object p, object q):
+   -     s = p  # PLR1712
+   -     p = q
+   -     q = s
+28 +     p, q = q, p
+29 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1712 [*] Unnecessary temporary variable
+  --> swap_with_temporary_variable.pyx:35:9
+   |
+33 |   cdef class Swapper:
+34 |       cdef void swap_method(self, object x, object y):
+35 | /         temp = x  # PLR1712
+36 | |         x = y
+37 | |         y = temp
+   | |________________^
+38 |
+39 |   # A temporary with a C type converts the value it is assigned, so it can't be replaced by a
+   |
+help: Use `x, y = y, x` instead
+   |
+34 |     cdef void swap_method(self, object x, object y):
+   -         temp = x  # PLR1712
+   -         x = y
+   -         y = temp
+35 +         x, y = y, x
+36 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR1712 [*] Unnecessary temporary variable
+  --> swap_with_temporary_variable.pyx:71:5
+   |
+69 |   @cython.locals(temp=cython.object)
+70 |   def swap_with_object_local(p, q):
+71 | /     temp = p  # PLR1712
+72 | |     p = q
+73 | |     q = temp
+   | |____________^
+help: Use `p, q = q, p` instead
+   |
+70 | def swap_with_object_local(p, q):
+   -     temp = p  # PLR1712
+   -     p = q
+   -     q = temp
+71 +     p, q = q, p
+   |
+note: This is an unsafe fix and may change runtime behavior

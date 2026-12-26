@@ -4,11 +4,11 @@ pub mod source_order;
 pub mod transformer;
 
 use crate::{
-    self as ast, Alias, Arguments, BoolOp, BytesLiteral, CmpOp, Comprehension, Decorator,
-    ElifElseClause, ExceptHandler, Expr, ExprContext, FString, FStringPartRef,
-    InterpolatedStringElement, Keyword, MatchCase, Operator, Parameter, Parameters, Pattern,
-    PatternArguments, PatternKeyword, Stmt, StringLiteral, TString, TypeParam, TypeParams, UnaryOp,
-    WithItem,
+    self as ast, Alias, Arguments, BoolOp, BytesLiteral, CDeclarator, CExceptionKind,
+    CSizeofOperand, CType, CTypeArgument, CmpOp, Comprehension, Decorator, ElifElseClause,
+    ExceptHandler, Expr, ExprContext, FString, FStringPartRef, InterpolatedStringElement, Keyword,
+    MatchCase, Operator, Parameter, Parameters, Pattern, PatternArguments, PatternKeyword, Stmt,
+    StringLiteral, TString, TypeParam, TypeParams, UnaryOp, WithItem,
 };
 
 /// A trait for AST visitors. Visits all nodes in the AST recursively in evaluation-order.
@@ -114,6 +114,12 @@ pub trait Visitor<'a> {
     }
     fn visit_bytes_literal(&mut self, bytes_literal: &'a BytesLiteral) {
         walk_bytes_literal(self, bytes_literal);
+    }
+    fn visit_c_type(&mut self, c_type: &'a CType) {
+        walk_c_type(self, c_type);
+    }
+    fn visit_c_declarator(&mut self, c_declarator: &'a CDeclarator) {
+        walk_c_declarator(self, c_declarator);
     }
 }
 
@@ -340,6 +346,17 @@ pub fn walk_stmt<'a, V: Visitor<'a> + ?Sized>(visitor: &mut V, stmt: &'a Stmt) {
                 visitor.visit_alias(alias);
             }
         }
+        Stmt::CImport(ast::StmtCImport { names, .. }) => {
+            for alias in names {
+                visitor.visit_alias(alias);
+            }
+        }
+        Stmt::CImportFrom(ast::StmtCImportFrom { names, .. }) => {
+            for alias in names {
+                visitor.visit_alias(alias);
+            }
+        }
+        Stmt::COpaque(_) => {}
         Stmt::Global(_) => {}
         Stmt::Nonlocal(_) => {}
         Stmt::Expr(ast::StmtExpr {
@@ -348,6 +365,110 @@ pub fn walk_stmt<'a, V: Visitor<'a> + ?Sized>(visitor: &mut V, stmt: &'a Stmt) {
             node_index: _,
         }) => visitor.visit_expr(value),
         Stmt::Pass(_) | Stmt::Break(_) | Stmt::Continue(_) | Stmt::IpyEscapeCommand(_) => {}
+        Stmt::CDecl(ast::StmtCDecl { payload, .. }) => {
+            for decorator in &payload.decorator_list {
+                visitor.visit_decorator(decorator);
+            }
+            if let Some(base_type) = &payload.base_type {
+                visitor.visit_c_type(base_type);
+            }
+            for declarator in &payload.declarators {
+                visitor.visit_c_declarator(declarator);
+            }
+        }
+        Stmt::CFunctionDef(ast::StmtCFunctionDef { payload, body, .. }) => {
+            for decorator in &payload.decorator_list {
+                visitor.visit_decorator(decorator);
+            }
+            if let Some(return_type) = &payload.return_type {
+                visitor.visit_c_type(return_type);
+            }
+            visitor.visit_c_declarator(&payload.declarator);
+            visitor.visit_body(body);
+        }
+        Stmt::CDefBlock(ast::StmtCDefBlock { body, .. })
+        | Stmt::CExtern(ast::StmtCExtern { body, .. })
+        | Stmt::CStruct(ast::StmtCStruct { body, .. })
+        | Stmt::CProperty(ast::StmtCProperty { body, .. })
+        | Stmt::CWithTemplate(ast::StmtCWithTemplate { body, .. }) => visitor.visit_body(body),
+        Stmt::CTypedef(ast::StmtCTypedef {
+            base_type,
+            declarators,
+            ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            for declarator in declarators {
+                visitor.visit_c_declarator(declarator);
+            }
+        }
+        Stmt::CEnum(ast::StmtCEnum { payload, .. }) => {
+            if let Some(underlying_type) = &payload.underlying_type {
+                visitor.visit_c_type(underlying_type);
+            }
+            for item in &payload.items {
+                if let Some(value) = &item.value {
+                    visitor.visit_expr(value);
+                }
+            }
+        }
+        Stmt::CFused(ast::StmtCFused { types, .. }) => {
+            for type_id in types {
+                if let Some(base_type) = &type_id.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&type_id.declarator);
+            }
+        }
+        Stmt::CppClass(ast::StmtCppClass { payload, body, .. }) => {
+            for base in &payload.bases {
+                if let Some(base_type) = &base.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&base.declarator);
+            }
+            visitor.visit_body(body);
+        }
+        Stmt::CClassDef(ast::StmtCClassDef { payload, body, .. }) => {
+            for decorator in &payload.decorator_list {
+                visitor.visit_decorator(decorator);
+            }
+            for base in &payload.bases {
+                if let Some(base_type) = &base.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&base.declarator);
+            }
+            visitor.visit_body(body);
+        }
+        Stmt::CInclude(_) => {}
+        Stmt::CompileTimeDef(ast::StmtCompileTimeDef { value, .. }) => visitor.visit_expr(value),
+        Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
+            test,
+            body,
+            elif_else_clauses,
+            ..
+        }) => {
+            visitor.visit_expr(test);
+            visitor.visit_body(body);
+            for clause in elif_else_clauses {
+                visitor.visit_elif_else_clause(clause);
+            }
+        }
+        Stmt::CForFrom(ast::StmtCForFrom {
+            payload,
+            body,
+            orelse,
+            ..
+        }) => {
+            visitor.visit_expr(&payload.bound1);
+            visitor.visit_expr(&payload.bound2);
+            if let Some(step) = &payload.step {
+                visitor.visit_expr(step);
+            }
+            visitor.visit_expr(&payload.target);
+            visitor.visit_body(body);
+            visitor.visit_body(orelse);
+        }
     }
 }
 
@@ -628,6 +749,47 @@ pub fn walk_expr<'a, V: Visitor<'a> + ?Sized>(visitor: &mut V, expr: &'a Expr) {
             }
         }
         Expr::IpyEscapeCommand(_) => {}
+        Expr::CCast(ast::ExprCCast {
+            base_type,
+            declarator,
+            value,
+            ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            visitor.visit_c_declarator(declarator);
+            visitor.visit_expr(value);
+        }
+        Expr::CSizeof(ast::ExprCSizeof { operand, .. }) => match &**operand {
+            CSizeofOperand::Type(type_id) => {
+                if let Some(base_type) = &type_id.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&type_id.declarator);
+            }
+            CSizeofOperand::Value(value) => visitor.visit_expr(value),
+        },
+        Expr::CAddressOf(ast::ExprCAddressOf { operand, .. }) => visitor.visit_expr(operand),
+        Expr::CNew(ast::ExprCNew {
+            base_type,
+            arguments,
+            ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            visitor.visit_arguments(arguments);
+        }
+        Expr::CNull(_) | Expr::CCharLiteral(_) => {}
+        Expr::CGil(ast::ExprCGil { condition, .. }) => {
+            if let Some(condition) = condition {
+                visitor.visit_expr(condition);
+            }
+        }
+        Expr::CForFromBounds(ast::ExprCForFromBounds { payload, .. }) => {
+            visitor.visit_expr(&payload.bound1);
+            visitor.visit_expr(&payload.bound2);
+            if let Some(step) = &payload.step {
+                visitor.visit_expr(step);
+            }
+        }
     }
 }
 
@@ -648,6 +810,9 @@ pub fn walk_except_handler<'a, V: Visitor<'a> + ?Sized>(
 ) {
     if let Some(expr) = &except_handler.type_ {
         visitor.visit_expr(expr);
+    }
+    if let Some(target) = &except_handler.cython_target {
+        visitor.visit_expr(target);
     }
     visitor.visit_body(&except_handler.body);
 }
@@ -676,6 +841,14 @@ pub fn walk_parameters<'a, V: Visitor<'a> + ?Sized>(visitor: &mut V, parameters:
 }
 
 pub fn walk_parameter<'a, V: Visitor<'a> + ?Sized>(visitor: &mut V, parameter: &'a Parameter) {
+    if let Some(cython) = &parameter.cython {
+        if let Some(base_type) = &cython.base_type {
+            visitor.visit_c_type(base_type);
+        }
+        if let Some(declarator) = &cython.declarator {
+            visitor.visit_c_declarator(declarator);
+        }
+    }
     if let Some(expr) = &parameter.annotation {
         visitor.visit_annotation(expr);
     }
@@ -838,4 +1011,122 @@ pub fn walk_bytes_literal<'a, V: Visitor<'a> + ?Sized>(
     _visitor: &V,
     _bytes_literal: &'a BytesLiteral,
 ) {
+}
+
+/// Visits the expressions embedded in a C base type, such as the `N` of `cdef int buf[N]`.
+pub fn walk_c_type<'a, V: Visitor<'a> + ?Sized>(visitor: &mut V, c_type: &'a CType) {
+    match c_type {
+        CType::Name(_) => {}
+        CType::Qualified(ast::CTypeQualified { base_type, .. })
+        | CType::Nested(ast::CTypeNested { base_type, .. }) => visitor.visit_c_type(base_type),
+        CType::Grouped(ast::CTypeGrouped {
+            base_type,
+            declarator,
+            ..
+        }) => {
+            if let Some(base_type) = base_type {
+                visitor.visit_c_type(base_type);
+            }
+            visitor.visit_c_declarator(declarator);
+        }
+        CType::Tuple(ast::CTypeTuple { components, .. }) => {
+            for component in components {
+                if let Some(base_type) = &component.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&component.declarator);
+            }
+        }
+        CType::Templated(ast::CTypeTemplated {
+            base_type,
+            arguments,
+            keywords,
+            ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            for argument in arguments {
+                walk_c_type_argument(visitor, argument);
+            }
+            for keyword in keywords {
+                walk_c_type_argument(visitor, &keyword.value);
+            }
+        }
+        CType::MemoryView(ast::CTypeMemoryView {
+            base_type, axes, ..
+        }) => {
+            visitor.visit_c_type(base_type);
+            for axis in axes {
+                visitor.visit_expr(axis);
+            }
+        }
+    }
+}
+
+fn walk_c_type_argument<'a, V: Visitor<'a> + ?Sized>(visitor: &mut V, argument: &'a CTypeArgument) {
+    match argument {
+        CTypeArgument::Type(type_id) => {
+            if let Some(base_type) = &type_id.base_type {
+                visitor.visit_c_type(base_type);
+            }
+            visitor.visit_c_declarator(&type_id.declarator);
+        }
+        CTypeArgument::Value(value) => visitor.visit_expr(value),
+    }
+}
+
+/// Visits the expressions embedded in a C declarator: array dimensions, parameter defaults and
+/// annotations, and the value of an exception specification.
+pub fn walk_c_declarator<'a, V: Visitor<'a> + ?Sized>(
+    visitor: &mut V,
+    c_declarator: &'a CDeclarator,
+) {
+    match c_declarator {
+        CDeclarator::Name(ast::CDeclaratorName { default, .. }) => {
+            if let Some(default) = default {
+                visitor.visit_expr(default);
+            }
+        }
+        CDeclarator::Operator(_) => {}
+        CDeclarator::Pointer(ast::CDeclaratorPointer { base, .. })
+        | CDeclarator::Qualified(ast::CDeclaratorQualified { base, .. })
+        | CDeclarator::Reference(ast::CDeclaratorReference { base, .. }) => {
+            visitor.visit_c_declarator(base);
+        }
+        CDeclarator::Array(ast::CDeclaratorArray {
+            base, dimension, ..
+        }) => {
+            visitor.visit_c_declarator(base);
+            if let Some(dimension) = dimension {
+                visitor.visit_expr(dimension);
+            }
+        }
+        CDeclarator::Function(ast::CDeclaratorFunction {
+            base,
+            parameters,
+            exception,
+            ..
+        }) => {
+            visitor.visit_c_declarator(base);
+            for parameter in parameters {
+                if let Some(base_type) = &parameter.base_type {
+                    visitor.visit_c_type(base_type);
+                }
+                visitor.visit_c_declarator(&parameter.declarator);
+                if let Some(annotation) = &parameter.annotation {
+                    visitor.visit_annotation(annotation);
+                }
+                if let Some(default) = &parameter.default {
+                    visitor.visit_expr(default);
+                }
+            }
+            if let Some(exception) = exception
+                && let CExceptionKind::Value { value, .. } = &exception.kind
+            {
+                visitor.visit_expr(value);
+            }
+        }
+        CDeclarator::Grouped(ast::CDeclaratorGrouped { inner, .. }) => {
+            visitor.visit_c_declarator(inner);
+        }
+    }
 }

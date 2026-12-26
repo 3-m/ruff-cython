@@ -1,8 +1,8 @@
 use ruff_db::files::{File, FilePath, system_path_to_file};
-use ruff_db::system::SystemPath;
+use ruff_db::system::{SystemPath, SystemPathBuf};
 use ty_module_resolver::{
-    ImportingFile, ModuleName, ResolverEnvironment, resolve_module, resolve_module_confident,
-    resolve_real_module, resolve_real_module_confident,
+    ImportingFile, ModuleName, ModuleResolveMode, ResolverEnvironment, resolve_module,
+    resolve_module_confident, resolve_real_module, resolve_real_module_confident, search_paths,
 };
 
 use crate::ModuleDb;
@@ -81,6 +81,17 @@ impl<'a> Resolver<'a> {
                     .chain(std::iter::once(source_file))
                     .flatten()
             }
+            CollectedImport::CImport(import) => std::iter::once(self.resolve_pxd(&import))
+                .chain(std::iter::once(None))
+                .flatten(),
+            CollectedImport::CImportFrom(import) => {
+                // Given `from foo cimport bar`, `bar` is either the module `foo.bar` or a
+                // declaration in `foo.pxd`.
+                let file = self
+                    .resolve_pxd(&import)
+                    .or_else(|| import.parent().and_then(|parent| self.resolve_pxd(&parent)));
+                std::iter::once(file).chain(std::iter::once(None)).flatten()
+            }
             CollectedImport::StringImport(import, min_dots) => {
                 // Try the full name first, then progressively shorter prefixes.
                 // This handles cases like `"a.b.c.MyClass"` where `MyClass` is an
@@ -105,6 +116,25 @@ impl<'a> Resolver<'a> {
                     .flatten()
             }
         }
+    }
+
+    /// Resolves a module name to the `.pxd` file that a Cython `cimport` of it reads.
+    ///
+    /// Like Cython, this looks for `foo/bar.pxd` or `foo/bar/__init__.pxd` in each search path.
+    /// Cython also searches its own bundled declarations (such as `libc` and `cpython`), which
+    /// are not part of the analyzed project and so are not reported.
+    fn resolve_pxd(&self, module_name: &ModuleName) -> Option<&'a FilePath> {
+        let relative: SystemPathBuf = module_name.components().collect();
+        search_paths(self.db, self.environment, ModuleResolveMode::Runtime)
+            .filter_map(|search_path| search_path.as_system_path())
+            .flat_map(|root| {
+                [
+                    root.join(&relative).with_extension("pxd"),
+                    root.join(&relative).join("__init__.pxd"),
+                ]
+            })
+            .find_map(|candidate| system_path_to_file(self.db, candidate).ok())
+            .map(|file| file.path(self.db))
     }
 
     /// Resolves a module name to a module.

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S607 Starting a process with a partial executable path
+ --> S607.pyx:7:20
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     subprocess.run("ls")  # S607
+  |                    ^^^^
+8 |
+9 | # cdef function
+  |
+
+S607 Starting a process with a partial executable path
+  --> S607.pyx:11:20
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     subprocess.run("ls")  # S607
+   |                    ^^^^
+12 |
+13 | # cpdef function
+   |
+
+S607 Starting a process with a partial executable path
+  --> S607.pyx:15:20
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     subprocess.run("ls")  # S607
+   |                    ^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S607 Starting a process with a partial executable path
+  --> S607.pyx:20:24
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         subprocess.run("ls")  # S607
+   |                        ^^^^
+21 |
+22 | # Negative
+   |

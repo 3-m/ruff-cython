@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/flake8_builtins/mod.rs
+---
+A001 Variable `max` is shadowing a Python builtin
+ --> A001.pyx:2:1
+  |
+1 | # Python baseline case - should fire
+2 | max = 10  # A001
+  | ^^^
+3 |
+4 | # Python def function case
+  |
+
+A001 Variable `id` is shadowing a Python builtin
+ --> A001.pyx:6:5
+  |
+4 | # Python def function case
+5 | def python_func():
+6 |     id = 42  # A001
+  |     ^^
+7 |     return id
+  |
+
+A001 Variable `list` is shadowing a Python builtin
+  --> A001.pyx:11:5
+   |
+ 9 | # Cython cdef function case
+10 | cdef void cdef_shadow():
+11 |     list = 5  # A001
+   |     ^^^^
+12 |     return
+   |
+
+A001 Variable `dict` is shadowing a Python builtin
+  --> A001.pyx:16:5
+   |
+14 | # Cython cpdef function case
+15 | cpdef int cpdef_shadow():
+16 |     dict = {}  # A001
+   |     ^^^^
+17 |     return 0
+   |
+
+A001 Variable `str` is shadowing a Python builtin
+  --> A001.pyx:24:9
+   |
+23 |     def __init__(self):
+24 |         str = "test"  # A001
+   |         ^^^
+25 |
+26 | # Negative case - no shadowing
+   |
+
+A001 Variable `list` is shadowing a Python builtin
+  --> A001.pyx:40:13
+   |
+38 | cdef class ExtensionMethods:
+39 |     def bytes(self):  # no diagnostic
+40 |         def list():  # A001
+   |             ^^^^
+41 |             return 1
+42 |         return list()
+   |
+
+A001 Variable `bytes` is shadowing a Python builtin
+  --> A001.pyx:49:9
+   |
+48 |     def assignments(self):
+49 |         bytes = 1  # A001
+   |         ^^^^^
+50 |         return bytes
+   |

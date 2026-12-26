@@ -1,0 +1,114 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI025 [*] Use `from collections.abc import Set as AbstractSet` to avoid confusion with the `set` builtin
+ --> PYI025.pyx:5:33
+  |
+3 | # Python baseline - reported
+4 | def py_func():
+5 |     from collections.abc import Set  # PYI025
+  |                                 ^^^
+6 |     return Set
+  |
+help: Alias `Set` to `AbstractSet`
+  |
+4 | def py_func():
+  -     from collections.abc import Set  # PYI025
+  -     return Set
+5 +     from collections.abc import Set as AbstractSet  # PYI025
+6 +     return AbstractSet
+7 |
+  |
+
+PYI025 [*] Use `from collections.abc import Set as AbstractSet` to avoid confusion with the `set` builtin
+  --> PYI025.pyx:10:33
+   |
+ 8 | # Cdef function - reported
+ 9 | cdef object cdef_func():
+10 |     from collections.abc import Set  # PYI025
+   |                                 ^^^
+11 |     return Set
+   |
+help: Alias `Set` to `AbstractSet`
+   |
+9  | cdef object cdef_func():
+   -     from collections.abc import Set  # PYI025
+   -     return Set
+10 +     from collections.abc import Set as AbstractSet  # PYI025
+11 +     return AbstractSet
+12 |
+   |
+
+PYI025 [*] Use `from collections.abc import Set as AbstractSet` to avoid confusion with the `set` builtin
+  --> PYI025.pyx:15:44
+   |
+13 | # Cpdef function - reported
+14 | cpdef object cpdef_func():
+15 |     from collections.abc import Container, Set  # PYI025
+   |                                            ^^^
+16 |     return Set, Container
+   |
+help: Alias `Set` to `AbstractSet`
+   |
+14 | cpdef object cpdef_func():
+   -     from collections.abc import Container, Set  # PYI025
+   -     return Set, Container
+15 +     from collections.abc import Container, Set as AbstractSet  # PYI025
+16 +     return AbstractSet, Container
+17 |
+   |
+
+PYI025 [*] Use `from collections.abc import Set as AbstractSet` to avoid confusion with the `set` builtin
+  --> PYI025.pyx:21:37
+   |
+19 | cdef class Holder:
+20 |     def method(self):
+21 |         from collections.abc import Set  # PYI025
+   |                                     ^^^
+22 |         return Set
+   |
+help: Alias `Set` to `AbstractSet`
+   |
+20 |     def method(self):
+   -         from collections.abc import Set  # PYI025
+   -         return Set
+21 +         from collections.abc import Set as AbstractSet  # PYI025
+22 +         return AbstractSet
+23 |
+   |
+
+PYI025 [*] Use `from collections.abc import Set as AbstractSet` to avoid confusion with the `set` builtin
+  --> PYI025.pyx:25:37
+   |
+24 |     cdef object c_method(self):
+25 |         from collections.abc import Set  # PYI025
+   |                                     ^^^
+26 |         return Set
+   |
+help: Alias `Set` to `AbstractSet`
+   |
+24 |     cdef object c_method(self):
+   -         from collections.abc import Set  # PYI025
+   -         return Set
+25 +         from collections.abc import Set as AbstractSet  # PYI025
+26 +         return AbstractSet
+27 |
+   |
+
+PYI025 [*] Use `from collections.abc import Set as AbstractSet` to avoid confusion with the `set` builtin
+  --> PYI025.pyx:29:29
+   |
+28 | # Module-level - reported
+29 | from collections.abc import Set  # PYI025
+   |                             ^^^
+30 |
+31 | # Negative case: the alias is already in place
+   |
+help: Alias `Set` to `AbstractSet`
+   |
+28 | # Module-level - reported
+   - from collections.abc import Set  # PYI025
+29 + from collections.abc import Set as AbstractSet  # PYI025
+30 |
+   |
+note: This is an unsafe fix and may change runtime behavior

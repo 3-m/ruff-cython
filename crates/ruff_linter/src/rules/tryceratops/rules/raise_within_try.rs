@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, ExceptHandler, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -51,7 +52,7 @@ use crate::codes::Category;
 ///         raise
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.233", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.233", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct RaiseWithinTry;
 
 impl Violation for RaiseWithinTry {

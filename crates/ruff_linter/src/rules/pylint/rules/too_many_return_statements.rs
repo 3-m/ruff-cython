@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Stmt;
 use ruff_python_ast::helpers::ReturnStatementVisitor;
@@ -53,7 +54,7 @@ use crate::{Violation, checkers::ast::Checker};
 /// ## Options
 /// - `lint.pylint.max-returns`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.242", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.242", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct TooManyReturnStatements {
     returns: usize,
     max_returns: usize,

@@ -1,8 +1,9 @@
+use crate::CythonSupport;
 use std::fmt::{Display, Formatter};
 
 use ruff_python_ast::{
     Expr, ExprBinOp, ExprSubscript, ExprTuple, Operator, Parameter, ParameterKind, Parameters,
-    Stmt, StmtClassDef, StmtFunctionDef,
+    Stmt, StmtFunctionDef,
 };
 use smallvec::SmallVec;
 
@@ -48,7 +49,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///     ) -> None: ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.279", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.279", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct BadExitAnnotation {
     func_kind: FuncKind,
     error_kind: ErrorKind,
@@ -149,8 +150,10 @@ pub(crate) fn bad_exit_annotation(checker: &Checker, function: &StmtFunctionDef)
 
     let semantic = checker.semantic();
 
-    let Some(Stmt::ClassDef(parent_class_def)) = semantic.current_statement_parent() else {
-        return;
+    let parent_class_body = match semantic.current_statement_parent() {
+        Some(Stmt::ClassDef(parent_class_def)) => parent_class_def.body.as_slice(),
+        Some(Stmt::CClassDef(parent_class_def)) => parent_class_def.body.as_slice(),
+        _ => return,
     };
 
     if is_overload(decorator_list, semantic) {
@@ -158,7 +161,7 @@ pub(crate) fn bad_exit_annotation(checker: &Checker, function: &StmtFunctionDef)
             checker,
             parameters,
             func_kind,
-            parent_class_def,
+            parent_class_body,
         );
         return;
     }
@@ -294,7 +297,7 @@ fn check_positional_args_for_overloaded_method(
     checker: &Checker,
     parameters: &Parameters,
     kind: FuncKind,
-    parent_class_def: &StmtClassDef,
+    parent_class_body: &[Stmt],
 ) {
     fn parameter_annotation_loosely_matches_predicate(
         parameter: &Parameter,
@@ -312,8 +315,7 @@ fn check_positional_args_for_overloaded_method(
     let semantic = checker.semantic();
 
     // Collect all the overloads for this method into a SmallVec
-    let function_overloads: SmallVec<[&StmtFunctionDef; 2]> = parent_class_def
-        .body
+    let function_overloads: SmallVec<[&StmtFunctionDef; 2]> = parent_class_body
         .iter()
         .filter_map(|stmt| {
             let func_def = stmt.as_function_def_stmt()?;

@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0118 Name `x` is used prior to global declaration on line 6
+ --> load_before_global_declaration.pyx:5:5
+  |
+3 | # Python baseline
+4 | def test_load_before_global():
+5 |     x = 1  # PLE0118
+  |     ^
+6 |     global x
+  |
+
+PLE0118 Name `a` is used prior to global declaration on line 11
+  --> load_before_global_declaration.pyx:10:5
+   |
+ 8 | # Cython cdef function: function-scope violation
+ 9 | cdef void cdef_test():
+10 |     a = 1  # PLE0118
+   |     ^
+11 |     global a
+   |
+
+PLE0118 Name `b` is used prior to global declaration on line 16
+  --> load_before_global_declaration.pyx:15:5
+   |
+13 | # Cython cpdef function: function-scope violation
+14 | cpdef object cpdef_test():
+15 |     b = 2  # PLE0118
+   |     ^
+16 |     global b
+17 |     return None
+   |
+
+PLE0118 Name `c` is used prior to global declaration on line 23
+  --> load_before_global_declaration.pyx:22:9
+   |
+20 | cdef class TestClass:
+21 |     def method_test(self):
+22 |         c = 3  # PLE0118
+   |         ^
+23 |         global c
+   |

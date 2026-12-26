@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S611 Use of `RawSQL` can lead to SQL injection vulnerabilities
+  --> S611.pyx:8:5
+   |
+ 6 | def py_fn():
+ 7 |     query = "SELECT * FROM users"
+ 8 |     RawSQL(query, [])  # S611
+   |     ^^^^^^
+ 9 |
+10 | # cdef function
+   |
+
+S611 Use of `RawSQL` can lead to SQL injection vulnerabilities
+  --> S611.pyx:13:5
+   |
+11 | cdef void c_fn():
+12 |     query = "SELECT * FROM users"
+13 |     RawSQL(query, [])  # S611
+   |     ^^^^^^
+14 |
+15 | # cpdef function
+   |
+
+S611 Use of `RawSQL` can lead to SQL injection vulnerabilities
+  --> S611.pyx:18:5
+   |
+16 | cpdef void cp_fn():
+17 |     query = "SELECT * FROM users"
+18 |     RawSQL(query, [])  # S611
+   |     ^^^^^^
+19 |
+20 | # cdef class with method
+   |
+
+S611 Use of `RawSQL` can lead to SQL injection vulnerabilities
+  --> S611.pyx:24:9
+   |
+22 |     def method(self):
+23 |         query = "SELECT * FROM users"
+24 |         RawSQL(query, [])  # S611
+   |         ^^^^^^
+25 |
+26 | # Negative
+   |

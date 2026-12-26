@@ -5,9 +5,10 @@ use ruff_python_ast::helpers::contains_effect;
 use ruff_python_ast::token::parenthesized_range;
 use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::{self as ast, Stmt};
-use ruff_python_semantic::Binding;
+use ruff_python_semantic::{Binding, BindingKind};
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix::edits::delete_stmt;
@@ -54,14 +55,22 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// This rule does not apply to bindings in unpacked assignments (e.g. `x, y = 1, 2`). See
 /// [`unused-unpacked-variable`][RUF059] for this case.
 ///
+/// In Cython, this rule also checks unused local C declarations, including declarations
+/// without an initializer.
+///
 /// ## Options
 /// - `lint.dummy-variable-rgx`
 ///
 /// [RUF059]: https://docs.astral.sh/ruff/rules/unused-unpacked-variable/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.22", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.22",
+    category = Category::Correctness,
+    cython = CythonSupport::SupportedWithoutFix
+)]
 pub(crate) struct UnusedVariable {
     pub name: String,
+    pub is_declaration: bool,
 }
 
 impl Violation for UnusedVariable {
@@ -69,13 +78,27 @@ impl Violation for UnusedVariable {
 
     #[derive_message_formats]
     fn message(&self) -> String {
-        let UnusedVariable { name } = self;
-        format!("Local variable `{name}` is assigned to but never used")
+        let UnusedVariable {
+            name,
+            is_declaration,
+        } = self;
+        if !*is_declaration {
+            format!("Local variable `{name}` is assigned to but never used")
+        } else {
+            format!("Local variable `{name}` is declared but never used")
+        }
     }
 
     fn fix_title(&self) -> Option<String> {
-        let UnusedVariable { name } = self;
-        Some(format!("Remove assignment to unused variable `{name}`"))
+        let UnusedVariable {
+            name,
+            is_declaration,
+        } = self;
+        if !*is_declaration {
+            Some(format!("Remove assignment to unused variable `{name}`"))
+        } else {
+            Some(format!("Remove declaration of unused variable `{name}`"))
+        }
     }
 }
 
@@ -269,6 +292,7 @@ pub(crate) fn unused_variable(checker: &Checker, name: &str, binding: &Binding) 
     let mut diagnostic = checker.report_diagnostic(
         UnusedVariable {
             name: name.to_string(),
+            is_declaration: is_declaration_without_value(checker, binding),
         },
         binding.range(),
     );
@@ -277,4 +301,48 @@ pub(crate) fn unused_variable(checker: &Checker, name: &str, binding: &Binding) 
     }
     // Add Unnecessary tag for unused variables
     diagnostic.add_primary_tag(ruff_db::diagnostic::DiagnosticTag::Unnecessary);
+}
+
+fn is_declaration_without_value(checker: &Checker, binding: &Binding) -> bool {
+    if !matches!(binding.kind, BindingKind::CDeclaration) {
+        return false;
+    }
+    let declaration = match binding.statement(checker.semantic()) {
+        Some(Stmt::CDecl(declaration)) => declaration,
+        Some(Stmt::Expr(ast::StmtExpr { value, .. })) => {
+            // Keyword arguments to `cython.declare` also introduce declaration-only bindings.
+            return value.as_call_expr().is_some_and(|call| {
+                checker
+                    .semantic()
+                    .resolve_qualified_name(&call.func)
+                    .is_some_and(|name| matches!(name.segments(), ["cython", "declare"]))
+                    && call.arguments.keywords.iter().any(|keyword| {
+                        keyword
+                            .arg
+                            .as_ref()
+                            .is_some_and(|name| name.range() == binding.range())
+                    })
+            });
+        }
+        _ => return false,
+    };
+    let Some(mut declarator) = declaration.payload.declarators.iter().find(|declarator| {
+        declarator
+            .name()
+            .is_some_and(|name| name.range() == binding.range())
+    }) else {
+        return false;
+    };
+    loop {
+        declarator = match declarator {
+            ast::CDeclarator::Name(name) => return name.default.is_none(),
+            ast::CDeclarator::Pointer(node) => &node.base,
+            ast::CDeclarator::Qualified(node) => &node.base,
+            ast::CDeclarator::Reference(node) => &node.base,
+            ast::CDeclarator::Array(node) => &node.base,
+            ast::CDeclarator::Function(node) => &node.base,
+            ast::CDeclarator::Grouped(node) => &node.inner,
+            ast::CDeclarator::Operator(_) => return false,
+        };
+    }
 }

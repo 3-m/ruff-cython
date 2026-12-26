@@ -1,0 +1,101 @@
+---
+source: crates/ruff_linter/src/rules/flake8_type_checking/mod.rs
+---
+TC004 [*] Move import `foo` out of type-checking block. Import is used for more than type hinting.
+  --> TC004.pyx:5:12
+   |
+ 3 | # Module-level TYPE_CHECKING block (positive case)
+ 4 | if TYPE_CHECKING:
+ 5 |     import foo  # TC004
+   |            ^^^
+ 6 |
+ 7 | def bar() -> None:
+ 8 |     foo.bar()
+   |     --- Used at runtime here
+ 9 |
+10 | # Python negative case (no TYPE_CHECKING block)
+   |
+help: Move out of type-checking block
+  |
+1 | from typing import TYPE_CHECKING
+2 + import foo
+3 |
+4 | # Module-level TYPE_CHECKING block (positive case)
+5 | if TYPE_CHECKING:
+  -     import foo  # TC004
+6 +     pass  # TC004
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+TC004 [*] Move import `foo` out of type-checking block. Import is used for more than type hinting.
+  --> TC004.pyx:18:16
+   |
+16 | cdef void cdef_with_typing():
+17 |     if TYPE_CHECKING:
+18 |         import foo  # TC004
+   |                ^^^
+19 |     foo.bar()
+   |     --- Used at runtime here
+20 |
+21 | # Cpdef function with TYPE_CHECKING block inside
+   |
+help: Move out of type-checking block
+   |
+1  | from typing import TYPE_CHECKING
+2  + import foo
+3  |
+--------------------------------------------------------------------------------
+18 |     if TYPE_CHECKING:
+   -         import foo  # TC004
+19 +         pass  # TC004
+20 |     foo.bar()
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TC004 [*] Move import `foo` out of type-checking block. Import is used for more than type hinting.
+  --> TC004.pyx:24:16
+   |
+22 | cpdef void cpdef_with_typing():
+23 |     if TYPE_CHECKING:
+24 |         import foo  # TC004
+   |                ^^^
+25 |     foo.bar()
+   |     --- Used at runtime here
+26 |
+27 | # Cdef class method with TYPE_CHECKING block inside
+   |
+help: Move out of type-checking block
+   |
+1  | from typing import TYPE_CHECKING
+2  + import foo
+3  |
+--------------------------------------------------------------------------------
+24 |     if TYPE_CHECKING:
+   -         import foo  # TC004
+25 +         pass  # TC004
+26 |     foo.bar()
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TC004 [*] Move import `foo` out of type-checking block. Import is used for more than type hinting.
+  --> TC004.pyx:31:20
+   |
+29 |     def method_with_typing(self):
+30 |         if TYPE_CHECKING:
+31 |             import foo  # TC004
+   |                    ^^^
+32 |         foo.bar()
+   |         --- Used at runtime here
+help: Move out of type-checking block
+   |
+1  | from typing import TYPE_CHECKING
+2  + import foo
+3  |
+--------------------------------------------------------------------------------
+31 |         if TYPE_CHECKING:
+   -             import foo  # TC004
+32 +             pass  # TC004
+33 |         foo.bar()
+   |
+note: This is an unsafe fix and may change runtime behavior

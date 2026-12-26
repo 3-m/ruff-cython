@@ -1,0 +1,211 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_bare_star_parameter.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..146,
+        body: [
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 36..59,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("trailing"),
+                        range: 40..48,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 48..54,
+                        node_index: NodeIndex(None),
+                        items: [
+                            Parameter {
+                                range: 49..50,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("a"),
+                                    range: 49..50,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                        ],
+                    },
+                    returns: None,
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 56..59,
+                                value: EllipsisLiteral(
+                                    ExprEllipsisLiteral {
+                                        node_index: NodeIndex(None),
+                                        range: 56..59,
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 60..90,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("trailing_comma"),
+                        range: 64..78,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 78..85,
+                        node_index: NodeIndex(None),
+                        items: [
+                            Parameter {
+                                range: 79..80,
+                                node_index: NodeIndex(None),
+                                kind: PositionalOrKeyword,
+                                name: Identifier {
+                                    id: Name("a"),
+                                    range: 79..80,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                        ],
+                    },
+                    returns: None,
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 87..90,
+                                value: EllipsisLiteral(
+                                    ExprEllipsisLiteral {
+                                        node_index: NodeIndex(None),
+                                        range: 87..90,
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+            FunctionDef(
+                StmtFunctionDef {
+                    node_index: NodeIndex(None),
+                    range: 91..126,
+                    is_async: false,
+                    decorator_list: [],
+                    name: Identifier {
+                        id: Name("before_kwargs"),
+                        range: 95..108,
+                        node_index: NodeIndex(None),
+                    },
+                    type_params: None,
+                    parameters: Parameters {
+                        range: 108..121,
+                        node_index: NodeIndex(None),
+                        items: [
+                            Parameter {
+                                range: 112..120,
+                                node_index: NodeIndex(None),
+                                kind: Kwarg,
+                                name: Identifier {
+                                    id: Name("kwargs"),
+                                    range: 114..120,
+                                    node_index: NodeIndex(None),
+                                },
+                                annotation: None,
+                                default: None,
+                                cython: None,
+                            },
+                        ],
+                    },
+                    returns: None,
+                    body: [
+                        Expr(
+                            StmtExpr {
+                                node_index: NodeIndex(None),
+                                range: 123..126,
+                                value: EllipsisLiteral(
+                                    ExprEllipsisLiteral {
+                                        node_index: NodeIndex(None),
+                                        range: 123..126,
+                                    },
+                                ),
+                            },
+                        ),
+                    ],
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 127..145,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 127..128,
+                                id: Name("f"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: Lambda(
+                        ExprLambda {
+                            node_index: NodeIndex(None),
+                            range: 131..145,
+                            parameters: Some(
+                                Parameters {
+                                    range: 138..142,
+                                    node_index: NodeIndex(None),
+                                    items: [
+                                        Parameter {
+                                            range: 138..139,
+                                            node_index: NodeIndex(None),
+                                            kind: PositionalOrKeyword,
+                                            name: Identifier {
+                                                id: Name("a"),
+                                                range: 138..139,
+                                                node_index: NodeIndex(None),
+                                            },
+                                            annotation: None,
+                                            default: None,
+                                            cython: None,
+                                        },
+                                    ],
+                                },
+                            ),
+                            body: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 144..145,
+                                    id: Name("a"),
+                                    ctx: Load,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S103 `os.chmod` setting a permissive mask `0o777` on file or directory
+ --> S103.pyx:7:29
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     os.chmod("/etc/passwd", 0o777)  # S103
+  |                             ^^^^^
+8 |
+9 | # cdef function
+  |
+
+S103 `os.chmod` setting a permissive mask `0o777` on file or directory
+  --> S103.pyx:11:29
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     os.chmod("/etc/passwd", 0o777)  # S103
+   |                             ^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S103 `os.chmod` setting a permissive mask `0o777` on file or directory
+  --> S103.pyx:15:29
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     os.chmod("/etc/passwd", 0o777)  # S103
+   |                             ^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S103 `os.chmod` setting a permissive mask `0o777` on file or directory
+  --> S103.pyx:20:33
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         os.chmod("/etc/passwd", 0o777)  # S103
+   |                                 ^^^^^
+21 |
+22 | # Negative
+   |

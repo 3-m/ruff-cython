@@ -1,0 +1,146 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_compile_time_def.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..123,
+        body: [
+            CompileTimeDef(
+                StmtCompileTimeDef {
+                    node_index: NodeIndex(None),
+                    range: 36..58,
+                    name: Identifier {
+                        id: Name("BUFFER_SIZE"),
+                        range: 40..51,
+                        node_index: NodeIndex(None),
+                    },
+                    value: NumberLiteral(
+                        ExprNumberLiteral {
+                            node_index: NodeIndex(None),
+                            range: 54..58,
+                            value: Int(
+                                1024,
+                            ),
+                            suffix: None,
+                        },
+                    ),
+                },
+            ),
+            CompileTimeDef(
+                StmtCompileTimeDef {
+                    node_index: NodeIndex(None),
+                    range: 59..76,
+                    name: Identifier {
+                        id: Name("NAME"),
+                        range: 63..67,
+                        node_index: NodeIndex(None),
+                    },
+                    value: StringLiteral(
+                        ExprStringLiteral {
+                            node_index: NodeIndex(None),
+                            range: 70..76,
+                            value: StringLiteralValue {
+                                inner: Single(
+                                    StringLiteral {
+                                        range: 70..76,
+                                        node_index: NodeIndex(None),
+                                        value: "ruff",
+                                        flags: StringLiteralFlags {
+                                            quote_style: Double,
+                                            prefix: Empty,
+                                            triple_quoted: false,
+                                            unclosed: false,
+                                        },
+                                    },
+                                ),
+                            },
+                        },
+                    ),
+                },
+            ),
+            CompileTimeDef(
+                StmtCompileTimeDef {
+                    node_index: NodeIndex(None),
+                    range: 77..92,
+                    name: Identifier {
+                        id: Name("PAIR"),
+                        range: 81..85,
+                        node_index: NodeIndex(None),
+                    },
+                    value: Tuple(
+                        ExprTuple {
+                            node_index: NodeIndex(None),
+                            range: 88..92,
+                            elts: [
+                                NumberLiteral(
+                                    ExprNumberLiteral {
+                                        node_index: NodeIndex(None),
+                                        range: 88..89,
+                                        value: Int(
+                                            1,
+                                        ),
+                                        suffix: None,
+                                    },
+                                ),
+                                NumberLiteral(
+                                    ExprNumberLiteral {
+                                        node_index: NodeIndex(None),
+                                        range: 91..92,
+                                        value: Int(
+                                            2,
+                                        ),
+                                        suffix: None,
+                                    },
+                                ),
+                            ],
+                            ctx: Load,
+                            parenthesized: false,
+                        },
+                    ),
+                },
+            ),
+            CompileTimeDef(
+                StmtCompileTimeDef {
+                    node_index: NodeIndex(None),
+                    range: 93..122,
+                    name: Identifier {
+                        id: Name("DERIVED"),
+                        range: 97..104,
+                        node_index: NodeIndex(None),
+                    },
+                    value: BinOp(
+                        ExprBinOp {
+                            node_index: NodeIndex(None),
+                            range: 107..122,
+                            left: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 107..118,
+                                    id: Name("BUFFER_SIZE"),
+                                    ctx: Load,
+                                },
+                            ),
+                            op: Mult,
+                            right: NumberLiteral(
+                                ExprNumberLiteral {
+                                    node_index: NodeIndex(None),
+                                    range: 121..122,
+                                    value: Int(
+                                        2,
+                                    ),
+                                    suffix: None,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```

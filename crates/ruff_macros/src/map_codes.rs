@@ -271,6 +271,7 @@ fn generate_rule_to_code(rules: &[Rule]) -> TokenStream {
     }
 
     let mut rule_noqa_code_match_arms = quote!();
+    let mut rule_cython_support_match_arms = quote!();
 
     // Keep the proc-macro output stable so unchanged code can be reused incrementally.
     for (rule, codes) in rule_to_codes
@@ -316,6 +317,10 @@ See also https://github.com/astral-sh/ruff/issues/2186.
         rule_noqa_code_match_arms.extend(quote! {
             #(#attrs)* Rule::#rule_name => #noqa_code,
         });
+
+        rule_cython_support_match_arms.extend(quote! {
+            #(#attrs)* Rule::#rule_name => <#rule as crate::ViolationMetadata>::CYTHON_SUPPORT,
+        });
     }
 
     let rule_to_code = quote! {
@@ -330,6 +335,16 @@ See also https://github.com/astral-sh/ruff/issues/2186.
 
             pub fn is_preview(&self) -> bool {
                 matches!(self.status(), RuleStatus::Preview { .. })
+            }
+
+            /// Whether this rule runs on `.pyx`, `.pxd`, and `.pxi` sources.
+            ///
+            /// Each rule declares this next to its other metadata; see
+            /// [`crate::cython::CythonSupport`].
+            pub const fn cython_support(self) -> crate::cython::CythonSupport {
+                match self {
+                    #rule_cython_support_match_arms
+                }
             }
 
             pub(crate) fn is_stable(&self) -> bool {

@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B005 Using `.strip()` with multi-character strings is misleading
+ --> B005.pyx:5:1
+  |
+3 | # Python: should report
+4 | text = "example.txt"
+5 | text.strip(".txt")  # B005
+  | ^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python: should NOT report
+  |
+
+B005 Using `.strip()` with multi-character strings is misleading
+  --> B005.pyx:25:5
+   |
+23 | cdef void c_fn():
+24 |     cdef str text = "file.txt"
+25 |     text.strip(".txt")  # B005
+   |     ^^^^^^^^^^^^^^^^^^
+26 |     text.lstrip("file")  # no duplicates
+27 |     text.rstrip(".txt")  # B005
+   |
+
+B005 Using `.strip()` with multi-character strings is misleading
+  --> B005.pyx:27:5
+   |
+25 |     text.strip(".txt")  # B005
+26 |     text.lstrip("file")  # no duplicates
+27 |     text.rstrip(".txt")  # B005
+   |     ^^^^^^^^^^^^^^^^^^^
+
+B005 Using `.strip()` with multi-character strings is misleading
+  --> B005.pyx:33:5
+   |
+31 | cpdef void cp_fn():
+32 |     cdef str text = "file.txt"
+33 |     text.strip(".txt")  # B005
+   |     ^^^^^^^^^^^^^^^^^^
+34 |     text.lstrip("file")  # no duplicates
+35 |     text.rstrip(".txt")  # B005
+   |
+
+B005 Using `.strip()` with multi-character strings is misleading
+  --> B005.pyx:35:5
+   |
+33 |     text.strip(".txt")  # B005
+34 |     text.lstrip("file")  # no duplicates
+35 |     text.rstrip(".txt")  # B005
+   |     ^^^^^^^^^^^^^^^^^^^
+
+B005 Using `.strip()` with multi-character strings is misleading
+  --> B005.pyx:51:9
+   |
+50 |     def process(self):
+51 |         self.data.strip("..dd")  # B005
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+52 |         self.data.lstrip("...//")  # B005
+53 |         self.data.rstrip("abc.def")  # no duplicates
+   |
+
+B005 Using `.strip()` with multi-character strings is misleading
+  --> B005.pyx:52:9
+   |
+50 |     def process(self):
+51 |         self.data.strip("..dd")  # B005
+52 |         self.data.lstrip("...//")  # B005
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+53 |         self.data.rstrip("abc.def")  # no duplicates
+   |

@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B014 [*] Exception handler with duplicate exception: `ValueError`
+ --> B014.pyx:7:12
+  |
+5 |     try:
+6 |         x = 1
+7 |     except (ValueError, ValueError):  # B014
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+8 |         pass
+  |
+help: De-duplicate exceptions
+  |
+6 |         x = 1
+  -     except (ValueError, ValueError):  # B014
+7 +     except ValueError:  # B014
+8 |         pass
+  |
+
+B014 [*] Exception handler with duplicate exception: `TypeError`
+  --> B014.pyx:23:12
+   |
+21 |     try:
+22 |         y = 2
+23 |     except (TypeError, TypeError):  # B014
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+24 |         pass
+   |
+help: De-duplicate exceptions
+   |
+22 |         y = 2
+   -     except (TypeError, TypeError):  # B014
+23 +     except TypeError:  # B014
+24 |         pass
+   |
+
+B014 [*] Exception handler with duplicate exception: `TypeError`
+  --> B014.pyx:32:12
+   |
+30 |     try:
+31 |         y = 2
+32 |     except (TypeError, TypeError):  # B014
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+33 |         pass
+   |
+help: De-duplicate exceptions
+   |
+31 |         y = 2
+   -     except (TypeError, TypeError):  # B014
+32 +     except TypeError:  # B014
+33 |         pass
+   |
+
+B014 [*] Exception handler with duplicate exception: `KeyError`
+  --> B014.pyx:50:16
+   |
+48 |         try:
+49 |             x = 1
+50 |         except (KeyError, KeyError):  # B014
+   |                ^^^^^^^^^^^^^^^^^^^^
+51 |             pass
+   |
+help: De-duplicate exceptions
+   |
+49 |             x = 1
+   -         except (KeyError, KeyError):  # B014
+50 +         except KeyError:  # B014
+51 |             pass
+   |

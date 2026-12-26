@@ -1,0 +1,140 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP018 [*] Unnecessary `str` call (rewrite as a literal)
+ --> UP018.pyx:3:5
+  |
+1 | # UP018: native-literals
+2 | # Python baseline
+3 | _ = str("foo")  # UP018
+  |     ^^^^^^^^^^
+4 | _ = str(1)
+5 | _ = int(1)  # UP018
+  |
+help: Replace with string literal
+  |
+2 | # Python baseline
+  - _ = str("foo")  # UP018
+3 + _ = "foo"  # UP018
+4 | _ = str(1)
+  |
+
+UP018 Unnecessary `int` call (rewrite as a literal)
+ --> UP018.pyx:5:5
+  |
+3 | _ = str("foo")  # UP018
+4 | _ = str(1)
+5 | _ = int(1)  # UP018
+  |     ^^^^^^
+6 | _ = bool(True)  # UP018
+7 | _ = float(1.0)  # UP018
+  |
+help: Replace with integer literal
+
+UP018 Unnecessary `bool` call (rewrite as a literal)
+ --> UP018.pyx:6:5
+  |
+4 | _ = str(1)
+5 | _ = int(1)  # UP018
+6 | _ = bool(True)  # UP018
+  |     ^^^^^^^^^^
+7 | _ = float(1.0)  # UP018
+8 | _ = complex(1j)  # UP018
+  |
+help: Replace with boolean literal
+
+UP018 Unnecessary `float` call (rewrite as a literal)
+ --> UP018.pyx:7:5
+  |
+5 | _ = int(1)  # UP018
+6 | _ = bool(True)  # UP018
+7 | _ = float(1.0)  # UP018
+  |     ^^^^^^^^^^
+8 | _ = complex(1j)  # UP018
+9 | _ = int()  # UP018
+  |
+help: Replace with float literal
+
+UP018 Unnecessary `complex` call (rewrite as a literal)
+  --> UP018.pyx:8:5
+   |
+ 6 | _ = bool(True)  # UP018
+ 7 | _ = float(1.0)  # UP018
+ 8 | _ = complex(1j)  # UP018
+   |     ^^^^^^^^^^^
+ 9 | _ = int()  # UP018
+10 | _ = int(1.0)
+   |
+help: Replace with complex literal
+
+UP018 Unnecessary `int` call (rewrite as a literal)
+  --> UP018.pyx:9:5
+   |
+ 7 | _ = float(1.0)  # UP018
+ 8 | _ = complex(1j)  # UP018
+ 9 | _ = int()  # UP018
+   |     ^^^^^
+10 | _ = int(1.0)
+   |
+help: Replace with integer literal
+
+UP018 [*] Unnecessary `str` call (rewrite as a literal)
+  --> UP018.pyx:14:14
+   |
+12 | # cdef function
+13 | cdef object cdef_native():
+14 |     result = str("bar")  # UP018
+   |              ^^^^^^^^^^
+15 |     return result
+   |
+help: Replace with string literal
+   |
+13 | cdef object cdef_native():
+   -     result = str("bar")  # UP018
+14 +     result = "bar"  # UP018
+15 |     return result
+   |
+
+UP018 [*] Unnecessary `str` call (rewrite as a literal)
+  --> UP018.pyx:19:14
+   |
+17 | # cpdef function
+18 | cpdef object cpdef_native():
+19 |     result = str("baz")  # UP018
+   |              ^^^^^^^^^^
+20 |     return result
+   |
+help: Replace with string literal
+   |
+18 | cpdef object cpdef_native():
+   -     result = str("baz")  # UP018
+19 +     result = "baz"  # UP018
+20 |     return result
+   |
+
+UP018 [*] Unnecessary `str` call (rewrite as a literal)
+  --> UP018.pyx:25:13
+   |
+23 | cdef class NativeClass:
+24 |     cdef method(self):
+25 |         _ = str("test")  # UP018
+   |             ^^^^^^^^^^^
+26 |         return None
+   |
+help: Replace with string literal
+   |
+24 |     cdef method(self):
+   -         _ = str("test")  # UP018
+25 +         _ = "test"  # UP018
+26 |         return None
+   |
+
+UP018 Unnecessary `int` call (rewrite as a literal)
+  --> UP018.pyx:29:13
+   |
+28 |     cpdef method2(self):
+29 |         _ = int(0)  # UP018
+   |             ^^^^^^
+30 |         return None
+   |
+help: Replace with integer literal

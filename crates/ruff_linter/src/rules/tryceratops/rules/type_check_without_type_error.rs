@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::map_callable;
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
@@ -37,7 +38,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `TypeError`](https://docs.python.org/3/library/exceptions.html#TypeError)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.230", category = Category::Style)]
+#[violation_metadata(stable_since = "v0.0.230", category = Category::Style, cython = CythonSupport::Supported)]
 pub(crate) struct TypeCheckWithoutTypeError;
 
 impl Violation for TypeCheckWithoutTypeError {
@@ -57,7 +58,11 @@ struct ControlFlowVisitor<'a> {
 impl<'a> StatementVisitor<'a> for ControlFlowVisitor<'a> {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
-            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {
+            Stmt::FunctionDef(_)
+            | Stmt::ClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_) => {
                 // Don't recurse.
             }
             Stmt::Return(_) => self.returns.push(stmt),

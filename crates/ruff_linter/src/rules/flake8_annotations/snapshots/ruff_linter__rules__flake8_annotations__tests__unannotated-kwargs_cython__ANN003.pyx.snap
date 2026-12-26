@@ -1,0 +1,39 @@
+---
+source: crates/ruff_linter/src/rules/flake8_annotations/mod.rs
+---
+ANN003 Missing type annotation for `**kwargs`
+ --> ANN003.pyx:4:20
+  |
+3 | # Python baseline
+4 | def python_untyped(**kwargs):  # ANN003
+  |                    ^^^^^^^^
+5 |     pass
+  |
+
+ANN003 Missing type annotation for `**kwargs`
+  --> ANN003.pyx:12:42
+   |
+12 | def python_with_c_typed_parameter(int x, **kwargs):  # ANN003
+   |                                          ^^^^^^^^
+13 |     pass
+   |
+
+ANN003 Missing type annotation for `**kwargs`
+  --> ANN003.pyx:29:24
+   |
+27 |     cdef int total
+28 |
+29 |     def __init__(self, **kwargs):  # ANN003
+   |                        ^^^^^^^^
+30 |         pass
+   |
+
+ANN003 Missing type annotation for `**kwargs`
+  --> ANN003.pyx:32:36
+   |
+30 |         pass
+31 |
+32 |     def python_method(self, int n, **kwargs):  # ANN003
+   |                                    ^^^^^^^^
+33 |         pass
+   |

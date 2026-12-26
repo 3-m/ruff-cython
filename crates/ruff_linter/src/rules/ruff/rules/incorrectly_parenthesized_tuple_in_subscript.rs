@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{Expr, ExprSubscript, PythonVersion};
 use ruff_text_size::Ranged;
@@ -39,7 +40,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## Options
 /// - `lint.ruff.parenthesize-tuple-in-subscript`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.5.7", category = Category::Restriction)]
+#[violation_metadata(preview_since = "0.5.7", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct IncorrectlyParenthesizedTupleInSubscript {
     prefer_parentheses: bool,
 }

@@ -1,0 +1,39 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP003 [*] Use `int` instead of `type(...)`
+ --> UP003_unknown_cimport.pyx:6:1
+  |
+4 | from builtins import type as builtin_type
+5 | # This use precedes the wildcard cimport, so its builtin identity is known.
+6 | type(2)  # UP003
+  | ^^^^^^^
+7 |
+8 | from project_types cimport *
+  |
+help: Replace `type(...)` with `int`
+  |
+5 | # This use precedes the wildcard cimport, so its builtin identity is known.
+  - type(2)  # UP003
+6 + int  # UP003
+7 |
+  |
+
+UP003 Use `int` instead of `type(...)`
+  --> UP003_unknown_cimport.pyx:17:1
+   |
+15 |     return None
+16 |
+17 | b.type(1)  # UP003
+   | ^^^^^^^^^
+18 | builtin_type(1)  # UP003
+   |
+help: Replace `type(...)` with `int`
+
+UP003 Use `int` instead of `type(...)`
+  --> UP003_unknown_cimport.pyx:18:1
+   |
+17 | b.type(1)  # UP003
+18 | builtin_type(1)  # UP003
+   | ^^^^^^^^^^^^^^^
+help: Replace `type(...)` with `int`

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S302 Deserialization with the `marshal` module is possibly dangerous
+  --> S302.pyx:8:5
+   |
+ 6 | def py_fn():
+ 7 |     data = b"x"
+ 8 |     marshal.loads(data)  # S302
+   |     ^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+
+S302 Deserialization with the `marshal` module is possibly dangerous
+  --> S302.pyx:13:5
+   |
+11 | cdef void c_fn():
+12 |     data = b"x"
+13 |     marshal.loads(data)  # S302
+   |     ^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+
+S302 Deserialization with the `marshal` module is possibly dangerous
+  --> S302.pyx:18:5
+   |
+16 | cpdef void cp_fn():
+17 |     data = b"x"
+18 |     marshal.loads(data)  # S302
+   |     ^^^^^^^^^^^^^^^^^^^
+19 |
+20 | # cdef class with method
+   |
+
+S302 Deserialization with the `marshal` module is possibly dangerous
+  --> S302.pyx:24:9
+   |
+22 |     def method(self):
+23 |         data = b"x"
+24 |         marshal.loads(data)  # S302
+   |         ^^^^^^^^^^^^^^^^^^^
+25 |
+26 | # Negative
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::cmp::Ordering;
 
 use anyhow::Result;
@@ -53,7 +54,7 @@ use ruff_python_semantic::SemanticModel;
 /// ## References
 /// - [Python documentation: `sys.version_info`](https://docs.python.org/3/library/sys.html#sys.version_info)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.240", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.240", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct OutdatedVersionBlock {
     reason: Reason,
 }

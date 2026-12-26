@@ -1,0 +1,57 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_address_of_adjacent_ampersands.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..44,
+        body: [
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 36..43,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 36..37,
+                                id: Name("p"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CAddressOf(
+                        ExprCAddressOf {
+                            node_index: NodeIndex(None),
+                            range: 40..43,
+                            operand: CAddressOf(
+                                ExprCAddressOf {
+                                    node_index: NodeIndex(None),
+                                    range: 41..43,
+                                    operand: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 42..43,
+                                            id: Name("x"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | p = &&x
+  |      ^ Syntax Error: Expected an identifier or literal

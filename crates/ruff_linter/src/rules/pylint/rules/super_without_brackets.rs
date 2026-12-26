@@ -1,12 +1,12 @@
 use ruff_python_ast::{self as ast, Expr};
-use ruff_python_semantic::{ScopeKind, analyze::function_type};
+use ruff_python_semantic::ScopeKind;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::{AlwaysFixableViolation, Edit, Fix};
+use crate::{AlwaysFixableViolation, CythonSupport, Edit, Fix};
 
 /// ## What it does
 /// Detects attempts to use `super` without parentheses.
@@ -56,7 +56,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// - `lint.pep8-naming.classmethod-decorators`
 /// - `lint.pep8-naming.staticmethod-decorators`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "0.5.0",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct SuperWithoutBrackets;
 
 impl AlwaysFixableViolation for SuperWithoutBrackets {
@@ -91,30 +95,23 @@ pub(crate) fn super_without_brackets(checker: &Checker, func: &Expr) {
 
     let scope = checker.semantic().current_scope();
 
-    // The current scope _must_ be a function.
-    let ScopeKind::Function(function_def) = scope.kind else {
-        return;
+    let function_name = match scope.kind {
+        ScopeKind::Function(function_def) => function_def.name.as_str(),
+        ScopeKind::CFunction(function_def) => {
+            let Some(name) = function_def.payload.declarator.name() else {
+                return;
+            };
+            name.as_str()
+        }
+        _ => return,
     };
 
     let Some(parent) = checker.semantic().first_non_type_parent_scope(scope) else {
         return;
     };
 
-    // The function must be a method, class method, or static method.
-    let classification = function_type::classify(
-        &function_def.name,
-        &function_def.decorator_list,
-        parent,
-        checker.semantic(),
-        &checker.settings().pep8_naming.classmethod_decorators,
-        &checker.settings().pep8_naming.staticmethod_decorators,
-    );
-    if !matches!(
-        classification,
-        function_type::FunctionType::Method
-            | function_type::FunctionType::ClassMethod
-            | function_type::FunctionType::StaticMethod
-    ) {
+    // `__new__` is an implicit static method whose bare `super` is valid.
+    if !parent.kind.is_class_body() || function_name == "__new__" {
         return;
     }
 

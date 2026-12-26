@@ -1,0 +1,122 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D210 [*] No whitespaces allowed surrounding docstring text
+ --> D210.pyx:5:5
+  |
+3 | # Python baseline - should report
+4 | def func1():
+5 |     """ Summary with surrounding spaces. """  # D210
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+help: Trim surrounding whitespace
+  |
+4 | def func1():
+  -     """ Summary with surrounding spaces. """  # D210
+5 +     """Summary with surrounding spaces."""  # D210
+6 |     pass
+  |
+
+D210 [*] No whitespaces allowed surrounding docstring text
+  --> D210.pyx:20:5
+   |
+18 | # cdef - with surrounding whitespace
+19 | cdef void cdef_func1():
+20 |     """ Summary with surrounding spaces. """  # D210
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     pass
+   |
+help: Trim surrounding whitespace
+   |
+19 | cdef void cdef_func1():
+   -     """ Summary with surrounding spaces. """  # D210
+20 +     """Summary with surrounding spaces."""  # D210
+21 |     pass
+   |
+
+D210 [*] No whitespaces allowed surrounding docstring text
+  --> D210.pyx:30:5
+   |
+28 | # cpdef - with surrounding whitespace
+29 | cpdef void cpdef_func1():
+30 |     """ Summary with surrounding spaces. """  # D210
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+31 |     pass
+   |
+help: Trim surrounding whitespace
+   |
+29 | cpdef void cpdef_func1():
+   -     """ Summary with surrounding spaces. """  # D210
+30 +     """Summary with surrounding spaces."""  # D210
+31 |     pass
+   |
+
+D210 [*] No whitespaces allowed surrounding docstring text
+  --> D210.pyx:40:5
+   |
+38 | # cdef class with methods
+39 | cdef class MyClass:
+40 |     """ Class summary with spaces. """  # D210
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+41 |
+42 |     # cdef method - with surrounding whitespace
+   |
+help: Trim surrounding whitespace
+   |
+39 | cdef class MyClass:
+   -     """ Class summary with spaces. """  # D210
+40 +     """Class summary with spaces."""  # D210
+41 |
+   |
+
+D210 [*] No whitespaces allowed surrounding docstring text
+  --> D210.pyx:44:9
+   |
+42 |     # cdef method - with surrounding whitespace
+43 |     cdef void cdef_method(self):
+44 |         """ Method summary with spaces. """  # D210
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+45 |         pass
+   |
+help: Trim surrounding whitespace
+   |
+43 |     cdef void cdef_method(self):
+   -         """ Method summary with spaces. """  # D210
+44 +         """Method summary with spaces."""  # D210
+45 |         pass
+   |
+
+D210 [*] No whitespaces allowed surrounding docstring text
+  --> D210.pyx:49:9
+   |
+47 |     # cpdef method - with surrounding whitespace
+48 |     cpdef void cpdef_method(self):
+49 |         """ Method summary with spaces. """  # D210
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 |         pass
+   |
+help: Trim surrounding whitespace
+   |
+48 |     cpdef void cpdef_method(self):
+   -         """ Method summary with spaces. """  # D210
+49 +         """Method summary with spaces."""  # D210
+50 |         pass
+   |
+
+D210 [*] No whitespaces allowed surrounding docstring text
+  --> D210.pyx:54:9
+   |
+52 |     # def method - with surrounding whitespace
+53 |     def def_method(self):
+54 |         """ Method summary with spaces. """  # D210
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+55 |         pass
+   |
+help: Trim surrounding whitespace
+   |
+53 |     def def_method(self):
+   -         """ Method summary with spaces. """  # D210
+54 +         """Method summary with spaces."""  # D210
+55 |         pass
+   |

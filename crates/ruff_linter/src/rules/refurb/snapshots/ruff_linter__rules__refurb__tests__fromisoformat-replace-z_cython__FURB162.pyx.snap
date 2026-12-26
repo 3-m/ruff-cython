@@ -1,0 +1,115 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB162 [*] Unnecessary timezone replacement with zero offset
+  --> FURB162.pyx:8:29
+   |
+ 6 | # Python baseline - should fire
+ 7 | date_str = "2025-01-01T00:00:00Z"
+ 8 | dt = datetime.fromisoformat(date_str.replace("Z", "+00:00"))  # FURB162
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+help: Remove `.replace()` call
+  |
+7 | date_str = "2025-01-01T00:00:00Z"
+  - dt = datetime.fromisoformat(date_str.replace("Z", "+00:00"))  # FURB162
+8 + dt = datetime.fromisoformat(date_str)  # FURB162
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB162 [*] Unnecessary timezone replacement with zero offset
+  --> FURB162.pyx:13:37
+   |
+11 | cdef void cdef_parse():
+12 |     s = "2025-01-01T12:00:00Z"
+13 |     result = datetime.fromisoformat(s.replace("Z", "+00:00"))  # FURB162
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+help: Remove `.replace()` call
+   |
+12 |     s = "2025-01-01T12:00:00Z"
+   -     result = datetime.fromisoformat(s.replace("Z", "+00:00"))  # FURB162
+13 +     result = datetime.fromisoformat(s)  # FURB162
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB162 [*] Unnecessary timezone replacement with zero offset
+  --> FURB162.pyx:17:35
+   |
+15 | # cpdef function
+16 | cpdef object cpdef_parse(str date_str):
+17 |     return datetime.fromisoformat(date_str.replace("Z", "+00:00"))  # FURB162
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 | # cdef class with methods
+   |
+help: Remove `.replace()` call
+   |
+16 | cpdef object cpdef_parse(str date_str):
+   -     return datetime.fromisoformat(date_str.replace("Z", "+00:00"))  # FURB162
+17 +     return datetime.fromisoformat(date_str)  # FURB162
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB162 [*] Unnecessary timezone replacement with zero offset
+  --> FURB162.pyx:22:39
+   |
+20 | cdef class DateParser:
+21 |     def def_method(self):
+22 |         return datetime.fromisoformat("2025-06-15T10:00:00Z".replace("Z", "+00:00"))  # FURB162
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     
+24 |     cdef object cdef_method(self):
+   |
+help: Remove `.replace()` call
+   |
+21 |     def def_method(self):
+   -         return datetime.fromisoformat("2025-06-15T10:00:00Z".replace("Z", "+00:00"))  # FURB162
+22 +         return datetime.fromisoformat("2025-06-15T10:00:00Z")  # FURB162
+23 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB162 [*] Unnecessary timezone replacement with zero offset
+  --> FURB162.pyx:26:39
+   |
+24 |     cdef object cdef_method(self):
+25 |         s = "2020-01-01T00:00:00Z"
+26 |         return datetime.fromisoformat(s.replace("Z", "+00:00"))  # FURB162
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^^
+27 |     
+28 |     cpdef object cpdef_method(self):
+   |
+help: Remove `.replace()` call
+   |
+25 |         s = "2020-01-01T00:00:00Z"
+   -         return datetime.fromisoformat(s.replace("Z", "+00:00"))  # FURB162
+26 +         return datetime.fromisoformat(s)  # FURB162
+27 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB162 [*] Unnecessary timezone replacement with zero offset
+  --> FURB162.pyx:29:39
+   |
+28 |     cpdef object cpdef_method(self):
+29 |         return datetime.fromisoformat("2023-12-25T15:30:00Z".replace("Z", "+00:00"))  # FURB162
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |
+31 | # Negative case - should not fire
+   |
+help: Remove `.replace()` call
+   |
+28 |     cpdef object cpdef_method(self):
+   -         return datetime.fromisoformat("2023-12-25T15:30:00Z".replace("Z", "+00:00"))  # FURB162
+29 +         return datetime.fromisoformat("2023-12-25T15:30:00Z")  # FURB162
+30 |
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -121,7 +121,7 @@ pub(crate) fn test_resource_path(path: impl AsRef<Path>) -> std::path::PathBuf {
     Path::new("./resources/test/").join(path)
 }
 
-/// Run [`check_path`] on a Python file in the `resources/test/fixtures` directory.
+/// Run [`check_path`] on a source file in the `resources/test/fixtures` directory.
 #[cfg(test)]
 pub(crate) fn test_path(
     path: impl AsRef<Path>,
@@ -201,7 +201,7 @@ pub fn test_snippet(contents: &str, settings: &LinterSettings) -> Vec<Diagnostic
     test_contents(
         &SourceKind::Python {
             code: contents.into_owned(),
-            is_stub: false,
+            source_type: PySourceType::Python,
         },
         path,
         settings,
@@ -262,6 +262,7 @@ pub fn test_contents<'a>(
         &parsed,
         target_version,
         &suppressions,
+        &crate::cython_companion::DISK_COMPANION_SOURCE,
     );
 
     let source_has_errors = parsed.has_invalid_syntax();
@@ -329,6 +330,7 @@ pub fn test_contents<'a>(
                 &parsed,
                 target_version,
                 &suppressions,
+                &crate::cython_companion::DISK_COMPANION_SOURCE,
             );
 
             if parsed.has_invalid_syntax() && !source_has_errors {

@@ -1,0 +1,367 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_struct_union_docstring.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..158,
+        body: [
+            CStruct(
+                StmtCStruct {
+                    node_index: NodeIndex(None),
+                    range: 36..74,
+                    payload: CStructPayload {
+                        decorator_list: [],
+                        name: Identifier {
+                            id: Name("S"),
+                            range: 48..49,
+                            node_index: NodeIndex(None),
+                        },
+                        cname: None,
+                        kind: Struct,
+                        packed: false,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 55..64,
+                                payload: CDeclPayload {
+                                    base_type: None,
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 55..64,
+                                                name: None,
+                                                cname: Some(
+                                                    StringLiteral {
+                                                        range: 55..64,
+                                                        node_index: NodeIndex(None),
+                                                        value: "doc",
+                                                        flags: StringLiteralFlags {
+                                                            quote_style: Double,
+                                                            prefix: Empty,
+                                                            triple_quoted: true,
+                                                            unclosed: false,
+                                                        },
+                                                    },
+                                                ),
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 69..74,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 69..72,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 69..72,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 73..74,
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("a"),
+                                                        range: 73..74,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CStruct(
+                StmtCStruct {
+                    node_index: NodeIndex(None),
+                    range: 76..113,
+                    payload: CStructPayload {
+                        decorator_list: [],
+                        name: Identifier {
+                            id: Name("U"),
+                            range: 87..88,
+                            node_index: NodeIndex(None),
+                        },
+                        cname: None,
+                        kind: Union,
+                        packed: false,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 94..103,
+                                payload: CDeclPayload {
+                                    base_type: None,
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 94..103,
+                                                name: None,
+                                                cname: Some(
+                                                    StringLiteral {
+                                                        range: 94..103,
+                                                        node_index: NodeIndex(None),
+                                                        value: "doc",
+                                                        flags: StringLiteralFlags {
+                                                            quote_style: Double,
+                                                            prefix: Empty,
+                                                            triple_quoted: true,
+                                                            unclosed: false,
+                                                        },
+                                                    },
+                                                ),
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 108..113,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 108..111,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 108..111,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 112..113,
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("b"),
+                                                        range: 112..113,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CStruct(
+                StmtCStruct {
+                    node_index: NodeIndex(None),
+                    range: 115..157,
+                    payload: CStructPayload {
+                        decorator_list: [],
+                        name: Identifier {
+                            id: Name("T"),
+                            range: 131..132,
+                            node_index: NodeIndex(None),
+                        },
+                        cname: None,
+                        kind: Struct,
+                        packed: false,
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: true,
+                        has_body: true,
+                    },
+                    body: [
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 138..147,
+                                payload: CDeclPayload {
+                                    base_type: None,
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 138..147,
+                                                name: None,
+                                                cname: Some(
+                                                    StringLiteral {
+                                                        range: 138..147,
+                                                        node_index: NodeIndex(None),
+                                                        value: "doc",
+                                                        flags: StringLiteralFlags {
+                                                            quote_style: Double,
+                                                            prefix: Empty,
+                                                            triple_quoted: true,
+                                                            unclosed: false,
+                                                        },
+                                                    },
+                                                ),
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                        CDecl(
+                            StmtCDecl {
+                                node_index: NodeIndex(None),
+                                range: 152..157,
+                                payload: CDeclPayload {
+                                    base_type: Some(
+                                        Name(
+                                            CTypeName {
+                                                node_index: NodeIndex(None),
+                                                range: 152..155,
+                                                path: [],
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("int"),
+                                                        range: 152..155,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                signedness: Unspecified,
+                                                longness: Unspecified,
+                                                is_complex: false,
+                                                is_basic: true,
+                                            },
+                                        ),
+                                    ),
+                                    declarators: [
+                                        Name(
+                                            CDeclaratorName {
+                                                node_index: NodeIndex(None),
+                                                range: 156..157,
+                                                name: Some(
+                                                    Identifier {
+                                                        id: Name("c"),
+                                                        range: 156..157,
+                                                        node_index: NodeIndex(None),
+                                                    },
+                                                ),
+                                                cname: None,
+                                                default: None,
+                                                calling_convention: Unspecified,
+                                            },
+                                        ),
+                                    ],
+                                    decorator_list: [],
+                                    kind: Implicit,
+                                    visibility: Private,
+                                    api: false,
+                                    inline_count: 0,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+3 |     """doc"""
+  |     ^^^^^^^^^ Syntax Error: Expected a C type
+
+
+  |
+7 |     """doc"""
+  |     ^^^^^^^^^ Syntax Error: Expected a C type
+
+
+   |
+11 |     """doc"""
+   |     ^^^^^^^^^ Syntax Error: Expected a C type

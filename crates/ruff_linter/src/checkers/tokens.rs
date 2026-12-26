@@ -67,7 +67,12 @@ pub(crate) fn check_tokens(
     }
 
     if context.is_rule_enabled(Rule::UTF8EncodingDeclaration) {
-        pyupgrade::rules::unnecessary_coding_comment(context, locator, comment_ranges);
+        pyupgrade::rules::unnecessary_coding_comment(
+            context,
+            locator,
+            comment_ranges,
+            source_type.is_cython(),
+        );
     }
 
     if context.is_rule_enabled(Rule::TabIndentation) {

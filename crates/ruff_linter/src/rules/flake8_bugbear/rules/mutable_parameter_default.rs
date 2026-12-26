@@ -6,6 +6,7 @@ use ruff_python_ast::name::QualifiedName;
 use ruff_python_ast::token::parenthesized_range;
 use ruff_python_ast::{self as ast, Expr, Parameter};
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::is_python_object_c_parameter;
 use ruff_python_semantic::analyze::function_type::is_stub;
 use ruff_python_semantic::analyze::typing::{is_immutable_annotation, is_mutable_expr};
 use ruff_python_trivia::{indentation_at_offset, textwrap};
@@ -18,7 +19,7 @@ use crate::preview::{
     is_b006_check_guaranteed_mutable_expr_enabled,
     is_b006_unsafe_fix_preserve_assignment_expr_enabled,
 };
-use crate::{Edit, Fix, FixAvailability, Violation};
+use crate::{CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for uses of mutable objects as function parameter defaults.
@@ -80,7 +81,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: Default Argument Values](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.92", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.92",
+    category = Category::Suspicious,
+    cython = CythonSupport::SupportedWithoutFix
+)]
 pub(crate) struct MutableParameterDefault;
 
 impl Violation for MutableParameterDefault {
@@ -132,6 +137,46 @@ pub(crate) fn mutable_parameter_default(checker: &Checker, function_def: &ast::S
             if let Some(fix) = move_initialization(function_def, parameter, default, checker) {
                 diagnostic.set_fix(fix);
             }
+        }
+    }
+}
+
+/// B006
+pub(crate) fn mutable_argument_default_c(checker: &Checker, parameters: &[ast::CParameter]) {
+    // Skip stub files.
+    if checker.source_type.is_stub() {
+        return;
+    }
+
+    let extend_immutable_calls: Vec<QualifiedName> = checker
+        .settings()
+        .flake8_bugbear
+        .extend_immutable_calls
+        .iter()
+        .map(|target| QualifiedName::from_dotted_name(target))
+        .collect();
+
+    for parameter in parameters {
+        let Some(default) = parameter.default.as_deref() else {
+            continue;
+        };
+
+        if !is_python_object_c_parameter(checker.semantic(), parameter) {
+            continue;
+        }
+
+        let is_mut_expr = if is_b006_check_guaranteed_mutable_expr_enabled(checker.settings()) {
+            is_guaranteed_mutable_expr(default, checker.semantic())
+        } else {
+            is_mutable_expr(default, checker.semantic())
+        };
+
+        if is_mut_expr
+            && !parameter.annotation.as_deref().is_some_and(|expr| {
+                is_immutable_annotation(expr, checker.semantic(), extend_immutable_calls.as_slice())
+            })
+        {
+            checker.report_diagnostic(MutableParameterDefault, default.range());
         }
     }
 }

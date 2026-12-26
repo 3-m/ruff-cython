@@ -6,6 +6,7 @@ use ruff_python_ast::{self as ast, Arguments, Expr, Keyword, StringLiteral, Stri
 use ruff_python_trivia::Cursor;
 use ruff_text_size::{Ranged, TextLen, TextRange};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -36,7 +37,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: `str.encode`](https://docs.python.org/3/library/stdtypes.html#str.encode)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.155", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.155",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnnecessaryEncodeUTF8 {
     reason: Reason,
 }

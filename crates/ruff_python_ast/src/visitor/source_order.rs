@@ -1,8 +1,10 @@
 use crate::{
-    Alias, Arguments, BoolOp, BytesLiteral, CmpOp, Comprehension, Decorator, ElifElseClause,
-    ExceptHandler, Expr, FString, InterpolatedStringElement, Keyword, MatchCase, Mod, Operator,
-    Parameter, Parameters, Pattern, PatternArguments, PatternKeyword, Singleton, Stmt,
-    StringLiteral, TString, TypeParam, TypeParams, UnaryOp, WithItem,
+    Alias, Arguments, BoolOp, BytesLiteral, CClassOptions, CDeclarator, CEnumItem, CExceptionSpec,
+    CParameter, CParameterType, CPathLiteral, CSizeofOperand, CTemplateParam, CType, CTypeArgument,
+    CTypeId, CTypeKeyword, CmpOp, Comprehension, Decorator, ElifElseClause, ExceptHandler, Expr,
+    FString, InterpolatedStringElement, Keyword, MatchCase, Mod, Operator, Parameter, Parameters,
+    Pattern, PatternArguments, PatternKeyword, Singleton, Stmt, StringLiteral, TString, TypeParam,
+    TypeParams, UnaryOp, WithItem,
 };
 use crate::{AnyNodeRef, Identifier};
 
@@ -176,6 +178,71 @@ pub trait SourceOrderVisitor<'a> {
     }
 
     #[inline]
+    fn visit_c_path_literal(&mut self, path: &'a CPathLiteral) {
+        walk_c_path_literal(self, path);
+    }
+
+    #[inline]
+    fn visit_c_type(&mut self, c_type: &'a CType) {
+        walk_c_type(self, c_type);
+    }
+
+    #[inline]
+    fn visit_c_declarator(&mut self, c_declarator: &'a CDeclarator) {
+        walk_c_declarator(self, c_declarator);
+    }
+
+    #[inline]
+    fn visit_c_type_id(&mut self, c_type_id: &'a CTypeId) {
+        walk_c_type_id(self, c_type_id);
+    }
+
+    #[inline]
+    fn visit_c_type_argument(&mut self, c_type_argument: &'a CTypeArgument) {
+        walk_c_type_argument(self, c_type_argument);
+    }
+
+    #[inline]
+    fn visit_c_type_keyword(&mut self, c_type_keyword: &'a CTypeKeyword) {
+        walk_c_type_keyword(self, c_type_keyword);
+    }
+
+    #[inline]
+    fn visit_c_parameter(&mut self, c_parameter: &'a CParameter) {
+        walk_c_parameter(self, c_parameter);
+    }
+
+    #[inline]
+    fn visit_c_parameter_type(&mut self, c_parameter_type: &'a CParameterType) {
+        walk_c_parameter_type(self, c_parameter_type);
+    }
+
+    #[inline]
+    fn visit_c_exception_spec(&mut self, c_exception_spec: &'a CExceptionSpec) {
+        walk_c_exception_spec(self, c_exception_spec);
+    }
+
+    #[inline]
+    fn visit_c_sizeof_operand(&mut self, c_sizeof_operand: &'a CSizeofOperand) {
+        walk_c_sizeof_operand(self, c_sizeof_operand);
+    }
+
+    #[inline]
+    fn visit_c_enum_item(&mut self, c_enum_item: &'a CEnumItem) {
+        walk_c_enum_item(self, c_enum_item);
+    }
+
+    #[inline]
+    fn visit_c_template_param(&mut self, c_template_param: &'a CTemplateParam) {
+        walk_c_template_param(self, c_template_param);
+    }
+
+    #[inline]
+    fn visit_c_class_options(&mut self, c_class_options: &'a CClassOptions) {
+        walk_c_class_options(self, c_class_options);
+    }
+
+    #[inline]
     fn visit_identifier(&mut self, identifier: &'a Identifier) {
         walk_identifier(self, identifier);
     }
@@ -297,6 +364,14 @@ where
             Expr::Tuple(expr) => expr.visit_source_order(visitor),
             Expr::Slice(expr) => expr.visit_source_order(visitor),
             Expr::IpyEscapeCommand(expr) => expr.visit_source_order(visitor),
+            Expr::CCast(expr) => expr.visit_source_order(visitor),
+            Expr::CSizeof(expr) => expr.visit_source_order(visitor),
+            Expr::CAddressOf(expr) => expr.visit_source_order(visitor),
+            Expr::CNew(expr) => expr.visit_source_order(visitor),
+            Expr::CNull(expr) => expr.visit_source_order(visitor),
+            Expr::CGil(expr) => expr.visit_source_order(visitor),
+            Expr::CCharLiteral(expr) => expr.visit_source_order(visitor),
+            Expr::CForFromBounds(expr) => expr.visit_source_order(visitor),
         }
     }
 
@@ -598,4 +673,153 @@ pub fn walk_identifier<'a, V: SourceOrderVisitor<'a> + ?Sized>(
         identifier.visit_source_order(visitor);
     }
     visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_type<'a, V>(visitor: &mut V, c_type: &'a CType)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_type);
+    if visitor.enter_node(node).is_traverse() {
+        c_type.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_declarator<'a, V>(visitor: &mut V, c_declarator: &'a CDeclarator)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_declarator);
+    if visitor.enter_node(node).is_traverse() {
+        c_declarator.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_type_id<'a, V>(visitor: &mut V, c_type_id: &'a CTypeId)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_type_id);
+    if visitor.enter_node(node).is_traverse() {
+        c_type_id.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_type_keyword<'a, V>(visitor: &mut V, c_type_keyword: &'a CTypeKeyword)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_type_keyword);
+    if visitor.enter_node(node).is_traverse() {
+        c_type_keyword.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_parameter<'a, V>(visitor: &mut V, c_parameter: &'a CParameter)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_parameter);
+    if visitor.enter_node(node).is_traverse() {
+        c_parameter.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_parameter_type<'a, V>(visitor: &mut V, c_parameter_type: &'a CParameterType)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_parameter_type);
+    if visitor.enter_node(node).is_traverse() {
+        c_parameter_type.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_exception_spec<'a, V>(visitor: &mut V, c_exception_spec: &'a CExceptionSpec)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_exception_spec);
+    if visitor.enter_node(node).is_traverse() {
+        c_exception_spec.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_enum_item<'a, V>(visitor: &mut V, c_enum_item: &'a CEnumItem)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_enum_item);
+    if visitor.enter_node(node).is_traverse() {
+        c_enum_item.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_template_param<'a, V>(visitor: &mut V, c_template_param: &'a CTemplateParam)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_template_param);
+    if visitor.enter_node(node).is_traverse() {
+        c_template_param.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+#[inline]
+pub fn walk_c_class_options<'a, V>(visitor: &mut V, c_class_options: &'a CClassOptions)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    let node = AnyNodeRef::from(c_class_options);
+    if visitor.enter_node(node).is_traverse() {
+        c_class_options.visit_source_order(visitor);
+    }
+    visitor.leave_node(node);
+}
+
+/// [`CTypeArgument`] is a choice between two other nodes rather than a node of its own, so there is
+/// no `enter_node`/`leave_node` pair for it; the chosen node reports itself.
+#[inline]
+pub fn walk_c_type_argument<'a, V>(visitor: &mut V, c_type_argument: &'a CTypeArgument)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    c_type_argument.visit_source_order(visitor);
+}
+
+/// See [`walk_c_type_argument`] for why this does not enter a node of its own.
+#[inline]
+pub fn walk_c_sizeof_operand<'a, V>(visitor: &mut V, c_sizeof_operand: &'a CSizeofOperand)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    c_sizeof_operand.visit_source_order(visitor);
+}
+
+pub fn walk_c_path_literal<'a, V>(visitor: &mut V, path: &'a CPathLiteral)
+where
+    V: SourceOrderVisitor<'a> + ?Sized,
+{
+    match path {
+        CPathLiteral::String(string) => visitor.visit_string_literal(string),
+        CPathLiteral::Bytes(bytes) => visitor.visit_bytes_literal(bytes),
+    }
 }

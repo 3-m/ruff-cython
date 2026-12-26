@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM110 [*] Use `return any(x for x in items)` instead of `for` loop
+  --> SIM110.pyx:5:5
+   |
+ 4 |   def check_any(items):
+ 5 | /     for x in items:  # SIM110
+ 6 | |         if x:
+ 7 | |             return True
+ 8 | |     return False
+   | |________________^
+ 9 |
+10 |   # Cython context with cdef
+   |
+help: Replace with `return any(x for x in items)`
+  |
+4 | def check_any(items):
+  -     for x in items:  # SIM110
+  -         if x:
+  -             return True
+  -     return False
+5 +     return any(x for x in items)
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM110 [*] Use `return any(x for x in items)` instead of `for` loop
+  --> SIM110.pyx:13:5
+   |
+11 |   cdef bint cython_check_any(list items):
+12 |       cdef object x
+13 | /     for x in items:  # SIM110
+14 | |         if x:
+15 | |             return True
+16 | |     return False
+   | |________________^
+17 |
+18 |   # Cython context with cpdef
+   |
+help: Replace with `return any(x for x in items)`
+   |
+12 |     cdef object x
+   -     for x in items:  # SIM110
+   -         if x:
+   -             return True
+   -     return False
+13 +     return any(x for x in items)
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM110 [*] Use `return any(x for x in items)` instead of `for` loop
+  --> SIM110.pyx:63:9
+   |
+61 |   cdef class CheckClass:
+62 |       def check_any(self, items):
+63 | /         for x in items:  # SIM110
+64 | |             if x:
+65 | |                 return True
+66 | |         return False
+   | |____________________^
+help: Replace with `return any(x for x in items)`
+   |
+62 |     def check_any(self, items):
+   -         for x in items:  # SIM110
+   -             if x:
+   -                 return True
+   -         return False
+63 +         return any(x for x in items)
+   |
+note: This is an unsafe fix and may change runtime behavior

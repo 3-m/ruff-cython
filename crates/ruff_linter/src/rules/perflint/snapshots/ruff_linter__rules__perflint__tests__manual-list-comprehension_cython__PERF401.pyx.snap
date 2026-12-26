@@ -1,0 +1,47 @@
+---
+source: crates/ruff_linter/src/rules/perflint/mod.rs
+---
+PERF401 Use a list comprehension to create a transformed list
+  --> PERF401.pyx:9:13
+   |
+ 7 |     for i in items:
+ 8 |         if i % 2:
+ 9 |             result.append(i)  # PERF401
+   |             ^^^^^^^^^^^^^^^^
+10 |
+11 | # Python baseline: good
+   |
+help: Replace for loop with list comprehension
+
+PERF401 Use a list comprehension to create a transformed list
+  --> PERF401.pyx:31:13
+   |
+29 |     for i in items:
+30 |         if i % 2:
+31 |             result.append(i)  # PERF401
+   |             ^^^^^^^^^^^^^^^^
+32 |
+33 | # cdef class
+   |
+help: Replace for loop with list comprehension
+
+PERF401 Use a list comprehension to create a transformed list
+  --> PERF401.pyx:39:13
+   |
+37 |         result = []
+38 |         for i in items:
+39 |             result.append(i * 2)  # PERF401
+   |             ^^^^^^^^^^^^^^^^^^^^
+40 |     
+41 |     cdef void c_method(self):
+   |
+help: Replace for loop with list comprehension
+
+PERF401 Use `list.extend` to create a transformed list
+  --> PERF401.pyx:46:13
+   |
+44 |         cdef int i
+45 |         for i in items:
+46 |             result.append(i * 2)  # PERF401
+   |             ^^^^^^^^^^^^^^^^^^^^
+help: Replace for loop with list.extend

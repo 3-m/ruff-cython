@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::pep_604_union;
 use ruff_python_ast::{self as ast, Expr, ExprContext};
@@ -48,7 +49,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `typing.Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.278", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.278", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryLiteralUnion {
     members: Vec<String>,
 }

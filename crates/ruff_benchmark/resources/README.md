@@ -10,6 +10,8 @@ The following files are included:
 * [`pydantic/types.py`](https://github.com/pydantic/pydantic/blob/83b3c49e99ceb4599d9286a3d793cea44ac36d4b/pydantic/types.py)
 * [`large/dataset.py`](https://github.com/DHI/mikeio/blob/b7d26418f4db2909b0aa965253dbe83194d7bb5b/tests/test_dataset.py)
 * [`tomllib`](https://github.com/python/cpython/tree/8e8a4baf652f6e1cee7acde9d78c4b6154539748/Lib/tomllib) (3.12)
+* [`cython/msgpack_unpacker.pyx`](https://github.com/msgpack/msgpack-python/blob/874b828d9bfed863e0603cc462b550813cc92f15/msgpack/_unpacker.pyx)
+  (Apache-2.0; upstream notice in [`cython/COPYING`](cython/COPYING))
 
 The files are included in the `resources` directory to allow
 running benchmarks offline and for simplicity. They're licensed

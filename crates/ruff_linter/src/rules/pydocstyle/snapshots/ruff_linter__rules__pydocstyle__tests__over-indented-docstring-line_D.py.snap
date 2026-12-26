@@ -366,3 +366,21 @@ help: Remove over-indentation
 723 +     Returns:
 724 |     """
     |
+
+D208 [*] Docstring is over-indented
+   --> D.py:772:1
+    |
+770 |     """Summary.
+771 |
+772 |        Description outside the doctest.
+    | ^
+773 |
+774 |     >>> 1 + 1
+    |
+help: Remove over-indentation
+    |
+771 |
+    -        Description outside the doctest.
+772 +     Description outside the doctest.
+773 |
+    |

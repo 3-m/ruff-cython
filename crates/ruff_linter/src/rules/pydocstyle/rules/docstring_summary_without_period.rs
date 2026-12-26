@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_text_size::TextLen;
 use strum::IntoEnumIterator;
 
@@ -11,7 +12,7 @@ use crate::docstrings::Docstring;
 use crate::docstrings::sections::SectionKind;
 use crate::{Edit, Fix, FixAvailability, Violation};
 
-use crate::rules::pydocstyle::helpers::logical_line;
+use crate::rules::pydocstyle::helpers::{logical_line, starts_with_doctest_prompt};
 
 /// ## What it does
 /// Checks for docstrings in which the first line does not end in a period.
@@ -51,7 +52,11 @@ use crate::rules::pydocstyle::helpers::logical_line;
 ///
 /// [PEP 257]: https://peps.python.org/pep-0257/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.68", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.68",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct DocstringSummaryWithoutPeriod;
 
 impl Violation for DocstringSummaryWithoutPeriod {
@@ -71,6 +76,10 @@ impl Violation for DocstringSummaryWithoutPeriod {
 
 /// D400
 pub(crate) fn docstring_summary_without_period(checker: &Checker, docstring: &Docstring) {
+    if starts_with_doctest_prompt(docstring) {
+        return;
+    }
+
     let body = docstring.body();
 
     if let Some(first_line) = body.trim().universal_newlines().next() {

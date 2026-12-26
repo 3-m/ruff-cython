@@ -7,6 +7,7 @@ use ruff_text_size::Ranged;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for HTTPS requests that disable SSL certificate checks.
@@ -33,7 +34,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Common Weakness Enumeration: CWE-295](https://cwe.mitre.org/data/definitions/295.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.213", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.213", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct RequestWithNoCertValidation {
     string: String,
 }

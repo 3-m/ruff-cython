@@ -1,0 +1,12 @@
+---
+source: crates/ruff_linter/src/rules/flake8_executable/mod.rs
+---
+EXE005 Shebang should be at the beginning of the file
+ --> EXE005.pyx:2:1
+  |
+1 | # EXE005: shebang-not-first-line
+2 | #!/usr/bin/env python
+  | ^^^^^^^^^^^^^^^^^^^^^
+3 | # ^ EXE005
+4 | # not-applicable(cdef, cpdef, cdef class): rule scope "/// Checks for a shebang directive that is not at the beginning of the file."
+  |

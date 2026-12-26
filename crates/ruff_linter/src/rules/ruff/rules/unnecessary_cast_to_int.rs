@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{Arguments, Expr, ExprCall};
 use ruff_python_edits::unwrapped_call_argument;
@@ -10,7 +11,7 @@ use crate::codes::Category;
 use crate::rules::ruff::rules::unnecessary_round::{
     InferredType, NdigitsValue, RoundedValue, rounded_and_ndigits,
 };
-use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
+use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for `int` conversions of values that are already integers.
@@ -43,17 +44,19 @@ use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
 /// overriding the `__round__`, `__ceil__`, `__floor__`, or `__trunc__` dunder methods
 /// such that they don't return an integer.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryCastToInt;
 
-impl AlwaysFixableViolation for UnnecessaryCastToInt {
+impl Violation for UnnecessaryCastToInt {
+    const FIX_AVAILABILITY: FixAvailability = FixAvailability::Sometimes;
+
     #[derive_message_formats]
     fn message(&self) -> String {
         "Value being cast to `int` is already an integer".to_string()
     }
 
-    fn fix_title(&self) -> String {
-        "Remove unnecessary `int` call".to_string()
+    fn fix_title(&self) -> Option<String> {
+        Some("Remove unnecessary `int` call".to_string())
     }
 }
 
@@ -77,6 +80,13 @@ pub(crate) fn unnecessary_cast_to_int(checker: &Checker, call: &ExprCall) {
     let Some(applicability) = applicability else {
         return;
     };
+
+    // In Cython, removing `int` can change an object-to-C conversion into a C integer expression.
+    // Report the redundant conversion without offering a potentially behavior-changing fix.
+    if checker.source_type.is_cython() {
+        checker.report_diagnostic(UnnecessaryCastToInt, call.range());
+        return;
+    }
 
     let parent = checker
         .semantic()

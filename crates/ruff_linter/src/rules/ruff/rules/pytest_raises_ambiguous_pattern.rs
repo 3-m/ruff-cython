@@ -2,10 +2,10 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::name::QualifiedName;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::flake8_pytest_style::rules::is_pytest_raises;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for non-raw literal string arguments passed to the `match` parameter
@@ -65,7 +65,11 @@ use crate::rules::flake8_pytest_style::rules::is_pytest_raises;
 /// - [Python documentation: `re.escape`](https://docs.python.org/3/library/re.html#re.escape)
 /// - [`pytest` documentation: `pytest.raises`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-raises)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.13.0", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "0.13.0",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PytestRaisesAmbiguousPattern;
 
 impl Violation for PytestRaisesAmbiguousPattern {

@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI024 Use `typing.NamedTuple` instead of `collections.namedtuple`
+  --> PYI024.pyx:8:12
+   |
+ 6 | # Python baseline - reported
+ 7 | def py_func():
+ 8 |     return collections.namedtuple("Point", ["x", "y"])  # PYI024
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Cdef function - reported
+   |
+help: Replace with `typing.NamedTuple`
+
+PYI024 Use `typing.NamedTuple` instead of `collections.namedtuple`
+  --> PYI024.pyx:12:12
+   |
+10 | # Cdef function - reported
+11 | cdef object cdef_func():
+12 |     return namedtuple("Point", ["x", "y"])  # PYI024
+   |            ^^^^^^^^^^
+13 |
+14 | # Cpdef function - reported
+   |
+help: Replace with `typing.NamedTuple`
+
+PYI024 Use `typing.NamedTuple` instead of `collections.namedtuple`
+  --> PYI024.pyx:16:12
+   |
+14 | # Cpdef function - reported
+15 | cpdef object cpdef_func():
+16 |     return collections.namedtuple("Point", ["x", "y"])  # PYI024
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # Cdef class - reported
+   |
+help: Replace with `typing.NamedTuple`
+
+PYI024 Use `typing.NamedTuple` instead of `collections.namedtuple`
+  --> PYI024.pyx:21:16
+   |
+19 | cdef class Holder:
+20 |     def method(self):
+21 |         return namedtuple("Point", ["x", "y"])  # PYI024
+   |                ^^^^^^^^^^
+22 |
+23 |     cdef object c_method(self):
+   |
+help: Replace with `typing.NamedTuple`
+
+PYI024 Use `typing.NamedTuple` instead of `collections.namedtuple`
+  --> PYI024.pyx:24:16
+   |
+23 |     cdef object c_method(self):
+24 |         return collections.namedtuple("Point", ["x", "y"])  # PYI024
+   |                ^^^^^^^^^^^^^^^^^^^^^^
+25 |
+26 | # Module-level - reported
+   |
+help: Replace with `typing.NamedTuple`
+
+PYI024 Use `typing.NamedTuple` instead of `collections.namedtuple`
+  --> PYI024.pyx:27:9
+   |
+26 | # Module-level - reported
+27 | Point = collections.namedtuple("Point", ["x", "y"])  # PYI024
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+28 |
+29 | # Negative case: `typing.NamedTuple`
+   |
+help: Replace with `typing.NamedTuple`

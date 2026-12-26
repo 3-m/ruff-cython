@@ -1,0 +1,78 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF047 [*] Empty `else` clause
+ --> RUF047.pyx:5:5
+  |
+3 |       if False:
+4 |           condition_is_not_evaluated()  # v RUF047
+5 | /     else:
+6 | |         pass
+  | |____________^
+7 |
+8 |   # cdef function - with if/else inside
+  |
+help: Remove the `else` clause
+  |
+4 |         condition_is_not_evaluated()  # v RUF047
+  -     else:
+  -         pass
+5 |
+  |
+
+RUF047 [*] Empty `else` clause
+  --> RUF047.pyx:12:5
+   |
+10 |       if False:
+11 |           x()  # v RUF047
+12 | /     else:
+13 | |         pass
+   | |____________^
+14 |
+15 |   # cpdef function - with if/else inside
+   |
+help: Remove the `else` clause
+   |
+11 |         x()  # v RUF047
+   -     else:
+   -         pass
+12 |
+   |
+
+RUF047 [*] Empty `else` clause
+  --> RUF047.pyx:19:5
+   |
+17 |       if False:
+18 |           y()  # v RUF047
+19 | /     else:
+20 | |         pass
+   | |____________^
+21 |
+22 |   # cdef class with method containing else
+   |
+help: Remove the `else` clause
+   |
+18 |         y()  # v RUF047
+   -     else:
+   -         pass
+19 |
+   |
+
+RUF047 [*] Empty `else` clause
+  --> RUF047.pyx:27:9
+   |
+25 |           if False:
+26 |               z()  # v RUF047
+27 | /         else:
+28 | |             pass
+   | |________________^
+29 |
+30 |   # OK - else with actual statement
+   |
+help: Remove the `else` clause
+   |
+26 |             z()  # v RUF047
+   -         else:
+   -             pass
+27 |
+   |

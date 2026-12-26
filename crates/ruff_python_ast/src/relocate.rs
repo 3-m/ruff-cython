@@ -122,6 +122,30 @@ impl Transformer for Relocator {
             Expr::IpyEscapeCommand(ast::ExprIpyEscapeCommand { range, .. }) => {
                 *range = self.range;
             }
+            Expr::CCast(ast::ExprCCast { range, .. }) => {
+                *range = self.range;
+            }
+            Expr::CSizeof(ast::ExprCSizeof { range, .. }) => {
+                *range = self.range;
+            }
+            Expr::CAddressOf(ast::ExprCAddressOf { range, .. }) => {
+                *range = self.range;
+            }
+            Expr::CNew(ast::ExprCNew { range, .. }) => {
+                *range = self.range;
+            }
+            Expr::CNull(ast::ExprCNull { range, .. }) => {
+                *range = self.range;
+            }
+            Expr::CGil(ast::ExprCGil { range, .. }) => {
+                *range = self.range;
+            }
+            Expr::CCharLiteral(ast::ExprCCharLiteral { range, .. }) => {
+                *range = self.range;
+            }
+            Expr::CForFromBounds(ast::ExprCForFromBounds { range, .. }) => {
+                *range = self.range;
+            }
         }
         walk_expr(self, expr);
     }

@@ -1,0 +1,107 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> nested.pyx:1:1
+  |
+1 | / cimport zeta  # I001
+2 | | cimport alpha
+  | |_____________^
+help: Organize imports
+  |
+1 + cimport alpha
+2 | cimport zeta  # I001
+  - cimport alpha
+3 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> nested.pyx:6:5
+  |
+5 |   def f():
+6 | /     import yankee  # I001
+7 | |     import bravo
+  | |________________^
+8 |       return bravo
+  |
+help: Organize imports
+  |
+5 | def f():
+6 +     import bravo
+7 |     import yankee  # I001
+  -     import bravo
+8 |     return bravo
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> nested.pyx:12:5
+   |
+11 |   cdef int g():
+12 | /     import xray  # I001
+13 | |     import charlie
+   | |__________________^
+14 |       return charlie
+   |
+help: Organize imports
+   |
+11 | cdef int g():
+12 +     import charlie
+13 |     import xray  # I001
+   -     import charlie
+14 |     return charlie
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> nested.pyx:18:5
+   |
+17 |   cpdef int h():
+18 | /     import whiskey  # I001
+19 | |     import delta
+   | |________________^
+20 |       return 0
+   |
+help: Organize imports
+   |
+17 | cpdef int h():
+18 +     import delta
+19 |     import whiskey  # I001
+   -     import delta
+20 |     return 0
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> nested.pyx:25:9
+   |
+23 |   cdef class Holder:
+24 |       def method(self):
+25 | /         import victor  # I001
+26 | |         import echo
+   | |___________________^
+27 |           return echo
+   |
+help: Organize imports
+   |
+24 |     def method(self):
+25 +         import echo
+26 |         import victor  # I001
+   -         import echo
+27 |         return echo
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> nested.pyx:30:9
+   |
+29 |       cpdef int c_method(self):
+30 | /         import uniform  # I001
+31 | |         import foxtrot
+   | |______________________^
+32 |           return 0
+   |
+help: Organize imports
+   |
+29 |     cpdef int c_method(self):
+30 +         import foxtrot
+31 |         import uniform  # I001
+   -         import foxtrot
+32 |         return 0
+   |

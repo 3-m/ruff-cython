@@ -1,0 +1,92 @@
+---
+source: crates/ruff_linter/src/rules/perflint/mod.rs
+---
+PERF102 [*] When using only the values of a dict use the `values()` method
+ --> PERF102.pyx:6:21
+  |
+4 | def f():
+5 |     some_dict = {"a": 1, "b": 2}
+6 |     for _, value in some_dict.items():  # PERF102
+  |                     ^^^^^^^^^^^^^^^
+7 |         print(value)
+  |
+help: Replace `.items()` with `.values()`
+  |
+5 |     some_dict = {"a": 1, "b": 2}
+  -     for _, value in some_dict.items():  # PERF102
+6 +     for value in some_dict.values():  # PERF102
+7 |         print(value)
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PERF102 [*] When using only the values of a dict use the `values()` method
+  --> PERF102.pyx:18:21
+   |
+16 | cdef void cdef_dict_iter():
+17 |     some_dict = {"a": 1, "b": 2}
+18 |     for _, value in some_dict.items():  # PERF102
+   |                     ^^^^^^^^^^^^^^^
+19 |         print(value)
+   |
+help: Replace `.items()` with `.values()`
+   |
+17 |     some_dict = {"a": 1, "b": 2}
+   -     for _, value in some_dict.items():  # PERF102
+18 +     for value in some_dict.values():  # PERF102
+19 |         print(value)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PERF102 [*] When using only the values of a dict use the `values()` method
+  --> PERF102.pyx:24:21
+   |
+22 | cpdef void cpdef_dict_iter():
+23 |     some_dict = {"a": 1, "b": 2}
+24 |     for _, value in some_dict.items():  # PERF102
+   |                     ^^^^^^^^^^^^^^^
+25 |         print(value)
+   |
+help: Replace `.items()` with `.values()`
+   |
+23 |     some_dict = {"a": 1, "b": 2}
+   -     for _, value in some_dict.items():  # PERF102
+24 +     for value in some_dict.values():  # PERF102
+25 |         print(value)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PERF102 [*] When using only the values of a dict use the `values()` method
+  --> PERF102.pyx:31:25
+   |
+29 |     def py_method(self):
+30 |         some_dict = {"a": 1, "b": 2}
+31 |         for _, value in some_dict.items():  # PERF102
+   |                         ^^^^^^^^^^^^^^^
+32 |             print(value)
+   |
+help: Replace `.items()` with `.values()`
+   |
+30 |         some_dict = {"a": 1, "b": 2}
+   -         for _, value in some_dict.items():  # PERF102
+31 +         for value in some_dict.values():  # PERF102
+32 |             print(value)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PERF102 [*] When using only the values of a dict use the `values()` method
+  --> PERF102.pyx:36:25
+   |
+34 |     cdef void c_method(self):
+35 |         some_dict = {"a": 1, "b": 2}
+36 |         for _, value in some_dict.items():  # PERF102
+   |                         ^^^^^^^^^^^^^^^
+37 |             print(value)
+   |
+help: Replace `.items()` with `.values()`
+   |
+35 |         some_dict = {"a": 1, "b": 2}
+   -         for _, value in some_dict.items():  # PERF102
+36 +         for value in some_dict.values():  # PERF102
+37 |             print(value)
+   |
+note: This is an unsafe fix and may change runtime behavior

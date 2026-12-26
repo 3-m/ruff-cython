@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S412 `httpoxy` is a set of vulnerabilities that affect application code running inCGI, or CGI-like environments. The use of CGI for web applications should be avoided
+ --> S412.pyx:5:10
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     from wsgiref.handlers import CGIHandler  # S412
+  |          ^^^^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S412 `httpoxy` is a set of vulnerabilities that affect application code running inCGI, or CGI-like environments. The use of CGI for web applications should be avoided
+  --> S412.pyx:9:10
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     from wsgiref.handlers import CGIHandler  # S412
+   |          ^^^^^^^^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S412 `httpoxy` is a set of vulnerabilities that affect application code running inCGI, or CGI-like environments. The use of CGI for web applications should be avoided
+  --> S412.pyx:13:10
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     from wsgiref.handlers import CGIHandler  # S412
+   |          ^^^^^^^^^^^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S412 `httpoxy` is a set of vulnerabilities that affect application code running inCGI, or CGI-like environments. The use of CGI for web applications should be avoided
+  --> S412.pyx:18:14
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         from wsgiref.handlers import CGIHandler  # S412
+   |              ^^^^^^^^^^^^^^^^
+19 |
+20 | # Negative
+   |

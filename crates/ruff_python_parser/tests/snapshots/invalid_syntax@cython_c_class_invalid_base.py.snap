@@ -1,0 +1,162 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_c_class_invalid_base.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..96,
+        body: [
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 36..61,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("A"),
+                            range: 47..48,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: None,
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 57..61,
+                            },
+                        ),
+                    ],
+                },
+            ),
+            CppClass(
+                StmtCppClass {
+                    node_index: NodeIndex(None),
+                    range: 62..95,
+                    payload: CppClassPayload {
+                        decorator_list: [],
+                        name: Identifier {
+                            id: Name("B"),
+                            range: 76..77,
+                            node_index: NodeIndex(None),
+                        },
+                        cname: None,
+                        templates: None,
+                        bases: [
+                            CTypeId {
+                                range: 79..82,
+                                node_index: NodeIndex(None),
+                                base_type: Some(
+                                    Name(
+                                        CTypeName {
+                                            node_index: NodeIndex(None),
+                                            range: 79..82,
+                                            path: [],
+                                            name: Some(
+                                                Identifier {
+                                                    id: Name("int"),
+                                                    range: 79..82,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                            ),
+                                            signedness: Unspecified,
+                                            longness: Unspecified,
+                                            is_complex: false,
+                                            is_basic: true,
+                                        },
+                                    ),
+                                ),
+                                declarator: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 82..82,
+                                        name: None,
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                            },
+                            CTypeId {
+                                range: 83..84,
+                                node_index: NodeIndex(None),
+                                base_type: Some(
+                                    Name(
+                                        CTypeName {
+                                            node_index: NodeIndex(None),
+                                            range: 83..84,
+                                            path: [],
+                                            name: Some(
+                                                Identifier {
+                                                    id: Name("x"),
+                                                    range: 83..84,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                            ),
+                                            signedness: Unspecified,
+                                            longness: Unspecified,
+                                            is_complex: false,
+                                            is_basic: false,
+                                        },
+                                    ),
+                                ),
+                                declarator: Name(
+                                    CDeclaratorName {
+                                        node_index: NodeIndex(None),
+                                        range: 84..84,
+                                        name: None,
+                                        cname: None,
+                                        default: None,
+                                        calling_convention: Unspecified,
+                                    },
+                                ),
+                            },
+                        ],
+                        nogil: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 91..95,
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | cdef class A(1):
+  |              ^ Syntax Error: Expected a C type
+
+
+  |
+4 | cdef cppclass B(<int>x):
+  |                 ^ Syntax Error: Expected a C type
+
+
+  |
+4 | cdef cppclass B(<int>x):
+  |                  ^^^ Syntax Error: Expected `,`, found identifier
+
+
+  |
+4 | cdef cppclass B(<int>x):
+  |                     ^ Syntax Error: Expected `,`, found `>`

@@ -1,0 +1,25 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT020 `@pytest.yield_fixture` is deprecated, use `@pytest.fixture`
+ --> PT020.pyx:6:1
+  |
+5 | # Python def - should fire
+6 | @pytest.yield_fixture  # PT020
+  | ^^^^^^^^^^^^^^^^^^^^^
+7 | def test_yield_fixture():
+8 |     yield 42
+  |
+help: Replace with `pytest.fixture`
+
+PT020 `@pytest.yield_fixture` is deprecated, use `@pytest.fixture`
+  --> PT020.pyx:17:5
+   |
+15 | # Cython cdef class with def method - should fire
+16 | cdef class TestYieldFixture:
+17 |     @pytest.yield_fixture  # PT020
+   |     ^^^^^^^^^^^^^^^^^^^^^
+18 |     def test_method_yield(self):
+19 |         yield 42
+   |
+help: Replace with `pytest.fixture`

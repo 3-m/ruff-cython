@@ -4,6 +4,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::QualifiedName;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -27,7 +28,11 @@ use crate::rules::flake8_tidy_imports::matchers::NameMatchPolicy;
 /// - `lint.flake8-tidy-imports.banned-api`
 /// - `lint.flake8-tidy-imports.extend-banned-api`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.201", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.201",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BannedApi {
     name: String,
     message: String,

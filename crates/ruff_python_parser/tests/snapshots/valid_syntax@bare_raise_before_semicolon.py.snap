@@ -58,6 +58,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Raise(
                                     StmtRaise {

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, CmpOp, Expr, Int};
 use ruff_python_semantic::Modules;
@@ -52,7 +53,7 @@ use crate::rules::pandas_vet::helpers::{Resolution, test_expression};
 /// - [Pandas Cookbook: "Constant Series"](https://pandas.pydata.org/docs/user_guide/cookbook.html#constant-series)
 /// - [Pandas documentation: `nunique`](https://pandas.pydata.org/docs/reference/api/pandas.Series.nunique.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.279", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.279", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct PandasNuniqueConstantSeriesCheck;
 
 impl Violation for PandasNuniqueConstantSeriesCheck {
@@ -82,6 +83,7 @@ pub(crate) fn nunique_constant_series_check(checker: &Checker, compare: &ast::Ex
         right,
         Expr::NumberLiteral(ast::ExprNumberLiteral {
             value: ast::Number::Int(Int::ONE),
+            suffix: _,
             range: _,
             node_index: _,
         })

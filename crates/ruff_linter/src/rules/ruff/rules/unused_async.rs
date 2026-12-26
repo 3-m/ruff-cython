@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::identifier::Identifier;
 use ruff_python_ast::visitor::source_order;
@@ -37,7 +38,7 @@ use crate::rules::fastapi::rules::is_fastapi_route;
 ///     bar()
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.4.0", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "v0.4.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct UnusedAsync {
     name: String,
 }
@@ -184,7 +185,7 @@ pub(crate) fn unused_async(
         return;
     }
 
-    if checker.semantic().current_scope().kind.is_class() {
+    if checker.semantic().current_scope().kind.is_class_body() {
         return;
     }
 

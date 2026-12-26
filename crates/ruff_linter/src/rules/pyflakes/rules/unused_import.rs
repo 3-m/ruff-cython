@@ -13,6 +13,7 @@ use ruff_python_semantic::{
 };
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix;
@@ -143,7 +144,11 @@ use crate::{Applicability, Fix, FixAvailability, Violation};
 ///
 /// [preview]: https://docs.astral.sh/ruff/preview/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.18", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.18",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedImport {
     /// Qualified name of the import
     name: String,
@@ -673,6 +678,9 @@ fn unused_imports_in_scope<'a, 'b>(
         })
         .filter(|(_, bdg)| !bdg.is_global() && !bdg.is_nonlocal() && !bdg.is_explicit_export())
         .flat_map(|(id, bdg)| {
+            if semantic.is_cython_companion_reference(id) {
+                return vec![];
+            }
             if is_refined_submodule_import_match_enabled(settings)
                 && (
                     // No need to apply refined logic if there is only a single binding

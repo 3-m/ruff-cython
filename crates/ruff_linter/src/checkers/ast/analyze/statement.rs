@@ -1,6 +1,8 @@
 use ruff_python_ast::helpers;
 use ruff_python_ast::types::Node;
 use ruff_python_ast::{self as ast, Expr, Stmt};
+use ruff_python_semantic::ScopeKind;
+use ruff_python_semantic::analyze::function_type::is_cython_vtable_override_candidate;
 use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
@@ -324,7 +326,7 @@ pub(crate) fn statement(stmt: &Stmt, checker: &mut Checker) {
             if checker.is_rule_enabled(Rule::FStringDocstring) {
                 flake8_bugbear::rules::f_string_docstring(checker, body);
             }
-            if !checker.semantic.current_scope().kind.is_class() {
+            if !checker.semantic.current_scope().kind.is_method_container() {
                 if checker.is_rule_enabled(Rule::BuiltinVariableShadowing) {
                     flake8_builtins::rules::builtin_variable_shadowing(checker, name, name.range());
                 }
@@ -433,7 +435,7 @@ pub(crate) fn statement(stmt: &Stmt, checker: &mut Checker) {
             if checker.is_rule_enabled(Rule::TooManyPublicMethods) {
                 pylint::rules::too_many_public_methods(
                     checker,
-                    class_def,
+                    stmt,
                     checker.settings().pylint.max_public_methods,
                 );
             }
@@ -1617,6 +1619,348 @@ pub(crate) fn statement(stmt: &Stmt, checker: &mut Checker) {
                 }
             }
         }
+        Stmt::CImport(ast::StmtCImport { names, .. }) => {
+            if checker.is_rule_enabled(Rule::BannedImportAlias) {
+                for alias in names {
+                    if let Some(asname) = &alias.asname {
+                        flake8_import_conventions::rules::banned_import_alias(
+                            checker,
+                            stmt,
+                            &alias.name,
+                            asname,
+                            &checker.settings().flake8_import_conventions.banned_aliases,
+                        );
+                    }
+                }
+            }
+            if checker.is_rule_enabled(Rule::UselessImportAlias) {
+                for alias in names {
+                    pylint::rules::useless_import_alias(checker, alias);
+                }
+            }
+        }
+        Stmt::CImportFrom(ast::StmtCImportFrom {
+            names,
+            module,
+            level,
+            ..
+        }) => {
+            let level = *level;
+            let module = module.as_deref();
+            if checker.is_rule_enabled(Rule::BannedImportAlias) {
+                for alias in names {
+                    if let Some(asname) = &alias.asname {
+                        let qualified_name =
+                            helpers::format_import_from_member(level, module, &alias.name);
+                        flake8_import_conventions::rules::banned_import_alias(
+                            checker,
+                            stmt,
+                            &qualified_name,
+                            asname,
+                            &checker.settings().flake8_import_conventions.banned_aliases,
+                        );
+                    }
+                }
+            }
+            if checker.is_rule_enabled(Rule::BannedImportFrom) {
+                flake8_import_conventions::rules::banned_import_from(
+                    checker,
+                    stmt,
+                    &helpers::format_import_from(level, module),
+                    &checker.settings().flake8_import_conventions.banned_from,
+                );
+            }
+            if checker.is_rule_enabled(Rule::RelativeImports) {
+                flake8_tidy_imports::rules::banned_relative_import(
+                    checker,
+                    stmt,
+                    level,
+                    module,
+                    checker.module.qualified_name(),
+                    checker.settings().flake8_tidy_imports.ban_relative_imports,
+                );
+            }
+            if checker.is_rule_enabled(Rule::UselessImportAlias) {
+                for alias in names {
+                    pylint::rules::useless_import_from_alias(checker, alias, module, level);
+                }
+            }
+        }
+        Stmt::CClassDef(class_def) => {
+            if checker.is_rule_enabled(Rule::NonDecoratorClassmethod) {
+                pylint::rules::non_decorator_classmethod(checker, stmt);
+            }
+            if checker.is_rule_enabled(Rule::NonDecoratorStaticmethod) {
+                pylint::rules::non_decorator_staticmethod(checker, stmt);
+            }
+            if checker.is_rule_enabled(Rule::DuplicateClassFieldDefinition) {
+                flake8_pie::rules::duplicate_class_field_definition(checker, &class_def.body);
+            }
+            if checker.is_rule_enabled(Rule::EllipsisInNonEmptyClassBody) {
+                flake8_pyi::rules::ellipsis_in_non_empty_class_body(checker, &class_def.body);
+            }
+            if checker.is_rule_enabled(Rule::EqWithoutHash) {
+                pylint::rules::c_object_without_hash_method(checker, class_def);
+            }
+            if checker.is_rule_enabled(Rule::TooManyPublicMethods) {
+                pylint::rules::too_many_public_methods(
+                    checker,
+                    stmt,
+                    checker.settings().pylint.max_public_methods,
+                );
+            }
+            if checker.is_rule_enabled(Rule::ClassAsDataStructure) {
+                flake8_bugbear::rules::class_as_data_structure_cdef(checker, class_def);
+            }
+            if checker.is_rule_enabled(Rule::UselessObjectInheritance) {
+                pyupgrade::rules::useless_object_inheritance_c_class(checker, class_def);
+            }
+            if checker.is_rule_enabled(Rule::UnnecessaryClassParentheses) {
+                pyupgrade::rules::unnecessary_c_class_parentheses(checker, class_def);
+            }
+            if checker.is_rule_enabled(Rule::ImplicitClassVarInDataclass) {
+                ruff::rules::implicit_class_var_in_c_dataclass(checker, class_def);
+            }
+            if checker.is_rule_enabled(Rule::AmbiguousClassName) {
+                let payload = &class_def.payload;
+                pycodestyle::rules::ambiguous_class_name(
+                    checker,
+                    payload.as_name.as_ref().unwrap_or(&payload.name),
+                );
+            }
+            if checker.is_rule_enabled(Rule::NonCamelCaseClassName) {
+                pep8_naming::rules::non_camel_case_c_class_name(
+                    checker,
+                    stmt,
+                    class_def,
+                    &checker.settings().pep8_naming.ignore_names,
+                );
+            }
+        }
+        Stmt::CFunctionDef(c_function_def) => {
+            if checker.is_rule_enabled(Rule::AmbiguousFunctionName)
+                && let Some(name) = c_function_def.payload.declarator.name()
+            {
+                pycodestyle::rules::ambiguous_function_name(checker, name);
+            }
+            if checker.is_rule_enabled(Rule::RedundantNumericUnion) {
+                flake8_pyi::rules::redundant_numeric_union_c_function(checker, c_function_def);
+            }
+            if checker.source_type.is_stub() || checker.target_version() >= PythonVersion::PY311 {
+                if checker.is_rule_enabled(Rule::ParameterAnnotatedWithNoReturn) {
+                    flake8_pyi::rules::parameter_annotated_with_no_return_c_function(
+                        checker,
+                        c_function_def,
+                    );
+                }
+            }
+            if checker.is_rule_enabled(Rule::MutableParameterDefault)
+                && let Some(parameters) = c_function_def.payload.declarator.parameters()
+            {
+                flake8_bugbear::rules::mutable_argument_default_c(checker, parameters);
+            }
+            if checker.is_rule_enabled(Rule::HardcodedPasswordParameterDefault)
+                && let Some(parameters) = c_function_def.payload.declarator.parameters()
+            {
+                flake8_bandit::rules::hardcoded_password_default_c(checker, parameters);
+            }
+            if checker.is_rule_enabled(Rule::SslWithBadDefaults)
+                && let Some(parameters) = c_function_def.payload.declarator.parameters()
+            {
+                flake8_bandit::rules::ssl_with_bad_defaults_c(checker, parameters);
+            }
+            if checker.is_rule_enabled(Rule::BooleanAnnotatedPositionalParameter)
+                && let Some(name) = c_function_def.payload.declarator.name()
+                && let Some(parameters) = c_function_def.payload.declarator.parameters()
+            {
+                flake8_boolean_trap::rules::boolean_annotated_positional_parameter_c(
+                    checker,
+                    name,
+                    &c_function_def.payload.decorator_list,
+                    parameters,
+                );
+            }
+            if checker.is_rule_enabled(Rule::BooleanPositionalParameterDefault)
+                && let Some(name) = c_function_def.payload.declarator.name()
+                && let Some(parameters) = c_function_def.payload.declarator.parameters()
+            {
+                flake8_boolean_trap::rules::boolean_positional_parameter_default_c(
+                    checker,
+                    name,
+                    &c_function_def.payload.decorator_list,
+                    parameters,
+                );
+            }
+            if checker.is_rule_enabled(Rule::PytestParameterWithDefaultValue) {
+                flake8_pytest_style::rules::parameter_with_default_argument_c_function(
+                    checker,
+                    c_function_def,
+                );
+            }
+            if checker.is_rule_enabled(Rule::NonLowercaseFunctionName)
+                && let Some(name) = c_function_def.payload.declarator.name()
+                && !is_cython_vtable_override_candidate(checker.semantic.current_scope())
+            {
+                pep8_naming::rules::non_lowercase_function_name(
+                    checker,
+                    stmt,
+                    name,
+                    &c_function_def.payload.decorator_list,
+                    &checker.settings().pep8_naming.ignore_names,
+                    &checker.semantic,
+                );
+            }
+            if checker.is_rule_enabled(Rule::DunderFunctionName)
+                && let Some(name) = c_function_def.payload.declarator.name()
+            {
+                pep8_naming::rules::dunder_function_name(
+                    checker,
+                    checker.semantic.current_scope(),
+                    stmt,
+                    name,
+                    &checker.settings().pep8_naming.ignore_names,
+                );
+            }
+            if checker.is_rule_enabled(Rule::NonLowercaseParameterName) {
+                pep8_naming::rules::non_lowercase_parameter_name_c_function(
+                    checker,
+                    c_function_def,
+                );
+            }
+            if checker.is_rule_enabled(Rule::UselessReturn) {
+                pylint::rules::c_useless_return(checker, stmt, c_function_def);
+            }
+            if checker.is_rule_enabled(Rule::ComplexStructure)
+                && let Some(name) = c_function_def.payload.declarator.name()
+            {
+                mccabe::rules::function_is_too_complex(
+                    checker,
+                    stmt,
+                    name,
+                    &c_function_def.body,
+                    checker.settings().mccabe.max_complexity,
+                );
+            }
+            if checker.is_rule_enabled(Rule::TooManyParameters) {
+                pylint::rules::c_too_many_parameters(checker, c_function_def);
+            }
+            if checker.is_rule_enabled(Rule::TooManyPositionalParameters) {
+                pylint::rules::c_too_many_positional_arguments(checker, c_function_def);
+            }
+            if checker.is_rule_enabled(Rule::TooManyReturnStatements) {
+                pylint::rules::too_many_return_statements(
+                    checker,
+                    stmt,
+                    &c_function_def.body,
+                    checker.settings().pylint.max_returns,
+                );
+            }
+            if checker.is_rule_enabled(Rule::TooManyBranches) {
+                pylint::rules::too_many_branches(
+                    checker,
+                    stmt,
+                    &c_function_def.body,
+                    checker.settings().pylint.max_branches,
+                );
+            }
+            if checker.is_rule_enabled(Rule::TooManyStatements) {
+                pylint::rules::too_many_statements(
+                    checker,
+                    stmt,
+                    &c_function_def.body,
+                    checker.settings().pylint.max_statements,
+                );
+            }
+            if checker.is_rule_enabled(Rule::BuiltinParameterShadowing)
+                && let Some(parameters) = c_function_def.payload.declarator.parameters()
+            {
+                for parameter in parameters {
+                    if let Some(name) = parameter.name() {
+                        flake8_builtins::rules::builtin_parameter_shadowing_name(
+                            checker,
+                            name.as_str(),
+                            name.range(),
+                            &c_function_def.payload.decorator_list,
+                        );
+                    }
+                }
+            }
+            if checker.any_rule_enabled(&[
+                Rule::UnnecessaryReturnNone,
+                Rule::ImplicitReturnValue,
+                Rule::ImplicitReturn,
+                Rule::UnnecessaryElseAfterReturn,
+                Rule::UnnecessaryElseAfterRaise,
+                Rule::UnnecessaryElseAfterContinue,
+                Rule::UnnecessaryElseAfterBreak,
+            ]) {
+                flake8_return::rules::c_function(checker, c_function_def);
+            }
+            if checker.is_rule_enabled(Rule::FStringDocstring) {
+                flake8_bugbear::rules::f_string_docstring(checker, &c_function_def.body);
+            }
+        }
+        Stmt::CDecl(c_decl) => {
+            if c_decl.payload.visibility != ast::CVisibility::Extern
+                && !pep8_naming::helpers::is_in_c_extern_block(
+                    checker.semantic().current_statements(),
+                )
+                && !matches!(
+                    checker.semantic().current_scope().kind,
+                    ScopeKind::CClass(class)
+                        if pep8_naming::helpers::is_extern_c_class(
+                            class,
+                            checker.semantic().current_statements(),
+                        )
+                )
+            {
+                for declarator in &c_decl.payload.declarators {
+                    if !declarator.is_function_declaration() {
+                        continue;
+                    }
+                    if checker.is_rule_enabled(Rule::NonLowercaseFunctionName)
+                        && let Some(name) = declarator.name()
+                        && !is_cython_vtable_override_candidate(checker.semantic.current_scope())
+                    {
+                        pep8_naming::rules::non_lowercase_function_name(
+                            checker,
+                            stmt,
+                            name,
+                            &c_decl.payload.decorator_list,
+                            &checker.settings().pep8_naming.ignore_names,
+                            checker.semantic(),
+                        );
+                    }
+                    if checker.is_rule_enabled(Rule::NonLowercaseParameterName) {
+                        pep8_naming::rules::invalid_argument_name_c_declaration(
+                            checker, declarator,
+                        );
+                    }
+                    if checker.any_rule_enabled(&[
+                        Rule::InstanceMethodReceiverNotNamedSelf,
+                        Rule::ClassMethodReceiverNotNamedCls,
+                    ]) {
+                        pep8_naming::rules::method_receiver_name_c_declaration(
+                            checker,
+                            declarator,
+                            &c_decl.payload.decorator_list,
+                        );
+                    }
+                }
+            }
+            if checker.is_rule_enabled(Rule::NonLowercaseVariableInFunction) {
+                pep8_naming::rules::non_lowercase_c_variable_in_function(checker, c_decl);
+            }
+            if checker.is_rule_enabled(Rule::MixedCaseVariableInClassScope) {
+                pep8_naming::rules::mixed_case_c_variable_in_class_scope(checker, c_decl);
+            }
+            if checker.is_rule_enabled(Rule::AmbiguousVariableName) {
+                pycodestyle::rules::ambiguous_c_declaration_name(checker, c_decl);
+            }
+            if checker.is_rule_enabled(Rule::HardcodedPasswordString) {
+                flake8_bandit::rules::assign_hardcoded_password_string_c(checker, c_decl);
+            }
+        }
         Stmt::TypeAlias(ast::StmtTypeAlias { name, .. }) => {
             if checker.is_rule_enabled(Rule::SnakeCaseTypeAlias) {
                 flake8_pyi::rules::snake_case_type_alias(checker, name);
@@ -1673,6 +2017,9 @@ pub(crate) fn statement(stmt: &Stmt, checker: &mut Checker) {
             }
             if checker.is_rule_enabled(Rule::UselessExceptionStatement) {
                 pylint::rules::useless_exception_statement(checker, expr);
+            }
+            if checker.is_rule_enabled(Rule::PointlessStringStatement) {
+                pylint::rules::pointless_string_statement(checker, expr);
             }
         }
         Stmt::Match(ast::StmtMatch {

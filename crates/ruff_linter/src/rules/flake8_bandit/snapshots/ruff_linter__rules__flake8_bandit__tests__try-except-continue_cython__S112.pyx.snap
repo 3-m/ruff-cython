@@ -1,0 +1,50 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S112 `try`-`except`-`continue` detected, consider logging the exception
+  --> S112.pyx:8:9
+   |
+ 6 |           try:
+ 7 |               x = 1
+ 8 | /         except Exception:  # S112
+ 9 | |             continue
+   | |____________________^
+10 |
+11 |   # cdef function
+   |
+
+S112 `try`-`except`-`continue` detected, consider logging the exception
+  --> S112.pyx:16:9
+   |
+14 |           try:
+15 |               y = 2
+16 | /         except Exception:  # S112
+17 | |             continue
+   | |____________________^
+18 |
+19 |   # cpdef function
+   |
+
+S112 `try`-`except`-`continue` detected, consider logging the exception
+  --> S112.pyx:24:9
+   |
+22 |           try:
+23 |               z = 99
+24 | /         except Exception:  # S112
+25 | |             continue
+   | |____________________^
+26 |
+27 |   # cdef class with method
+   |
+
+S112 `try`-`except`-`continue` detected, consider logging the exception
+  --> S112.pyx:33:13
+   |
+31 |               try:
+32 |                   z = 3
+33 | /             except Exception:  # S112
+34 | |                 continue
+   | |________________________^
+35 |
+36 |   # Negative: except has statement
+   |

@@ -9,6 +9,7 @@ mod tests {
 
     use anyhow::Result;
     use ruff_python_ast::PythonVersion;
+    use test_case::test_case;
 
     use crate::assert_diagnostics;
     use crate::registry::Rule;
@@ -49,6 +50,40 @@ mod tests {
             },
         )?;
         assert_diagnostics!(diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::UnannotatedParameter, Path::new("cython/ANN001.pyx"))]
+    #[test_case(Rule::UnannotatedArgs, Path::new("cython/ANN002.pyx"))]
+    #[test_case(Rule::UnannotatedKwargs, Path::new("cython/ANN003.pyx"))]
+    #[test_case(
+        Rule::MissingReturnAnnotationForPublicFunction,
+        Path::new("cython/ANN201.pyx")
+    )]
+    #[test_case(
+        Rule::MissingReturnAnnotationForPrivateFunction,
+        Path::new("cython/ANN202.pyx")
+    )]
+    #[test_case(
+        Rule::MissingReturnAnnotationForSpecialMethod,
+        Path::new("cython/ANN204.pyx")
+    )]
+    #[test_case(
+        Rule::MissingReturnAnnotationForStaticMethod,
+        Path::new("cython/ANN205.pyx")
+    )]
+    #[test_case(
+        Rule::MissingReturnAnnotationForClassMethod,
+        Path::new("cython/ANN206.pyx")
+    )]
+    #[test_case(Rule::AnyType, Path::new("cython/ANN401.pyx"))]
+    fn cython(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("flake8_annotations").join(path).as_path(),
+            &LinterSettings::for_rule(rule_code),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
         Ok(())
     }
 }

@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM107 Don't use `return` in `try`-`except` and `finally`
+  --> SIM107.pyx:10:9
+   |
+ 8 |         return "2"
+ 9 |     finally:
+10 |         return "3"  # SIM107
+   |         ^^^^^^^^^^
+11 |
+12 | # Test in cdef function context
+   |
+
+SIM107 Don't use `return` in `try`-`except` and `finally`
+  --> SIM107.pyx:20:9
+   |
+18 |         return "2"
+19 |     finally:
+20 |         return "3"  # SIM107
+   |         ^^^^^^^^^^
+21 |
+22 | # Test in cpdef function context
+   |
+
+SIM107 Don't use `return` in `try`-`except` and `finally`
+  --> SIM107.pyx:30:9
+   |
+28 |         return "2"
+29 |     finally:
+30 |         return "3"  # SIM107
+   |         ^^^^^^^^^^
+31 |
+32 | # Test in cdef class
+   |
+
+SIM107 Don't use `return` in `try`-`except` and `finally`
+  --> SIM107.pyx:41:13
+   |
+39 |             return "2"
+40 |         finally:
+41 |             return "3"  # SIM107
+   |             ^^^^^^^^^^

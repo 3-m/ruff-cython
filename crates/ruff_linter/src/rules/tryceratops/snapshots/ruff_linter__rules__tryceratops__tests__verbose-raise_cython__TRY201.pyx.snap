@@ -1,0 +1,93 @@
+---
+source: crates/ruff_linter/src/rules/tryceratops/mod.rs
+---
+TRY201 [*] Use `raise` without specifying exception name
+  --> TRY201.pyx:11:15
+   |
+ 9 |         pass
+10 |     except MyException as e:
+11 |         raise e  # TRY201
+   |               ^
+12 |
+13 | # Python baseline: good
+   |
+help: Remove exception name
+   |
+10 |     except MyException as e:
+   -         raise e  # TRY201
+11 +         raise  # TRY201
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TRY201 [*] Use `raise` without specifying exception name
+  --> TRY201.pyx:25:15
+   |
+23 |         pass
+24 |     except MyException as e:
+25 |         raise e  # TRY201
+   |               ^
+26 |
+27 | cpdef void cp_verbose_raise():
+   |
+help: Remove exception name
+   |
+24 |     except MyException as e:
+   -         raise e  # TRY201
+25 +         raise  # TRY201
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TRY201 [*] Use `raise` without specifying exception name
+  --> TRY201.pyx:32:15
+   |
+30 |         pass
+31 |     except MyException as e:
+32 |         raise e  # TRY201
+   |               ^
+33 |
+34 | cdef class CythonClass:
+   |
+help: Remove exception name
+   |
+31 |     except MyException as e:
+   -         raise e  # TRY201
+32 +         raise  # TRY201
+33 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TRY201 [*] Use `raise` without specifying exception name
+  --> TRY201.pyx:40:19
+   |
+38 |             pass
+39 |         except MyException as exc:
+40 |             raise exc  # TRY201
+   |                   ^^^
+41 |     
+42 |     cdef void c_method(self):
+   |
+help: Remove exception name
+   |
+39 |         except MyException as exc:
+   -             raise exc  # TRY201
+40 +             raise  # TRY201
+41 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TRY201 [*] Use `raise` without specifying exception name
+  --> TRY201.pyx:46:19
+   |
+44 |             pass
+45 |         except MyException as e:
+46 |             raise e  # TRY201
+   |                   ^
+help: Remove exception name
+   |
+45 |         except MyException as e:
+   -             raise e  # TRY201
+46 +             raise  # TRY201
+   |
+note: This is an unsafe fix and may change runtime behavior

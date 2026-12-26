@@ -8,7 +8,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::{AlwaysFixableViolation, Edit, Fix};
+use crate::{CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for uses of `setattr` that take a constant attribute value as an
@@ -59,10 +59,17 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// ## References
 /// - [Python documentation: `setattr`](https://docs.python.org/3/library/functions.html#setattr)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.111", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.111",
+    category = Category::Complexity,
+    cython = CythonSupport::SupportedWithoutFix
+)]
 pub(crate) struct SetattrWithConstant;
 
-impl AlwaysFixableViolation for SetattrWithConstant {
+impl Violation for SetattrWithConstant {
+    // The fix is withheld in Cython files (see `SupportedWithoutFix` above).
+    const FIX_AVAILABILITY: FixAvailability = FixAvailability::Sometimes;
+
     #[derive_message_formats]
     fn message(&self) -> String {
         "Do not call `setattr` with a constant attribute value. It is not any safer than \
@@ -70,8 +77,8 @@ impl AlwaysFixableViolation for SetattrWithConstant {
             .to_string()
     }
 
-    fn fix_title(&self) -> String {
-        "Replace `setattr` with assignment".to_string()
+    fn fix_title(&self) -> Option<String> {
+        Some("Replace `setattr` with assignment".to_string())
     }
 }
 

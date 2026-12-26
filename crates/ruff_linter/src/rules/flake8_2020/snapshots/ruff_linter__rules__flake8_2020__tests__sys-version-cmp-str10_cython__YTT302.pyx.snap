@@ -1,0 +1,109 @@
+---
+source: crates/ruff_linter/src/rules/flake8_2020/mod.rs
+---
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+ --> YTT302.pyx:5:1
+  |
+4 | # Python baseline case
+5 | version < "3"  # YTT302
+  | ^^^^^^^
+6 |
+7 | # Python baseline case
+  |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:8:1
+   |
+ 7 | # Python baseline case
+ 8 | sys.version < "3"  # YTT302
+   | ^^^^^^^^^^^
+ 9 | sys.version <= "3"  # YTT302
+10 | sys.version > "3"  # YTT302
+   |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:9:1
+   |
+ 7 | # Python baseline case
+ 8 | sys.version < "3"  # YTT302
+ 9 | sys.version <= "3"  # YTT302
+   | ^^^^^^^^^^^
+10 | sys.version > "3"  # YTT302
+11 | sys.version >= "3"  # YTT302
+   |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:10:1
+   |
+ 8 | sys.version < "3"  # YTT302
+ 9 | sys.version <= "3"  # YTT302
+10 | sys.version > "3"  # YTT302
+   | ^^^^^^^^^^^
+11 | sys.version >= "3"  # YTT302
+   |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:11:1
+   |
+ 9 | sys.version <= "3"  # YTT302
+10 | sys.version > "3"  # YTT302
+11 | sys.version >= "3"  # YTT302
+   | ^^^^^^^^^^^
+12 |
+13 | # Cython context: cdef function
+   |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:15:8
+   |
+13 | # Cython context: cdef function
+14 | cdef str cdef_version_check():
+15 |     if sys.version > "3":  # YTT302
+   |        ^^^^^^^^^^^
+16 |         return "python3"
+17 |     return "other"
+   |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:21:8
+   |
+19 | # Cython context: cpdef function
+20 | cpdef str cpdef_version_check():
+21 |     if sys.version >= "3":  # YTT302
+   |        ^^^^^^^^^^^
+22 |         return "python3"
+23 |     return "other"
+   |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:29:12
+   |
+27 |     # cdef method
+28 |     cdef str check_version_cdef(self):
+29 |         if sys.version < "3":  # YTT302
+   |            ^^^^^^^^^^^
+30 |             return "old"
+31 |         return "new"
+   |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:35:12
+   |
+33 |     # cpdef method
+34 |     cpdef str check_version_cpdef(self):
+35 |         if sys.version <= "3":  # YTT302
+   |            ^^^^^^^^^^^
+36 |             return "old"
+37 |         return "new"
+   |
+
+YTT302 `sys.version` compared to string (python10), use `sys.version_info`
+  --> YTT302.pyx:41:12
+   |
+39 |     # regular def method (Python context)
+40 |     def check_version_def(self):
+41 |         if sys.version > "3":  # YTT302
+   |            ^^^^^^^^^^^
+42 |             return "python3"
+43 |         return "other"
+   |

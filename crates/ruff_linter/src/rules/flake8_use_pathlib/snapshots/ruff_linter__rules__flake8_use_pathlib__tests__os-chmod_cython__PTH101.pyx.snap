@@ -1,0 +1,61 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH101 `os.chmod()` should be replaced by `Path.chmod()`
+ --> PTH101.pyx:5:1
+  |
+4 | # Baseline: os.chmod in module scope
+5 | os.chmod("/foo", 0o755)  # PTH101
+  | ^^^^^^^^
+6 |
+7 | # Baseline: os.chmod in def function
+  |
+help: Replace with `Path(...).chmod(...)`
+
+PTH101 `os.chmod()` should be replaced by `Path.chmod()`
+  --> PTH101.pyx:9:5
+   |
+ 7 | # Baseline: os.chmod in def function
+ 8 | def python_func():
+ 9 |     os.chmod("/bar", 0o644)  # PTH101
+   |     ^^^^^^^^
+10 |
+11 | # Cython: os.chmod in cdef function
+   |
+help: Replace with `Path(...).chmod(...)`
+
+PTH101 `os.chmod()` should be replaced by `Path.chmod()`
+  --> PTH101.pyx:13:5
+   |
+11 | # Cython: os.chmod in cdef function
+12 | cdef void cdef_func():
+13 |     os.chmod("/foo", 0o755)  # PTH101
+   |     ^^^^^^^^
+14 |
+15 | # Cython: os.chmod in cpdef function
+   |
+help: Replace with `Path(...).chmod(...)`
+
+PTH101 `os.chmod()` should be replaced by `Path.chmod()`
+  --> PTH101.pyx:17:5
+   |
+15 | # Cython: os.chmod in cpdef function
+16 | cpdef void cpdef_func(str path):
+17 |     os.chmod(path, 0o755)  # PTH101
+   |     ^^^^^^^^
+18 |
+19 | # Cython: os.chmod in cdef class
+   |
+help: Replace with `Path(...).chmod(...)`
+
+PTH101 `os.chmod()` should be replaced by `Path.chmod()`
+  --> PTH101.pyx:22:9
+   |
+20 | cdef class FileModifier:
+21 |     def modify(self, str path):
+22 |         os.chmod(path, 0o755)  # PTH101
+   |         ^^^^^^^^
+23 |
+24 | # Negative case: using pathlib instead (should NOT trigger PTH101)
+   |
+help: Replace with `Path(...).chmod(...)`

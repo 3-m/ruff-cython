@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::TokenKind;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::{AlwaysFixableViolation, Edit, Fix};
@@ -27,7 +28,11 @@ use super::{LogicalLine, Whitespace};
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#whitespace-in-expressions-and-statements
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TabBeforeOperator;
 
 impl AlwaysFixableViolation for TabBeforeOperator {
@@ -60,7 +65,11 @@ impl AlwaysFixableViolation for TabBeforeOperator {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#whitespace-in-expressions-and-statements
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultipleSpacesBeforeOperator;
 
 impl AlwaysFixableViolation for MultipleSpacesBeforeOperator {
@@ -93,7 +102,11 @@ impl AlwaysFixableViolation for MultipleSpacesBeforeOperator {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#whitespace-in-expressions-and-statements
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TabAfterOperator;
 
 impl AlwaysFixableViolation for TabAfterOperator {
@@ -126,7 +139,11 @@ impl AlwaysFixableViolation for TabAfterOperator {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#whitespace-in-expressions-and-statements
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultipleSpacesAfterOperator;
 
 impl AlwaysFixableViolation for MultipleSpacesAfterOperator {
@@ -157,7 +174,11 @@ impl AlwaysFixableViolation for MultipleSpacesAfterOperator {
 /// ```
 ///
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.281", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.281",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TabAfterComma;
 
 impl AlwaysFixableViolation for TabAfterComma {
@@ -188,7 +209,11 @@ impl AlwaysFixableViolation for TabAfterComma {
 /// a = 4, 5
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.281", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.0.281",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MultipleSpacesAfterComma;
 
 impl AlwaysFixableViolation for MultipleSpacesAfterComma {
@@ -205,9 +230,25 @@ impl AlwaysFixableViolation for MultipleSpacesAfterComma {
 /// E221, E222, E223, E224
 pub(crate) fn space_around_operator(line: &LogicalLine, context: &LintContext) {
     let mut after_operator = false;
+    let mut delimiter_depth = 0u32;
+    let mut interpolated_string_depths = Vec::new();
 
     for token in line.tokens() {
-        let is_operator = is_operator_token(token.kind());
+        let kind = token.kind();
+        let in_debug_expression = line.is_in_debug_expression(token.range());
+        // At the top level of a replacement field, `=` starts a debug expression and the
+        // surrounding whitespace is included in the rendered value.
+        let is_debug_equal = kind == TokenKind::Equal
+            && interpolated_string_depths
+                .last()
+                .is_some_and(|depth| delimiter_depth == depth + 1);
+
+        // `cdef int    *p` aligns a pointer declarator; the `*` is not an operator, so neither
+        // the spaces before it nor the spaces after it are spaces around an operator.
+        let is_operator = is_operator_token(kind)
+            && !token.is_c_syntax()
+            && !is_debug_equal
+            && !in_debug_expression;
 
         if is_operator {
             if !after_operator {
@@ -266,13 +307,29 @@ pub(crate) fn space_around_operator(line: &LogicalLine, context: &LintContext) {
         }
 
         after_operator = is_operator;
+
+        match kind {
+            TokenKind::FStringStart | TokenKind::TStringStart => {
+                interpolated_string_depths.push(delimiter_depth);
+            }
+            TokenKind::FStringEnd | TokenKind::TStringEnd => {
+                interpolated_string_depths.pop();
+            }
+            TokenKind::Lpar | TokenKind::Lsqb | TokenKind::Lbrace => {
+                delimiter_depth = delimiter_depth.saturating_add(1);
+            }
+            TokenKind::Rpar | TokenKind::Rsqb | TokenKind::Rbrace => {
+                delimiter_depth = delimiter_depth.saturating_sub(1);
+            }
+            _ => {}
+        }
     }
 }
 
 /// E241, E242
 pub(crate) fn space_after_comma(line: &LogicalLine, context: &LintContext) {
     for token in line.tokens() {
-        if matches!(token.kind(), TokenKind::Comma) {
+        if matches!(token.kind(), TokenKind::Comma) && !line.is_in_debug_expression(token.range()) {
             match line.trailing_whitespace(token) {
                 (Whitespace::Tab, len) => {
                     if let Some(mut diagnostic) = context.report_diagnostic_if_enabled(

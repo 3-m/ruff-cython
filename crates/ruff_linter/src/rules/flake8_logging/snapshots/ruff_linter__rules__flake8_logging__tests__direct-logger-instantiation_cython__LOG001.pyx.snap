@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging/mod.rs
+---
+LOG001 [*] Use `logging.getLogger()` to instantiate loggers
+ --> LOG001.pyx:5:10
+  |
+4 | # Python baseline: direct instantiation
+5 | logger = logging.Logger(__name__)  # LOG001
+  |          ^^^^^^^^^^^^^^
+6 |
+7 | # In cdef function
+  |
+help: Replace with `logging.getLogger()`
+  |
+4 | # Python baseline: direct instantiation
+  - logger = logging.Logger(__name__)  # LOG001
+5 + logger = logging.getLogger(__name__)  # LOG001
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG001 [*] Use `logging.getLogger()` to instantiate loggers
+  --> LOG001.pyx:9:14
+   |
+ 7 | # In cdef function
+ 8 | cdef void make_logger():
+ 9 |     logger = logging.Logger("test")  # LOG001
+   |              ^^^^^^^^^^^^^^
+10 |
+11 | # In cpdef function
+   |
+help: Replace with `logging.getLogger()`
+   |
+8  | cdef void make_logger():
+   -     logger = logging.Logger("test")  # LOG001
+9  +     logger = logging.getLogger("test")  # LOG001
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG001 [*] Use `logging.getLogger()` to instantiate loggers
+  --> LOG001.pyx:13:14
+   |
+11 | # In cpdef function
+12 | cpdef void make_logger_cpdef():
+13 |     logger = logging.Logger("cpdef")  # LOG001
+   |              ^^^^^^^^^^^^^^
+14 |
+15 | # In cdef class
+   |
+help: Replace with `logging.getLogger()`
+   |
+12 | cpdef void make_logger_cpdef():
+   -     logger = logging.Logger("cpdef")  # LOG001
+13 +     logger = logging.getLogger("cpdef")  # LOG001
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+LOG001 [*] Use `logging.getLogger()` to instantiate loggers
+  --> LOG001.pyx:18:23
+   |
+16 | cdef class LoggerClass:
+17 |     def __init__(self):
+18 |         self.logger = logging.Logger(__name__)  # LOG001
+   |                       ^^^^^^^^^^^^^^
+19 |
+20 | # Negative case: using getLogger
+   |
+help: Replace with `logging.getLogger()`
+   |
+17 |     def __init__(self):
+   -         self.logger = logging.Logger(__name__)  # LOG001
+18 +         self.logger = logging.getLogger(__name__)  # LOG001
+19 |
+   |
+note: This is an unsafe fix and may change runtime behavior

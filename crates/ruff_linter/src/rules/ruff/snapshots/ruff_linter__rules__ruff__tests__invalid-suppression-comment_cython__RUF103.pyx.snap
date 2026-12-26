@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF103 [*] Invalid suppression comment: missing suppression codes like `[E501, ...]`
+ --> RUF103.pyx:5:1
+  |
+4 | # Python case
+5 | # ruff: disable
+  | ^^^^^^^^^^^^^^^
+6 | # ^ RUF103
+  |
+help: Remove suppression comment
+  |
+4 | # Python case
+  - # ruff: disable
+5 | # ^ RUF103
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF103 [*] Invalid suppression comment: missing suppression codes like `[E501, ...]`
+  --> RUF103.pyx:13:5
+   |
+11 | # Cython case
+12 | cdef int bar():
+13 |     # ruff: disable
+   |     ^^^^^^^^^^^^^^^
+14 |     # ^ RUF103
+15 |     return 0
+   |
+help: Remove suppression comment
+   |
+12 | cdef int bar():
+   -     # ruff: disable
+13 |     # ^ RUF103
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF103 [*] Invalid suppression comment: missing suppression codes like `[E501, ...]`
+  --> RUF103.pyx:25:5
+   |
+23 | # Cpdef case with invalid suppression
+24 | cpdef int baz():
+25 |     # ruff: disable
+   |     ^^^^^^^^^^^^^^^
+26 |     # ^ RUF103
+27 |     return 1
+   |
+help: Remove suppression comment
+   |
+24 | cpdef int baz():
+   -     # ruff: disable
+25 |     # ^ RUF103
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF103 [*] Invalid suppression comment: missing suppression codes like `[E501, ...]`
+  --> RUF103.pyx:33:9
+   |
+31 | cdef class MyClass:
+32 |     def method(self):
+33 |         # ruff: disable
+   |         ^^^^^^^^^^^^^^^
+34 |         # ^ RUF103
+35 |         return 2
+   |
+help: Remove suppression comment
+   |
+32 |     def method(self):
+   -         # ruff: disable
+33 |         # ^ RUF103
+   |
+note: This is an unsafe fix and may change runtime behavior

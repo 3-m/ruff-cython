@@ -161,9 +161,9 @@ impl FormatNodeRule<StmtClassDef> for FormatStmtClassDef {
     }
 }
 
-pub(super) struct FormatDecorators<'a> {
-    pub(super) decorators: &'a [Decorator],
-    pub(super) leading_definition_comments: &'a [SourceComment],
+pub(crate) struct FormatDecorators<'a> {
+    pub(crate) decorators: &'a [Decorator],
+    pub(crate) leading_definition_comments: &'a [SourceComment],
 }
 
 impl Format<PyFormatContext<'_>> for FormatDecorators<'_> {

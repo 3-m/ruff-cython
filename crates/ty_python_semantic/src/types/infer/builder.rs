@@ -2405,6 +2405,27 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
             ast::Stmt::While(while_statement) => self.infer_while_statement(while_statement),
             ast::Stmt::Import(import) => self.infer_import_statement(import),
             ast::Stmt::ImportFrom(import) => self.infer_import_from_statement(import),
+            ast::Stmt::CImport(_)
+            | ast::Stmt::CImportFrom(_)
+            | ast::Stmt::COpaque(_)
+            | ast::Stmt::CDecl(_)
+            | ast::Stmt::CFunctionDef(_)
+            | ast::Stmt::CDefBlock(_)
+            | ast::Stmt::CExtern(_)
+            | ast::Stmt::CTypedef(_)
+            | ast::Stmt::CStruct(_)
+            | ast::Stmt::CEnum(_)
+            | ast::Stmt::CFused(_)
+            | ast::Stmt::CppClass(_)
+            | ast::Stmt::CClassDef(_)
+            | ast::Stmt::CProperty(_)
+            | ast::Stmt::CInclude(_)
+            | ast::Stmt::CompileTimeDef(_)
+            | ast::Stmt::CompileTimeIf(_)
+            | ast::Stmt::CForFrom(_)
+            | ast::Stmt::CWithTemplate(_) => {
+                // Cython statements have no inferred Python type.
+            }
             ast::Stmt::Assert(assert_statement) => self.infer_assert_statement(assert_statement),
             ast::Stmt::Raise(raise) => self.infer_raise_statement(raise),
             ast::Stmt::Return(ret) => self.infer_return_statement(ret),
@@ -2517,6 +2538,8 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
                 is_star,
                 type_: handled_exceptions,
                 name: symbol_name,
+                name_after_comma: _,
+                cython_target: _,
                 body,
                 range: _,
                 node_index: _,
@@ -7471,6 +7494,17 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
             ast::Expr::IpyEscapeCommand(_) => {
                 todo_type!("Ipy escape command support")
             }
+
+            ast::Expr::CCast(_)
+            | ast::Expr::CSizeof(_)
+            | ast::Expr::CAddressOf(_)
+            | ast::Expr::CNew(_)
+            | ast::Expr::CNull(_)
+            | ast::Expr::CGil(_)
+            | ast::Expr::CCharLiteral(_) => {
+                todo_type!("Cython expression support")
+            }
+            ast::Expr::CForFromBounds(_) => Type::unknown(),
         };
 
         self.finish_expression_type(expression, ty, tcx)
@@ -7831,6 +7865,8 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
             range: _,
             node_index: _,
             value,
+            // A C integer suffix does not change the Python-level type of the literal.
+            suffix: _,
         } = literal;
         match value {
             ast::Number::Int(n) => n

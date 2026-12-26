@@ -1,0 +1,216 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0904 Too many public methods (22 > 20)
+  --> PLR0904.pyx:4:1
+   |
+ 2 |   # PLR0904: too-many-public-methods
+ 3 |   # Python class - triggers with > 20 methods
+ 4 | / class Everything:  # PLR0904
+ 5 | |     def __init__(self):
+ 6 | |         pass
+ 7 | |
+ 8 | |     def method1(self):
+ 9 | |         pass
+10 | |
+11 | |     def method2(self):
+12 | |         pass
+13 | |
+14 | |     def method3(self):
+15 | |         pass
+16 | |
+17 | |     def method4(self):
+18 | |         pass
+19 | |
+20 | |     def method5(self):
+21 | |         pass
+22 | |
+23 | |     def method6(self):
+24 | |         pass
+25 | |
+26 | |     def method7(self):
+27 | |         pass
+28 | |
+29 | |     def method8(self):
+30 | |         pass
+31 | |
+32 | |     def method9(self):
+33 | |         pass
+34 | |
+35 | |     def method10(self):
+36 | |         pass
+37 | |
+38 | |     def method11(self):
+39 | |         pass
+40 | |
+41 | |     def method12(self):
+42 | |         pass
+43 | |
+44 | |     def method13(self):
+45 | |         pass
+46 | |
+47 | |     def method14(self):
+48 | |         pass
+49 | |
+50 | |     def method15(self):
+51 | |         pass
+52 | |
+53 | |     def method16(self):
+54 | |         pass
+55 | |
+56 | |     def method17(self):
+57 | |         pass
+58 | |
+59 | |     def method18(self):
+60 | |         pass
+61 | |
+62 | |     def method19(self):
+63 | |         pass
+64 | |
+65 | |     def method20(self):
+66 | |         pass
+67 | |
+68 | |     def method21(self):
+69 | |         pass
+   | |____________^
+
+PLR0904 Too many public methods (22 > 20)
+   --> PLR0904.pyx:73:1
+    |
+ 72 |   # Cython cdef class - equivalent
+ 73 | / cdef class CythonEverything:  # PLR0904
+ 74 | |     def __init__(self):
+ 75 | |         pass
+ 76 | |
+ 77 | |     def method1(self):
+ 78 | |         pass
+ 79 | |
+ 80 | |     def method2(self):
+ 81 | |         pass
+ 82 | |
+ 83 | |     def method3(self):
+ 84 | |         pass
+ 85 | |
+ 86 | |     def method4(self):
+ 87 | |         pass
+ 88 | |
+ 89 | |     def method5(self):
+ 90 | |         pass
+ 91 | |
+ 92 | |     def method6(self):
+ 93 | |         pass
+ 94 | |
+ 95 | |     def method7(self):
+ 96 | |         pass
+ 97 | |
+ 98 | |     def method8(self):
+ 99 | |         pass
+100 | |
+101 | |     def method9(self):
+102 | |         pass
+103 | |
+104 | |     def method10(self):
+105 | |         pass
+106 | |
+107 | |     def method11(self):
+108 | |         pass
+109 | |
+110 | |     def method12(self):
+111 | |         pass
+112 | |
+113 | |     def method13(self):
+114 | |         pass
+115 | |
+116 | |     def method14(self):
+117 | |         pass
+118 | |
+119 | |     def method15(self):
+120 | |         pass
+121 | |
+122 | |     def method16(self):
+123 | |         pass
+124 | |
+125 | |     def method17(self):
+126 | |         pass
+127 | |
+128 | |     def method18(self):
+129 | |         pass
+130 | |
+131 | |     def method19(self):
+132 | |         pass
+133 | |
+134 | |     def method20(self):
+135 | |         pass
+136 | |
+137 | |     def method21(self):
+138 | |         pass
+    | |____________^
+
+PLR0904 Too many public methods (21 > 20)
+   --> PLR0904.pyx:154:1
+    |
+153 |   # Cython: cpdef method class - should trigger with > 20 methods
+154 | / cdef class CythonWithCpdef:  # PLR0904
+155 | |     cpdef void cpdef_method1(self):
+156 | |         pass
+157 | |
+158 | |     cpdef void cpdef_method2(self):
+159 | |         pass
+160 | |
+161 | |     cpdef void cpdef_method3(self):
+162 | |         pass
+163 | |
+164 | |     cpdef void cpdef_method4(self):
+165 | |         pass
+166 | |
+167 | |     cpdef void cpdef_method5(self):
+168 | |         pass
+169 | |
+170 | |     cpdef void cpdef_method6(self):
+171 | |         pass
+172 | |
+173 | |     cpdef void cpdef_method7(self):
+174 | |         pass
+175 | |
+176 | |     cpdef void cpdef_method8(self):
+177 | |         pass
+178 | |
+179 | |     cpdef void cpdef_method9(self):
+180 | |         pass
+181 | |
+182 | |     cpdef void cpdef_method10(self):
+183 | |         pass
+184 | |
+185 | |     cpdef void cpdef_method11(self):
+186 | |         pass
+187 | |
+188 | |     cpdef void cpdef_method12(self):
+189 | |         pass
+190 | |
+191 | |     cpdef void cpdef_method13(self):
+192 | |         pass
+193 | |
+194 | |     cpdef void cpdef_method14(self):
+195 | |         pass
+196 | |
+197 | |     cpdef void cpdef_method15(self):
+198 | |         pass
+199 | |
+200 | |     cpdef void cpdef_method16(self):
+201 | |         pass
+202 | |
+203 | |     cpdef void cpdef_method17(self):
+204 | |         pass
+205 | |
+206 | |     cpdef void cpdef_method18(self):
+207 | |         pass
+208 | |
+209 | |     cpdef void cpdef_method19(self):
+210 | |         pass
+211 | |
+212 | |     cpdef void cpdef_method20(self):
+213 | |         pass
+214 | |
+215 | |     cpdef void cpdef_method21(self):
+216 | |         pass
+    | |____________^

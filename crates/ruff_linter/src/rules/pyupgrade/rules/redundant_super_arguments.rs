@@ -5,6 +5,7 @@ use ruff_python_ast::{self as ast, Expr, Stmt};
 use ruff_python_semantic::{Scope, ScopeKind, SemanticModel};
 use ruff_text_size::{Ranged, TextSize};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::{Edit, Fix, FixAvailability, Violation};
@@ -53,7 +54,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `super`](https://docs.python.org/3/library/functions.html#super)
 /// - [super/MRO, Python's most misunderstood feature.](https://www.youtube.com/watch?v=X1PQ7zzltz4)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.155", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.155",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RedundantSuperArguments;
 
 impl Violation for RedundantSuperArguments {
@@ -78,16 +83,27 @@ pub(crate) fn redundant_super_arguments(checker: &Checker, call: &ast::ExprCall)
     }
     // Check: are we in a callable scope (function or lambda)?
     let callable_scope = match &checker.semantic().current_scope().kind {
-        ScopeKind::Function(_) | ScopeKind::Lambda(_) => Some(checker.semantic().current_scope()),
+        ScopeKind::Function(_) | ScopeKind::CFunction(_) | ScopeKind::Lambda(_) => {
+            Some(checker.semantic().current_scope())
+        }
         ScopeKind::DunderClassCell => checker
             .semantic()
             .first_non_type_parent_scope(checker.semantic().current_scope())
-            .filter(|scope| matches!(scope.kind, ScopeKind::Function(_) | ScopeKind::Lambda(_))),
+            .filter(|scope| {
+                matches!(
+                    scope.kind,
+                    ScopeKind::Function(_) | ScopeKind::CFunction(_) | ScopeKind::Lambda(_)
+                )
+            }),
         _ => None,
     };
     let Some(callable_scope) = callable_scope else {
         return;
     };
+
+    if !zero_argument_super_is_supported(checker, callable_scope) {
+        return;
+    }
 
     let mut parents = checker.semantic().current_statements();
     // For a `super` invocation to be unnecessary, the first argument needs to match
@@ -121,6 +137,33 @@ pub(crate) fn redundant_super_arguments(checker: &Checker, call: &ast::ExprCall)
                 }),
             )
         }
+        ScopeKind::CFunction(_) => {
+            let Some(
+                func_stmt @ Stmt::CFunctionDef(ast::StmtCFunctionDef {
+                    payload: func_payload,
+                    ..
+                }),
+            ) = parents.find(|stmt| stmt.is_c_function_def_stmt())
+            else {
+                return;
+            };
+
+            let Some(parent_arg) = func_payload
+                .declarator
+                .parameters()
+                .and_then(<[ast::CParameter]>::first)
+                .and_then(ast::CParameter::name)
+            else {
+                return;
+            };
+
+            (
+                parent_arg.as_str(),
+                has_local_dunder_class_var_ref(callable_scope, |finder| {
+                    finder.visit_stmt(func_stmt);
+                }),
+            )
+        }
         ScopeKind::Lambda(ast::ExprLambda {
             parameters: Some(parent_parameters),
             body,
@@ -144,20 +187,32 @@ pub(crate) fn redundant_super_arguments(checker: &Checker, call: &ast::ExprCall)
         return;
     }
 
-    let mut enclosing_classes = checker.semantic().current_scopes().filter_map(|scope| {
-        let ScopeKind::Class(class_def) = &scope.kind else {
-            return None;
-        };
-        Some(*class_def)
-    });
+    // A Cython extension type is a class for `super()`'s purposes in Python `def` methods, so
+    // both scope kinds count as an enclosing class here.
+    //
+    // ```cython
+    // cdef class Derived(Base):
+    //     def __init__(self):
+    //         super(Derived, self).__init__()  # UP008
+    // ```
+    let mut enclosing_classes =
+        checker
+            .semantic()
+            .current_scopes()
+            .filter_map(|scope| match &scope.kind {
+                ScopeKind::Class(class_def) => {
+                    Some((&class_def.name, &*class_def.decorator_list, false))
+                }
+                ScopeKind::CClass(class_def) => Some((
+                    &class_def.payload.name,
+                    &*class_def.payload.decorator_list,
+                    true,
+                )),
+                _ => None,
+            });
 
     // Find the enclosing class definition (if any).
-    let Some(ast::StmtClassDef {
-        name: parent_name,
-        decorator_list,
-        ..
-    }) = enclosing_classes.next()
-    else {
+    let Some((parent_name, decorator_list, _)) = enclosing_classes.next() else {
         return;
     };
 
@@ -182,7 +237,7 @@ pub(crate) fn redundant_super_arguments(checker: &Checker, call: &ast::ExprCall)
             }
 
             if id != "__class__" && id == parent_name.as_str() {
-                if enclosing_classes.next().is_some() {
+                if enclosing_classes.any(|(_, _, is_c_class)| !is_c_class) {
                     return;
                 }
             } else if id != "__class__" {
@@ -197,11 +252,7 @@ pub(crate) fn redundant_super_arguments(checker: &Checker, call: &ast::ExprCall)
             }
             // Each preceding name must match the next enclosing class.
             for name in chain.iter().rev().skip(1) {
-                let Some(ast::StmtClassDef {
-                    name: enclosing_name,
-                    ..
-                }) = enclosing_classes.next()
-                else {
+                let Some((enclosing_name, _, _)) = enclosing_classes.next() else {
                     return;
                 };
                 if *name != enclosing_name.as_str() {
@@ -317,6 +368,49 @@ fn has_local_dunder_class_var_ref(
 /// Returns `true` if the call is to the built-in `builtins.super` function.
 fn is_builtins_super(semantic: &SemanticModel, call: &ast::ExprCall) -> bool {
     semantic.matches_qualified_name(&call.func, &["builtins", "super"])
+}
+
+/// Returns `true` if this callable supports zero-argument `super()`.
+fn zero_argument_super_is_supported(checker: &Checker, callable_scope: &Scope) -> bool {
+    if !checker.source_type.is_cython() {
+        return true;
+    }
+
+    let Some(enclosing_class) = checker
+        .semantic()
+        .current_scopes()
+        .find(|scope| scope.kind.is_class_body())
+    else {
+        return true;
+    };
+    if !matches!(enclosing_class.kind, ScopeKind::CClass(_)) {
+        return true;
+    }
+
+    match callable_scope.kind {
+        // Cython's C-level methods do not receive the implicit `__class__` cell.
+        ScopeKind::CFunction(_) => false,
+        ScopeKind::Function(function) => {
+            // Nested functions and extension-type classmethods likewise cannot use zero-argument
+            // `super()`.
+            let is_classmethod = function.decorator_list.iter().any(|decorator| {
+                checker
+                    .semantic()
+                    .resolve_qualified_name(&decorator.expression)
+                    .is_some_and(|name| matches!(name.segments(), ["" | "builtins", "classmethod"]))
+            });
+            let is_nested = checker
+                .semantic()
+                .current_scopes()
+                .filter(|scope| scope.kind.is_function_body())
+                .count()
+                > 1;
+            !is_classmethod && !is_nested
+        }
+        // A lambda nested in an extension type does not receive the implicit `__class__` cell.
+        ScopeKind::Lambda(_) => false,
+        _ => true,
+    }
 }
 
 /// A [`Visitor`] that searches for implicit reference to `__class__` cell,

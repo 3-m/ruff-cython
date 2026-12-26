@@ -1,0 +1,92 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D207 [*] Docstring is under-indented
+ --> D207.pyx:6:1
+  |
+4 |     """Summary.
+5 |
+6 | Description line under-indented.
+  | ^
+7 |
+8 |     """
+  |
+help: Increase indentation
+  |
+5 |
+  - Description line under-indented.
+6 +     Description line under-indented.
+7 |
+  |
+
+D207 [*] Docstring is under-indented
+  --> D207.pyx:25:1
+   |
+23 |     """Summary.
+24 |
+25 |   Under-indented.
+   | ^
+26 |
+27 |     """
+   |
+help: Increase indentation
+   |
+24 |
+   -   Under-indented.
+25 +     Under-indented.
+26 |
+   |
+
+D207 [*] Docstring is under-indented
+  --> D207.pyx:33:1
+   |
+31 |     """Summary.
+32 |
+33 |   Under-indented.
+   | ^
+34 |
+35 |     """
+   |
+help: Increase indentation
+   |
+32 |
+   -   Under-indented.
+33 +     Under-indented.
+34 |
+   |
+
+D207 [*] Docstring is under-indented
+  --> D207.pyx:41:1
+   |
+39 |     """Summary.
+40 |
+41 |   Under-indented.
+   | ^
+42 |
+43 |     """
+   |
+help: Increase indentation
+   |
+40 |
+   -   Under-indented.
+41 +     Under-indented.
+42 |
+   |
+
+D207 [*] Docstring is under-indented
+  --> D207.pyx:51:1
+   |
+49 |     Summary.
+50 |
+51 | Description outside the doctest.
+   | ^
+52 |
+53 |     >>> 1 + 1
+   |
+help: Increase indentation
+   |
+50 |
+   - Description outside the doctest.
+51 +     Description outside the doctest.
+52 |
+   |

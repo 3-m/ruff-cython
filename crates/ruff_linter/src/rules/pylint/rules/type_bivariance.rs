@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -55,7 +56,7 @@ use crate::rules::pylint::helpers::type_param_name;
 /// - [PEP 483 – The Theory of Type Hints: Covariance and Contravariance](https://peps.python.org/pep-0483/#covariance-and-contravariance)
 /// - [PEP 484 – Type Hints: Covariance and contravariance](https://peps.python.org/pep-0484/#covariance-and-contravariance)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.278", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.278", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct TypeBivariance {
     kind: VarKind,
     param_name: Option<String>,

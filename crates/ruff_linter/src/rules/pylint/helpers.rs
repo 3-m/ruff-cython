@@ -59,6 +59,44 @@ pub(super) fn in_dunder_method(
     )
 }
 
+pub(super) fn in_cython_dunder_method(
+    dunder_name: &str,
+    semantic: &SemanticModel,
+    settings: &LinterSettings,
+) -> bool {
+    let scope = semantic.current_scope();
+    let (name, decorator_list) = match scope.kind {
+        ScopeKind::Function(function) => (&function.name, function.decorator_list.as_slice()),
+        ScopeKind::CFunction(function) => {
+            let Some(name) = function.payload.declarator.name() else {
+                return false;
+            };
+            (name, function.payload.decorator_list.as_slice())
+        }
+        _ => return false,
+    };
+    if name != dunder_name {
+        return false;
+    }
+    let Some(parent) = semantic.first_non_type_parent_scope(scope) else {
+        return false;
+    };
+    if !parent.kind.is_class_body() {
+        return false;
+    }
+
+    matches!(
+        function_type::classify_in_class(
+            name,
+            decorator_list,
+            semantic,
+            &settings.pep8_naming.classmethod_decorators,
+            &settings.pep8_naming.staticmethod_decorators,
+        ),
+        function_type::FunctionType::Method
+    )
+}
+
 /// Visitor to track reads from an iterable in a loop.
 #[derive(Debug)]
 pub(crate) struct SequenceIndexVisitor<'a> {
@@ -229,6 +267,17 @@ pub(crate) fn is_dunder_operator_method(method: &str) -> bool {
     )
 }
 
+/// Returns `true` if a method is a special method that Cython gives meaning in an extension type
+/// (`cdef class`), beyond the dunder methods of Python 3.
+///
+/// See: <https://cython.readthedocs.io/en/latest/src/userguide/special_methods.html>
+pub(super) fn is_cython_extension_type_method(method: &str) -> bool {
+    matches!(
+        method,
+        "__cinit__" | "__dealloc__" | "__getbuffer__" | "__releasebuffer__" | "__richcmp__"
+    )
+}
+
 /// Returns `true` if a method is a known dunder method.
 pub(super) fn is_known_dunder_method(method: &str) -> bool {
     if is_dunder_operator_method(method) {
@@ -351,10 +400,26 @@ pub(super) fn num_statements(stmts: &[Stmt]) -> usize {
                 count += num_statements(body);
                 count += num_statements(orelse);
             }
+            Stmt::CForFrom(ast::StmtCForFrom { body, orelse, .. }) => {
+                count += num_statements(body);
+                count += num_statements(orelse);
+            }
             Stmt::While(ast::StmtWhile { body, orelse, .. }) => {
                 count += 1;
                 count += num_statements(body);
                 count += num_statements(orelse);
+            }
+            Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
+                body,
+                elif_else_clauses,
+                ..
+            }) => {
+                count += 1;
+                count += num_statements(body);
+                for clause in elif_else_clauses {
+                    count += 1;
+                    count += num_statements(&clause.body);
+                }
             }
             Stmt::Match(ast::StmtMatch { cases, .. }) => {
                 count += 1;
@@ -406,7 +471,7 @@ mod tests {
     use anyhow::Result;
 
     use ruff_python_ast::Suite;
-    use ruff_python_parser::parse_module;
+    use ruff_python_parser::{Mode, ParseOptions, parse, parse_module};
 
     use super::num_statements;
 
@@ -553,6 +618,44 @@ def f():
 ";
         let stmts = parse_suite(source)?;
         assert_eq!(num_statements(&stmts), 3);
+        Ok(())
+    }
+
+    #[test]
+    fn cython_for_from() -> Result<()> {
+        let source = r"
+for i from 0 <= i < n:
+    if condition:
+        pass
+    else:
+        pass
+else:
+    pass
+";
+        let parsed = parse(source, ParseOptions::from(Mode::Cython))?
+            .try_into_module()
+            .ok_or_else(|| anyhow::anyhow!("expected Cython module"))?;
+        assert_eq!(num_statements(parsed.suite()), 5);
+        Ok(())
+    }
+
+    #[test]
+    fn cython_compile_time_if() -> Result<()> {
+        let source = r"
+IF HAVE_FIRST:
+    if condition:
+        pass
+    else:
+        pass
+ELIF HAVE_SECOND:
+    pass
+ELSE:
+    pass
+";
+        let parsed = parse(source, ParseOptions::from(Mode::Cython))?
+            .try_into_module()
+            .ok_or_else(|| anyhow::anyhow!("expected Cython module"))?;
+        assert_eq!(num_statements(parsed.suite()), 9);
         Ok(())
     }
 

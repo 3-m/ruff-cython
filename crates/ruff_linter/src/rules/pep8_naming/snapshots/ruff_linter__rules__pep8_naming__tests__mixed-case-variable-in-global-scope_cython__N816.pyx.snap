@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N816 Variable `myGlobal` in global scope should not be mixedCase
+ --> N816.pyx:5:1
+  |
+4 | # Python case: mixedCase global (should fire)
+5 | myGlobal = 1  # N816
+  | ^^^^^^^^
+6 | anotherMixed = 2  # N816
+  |
+
+N816 Variable `anotherMixed` in global scope should not be mixedCase
+ --> N816.pyx:6:1
+  |
+4 | # Python case: mixedCase global (should fire)
+5 | myGlobal = 1  # N816
+6 | anotherMixed = 2  # N816
+  | ^^^^^^^^^^^^
+7 |
+8 | # Python case: correct lowercase (should not fire)
+  |

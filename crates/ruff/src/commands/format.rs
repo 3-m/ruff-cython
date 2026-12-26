@@ -125,7 +125,10 @@ pub(crate) fn format(
                     let project = resolver.resolve_with_path(path);
                     let settings = &project.settings;
 
-                    let source_type = settings.formatter.extension.get_source_type(path);
+                    let source_type = settings
+                        .formatter
+                        .extension
+                        .get_source_type_for_preview(path, settings.formatter.preview.is_enabled());
                     if source_type.is_toml() {
                         // Ignore TOML files.
                         return None;
@@ -385,7 +388,7 @@ pub(crate) fn format_source(
     match &source_kind {
         SourceKind::Python {
             code: unformatted,
-            is_stub,
+            source_type,
         } => {
             let py_source_type = source_kind.py_source_type();
             let options = settings.to_format_options(py_source_type, unformatted, path);
@@ -421,7 +424,7 @@ pub(crate) fn format_source(
             } else {
                 Ok(FormattedSource::Formatted(SourceKind::Python {
                     code: formatted,
-                    is_stub: *is_stub,
+                    source_type: *source_type,
                 }))
             }
         }
@@ -1318,6 +1321,7 @@ mod tests {
     use ruff_db::panic::catch_unwind;
     use ruff_linter::settings::types::{OutputFormat, PreviewMode};
     use ruff_linter::source_kind::{SourceError, SourceKind};
+    use ruff_python_ast::PySourceType;
     use ruff_python_formatter::FormatModuleError;
     use ruff_python_parser::{ParseError, ParseErrorType};
     use ruff_text_size::{TextRange, TextSize};
@@ -1330,7 +1334,7 @@ mod tests {
         let path = PathBuf::from("test.py");
         let source_kind = SourceKind::Python {
             code: "1".to_string(),
-            is_stub: false,
+            source_type: PySourceType::Python,
         };
 
         let panic_error = catch_unwind(|| {
@@ -1431,11 +1435,11 @@ mod tests {
         let mr = ModifiedRange::new(
             &SourceKind::Python {
                 code: unformatted.to_string(),
-                is_stub: false,
+                source_type: PySourceType::Python,
             },
             &SourceKind::Python {
                 code: formatted.to_string(),
-                is_stub: false,
+                source_type: PySourceType::Python,
             },
         );
         assert_eq!(

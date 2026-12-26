@@ -1,0 +1,67 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E302 [*] Expected 2 blank lines, found 0
+  --> E3_definitions.pyx:38:1
+   |
+36 | before = 1
+37 | # v E302
+38 | cdef int missing_before():
+   | ^^^^
+39 |     return 0
+40 | # v E305
+   |
+help: Add missing blank line(s)
+   |
+36 | before = 1
+37 +
+38 +
+39 | # v E302
+   |
+
+E305 [*] Expected 2 blank lines after class or function definition, found (0)
+  --> E3_definitions.pyx:41:1
+   |
+39 |     return 0
+40 | # v E305
+41 | after = 1
+   | ^^^^^
+help: Add missing blank line(s)
+   |
+39 |     return 0
+40 +
+41 +
+42 | # v E305
+   |
+
+E301 [*] Expected 1 blank line, found 0
+  --> E3_definitions.pyx:48:5
+   |
+46 |         return 1
+47 |     # v E301
+48 |     cdef int b(self):
+   |     ^^^^
+49 |         return 2
+   |
+help: Add missing blank line
+   |
+46 |         return 1
+47 +
+48 |     # v E301
+   |
+
+E304 [*] Blank lines found after function decorator (1)
+  --> E3_definitions.pyx:55:1
+   |
+53 | # v2 E304
+54 |
+55 | cdef int after_decorator():
+   | ^^^^
+56 |     return 0
+   |
+help: Remove extraneous blank line(s)
+   |
+53 | # v2 E304
+   -
+54 | cdef int after_decorator():
+   |

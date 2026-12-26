@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/tryceratops/mod.rs
+---
+TRY203 Remove exception handler; error is immediately re-raised
+  --> TRY203.pyx:10:5
+   |
+ 8 |       try:
+ 9 |           something()
+10 | /     except Exception:  # TRY203
+11 | |         raise
+   | |_____________^
+12 |
+13 |   # Python baseline: good
+   |
+
+TRY203 Remove exception handler; error is immediately re-raised
+  --> TRY203.pyx:24:5
+   |
+22 |       try:
+23 |           something()
+24 | /     except Exception:  # TRY203
+25 | |         raise
+   | |_____________^
+26 |
+27 |   cdef class CythonClass:
+   |
+
+TRY203 Remove exception handler; error is immediately re-raised
+  --> TRY203.pyx:32:9
+   |
+30 |           try:
+31 |               something()
+32 | /         except ValueError:  # TRY203
+33 | |             raise
+   | |_________________^
+34 |       
+35 |       cdef void c_method_useless_raise(self):
+   |
+
+TRY203 Remove exception handler; error is immediately re-raised
+  --> TRY203.pyx:38:9
+   |
+36 |           try:
+37 |               something()
+38 | /         except RuntimeError:  # TRY203
+39 | |             raise
+   | |_________________^
+40 |       
+41 |       cpdef void cp_method_useless_raise(self):
+   |
+
+TRY203 Remove exception handler; error is immediately re-raised
+  --> TRY203.pyx:45:9
+   |
+43 |           try:
+44 |               something()
+45 | /         except Exception:  # TRY203
+46 | |             raise
+   | |_________________^
+47 |
+48 |   # The Cython-only `except T, target:` form assigns to `target` before re-raising,
+   |
+
+TRY203 Remove exception handler; error is immediately re-raised
+  --> TRY203.pyx:60:5
+   |
+58 |       try:
+59 |           something()
+60 | /     except ValueError, e:  # TRY203
+61 | |         raise
+   | |_____________^

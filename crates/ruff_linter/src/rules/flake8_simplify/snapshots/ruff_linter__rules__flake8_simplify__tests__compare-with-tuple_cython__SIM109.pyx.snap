@@ -1,0 +1,92 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM109 [*] Use `a in (b, c)` instead of multiple equality comparisons
+ --> SIM109.pyx:6:4
+  |
+4 | c = 3
+5 |
+6 | if a == b or a == c:  # SIM109
+  |    ^^^^^^^^^^^^^^^^
+7 |     pass
+  |
+help: Replace with `a in (b, c)`
+  |
+5 |
+  - if a == b or a == c:  # SIM109
+6 + if a in (b, c):  # SIM109
+7 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM109 [*] Use `x in (y, z)` instead of multiple equality comparisons
+  --> SIM109.pyx:14:8
+   |
+12 |     cdef int y = 2
+13 |     cdef int z = 3
+14 |     if x == y or x == z:  # SIM109
+   |        ^^^^^^^^^^^^^^^^
+15 |         pass
+   |
+help: Replace with `x in (y, z)`
+   |
+13 |     cdef int z = 3
+   -     if x == y or x == z:  # SIM109
+14 +     if x in (y, z):  # SIM109
+15 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM109 [*] Use `x in (y, z)` instead of multiple equality comparisons
+  --> SIM109.pyx:22:8
+   |
+20 |     cdef int y = 2
+21 |     cdef int z = 3
+22 |     if x == y or x == z:  # SIM109
+   |        ^^^^^^^^^^^^^^^^
+23 |         pass
+   |
+help: Replace with `x in (y, z)`
+   |
+21 |     cdef int z = 3
+   -     if x == y or x == z:  # SIM109
+22 +     if x in (y, z):  # SIM109
+23 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM109 [*] Use `x in (y, z)` instead of multiple equality comparisons
+  --> SIM109.pyx:31:12
+   |
+29 |         cdef int y = 2
+30 |         cdef int z = 3
+31 |         if x == y or x == z:  # SIM109
+   |            ^^^^^^^^^^^^^^^^
+32 |             pass
+   |
+help: Replace with `x in (y, z)`
+   |
+30 |         cdef int z = 3
+   -         if x == y or x == z:  # SIM109
+31 +         if x in (y, z):  # SIM109
+32 |             pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM109 [*] Use `numeric_t in (a, b)` instead of multiple equality comparisons
+  --> SIM109.pyx:87:8
+   |
+85 |     a = 1
+86 |     b = 2
+87 |     if numeric_t == a or numeric_t == b:  # SIM109
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+88 |         pass
+   |
+help: Replace with `numeric_t in (a, b)`
+   |
+86 |     b = 2
+   -     if numeric_t == a or numeric_t == b:  # SIM109
+87 +     if numeric_t in (a, b):  # SIM109
+88 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior

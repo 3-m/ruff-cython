@@ -1,0 +1,21 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+W391 [*] Too many newlines at end of file
+  --> W391.pyx:35:1
+   |
+33 |       pass
+34 |   # v W391
+35 | /
+36 | |
+37 | |
+38 | |
+   | |_^
+help: Remove trailing newlines
+   |
+34 | # v W391
+   -
+   -
+   -
+   -
+   |

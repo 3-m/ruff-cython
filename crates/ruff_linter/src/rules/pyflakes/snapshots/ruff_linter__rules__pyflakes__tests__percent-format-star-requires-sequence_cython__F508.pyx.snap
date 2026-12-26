@@ -1,0 +1,65 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F508 `%`-format string `*` specifier requires sequence
+ --> F508.pyx:4:5
+  |
+3 | # Python baseline
+4 | _ = "%(a)*d" % {"a": 1}  # F508
+  |     ^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # cdef function
+  |
+
+F508 `%`-format string `*` specifier requires sequence
+  --> F508.pyx:8:9
+   |
+ 6 | # cdef function
+ 7 | cdef cdef_f508():
+ 8 |     _ = "%(a)*d" % {"a": 1}  # F508
+   |         ^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+
+F508 `%`-format string `*` specifier requires sequence
+  --> F508.pyx:12:9
+   |
+10 | # cpdef function
+11 | cpdef cpdef_f508():
+12 |     _ = "%(a)*d" % {"a": 1}  # F508
+   |         ^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+
+F508 `%`-format string `*` specifier requires sequence
+  --> F508.pyx:17:13
+   |
+15 | cdef class F508Class:
+16 |     def py_method(self):
+17 |         _ = "%(a)*d" % {"a": 1}  # F508
+   |             ^^^^^^^^^^^^^^^^^^^
+18 |
+19 |     cdef cdef_method(self):
+   |
+
+F508 `%`-format string `*` specifier requires sequence
+  --> F508.pyx:20:13
+   |
+19 |     cdef cdef_method(self):
+20 |         _ = "%(a)*d" % {"a": 1}  # F508
+   |             ^^^^^^^^^^^^^^^^^^^
+21 |
+22 |     cpdef cpdef_method(self):
+   |
+
+F508 `%`-format string `*` specifier requires sequence
+  --> F508.pyx:23:13
+   |
+22 |     cpdef cpdef_method(self):
+23 |         _ = "%(a)*d" % {"a": 1}  # F508
+   |             ^^^^^^^^^^^^^^^^^^^
+24 |
+25 | # Negative case - should not report
+   |

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::ExprCall;
 use ruff_python_ast::name::QualifiedName;
 
@@ -39,7 +40,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `contextlib.suppress`](https://docs.python.org/3/library/contextlib.html#contextlib.suppress)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.118", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.118", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct UselessContextlibSuppress;
 
 impl Violation for UselessContextlibSuppress {

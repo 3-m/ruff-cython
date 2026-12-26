@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/flake8_annotations/mod.rs
+---
+ANN206 [*] Missing return type annotation for classmethod `python_missing`
+ --> ANN206.pyx:6:9
+  |
+4 | class PythonClass:
+5 |     @classmethod
+6 |     def python_missing(cls):  # ANN206
+  |         ^^^^^^^^^^^^^^
+7 |         pass
+  |
+help: Add return type annotation: `None`
+  |
+5 |     @classmethod
+  -     def python_missing(cls):  # ANN206
+6 +     def python_missing(cls) -> None:  # ANN206
+7 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN206 Missing return type annotation for classmethod `python_c_typed_parameter`
+  --> ANN206.pyx:14:9
+   |
+13 |     @classmethod
+14 |     def python_c_typed_parameter(cls, int x):  # ANN206
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+15 |         return x
+   |
+help: Add return type annotation
+
+ANN206 [*] Missing return type annotation for classmethod `python_missing`
+  --> ANN206.pyx:32:9
+   |
+31 |     @classmethod
+32 |     def python_missing(cls):  # ANN206
+   |         ^^^^^^^^^^^^^^
+33 |         pass
+   |
+help: Add return type annotation: `None`
+   |
+31 |     @classmethod
+   -     def python_missing(cls):  # ANN206
+32 +     def python_missing(cls) -> None:  # ANN206
+33 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ANN206 Missing return type annotation for classmethod `python_c_typed_parameter`
+  --> ANN206.pyx:40:9
+   |
+39 |     @classmethod
+40 |     def python_c_typed_parameter(cls, int x):  # ANN206
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+41 |         return x
+   |
+help: Add return type annotation

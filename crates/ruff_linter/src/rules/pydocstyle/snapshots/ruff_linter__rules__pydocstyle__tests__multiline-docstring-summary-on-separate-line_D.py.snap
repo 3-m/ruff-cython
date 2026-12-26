@@ -56,3 +56,77 @@ help: Remove whitespace after opening quotes
 624 +     """"Wrong."""
 625 |
     |
+
+D212 Multi-line docstring summary should start at the first line
+   --> D.py:735:5
+    |
+734 |   def doctest_as_first_content_line():
+735 | /     """
+736 | |     >>> 1 + 1
+737 | |     2
+738 | |     """
+    | |_______^
+739 |       return 1
+    |
+help: Remove whitespace after opening quotes
+
+D212 [*] Multi-line docstring summary should start at the first line
+   --> D.py:743:5
+    |
+742 |   def normal_summary_still_uses_summary_fix():
+743 | /     """
+744 | |     Return a value.
+745 | |
+746 | |     >>> normal_summary_still_uses_summary_fix()
+747 | |     1
+748 | |     """
+    | |_______^
+749 |       return 1
+    |
+help: Remove whitespace after opening quotes
+    |
+742 | def normal_summary_still_uses_summary_fix():
+    -     """
+    -     Return a value.
+743 +     """Return a value.
+744 |
+    |
+
+D212 [*] Multi-line docstring summary should start at the first line
+   --> D.py:753:5
+    |
+752 |   def doctest_prompt_like_text():
+753 | /     """
+754 | |     >>>and
+755 | |     """
+    | |_______^
+help: Remove whitespace after opening quotes
+    |
+752 | def doctest_prompt_like_text():
+    -     """
+    -     >>>and
+753 +     """>>>and
+754 |     """
+    |
+
+D212 [*] Multi-line docstring summary should start at the first line
+   --> D.py:759:5
+    |
+758 |   def doctest_with_underindented_description():
+759 | /     """
+760 | |     Summary.
+761 | |
+762 | | Description outside the doctest.
+763 | |
+764 | |     >>> 1 + 1
+765 | |         2
+766 | |     """
+    | |_______^
+help: Remove whitespace after opening quotes
+    |
+758 | def doctest_with_underindented_description():
+    -     """
+    -     Summary.
+759 +     """Summary.
+760 |
+    |

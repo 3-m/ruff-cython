@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH107 `os.remove()` should be replaced by `Path.unlink()`
+ --> PTH107.pyx:5:5
+  |
+3 | # Python baseline - should report
+4 | def python_remove():
+5 |     os.remove("/foo")  # PTH107
+  |     ^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+help: Replace with `Path(...).unlink()`
+
+PTH107 `os.remove()` should be replaced by `Path.unlink()`
+  --> PTH107.pyx:9:5
+   |
+ 7 | # cdef function
+ 8 | cdef cdef_remove():
+ 9 |     os.remove("/tmp")  # PTH107
+   |     ^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+help: Replace with `Path(...).unlink()`
+
+PTH107 `os.remove()` should be replaced by `Path.unlink()`
+  --> PTH107.pyx:13:5
+   |
+11 | # cpdef function
+12 | cpdef cpdef_remove():
+13 |     os.remove("/tmp/x")  # PTH107
+   |     ^^^^^^^^^
+14 |
+15 | # cdef class
+   |
+help: Replace with `Path(...).unlink()`
+
+PTH107 `os.remove()` should be replaced by `Path.unlink()`
+  --> PTH107.pyx:18:9
+   |
+16 | cdef class RemoveClass:
+17 |     def py_method(self):
+18 |         os.remove("/x")  # PTH107
+   |         ^^^^^^^^^
+19 |
+20 |     cdef cdef_method(self):
+   |
+help: Replace with `Path(...).unlink()`
+
+PTH107 `os.remove()` should be replaced by `Path.unlink()`
+  --> PTH107.pyx:21:9
+   |
+20 |     cdef cdef_method(self):
+21 |         os.remove("/y")  # PTH107
+   |         ^^^^^^^^^
+22 |
+23 |     cpdef cpdef_method(self):
+   |
+help: Replace with `Path(...).unlink()`
+
+PTH107 `os.remove()` should be replaced by `Path.unlink()`
+  --> PTH107.pyx:24:9
+   |
+23 |     cpdef cpdef_method(self):
+24 |         os.remove("/z")  # PTH107
+   |         ^^^^^^^^^
+25 |
+26 | # Negative case - should not report
+   |
+help: Replace with `Path(...).unlink()`

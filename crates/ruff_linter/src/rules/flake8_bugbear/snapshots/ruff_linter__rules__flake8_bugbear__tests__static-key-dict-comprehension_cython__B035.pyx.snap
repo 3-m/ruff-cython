@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B035 Dictionary comprehension uses static key: `"key"`
+ --> B035.pyx:4:2
+  |
+2 | # Python case
+3 | data = ["some", "Data"]
+4 | {"key": value.upper() for value in data}  # B035
+  |  ^^^^^
+5 |
+6 | # Cython cdef function
+  |
+
+B035 Dictionary comprehension uses static key: `"key"`
+  --> B035.pyx:10:6
+   |
+ 8 |     cdef list data = ["some", "Data"]
+ 9 |     # Should fire: static key
+10 |     {"key": value.upper() for value in data}  # B035
+   |      ^^^^^
+11 |     
+12 |     # Should not fire: key varies
+   |
+
+B035 Dictionary comprehension uses static key: `"key"`
+  --> B035.pyx:17:6
+   |
+15 | # Cython cpdef function
+16 | cpdef void cpdef_test_b035():
+17 |     {"key": x for x in [1, 2, 3]}  # B035
+   |      ^^^^^
+18 |
+19 | # Cython cdef class
+   |
+
+B035 Dictionary comprehension uses static key: `"static"`
+  --> B035.pyx:24:10
+   |
+22 |         # Should fire
+23 |         data = [1, 2, 3]
+24 |         {"static": x for x in data}  # B035
+   |          ^^^^^^^^

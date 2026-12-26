@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast};
 use ruff_python_semantic::Modules;
@@ -44,7 +45,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 ///
 /// [BPO 15373]: https://bugs.python.org/issue15373
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct ShallowCopyEnviron;
 
 impl AlwaysFixableViolation for ShallowCopyEnviron {

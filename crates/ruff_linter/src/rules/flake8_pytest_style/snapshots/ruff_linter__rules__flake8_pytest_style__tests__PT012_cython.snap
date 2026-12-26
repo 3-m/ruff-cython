@@ -1,0 +1,90 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT012 `pytest.raises()` block should contain a single simple statement
+  --> PT012.pyx:11:5
+   |
+ 9 |   # Error: multiple statements
+10 |   def test_error_multiple():
+11 | /     with pytest.raises(AttributeError):  # PT012
+12 | |         len([])
+13 | |         [].size
+   | |_______________^
+14 |
+15 |   # Error: if statement (not just single expression)
+   |
+
+PT012 `pytest.raises()` block should contain a single simple statement
+  --> PT012.pyx:17:5
+   |
+15 |   # Error: if statement (not just single expression)
+16 |   def test_error_if():
+17 | /     with pytest.raises(AttributeError):  # PT012
+18 | |         if True:
+19 | |             [].size
+   | |___________________^
+20 |
+21 |   # Error: for loop
+   |
+
+PT012 `pytest.raises()` block should contain a single simple statement
+  --> PT012.pyx:23:5
+   |
+21 |   # Error: for loop
+22 |   def test_error_for():
+23 | /     with pytest.raises(AttributeError):  # PT012
+24 | |         for i in []:
+25 | |             [].size
+   | |___________________^
+26 |
+27 |   # Error in cdef function
+   |
+
+PT012 `pytest.raises()` block should contain a single simple statement
+  --> PT012.pyx:30:5
+   |
+28 |   cdef test_cdef_multiple_statements():
+29 |       # Error
+30 | /     with pytest.raises(ValueError):  # PT012
+31 | |         x = 1
+32 | |         y = 2
+   | |_____________^
+33 |
+34 |   # Error in cpdef function
+   |
+
+PT012 `pytest.raises()` block should contain a single simple statement
+  --> PT012.pyx:37:5
+   |
+35 |   cpdef test_cpdef_multiple_statements():
+36 |       # Error
+37 | /     with pytest.raises(RuntimeError):  # PT012
+38 | |         a = 1
+39 | |         b = 2
+   | |_____________^
+40 |
+41 |   # In Cython class
+   |
+
+PT012 `pytest.raises()` block should contain a single simple statement
+  --> PT012.pyx:45:9
+   |
+43 |       def test_method(self):
+44 |           # Error
+45 | /         with pytest.raises(ValueError):  # PT012
+46 | |             x = 1
+47 | |             y = 2
+   | |_________________^
+48 |
+49 |   # Error in regular Python function body
+   |
+
+PT012 `pytest.raises()` block should contain a single simple statement
+  --> PT012.pyx:52:5
+   |
+50 |   def py_test():
+51 |       # Error
+52 | /     with pytest.raises(RuntimeError):  # PT012
+53 | |         a = 1
+54 | |         b = 2
+   | |_____________^

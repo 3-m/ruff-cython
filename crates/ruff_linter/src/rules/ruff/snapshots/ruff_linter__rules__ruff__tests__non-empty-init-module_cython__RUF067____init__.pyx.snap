@@ -1,0 +1,67 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF067 `__init__` module should only contain docstrings and re-exports
+  --> __init__.pyx:11:1
+   |
+ 9 | __version__ = "1.2.3"  # ok
+10 |
+11 | MY_CONSTANT = 5  # RUF067
+   | ^^^^^^^^^^^^^^^
+12 | """This is an important constant."""
+   |
+
+RUF067 `__init__` module should only contain docstrings and re-exports
+  --> __init__.pyx:14:1
+   |
+12 | """This is an important constant."""
+13 |
+14 | os.environ["FOO"] = "1"  # RUF067
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+
+RUF067 `__init__` module should only contain docstrings and re-exports
+  --> __init__.pyx:18:1
+   |
+17 |   # Python baseline
+18 | / def python_function():  # RUF067
+19 | |     return 1
+   | |____________^
+
+RUF067 `__init__` module should only contain docstrings and re-exports
+  --> __init__.pyx:27:1
+   |
+26 |   # cdef function
+27 | / cdef int cdef_function():  # RUF067
+28 | |     return 1
+   | |____________^
+
+RUF067 `__init__` module should only contain docstrings and re-exports
+  --> __init__.pyx:32:1
+   |
+31 |   # cpdef function
+32 | / cpdef int cpdef_function():  # RUF067
+33 | |     return 2
+   | |____________^
+
+RUF067 `__init__` module should only contain docstrings and re-exports
+  --> __init__.pyx:37:1
+   |
+36 |   # cdef class
+37 | / cdef class Extension:  # RUF067
+38 | |     cdef int value
+   | |__________________^
+
+RUF067 `__init__` module should only contain docstrings and re-exports
+  --> __init__.pyx:42:1
+   |
+41 | # A C variable declaration is code too
+42 | cdef int counter  # RUF067
+   | ^^^^^^^^^^^^^^^^
+
+RUF067 `__init__` module should only contain docstrings and re-exports
+  --> __init__.pyx:46:1
+   |
+45 |   # Statements nested in a flagged statement aren't flagged again
+46 | / if os.environ["FOO"] != "1":  # RUF067
+47 | |     MY_CONSTANT = 4
+   | |___________________^

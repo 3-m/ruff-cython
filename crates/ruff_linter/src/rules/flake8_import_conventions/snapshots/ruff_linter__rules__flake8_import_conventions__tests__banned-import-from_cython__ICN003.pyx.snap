@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/flake8_import_conventions/mod.rs
+---
+ICN003 Members of `typing` should not be imported explicitly
+ --> ICN003.pyx:6:1
+  |
+5 | # Python baseline: should fire (from typing import Dict)
+6 | from typing import Dict  # ICN003
+  | ^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # Python baseline with module import: should NOT fire
+  |
+
+ICN003 Members of `numpy` should not be imported explicitly
+  --> ICN003.pyx:12:1
+   |
+11 | # Banned from-imports remain applicable to compile-time imports.
+12 | from numpy cimport ndarray  # ICN003
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef function: should fire for banned from-import
+   |
+
+ICN003 Members of `typing` should not be imported explicitly
+  --> ICN003.pyx:16:5
+   |
+14 | # cdef function: should fire for banned from-import
+15 | cdef int check_cdef():
+16 |     from typing import Any  # ICN003
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+17 |     return 1
+   |
+
+ICN003 Members of `pandas` should not be imported explicitly
+  --> ICN003.pyx:21:5
+   |
+19 | # cpdef function: should fire for banned from-import
+20 | cpdef int check_cpdef():
+21 |     from pandas import DataFrame  # ICN003
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |     return 1
+   |
+
+ICN003 Members of `typing` should not be imported explicitly
+  --> ICN003.pyx:28:9
+   |
+26 |     # cdef method: should fire
+27 |     cdef int method_cdef(self):
+28 |         from typing import Any  # ICN003
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+29 |         return 1
+   |
+
+ICN003 Members of `pandas` should not be imported explicitly
+  --> ICN003.pyx:33:9
+   |
+31 |     # cpdef method: should fire
+32 |     cpdef int method_cpdef(self):
+33 |         from pandas import DataFrame  # ICN003
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |         return 1
+   |
+
+ICN003 Members of `typing` should not be imported explicitly
+  --> ICN003.pyx:38:9
+   |
+36 |     # def method: should fire
+37 |     def method_def(self):
+38 |         from typing import Dict  # ICN003
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+39 |         return 1
+   |

@@ -344,7 +344,7 @@ pub(crate) fn expression(expr: &Expr, checker: &Checker) {
                 }
                 ExprContext::Store => {
                     if checker.is_rule_enabled(Rule::NonLowercaseVariableInFunction) {
-                        if checker.semantic.current_scope().kind.is_function() {
+                        if checker.semantic.current_scope().kind.is_function_body() {
                             pep8_naming::rules::non_lowercase_variable_in_function(
                                 checker,
                                 expr.range(),
@@ -353,14 +353,23 @@ pub(crate) fn expression(expr: &Expr, checker: &Checker) {
                         }
                     }
                     if checker.is_rule_enabled(Rule::MixedCaseVariableInClassScope) {
-                        if let ScopeKind::Class(class_def) = &checker.semantic.current_scope().kind
-                        {
-                            pep8_naming::rules::mixed_case_variable_in_class_scope(
-                                checker,
-                                expr.range(),
-                                id,
-                                class_def,
-                            );
+                        match &checker.semantic.current_scope().kind {
+                            ScopeKind::Class(class_def) => {
+                                pep8_naming::rules::mixed_case_variable_in_class_scope(
+                                    checker,
+                                    expr.range(),
+                                    id,
+                                    class_def,
+                                );
+                            }
+                            ScopeKind::CClass(_) => {
+                                pep8_naming::rules::mixed_case_variable_in_c_class_scope(
+                                    checker,
+                                    expr.range(),
+                                    id,
+                                );
+                            }
+                            _ => {}
                         }
                     }
                     if checker.is_rule_enabled(Rule::Airflow3Removal) {

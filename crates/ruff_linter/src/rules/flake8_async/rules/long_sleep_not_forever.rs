@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{Expr, ExprCall, ExprNumberLiteral, Number};
 use ruff_python_semantic::Modules;
@@ -40,7 +41,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// This fix is marked as unsafe as it changes program behavior.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.13.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.13.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct LongSleepNotForever {
     module: AsyncModule,
 }

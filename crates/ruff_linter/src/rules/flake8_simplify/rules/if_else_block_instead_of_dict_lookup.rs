@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use rustc_hash::FxHashSet;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -37,7 +38,7 @@ use crate::codes::Category;
 ///     return phrases.get(x, "Goodnight")
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.250", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.250", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct IfElseBlockInsteadOfDictLookup;
 
 impl Violation for IfElseBlockInsteadOfDictLookup {

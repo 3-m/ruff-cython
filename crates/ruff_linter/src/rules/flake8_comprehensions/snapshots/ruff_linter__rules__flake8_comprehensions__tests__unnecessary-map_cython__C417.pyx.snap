@@ -1,0 +1,114 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C417 [*] Unnecessary `map()` usage (rewrite using a generator expression)
+ --> C417.pyx:6:11
+  |
+4 | # Python baseline
+5 | nums = [1, 2, 3]
+6 | result1 = map(lambda x: x + 1, nums)  # C417
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 | result2 = list(map(lambda x: x * 2, nums))  # C417
+  |
+help: Replace `map()` with a generator expression
+  |
+5 | nums = [1, 2, 3]
+  - result1 = map(lambda x: x + 1, nums)  # C417
+6 + result1 = (x + 1 for x in nums)  # C417
+7 | result2 = list(map(lambda x: x * 2, nums))  # C417
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C417 [*] Unnecessary `map()` usage (rewrite using a list comprehension)
+ --> C417.pyx:7:11
+  |
+5 | nums = [1, 2, 3]
+6 | result1 = map(lambda x: x + 1, nums)  # C417
+7 | result2 = list(map(lambda x: x * 2, nums))  # C417
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+help: Replace `map()` with a list comprehension
+  |
+6 | result1 = map(lambda x: x + 1, nums)  # C417
+  - result2 = list(map(lambda x: x * 2, nums))  # C417
+7 + result2 = [x * 2 for x in nums]  # C417
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C417 [*] Unnecessary `map()` usage (rewrite using a generator expression)
+  --> C417.pyx:12:15
+   |
+10 | cdef void cdef_c417():
+11 |     cdef list nums = [1, 2, 3]
+12 |     result1 = map(lambda x: x + 1, nums)  # C417
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |     result2 = list(map(lambda x: x * 2, nums))  # C417
+   |
+help: Replace `map()` with a generator expression
+   |
+11 |     cdef list nums = [1, 2, 3]
+   -     result1 = map(lambda x: x + 1, nums)  # C417
+12 +     result1 = (x + 1 for x in nums)  # C417
+13 |     result2 = list(map(lambda x: x * 2, nums))  # C417
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C417 [*] Unnecessary `map()` usage (rewrite using a list comprehension)
+  --> C417.pyx:13:15
+   |
+11 |     cdef list nums = [1, 2, 3]
+12 |     result1 = map(lambda x: x + 1, nums)  # C417
+13 |     result2 = list(map(lambda x: x * 2, nums))  # C417
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function: the generator-expression rewrite is not valid in a cpdef function
+   |
+help: Replace `map()` with a list comprehension
+   |
+12 |     result1 = map(lambda x: x + 1, nums)  # C417
+   -     result2 = list(map(lambda x: x * 2, nums))  # C417
+13 +     result2 = [x * 2 for x in nums]  # C417
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C417 [*] Unnecessary `map()` usage (rewrite using a list comprehension)
+  --> C417.pyx:24:16
+   |
+22 |     def py_method(self):
+23 |         nums = [1, 2, 3]
+24 |         return list(map(lambda x: x * 2, nums))  # C417
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |
+26 |     cdef cdef_method(self):
+   |
+help: Replace `map()` with a list comprehension
+   |
+23 |         nums = [1, 2, 3]
+   -         return list(map(lambda x: x * 2, nums))  # C417
+24 +         return [x * 2 for x in nums]  # C417
+25 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C417 [*] Unnecessary `map()` usage (rewrite using a list comprehension)
+  --> C417.pyx:28:16
+   |
+26 |     cdef cdef_method(self):
+27 |         nums = [1, 2, 3]
+28 |         return list(map(lambda x: x + 1, nums))  # C417
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |
+30 |     # cpdef method would require lambda - not applicable
+   |
+help: Replace `map()` with a list comprehension
+   |
+27 |         nums = [1, 2, 3]
+   -         return list(map(lambda x: x + 1, nums))  # C417
+28 +         return [x + 1 for x in nums]  # C417
+29 |
+   |
+note: This is an unsafe fix and may change runtime behavior

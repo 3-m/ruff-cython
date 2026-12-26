@@ -1,0 +1,24 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F821 Undefined name `T`
+ --> F821_template.pxd:6:5
+  |
+4 | # Wrapper names do not define template parameters.
+5 | with template[T]:
+6 |     T value(T argument)  # F821
+  |     ^
+7 |
+8 | # The declaration belongs to the enclosing scope.
+  |
+
+F821 Undefined name `T`
+ --> F821_template.pxd:6:13
+  |
+4 | # Wrapper names do not define template parameters.
+5 | with template[T]:
+6 |     T value(T argument)  # F821
+  |             ^
+7 |
+8 | # The declaration belongs to the enclosing scope.
+  |

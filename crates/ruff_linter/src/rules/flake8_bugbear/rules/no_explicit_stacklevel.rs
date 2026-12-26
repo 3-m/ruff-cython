@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::QualifiedName;
 use ruff_python_ast::{self as ast, Expr};
@@ -48,7 +49,7 @@ use crate::{checkers::ast::Checker, fix::edits::add_argument};
 ///
 ///[Python documentation]: https://docs.python.org/3/library/warnings.html#warnings.warn
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.257", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.257", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct NoExplicitStacklevel;
 
 impl AlwaysFixableViolation for NoExplicitStacklevel {

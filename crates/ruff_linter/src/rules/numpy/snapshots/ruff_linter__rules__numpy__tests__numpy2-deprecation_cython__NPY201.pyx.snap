@@ -1,0 +1,168 @@
+---
+source: crates/ruff_linter/src/rules/numpy/mod.rs
+---
+NPY201 [*] `np.add_docstring` will be removed in NumPy 2.0. Use `numpy.lib.add_docstring` instead.
+ --> NPY201.pyx:5:6
+  |
+4 | # NumPy 2.0 deprecations
+5 | x1 = np.add_docstring  # NPY201
+  |      ^^^^^^^^^^^^^^^^
+6 | x2 = np.disp(10)  # NPY201
+7 | x3 = np.fastCopyAndTranspose([1, 2, 3])  # NPY201
+  |
+help: Replace with `numpy.lib.add_docstring`
+  |
+2 | import numpy as np
+3 + from numpy.lib import add_docstring
+4 |
+5 | # NumPy 2.0 deprecations
+  - x1 = np.add_docstring  # NPY201
+6 + x1 = add_docstring  # NPY201
+7 | x2 = np.disp(10)  # NPY201
+  |
+
+NPY201 `np.disp` will be removed in NumPy 2.0. Use a dedicated print function instead.
+ --> NPY201.pyx:6:6
+  |
+4 | # NumPy 2.0 deprecations
+5 | x1 = np.add_docstring  # NPY201
+6 | x2 = np.disp(10)  # NPY201
+  |      ^^^^^^^
+7 | x3 = np.fastCopyAndTranspose([1, 2, 3])  # NPY201
+8 | x4 = np.Inf  # NPY201
+  |
+
+NPY201 `np.fastCopyAndTranspose` will be removed in NumPy 2.0. Use `arr.T.copy()` instead.
+ --> NPY201.pyx:7:6
+  |
+5 | x1 = np.add_docstring  # NPY201
+6 | x2 = np.disp(10)  # NPY201
+7 | x3 = np.fastCopyAndTranspose([1, 2, 3])  # NPY201
+  |      ^^^^^^^^^^^^^^^^^^^^^^^
+8 | x4 = np.Inf  # NPY201
+9 | x5 = np.NaN  # NPY201
+  |
+
+NPY201 [*] `np.Inf` will be removed in NumPy 2.0. Use `numpy.inf` instead.
+  --> NPY201.pyx:8:6
+   |
+ 6 | x2 = np.disp(10)  # NPY201
+ 7 | x3 = np.fastCopyAndTranspose([1, 2, 3])  # NPY201
+ 8 | x4 = np.Inf  # NPY201
+   |      ^^^^^^
+ 9 | x5 = np.NaN  # NPY201
+10 | x6 = np.NINF  # NPY201
+   |
+help: Replace with `numpy.inf`
+  |
+7 | x3 = np.fastCopyAndTranspose([1, 2, 3])  # NPY201
+  - x4 = np.Inf  # NPY201
+8 + x4 = np.inf  # NPY201
+9 | x5 = np.NaN  # NPY201
+  |
+
+NPY201 [*] `np.NaN` will be removed in NumPy 2.0. Use `numpy.nan` instead.
+  --> NPY201.pyx:9:6
+   |
+ 7 | x3 = np.fastCopyAndTranspose([1, 2, 3])  # NPY201
+ 8 | x4 = np.Inf  # NPY201
+ 9 | x5 = np.NaN  # NPY201
+   |      ^^^^^^
+10 | x6 = np.NINF  # NPY201
+11 | x7 = np.NZERO  # NPY201
+   |
+help: Replace with `numpy.nan`
+   |
+8  | x4 = np.Inf  # NPY201
+   - x5 = np.NaN  # NPY201
+9  + x5 = np.nan  # NPY201
+10 | x6 = np.NINF  # NPY201
+   |
+
+NPY201 [*] `np.NINF` will be removed in NumPy 2.0. Use `-np.inf` instead.
+  --> NPY201.pyx:10:6
+   |
+ 8 | x4 = np.Inf  # NPY201
+ 9 | x5 = np.NaN  # NPY201
+10 | x6 = np.NINF  # NPY201
+   |      ^^^^^^^
+11 | x7 = np.NZERO  # NPY201
+   |
+help: Replace with `-np.inf`
+   |
+9  | x5 = np.NaN  # NPY201
+   - x6 = np.NINF  # NPY201
+10 + x6 = -np.inf  # NPY201
+11 | x7 = np.NZERO  # NPY201
+   |
+
+NPY201 [*] `np.NZERO` will be removed in NumPy 2.0. Use `-0.0` instead.
+  --> NPY201.pyx:11:6
+   |
+ 9 | x5 = np.NaN  # NPY201
+10 | x6 = np.NINF  # NPY201
+11 | x7 = np.NZERO  # NPY201
+   |      ^^^^^^^^
+12 |
+13 | # Cython context: inside cdef function (should still fire)
+   |
+help: Replace with `-0.0`
+   |
+10 | x6 = np.NINF  # NPY201
+   - x7 = np.NZERO  # NPY201
+11 + x7 = -0.0  # NPY201
+12 |
+   |
+
+NPY201 `np.disp` will be removed in NumPy 2.0. Use a dedicated print function instead.
+  --> NPY201.pyx:15:9
+   |
+13 | # Cython context: inside cdef function (should still fire)
+14 | cdef void test_numpy_2_0():
+15 |     x = np.disp(10)  # NPY201
+   |         ^^^^^^^
+16 |     y = np.fastCopyAndTranspose([1, 2, 3])  # NPY201
+   |
+
+NPY201 `np.fastCopyAndTranspose` will be removed in NumPy 2.0. Use `arr.T.copy()` instead.
+  --> NPY201.pyx:16:9
+   |
+14 | cdef void test_numpy_2_0():
+15 |     x = np.disp(10)  # NPY201
+16 |     y = np.fastCopyAndTranspose([1, 2, 3])  # NPY201
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # Cython context: inside cpdef function
+   |
+
+NPY201 [*] `np.Inf` will be removed in NumPy 2.0. Use `numpy.inf` instead.
+  --> NPY201.pyx:20:9
+   |
+18 | # Cython context: inside cpdef function
+19 | cpdef void test_numpy_2_0_cpdef():
+20 |     x = np.Inf  # NPY201
+   |         ^^^^^^
+21 |
+22 | # Cython context: inside cdef class (should still fire)
+   |
+help: Replace with `numpy.inf`
+   |
+19 | cpdef void test_numpy_2_0_cpdef():
+   -     x = np.Inf  # NPY201
+20 +     x = np.inf  # NPY201
+21 |
+   |
+
+NPY201 [*] `np.NaN` will be removed in NumPy 2.0. Use `numpy.nan` instead.
+  --> NPY201.pyx:25:16
+   |
+23 | cdef class MyClass:
+24 |     def get_constant(self):
+25 |         return np.NaN  # NPY201
+   |                ^^^^^^
+help: Replace with `numpy.nan`
+   |
+24 |     def get_constant(self):
+   -         return np.NaN  # NPY201
+25 +         return np.nan  # NPY201
+   |

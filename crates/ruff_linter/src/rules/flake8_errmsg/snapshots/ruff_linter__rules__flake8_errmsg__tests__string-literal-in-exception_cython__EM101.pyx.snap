@@ -1,0 +1,124 @@
+---
+source: crates/ruff_linter/src/rules/flake8_errmsg/mod.rs
+---
+EM101 [*] Exception must not use a string literal, assign to variable first
+ --> EM101.pyx:5:24
+  |
+3 | # Python baseline: bad (long string)
+4 | def python_raise():
+5 |     raise RuntimeError("This is an example exception")  # EM101
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove string literal
+  |
+4 | def python_raise():
+  -     raise RuntimeError("This is an example exception")  # EM101
+5 +     msg = "This is an example exception"
+6 +     raise RuntimeError(msg)  # EM101
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+EM101 [*] Exception must not use a string literal, assign to variable first
+  --> EM101.pyx:10:24
+   |
+ 8 | # Python baseline: bad (short string)
+ 9 | def python_short():
+10 |     raise RuntimeError("Error")  # EM101
+   |                        ^^^^^^^
+help: Assign to variable; remove string literal
+   |
+9  | def python_short():
+   -     raise RuntimeError("Error")  # EM101
+10 +     msg = "Error"
+11 +     raise RuntimeError(msg)  # EM101
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM101 [*] Exception must not use a string literal, assign to variable first
+  --> EM101.pyx:21:24
+   |
+19 | # cdef function: should fire
+20 | cdef void cdef_raise():
+21 |     raise RuntimeError("This is an example exception")  # EM101
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove string literal
+   |
+20 | cdef void cdef_raise():
+   -     raise RuntimeError("This is an example exception")  # EM101
+21 +     msg = "This is an example exception"
+22 +     raise RuntimeError(msg)  # EM101
+23 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM101 [*] Exception must not use a string literal, assign to variable first
+  --> EM101.pyx:26:24
+   |
+24 | # cpdef function: should fire
+25 | cpdef void cpdef_raise():
+26 |     raise RuntimeError("This is an example exception")  # EM101
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove string literal
+   |
+25 | cpdef void cpdef_raise():
+   -     raise RuntimeError("This is an example exception")  # EM101
+26 +     msg = "This is an example exception"
+27 +     raise RuntimeError(msg)  # EM101
+28 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM101 [*] Exception must not use a string literal, assign to variable first
+  --> EM101.pyx:32:28
+   |
+30 | cdef class MyClass:
+31 |     def method_def(self):
+32 |         raise RuntimeError("This is an example exception")  # EM101
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 |
+34 |     cdef cdef_method(self):
+   |
+help: Assign to variable; remove string literal
+   |
+31 |     def method_def(self):
+   -         raise RuntimeError("This is an example exception")  # EM101
+32 +         msg = "This is an example exception"
+33 +         raise RuntimeError(msg)  # EM101
+34 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM101 [*] Exception must not use a string literal, assign to variable first
+  --> EM101.pyx:35:28
+   |
+34 |     cdef cdef_method(self):
+35 |         raise RuntimeError("This is an example exception")  # EM101
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+36 |
+37 |     cpdef cpdef_method(self):
+   |
+help: Assign to variable; remove string literal
+   |
+34 |     cdef cdef_method(self):
+   -         raise RuntimeError("This is an example exception")  # EM101
+35 +         msg = "This is an example exception"
+36 +         raise RuntimeError(msg)  # EM101
+37 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+EM101 [*] Exception must not use a string literal, assign to variable first
+  --> EM101.pyx:38:28
+   |
+37 |     cpdef cpdef_method(self):
+38 |         raise RuntimeError("This is an example exception")  # EM101
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Assign to variable; remove string literal
+   |
+37 |     cpdef cpdef_method(self):
+   -         raise RuntimeError("This is an example exception")  # EM101
+38 +         msg = "This is an example exception"
+39 +         raise RuntimeError(msg)  # EM101
+   |
+note: This is an unsafe fix and may change runtime behavior

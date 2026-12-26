@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_datetimez/mod.rs
+---
+DTZ012 `datetime.date.fromtimestamp()` used
+ --> DTZ012.pyx:4:1
+  |
+3 | # Python case - should fire
+4 | datetime.date.fromtimestamp(0)  # DTZ012
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # Cython case - cpdef function
+  |
+help: Use `datetime.datetime.fromtimestamp(ts, tz=...).date()` instead
+
+DTZ012 `datetime.date.fromtimestamp()` used
+  --> DTZ012.pyx:8:12
+   |
+ 6 | # Cython case - cpdef function
+ 7 | cpdef date_from_ts():
+ 8 |     return datetime.date.fromtimestamp(0)  # DTZ012
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Cython case - cdef function
+   |
+help: Use `datetime.datetime.fromtimestamp(ts, tz=...).date()` instead
+
+DTZ012 `datetime.date.fromtimestamp()` used
+  --> DTZ012.pyx:12:12
+   |
+10 | # Cython case - cdef function
+11 | cdef date_from_ts_cdef():
+12 |     return datetime.date.fromtimestamp(0)  # DTZ012
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Cython case - in cdef class
+   |
+help: Use `datetime.datetime.fromtimestamp(ts, tz=...).date()` instead
+
+DTZ012 `datetime.date.fromtimestamp()` used
+  --> DTZ012.pyx:17:16
+   |
+15 | cdef class DateFactory:
+16 |     def from_ts(self):
+17 |         return datetime.date.fromtimestamp(0)  # DTZ012
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Use `datetime.datetime.fromtimestamp(ts, tz=...).date()` instead

@@ -1,0 +1,141 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB181 [*] Use of hashlib's `.digest().hex()`
+ --> FURB181.pyx:7:5
+  |
+6 | # Python baseline - should fire
+7 | h = sha512(b"data").digest().hex()  # FURB181
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 | h2 = sha256(b"test").digest().hex()  # FURB181
+  |
+help: Replace with `.hexdigest()`
+  |
+6 | # Python baseline - should fire
+  - h = sha512(b"data").digest().hex()  # FURB181
+7 + h = sha512(b"data").hexdigest()  # FURB181
+8 | h2 = sha256(b"test").digest().hex()  # FURB181
+  |
+
+FURB181 [*] Use of hashlib's `.digest().hex()`
+  --> FURB181.pyx:8:6
+   |
+ 6 | # Python baseline - should fire
+ 7 | h = sha512(b"data").digest().hex()  # FURB181
+ 8 | h2 = sha256(b"test").digest().hex()  # FURB181
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+help: Replace with `.hexdigest()`
+  |
+7 | h = sha512(b"data").digest().hex()  # FURB181
+  - h2 = sha256(b"test").digest().hex()  # FURB181
+8 + h2 = sha256(b"test").hexdigest()  # FURB181
+9 |
+  |
+
+FURB181 [*] Use of hashlib's `.digest().hex()`
+  --> FURB181.pyx:12:15
+   |
+10 | # cdef function
+11 | cdef void cdef_hash():
+12 |     result1 = sha512(b"test").digest().hex()  # FURB181
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |     result2 = sha256(b"data").digest().hex()  # FURB181
+   |
+help: Replace with `.hexdigest()`
+   |
+11 | cdef void cdef_hash():
+   -     result1 = sha512(b"test").digest().hex()  # FURB181
+12 +     result1 = sha512(b"test").hexdigest()  # FURB181
+13 |     result2 = sha256(b"data").digest().hex()  # FURB181
+   |
+
+FURB181 [*] Use of hashlib's `.digest().hex()`
+  --> FURB181.pyx:13:15
+   |
+11 | cdef void cdef_hash():
+12 |     result1 = sha512(b"test").digest().hex()  # FURB181
+13 |     result2 = sha256(b"data").digest().hex()  # FURB181
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+help: Replace with `.hexdigest()`
+   |
+12 |     result1 = sha512(b"test").digest().hex()  # FURB181
+   -     result2 = sha256(b"data").digest().hex()  # FURB181
+13 +     result2 = sha256(b"data").hexdigest()  # FURB181
+14 |
+   |
+
+FURB181 [*] Use of hashlib's `.digest().hex()`
+  --> FURB181.pyx:17:12
+   |
+15 | # cpdef function
+16 | cpdef str cpdef_hash(bytes data):
+17 |     return sha512(data).digest().hex()  # FURB181
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 | # cdef class with methods
+   |
+help: Replace with `.hexdigest()`
+   |
+16 | cpdef str cpdef_hash(bytes data):
+   -     return sha512(data).digest().hex()  # FURB181
+17 +     return sha512(data).hexdigest()  # FURB181
+18 |
+   |
+
+FURB181 [*] Use of hashlib's `.digest().hex()`
+  --> FURB181.pyx:22:16
+   |
+20 | cdef class Hasher:
+21 |     def def_method(self):
+22 |         return sha512(b"hello").digest().hex()  # FURB181
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     
+24 |     cdef str cdef_method(self, bytes data):
+   |
+help: Replace with `.hexdigest()`
+   |
+21 |     def def_method(self):
+   -         return sha512(b"hello").digest().hex()  # FURB181
+22 +         return sha512(b"hello").hexdigest()  # FURB181
+23 |     
+   |
+
+FURB181 [*] Use of hashlib's `.digest().hex()`
+  --> FURB181.pyx:25:16
+   |
+24 |     cdef str cdef_method(self, bytes data):
+25 |         return sha512(data).digest().hex()  # FURB181
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     
+27 |     cpdef str cpdef_method(self, bytes data):
+   |
+help: Replace with `.hexdigest()`
+   |
+24 |     cdef str cdef_method(self, bytes data):
+   -         return sha512(data).digest().hex()  # FURB181
+25 +         return sha512(data).hexdigest()  # FURB181
+26 |     
+   |
+
+FURB181 [*] Use of hashlib's `.digest().hex()`
+  --> FURB181.pyx:28:16
+   |
+27 |     cpdef str cpdef_method(self, bytes data):
+28 |         return sha256(data).digest().hex()  # FURB181
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |
+30 | # Negative case - should not fire
+   |
+help: Replace with `.hexdigest()`
+   |
+27 |     cpdef str cpdef_method(self, bytes data):
+   -         return sha256(data).digest().hex()  # FURB181
+28 +         return sha256(data).hexdigest()  # FURB181
+29 |
+   |

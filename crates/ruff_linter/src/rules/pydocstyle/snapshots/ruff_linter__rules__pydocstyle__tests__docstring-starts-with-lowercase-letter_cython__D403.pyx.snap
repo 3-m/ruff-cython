@@ -1,0 +1,99 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D403 [*] First word of the docstring should be capitalized: `lowercase` -> `Lowercase`
+ --> D403.pyx:5:5
+  |
+4 | def python_baseline():
+5 |     """lowercase summary."""  # D403
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+help: Capitalize `lowercase` to `Lowercase`
+  |
+4 | def python_baseline():
+  -     """lowercase summary."""  # D403
+5 +     """Lowercase summary."""  # D403
+6 |     pass
+  |
+
+D403 [*] First word of the docstring should be capitalized: `lowercase` -> `Lowercase`
+  --> D403.pyx:10:5
+   |
+ 9 | cdef void cdef_func():
+10 |     """lowercase summary."""  # D403
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+11 |     pass
+   |
+help: Capitalize `lowercase` to `Lowercase`
+   |
+9  | cdef void cdef_func():
+   -     """lowercase summary."""  # D403
+10 +     """Lowercase summary."""  # D403
+11 |     pass
+   |
+
+D403 [*] First word of the docstring should be capitalized: `lowercase` -> `Lowercase`
+  --> D403.pyx:15:5
+   |
+14 | cpdef void cpdef_func():
+15 |     """lowercase summary."""  # D403
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+16 |     pass
+   |
+help: Capitalize `lowercase` to `Lowercase`
+   |
+14 | cpdef void cpdef_func():
+   -     """lowercase summary."""  # D403
+15 +     """Lowercase summary."""  # D403
+16 |     pass
+   |
+
+D403 [*] First word of the docstring should be capitalized: `lowercase` -> `Lowercase`
+  --> D403.pyx:21:9
+   |
+19 | cdef class MyClass:
+20 |     cdef void cdef_method(self):
+21 |         """lowercase summary."""  # D403
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+22 |         pass
+   |
+help: Capitalize `lowercase` to `Lowercase`
+   |
+20 |     cdef void cdef_method(self):
+   -         """lowercase summary."""  # D403
+21 +         """Lowercase summary."""  # D403
+22 |         pass
+   |
+
+D403 [*] First word of the docstring should be capitalized: `lowercase` -> `Lowercase`
+  --> D403.pyx:25:9
+   |
+24 |     def def_method(self):
+25 |         """lowercase summary."""  # D403
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         pass
+   |
+help: Capitalize `lowercase` to `Lowercase`
+   |
+24 |     def def_method(self):
+   -         """lowercase summary."""  # D403
+25 +         """Lowercase summary."""  # D403
+26 |         pass
+   |
+
+D403 [*] First word of the docstring should be capitalized: `lowercase` -> `Lowercase`
+  --> D403.pyx:29:9
+   |
+28 |     cpdef void cpdef_method(self):
+29 |         """lowercase summary."""  # D403
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+   |
+help: Capitalize `lowercase` to `Lowercase`
+   |
+28 |     cpdef void cpdef_method(self):
+   -         """lowercase summary."""  # D403
+29 +         """Lowercase summary."""  # D403
+30 |         pass
+   |

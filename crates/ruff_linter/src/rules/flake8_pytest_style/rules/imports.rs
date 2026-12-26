@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Stmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -24,7 +25,7 @@ use crate::{Violation, checkers::ast::Checker};
 /// import pytest
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct PytestIncorrectPytestImport;
 
 impl Violation for PytestIncorrectPytestImport {

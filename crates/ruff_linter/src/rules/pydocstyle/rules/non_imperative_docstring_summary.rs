@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::sync::LazyLock;
 
 use imperative::Mood;
@@ -52,7 +53,11 @@ static MOOD: LazyLock<Mood> = LazyLock::new(Mood::new);
 ///
 /// [PEP 257]: https://peps.python.org/pep-0257/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.228", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.228",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonImperativeDocstringSummary {
     first_line: String,
 }
@@ -71,16 +76,19 @@ pub(crate) fn non_imperative_docstring_summary(
     docstring: &Docstring,
     settings: &Settings,
 ) {
-    let Some(function) = docstring.definition.as_function_def() else {
+    let (Some(name), Some(decorator_list)) = (
+        docstring.definition.name(),
+        docstring.definition.decorator_list(),
+    ) else {
         return;
     };
 
-    if is_test(&function.name) {
+    if is_test(name) {
         return;
     }
 
     if is_property(
-        &function.decorator_list,
+        decorator_list,
         settings.property_decorators(),
         checker.semantic(),
     ) {

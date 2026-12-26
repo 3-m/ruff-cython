@@ -3,6 +3,7 @@ use ruff_python_ast::Identifier;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -27,7 +28,11 @@ use crate::rules::pycodestyle::helpers::is_ambiguous_name;
 /// class Integer(object): ...
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.35", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.35",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct AmbiguousClassName(pub String);
 
 impl Violation for AmbiguousClassName {

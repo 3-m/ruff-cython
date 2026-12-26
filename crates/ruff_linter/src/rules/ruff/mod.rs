@@ -45,6 +45,90 @@ mod tests {
     #[test_case(Rule::UnknownRuleInSuppressionComment, Path::new("RUF102.py"))]
     #[test_case(Rule::UnknownRuleInSuppressionComment, Path::new("RUF102_1.py"))]
     #[test_case(Rule::NonEmptyInitModule, Path::new("RUF067/modules/__init__.py"))]
+    #[test_case(
+        Rule::CollectionLiteralConcatenation,
+        Path::new("cython/RUF005_RUF015_RUF021_RUF043_RUF059.pyx")
+    )]
+    #[test_case(
+        Rule::UnnecessaryIterableAllocationForFirstElement,
+        Path::new("cython/RUF005_RUF015_RUF021_RUF043_RUF059.pyx")
+    )]
+    #[test_case(
+        Rule::UnclearBooleanPrecedence,
+        Path::new("cython/RUF005_RUF015_RUF021_RUF043_RUF059.pyx")
+    )]
+    #[test_case(
+        Rule::PytestRaisesAmbiguousPattern,
+        Path::new("cython/RUF005_RUF015_RUF021_RUF043_RUF059.pyx")
+    )]
+    #[test_case(
+        Rule::UnusedUnpackedVariable,
+        Path::new("cython/RUF005_RUF015_RUF021_RUF043_RUF059.pyx")
+    )]
+    #[test_case(Rule::AsyncioDanglingTask, Path::new("cython/RUF006.pyx"))]
+    #[test_case(Rule::ZipInsteadOfPairwise, Path::new("cython/RUF007.pyx"))]
+    #[test_case(Rule::MutableDataclassFieldDefault, Path::new("cython/RUF008.pyx"))]
+    #[test_case(
+        Rule::FunctionCallInDataclassFieldDefault,
+        Path::new("cython/RUF009.pyx")
+    )]
+    #[test_case(Rule::ExplicitFStringTypeConversion, Path::new("cython/RUF010.pyx"))]
+    #[test_case(Rule::ImplicitOptional, Path::new("cython/RUF013.pyx"))]
+    #[test_case(Rule::InvalidIndexType, Path::new("cython/RUF016.pyx"))]
+    #[test_case(Rule::QuadraticListSummation, Path::new("cython/RUF017.pyx"))]
+    #[test_case(Rule::AssignmentInAssert, Path::new("cython/RUF018.pyx"))]
+    #[test_case(Rule::UnnecessaryKeyCheck, Path::new("cython/RUF019.pyx"))]
+    #[test_case(Rule::NeverUnion, Path::new("cython/RUF020.pyx"))]
+    #[test_case(Rule::UnsortedDunderAll, Path::new("cython/RUF022.pyx"))]
+    #[test_case(Rule::UnsortedDunderSlots, Path::new("cython/RUF023.pyx"))]
+    #[test_case(Rule::MutableFromkeysValue, Path::new("cython/RUF024.pyx"))]
+    #[test_case(Rule::DefaultFactoryKwarg, Path::new("cython/RUF026.pyx"))]
+    #[test_case(Rule::PossiblyMissingFStringPrefix, Path::new("cython/RUF027.pyx"))]
+    #[test_case(
+        Rule::InvalidFormatterSuppressionComment,
+        Path::new("cython/RUF028.pyx")
+    )]
+    #[test_case(Rule::UnusedAsync, Path::new("cython/RUF029.pyx"))]
+    #[test_case(Rule::AssertWithPrintMessage, Path::new("cython/RUF030.pyx"))]
+    #[test_case(
+        Rule::IncorrectlyParenthesizedTupleInSubscript,
+        Path::new("cython/RUF031.pyx")
+    )]
+    #[test_case(Rule::DecimalFromFloatLiteral, Path::new("cython/RUF032.pyx"))]
+    #[test_case(Rule::PostInitDefault, Path::new("cython/RUF033.pyx"))]
+    #[test_case(Rule::IfExprWithIdenticalBranches, Path::new("cython/RUF034.pyx"))]
+    #[test_case(Rule::NoneNotAtEndOfUnion, Path::new("cython/RUF036.pyx"))]
+    #[test_case(
+        Rule::UnnecessaryEmptyIterableWithinDequeCall,
+        Path::new("cython/RUF037.pyx")
+    )]
+    #[test_case(Rule::RedundantBoolLiteral, Path::new("cython/RUF038.pyx"))]
+    #[test_case(Rule::NonStringLiteralAsAssertMessage, Path::new("cython/RUF040.pyx"))]
+    #[test_case(Rule::UnnecessaryNestedLiteral, Path::new("cython/RUF041.pyx"))]
+    #[test_case(Rule::UnnecessaryCastToInt, Path::new("cython/RUF046.pyx"))]
+    #[test_case(Rule::NeedlessElse, Path::new("cython/RUF047.pyx"))]
+    #[test_case(Rule::MapIntVersionParsing, Path::new("cython/RUF048.pyx"))]
+    #[test_case(Rule::DataclassEnum, Path::new("cython/RUF049.pyx"))]
+    #[test_case(Rule::UnnecessaryIf, Path::new("cython/RUF050.pyx"))]
+    #[test_case(Rule::IfKeyInDictDel, Path::new("cython/RUF051.pyx"))]
+    #[test_case(Rule::UsedDummyVariable, Path::new("cython/RUF052.pyx"))]
+    #[test_case(Rule::FalsyDictGetFallback, Path::new("cython/RUF056.pyx"))]
+    #[test_case(Rule::UnnecessaryRound, Path::new("cython/RUF057.pyx"))]
+    #[test_case(Rule::StarmapZip, Path::new("cython/RUF058.pyx"))]
+    #[test_case(Rule::InEmptyCollection, Path::new("cython/RUF060.pyx"))]
+    #[test_case(Rule::PytestLegacyCallableForm, Path::new("cython/RUF061.pyx"))]
+    #[test_case(Rule::NonOctalPermissions, Path::new("cython/RUF064.pyx"))]
+    #[test_case(Rule::LoggingEagerConversion, Path::new("cython/RUF065.pyx"))]
+    #[test_case(Rule::PropertyWithoutReturn, Path::new("cython/RUF066.pyx"))]
+    #[test_case(Rule::DuplicateEntryInDunderAll, Path::new("cython/RUF068.pyx"))]
+    #[test_case(Rule::OsPathCommonprefix, Path::new("cython/RUF071.pyx"))]
+    #[test_case(Rule::IncorrectDecoratorOrder, Path::new("cython/RUF074.pyx"))]
+    #[test_case(Rule::RenamedRuleInSuppressionComment, Path::new("cython/RUF101.pyx"))]
+    #[test_case(Rule::UnknownRuleInSuppressionComment, Path::new("cython/RUF102.pyx"))]
+    #[test_case(Rule::MutableClassDefault, Path::new("cython/RUF012.pyx"))]
+    #[test_case(Rule::NonEmptyInitModule, Path::new("cython/RUF067/__init__.pyx"))]
+    #[test_case(Rule::NonEmptyInitModule, Path::new("cython/RUF067/okay.pyx"))]
+    #[test_case(Rule::NonEmptyInitModule, Path::new("cython/RUF067/pxd/__init__.pxd"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -535,6 +619,14 @@ mod tests {
     }
 
     #[test_case(Rule::UselessFinally, Path::new("RUF072.py"))]
+    #[test_case(Rule::UnrawRePattern, Path::new("cython/RUF039.pyx"))]
+    #[test_case(Rule::UnnecessaryRegularExpression, Path::new("cython/RUF055.pyx"))]
+    #[test_case(Rule::IndentedFormFeed, Path::new("cython/RUF054.pyx"))]
+    #[test_case(Rule::ImplicitClassVarInDataclass, Path::new("cython/RUF045.pyx"))]
+    #[test_case(Rule::FloatEqualityComparison, Path::new("cython/RUF069.pyx"))]
+    #[test_case(Rule::UnnecessaryAssignBeforeYield, Path::new("cython/RUF070.pyx"))]
+    #[test_case(Rule::UselessFinally, Path::new("cython/RUF072.pyx"))]
+    #[test_case(Rule::FStringPercentFormat, Path::new("cython/RUF073.pyx"))]
     fn preview_rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("preview__{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -645,6 +737,48 @@ mod tests {
                 ..LinterSettings::for_rule(Rule::NonEmptyInitModule)
             },
         );
+        Ok(())
+    }
+
+    #[test]
+    fn ruf100_cython() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("ruff/cython/RUF100.pyx"),
+            &settings::LinterSettings::for_rules(vec![
+                Rule::UnusedSuppressionComment,
+                Rule::UnusedImport,
+                Rule::YodaConditions,
+            ]),
+        )?;
+        assert_diagnostics!(diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::AmbiguousUnicodeCharacterString, Path::new("RUF001.pyx"))]
+    #[test_case(Rule::AmbiguousUnicodeCharacterDocstring, Path::new("RUF002.pyx"))]
+    #[test_case(Rule::AccessAnnotationsFromClassDict, Path::new("RUF063.pyx"))]
+    #[test_case(Rule::FallibleContextManager, Path::new("RUF075.pyx"))]
+    #[test_case(Rule::MethodReceiverDefault, Path::new("RUF077.pyx"))]
+    #[test_case(Rule::InvalidSuppressionComment, Path::new("RUF103.pyx"))]
+    #[test_case(Rule::UnmatchedSuppressionComment, Path::new("RUF104.pyx"))]
+    #[test_case(Rule::NoqaComments, Path::new("RUF105.pyx"))]
+    #[test_case(Rule::RuleCodesInSuppressionComments, Path::new("RUF106.pyx"))]
+    fn cython(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_cython__{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("ruff/cython").join(path).as_path(),
+            &if rule_code == Rule::UnmatchedSuppressionComment {
+                // An unmatched suppression comment is only reported for a rule that's enabled.
+                LinterSettings::for_rules([
+                    rule_code,
+                    Rule::UnusedVariable,
+                    Rule::AmbiguousVariableName,
+                ])
+            } else {
+                LinterSettings::for_rule(rule_code)
+            },
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
         Ok(())
     }
 }

@@ -35,6 +35,7 @@ Module(
                             node_index: NodeIndex(None),
                             type_: None,
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -95,6 +96,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -131,6 +133,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -191,6 +194,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -212,6 +216,7 @@ Module(
                             node_index: NodeIndex(None),
                             type_: None,
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -270,6 +275,7 @@ Module(
                             node_index: NodeIndex(None),
                             type_: None,
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -328,6 +334,7 @@ Module(
                             node_index: NodeIndex(None),
                             type_: None,
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -499,6 +506,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -529,6 +537,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -582,6 +591,7 @@ Module(
                                                             value: Int(
                                                                 1,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                 ],
@@ -616,6 +626,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -734,6 +745,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -911,6 +923,7 @@ Module(
                                                                                         value: Int(
                                                                                             1,
                                                                                         ),
+                                                                                        suffix: None,
                                                                                     },
                                                                                 ),
                                                                             ],
@@ -941,6 +954,7 @@ Module(
                                                                                         value: Int(
                                                                                             2,
                                                                                         ),
+                                                                                        suffix: None,
                                                                                     },
                                                                                 ),
                                                                             ],
@@ -971,6 +985,7 @@ Module(
                                                                                         value: Int(
                                                                                             3,
                                                                                         ),
+                                                                                        suffix: None,
                                                                                     },
                                                                                 ),
                                                                             ],
@@ -1001,6 +1016,7 @@ Module(
                                                                                         value: Int(
                                                                                             4,
                                                                                         ),
+                                                                                        suffix: None,
                                                                                     },
                                                                                 ),
                                                                             ],
@@ -1044,6 +1060,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -1198,6 +1215,7 @@ Module(
                                     node_index: NodeIndex(None),
                                 },
                             ),
+                            name_after_comma: false,
                             body: [
                                 Expr(
                                     StmtExpr {
@@ -1377,6 +1395,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -1398,10 +1417,12 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -1425,6 +1446,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -1450,6 +1472,7 @@ Module(
                                                 value: Int(
                                                     1,
                                                 ),
+                                                suffix: None,
                                             },
                                         ),
                                         op: Add,
@@ -1460,12 +1483,14 @@ Module(
                                                 value: Int(
                                                     1,
                                                 ),
+                                                suffix: None,
                                             },
                                         ),
                                     },
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -1505,6 +1530,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -1546,6 +1572,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -1576,6 +1603,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -1610,6 +1638,7 @@ Module(
                                                         },
                                                         annotation: None,
                                                         default: None,
+                                                        cython: None,
                                                     },
                                                 ],
                                             },
@@ -1626,6 +1655,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {
@@ -1671,6 +1701,7 @@ Module(
                                 ),
                             ),
                             name: None,
+                            name_after_comma: false,
                             body: [
                                 Pass(
                                     StmtPass {

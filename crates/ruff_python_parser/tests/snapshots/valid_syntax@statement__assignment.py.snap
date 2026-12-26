@@ -36,6 +36,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -45,6 +46,7 @@ Module(
                                         value: Int(
                                             2,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -54,6 +56,7 @@ Module(
                                         value: Int(
                                             3,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -107,6 +110,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -116,6 +120,7 @@ Module(
                                         value: Int(
                                             2,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -125,6 +130,7 @@ Module(
                                         value: Int(
                                             3,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -177,6 +183,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -186,6 +193,7 @@ Module(
                                         value: Int(
                                             2,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -195,6 +203,7 @@ Module(
                                         value: Int(
                                             3,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -242,6 +251,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -251,6 +261,7 @@ Module(
                                         value: Int(
                                             2,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -260,6 +271,7 @@ Module(
                                         value: Int(
                                             3,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -310,6 +322,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -319,6 +332,7 @@ Module(
                                         value: Int(
                                             2,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -328,6 +342,7 @@ Module(
                                         value: Int(
                                             3,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -388,6 +403,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -397,6 +413,7 @@ Module(
                                         value: Int(
                                             2,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -406,6 +423,7 @@ Module(
                                         value: Int(
                                             3,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -466,6 +484,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -475,6 +494,7 @@ Module(
                                         value: Int(
                                             2,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -484,6 +504,7 @@ Module(
                                         value: Int(
                                             3,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -544,6 +565,7 @@ Module(
                                         value: Int(
                                             1,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -553,6 +575,7 @@ Module(
                                         value: Int(
                                             2,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 NumberLiteral(
@@ -562,6 +585,7 @@ Module(
                                         value: Int(
                                             3,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -595,6 +619,7 @@ Module(
                                         value: Int(
                                             0,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 ctx: Store,
@@ -608,6 +633,7 @@ Module(
                             value: Int(
                                 42,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -628,6 +654,7 @@ Module(
                                         value: Int(
                                             5,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 slice: NumberLiteral(
@@ -637,6 +664,7 @@ Module(
                                         value: Int(
                                             0,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 ctx: Store,
@@ -650,6 +678,7 @@ Module(
                             value: Int(
                                 42,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -683,6 +712,7 @@ Module(
                                                     value: Int(
                                                         1,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         ),
@@ -694,6 +724,7 @@ Module(
                                                     value: Int(
                                                         2,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         ),
@@ -716,6 +747,7 @@ Module(
                                         value: Int(
                                             42,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -740,6 +772,7 @@ Module(
                                         value: Int(
                                             5,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                                 slice: Slice(
@@ -754,6 +787,7 @@ Module(
                                                     value: Int(
                                                         1,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         ),
@@ -765,6 +799,7 @@ Module(
                                                     value: Int(
                                                         2,
                                                     ),
+                                                    suffix: None,
                                                 },
                                             ),
                                         ),
@@ -787,6 +822,7 @@ Module(
                                         value: Int(
                                             42,
                                         ),
+                                        suffix: None,
                                     },
                                 ),
                             ],
@@ -828,6 +864,7 @@ Module(
                             value: Int(
                                 42,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -878,6 +915,7 @@ Module(
                             value: Int(
                                 42,
                             ),
+                            suffix: None,
                         },
                     ),
                 },
@@ -903,6 +941,7 @@ Module(
                             value: Int(
                                 42,
                             ),
+                            suffix: None,
                         },
                     ),
                 },

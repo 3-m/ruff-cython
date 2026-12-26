@@ -2,10 +2,10 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr, Stmt};
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::flake8_async::helpers::AsyncModule;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for the use of an async sleep function in a `while` loop.
@@ -48,7 +48,7 @@ use crate::rules::flake8_async::helpers::AsyncModule;
 /// - [`anyio` events](https://anyio.readthedocs.io/en/latest/api.html#anyio.Event)
 /// - [`trio` events](https://trio.readthedocs.io/en/latest/reference-core.html#trio.Event)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct AsyncBusyWait {
     module: AsyncModule,
 }

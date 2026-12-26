@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0133 [*] Missing `raise` statement on exception
+ --> useless_exception_statement.pyx:4:1
+  |
+3 | # Plain Python: exception as a statement
+4 | ValueError()  # PLW0133
+  | ^^^^^^^^^^^^
+5 |
+6 | # Cython cdef
+  |
+help: Add `raise` keyword
+  |
+3 | # Plain Python: exception as a statement
+  - ValueError()  # PLW0133
+4 + raise ValueError()  # PLW0133
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW0133 [*] Missing `raise` statement on exception
+ --> useless_exception_statement.pyx:8:5
+  |
+6 | # Cython cdef
+7 | cdef check_exception_cdef():
+8 |     TypeError()  # PLW0133
+  |     ^^^^^^^^^^^
+9 |     return 1
+  |
+help: Add `raise` keyword
+  |
+7 | cdef check_exception_cdef():
+  -     TypeError()  # PLW0133
+8 +     raise TypeError()  # PLW0133
+9 |     return 1
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW0133 [*] Missing `raise` statement on exception
+  --> useless_exception_statement.pyx:13:5
+   |
+11 | # Cython cpdef
+12 | cpdef check_exception_cpdef():
+13 |     RuntimeError()  # PLW0133
+   |     ^^^^^^^^^^^^^^
+14 |     return 1
+   |
+help: Add `raise` keyword
+   |
+12 | cpdef check_exception_cpdef():
+   -     RuntimeError()  # PLW0133
+13 +     raise RuntimeError()  # PLW0133
+14 |     return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW0133 [*] Missing `raise` statement on exception
+  --> useless_exception_statement.pyx:19:9
+   |
+17 | cdef class ExceptionChecker:
+18 |     def check(self):
+19 |         IndexError()  # PLW0133
+   |         ^^^^^^^^^^^^
+20 |         return 1
+   |
+help: Add `raise` keyword
+   |
+18 |     def check(self):
+   -         IndexError()  # PLW0133
+19 +         raise IndexError()  # PLW0133
+20 |         return 1
+   |
+note: This is an unsafe fix and may change runtime behavior

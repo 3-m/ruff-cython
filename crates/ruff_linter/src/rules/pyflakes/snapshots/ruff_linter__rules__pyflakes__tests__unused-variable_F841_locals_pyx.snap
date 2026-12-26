@@ -1,0 +1,337 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F841 Local variable `unused` is assigned to but never used
+ --> F841_locals.pyx:5:5
+  |
+3 | # delete the destructor call that releases it at the end of the scope.
+4 | def f():
+5 |     unused = compute()  # F841
+  |     ^^^^^^
+6 |     lock = make_lock()  # F841
+7 |     return 1
+  |
+help: Remove assignment to unused variable `unused`
+
+F841 Local variable `lock` is assigned to but never used
+ --> F841_locals.pyx:6:5
+  |
+4 | def f():
+5 |     unused = compute()  # F841
+6 |     lock = make_lock()  # F841
+  |     ^^^^
+7 |     return 1
+  |
+help: Remove assignment to unused variable `lock`
+
+F841 Local variable `spare` is declared but never used
+  --> F841_locals.pyx:21:14
+   |
+19 | # name marks it as a dummy variable.
+20 | def g():
+21 |     cdef int spare  # F841
+   |              ^^^^^
+22 |     cdef double scale = 2.0  # F841
+23 |     cdef int *pointer = NULL  # F841
+   |
+help: Remove declaration of unused variable `spare`
+
+F841 Local variable `scale` is assigned to but never used
+  --> F841_locals.pyx:22:17
+   |
+20 | def g():
+21 |     cdef int spare  # F841
+22 |     cdef double scale = 2.0  # F841
+   |                 ^^^^^
+23 |     cdef int *pointer = NULL  # F841
+24 |     cdef int _ignored = 0
+   |
+help: Remove assignment to unused variable `scale`
+
+F841 Local variable `pointer` is assigned to but never used
+  --> F841_locals.pyx:23:15
+   |
+21 |     cdef int spare  # F841
+22 |     cdef double scale = 2.0  # F841
+23 |     cdef int *pointer = NULL  # F841
+   |               ^^^^^^^
+24 |     cdef int _ignored = 0
+25 |     return 0
+   |
+help: Remove assignment to unused variable `pointer`
+
+F841 Local variable `bare` is declared but never used
+  --> F841_locals.pyx:33:14
+   |
+32 | def declaration_wording():
+33 |     cdef int bare, initialized = 1  # F841, F841
+   |              ^^^^
+34 |     cdef int *pointer  # F841: declared, not assigned
+35 |     cdef int (*callback)(int)  # F841: declared, not assigned
+   |
+help: Remove declaration of unused variable `bare`
+
+F841 Local variable `initialized` is assigned to but never used
+  --> F841_locals.pyx:33:20
+   |
+32 | def declaration_wording():
+33 |     cdef int bare, initialized = 1  # F841, F841
+   |                    ^^^^^^^^^^^
+34 |     cdef int *pointer  # F841: declared, not assigned
+35 |     cdef int (*callback)(int)  # F841: declared, not assigned
+   |
+help: Remove assignment to unused variable `initialized`
+
+F841 Local variable `pointer` is declared but never used
+  --> F841_locals.pyx:34:15
+   |
+32 | def declaration_wording():
+33 |     cdef int bare, initialized = 1  # F841, F841
+34 |     cdef int *pointer  # F841: declared, not assigned
+   |               ^^^^^^^
+35 |     cdef int (*callback)(int)  # F841: declared, not assigned
+36 |     cdef Callback initialized_callback = NULL  # F841: assigned
+   |
+help: Remove declaration of unused variable `pointer`
+
+F841 Local variable `callback` is declared but never used
+  --> F841_locals.pyx:35:16
+   |
+33 |     cdef int bare, initialized = 1  # F841, F841
+34 |     cdef int *pointer  # F841: declared, not assigned
+35 |     cdef int (*callback)(int)  # F841: declared, not assigned
+   |                ^^^^^^^^
+36 |     cdef Callback initialized_callback = NULL  # F841: assigned
+   |
+help: Remove declaration of unused variable `callback`
+
+F841 Local variable `initialized_callback` is assigned to but never used
+  --> F841_locals.pyx:36:19
+   |
+34 |     cdef int *pointer  # F841: declared, not assigned
+35 |     cdef int (*callback)(int)  # F841: declared, not assigned
+36 |     cdef Callback initialized_callback = NULL  # F841: assigned
+   |                   ^^^^^^^^^^^^^^^^^^^^
+help: Remove assignment to unused variable `initialized_callback`
+
+F841 Local variable `plain` is assigned to but never used
+  --> F841_locals.pyx:42:5
+   |
+40 | # declaration that a later assignment shadows is reported once, at the assignment.
+41 | cdef void c_locals():
+42 |     plain = 1  # F841
+   |     ^^^^^
+43 |     cdef double declared = 2.0, reassigned  # F841
+44 |     reassigned = 1.0  # F841
+   |
+help: Remove assignment to unused variable `plain`
+
+F841 Local variable `declared` is assigned to but never used
+  --> F841_locals.pyx:43:17
+   |
+41 | cdef void c_locals():
+42 |     plain = 1  # F841
+43 |     cdef double declared = 2.0, reassigned  # F841
+   |                 ^^^^^^^^
+44 |     reassigned = 1.0  # F841
+   |
+help: Remove assignment to unused variable `declared`
+
+F841 Local variable `reassigned` is assigned to but never used
+  --> F841_locals.pyx:44:5
+   |
+42 |     plain = 1  # F841
+43 |     cdef double declared = 2.0, reassigned  # F841
+44 |     reassigned = 1.0  # F841
+   |     ^^^^^^^^^^
+help: Remove assignment to unused variable `reassigned`
+
+F841 Local variable `error` is assigned to but never used
+  --> F841_locals.pyx:58:24
+   |
+56 |     try:
+57 |         return int(text)
+58 |     except ValueError, error:  # F841
+   |                        ^^^^^
+59 |         return 0
+   |
+help: Remove assignment to unused variable `error`
+
+F841 Local variable `key` is declared but never used
+   --> F841_locals.pyx:117:17
+    |
+115 | # A declaration whose name only a nested function rebinds is still unused.
+116 | def shadowed_by_nested_function():
+117 |     cdef object key  # F841
+    |                 ^^^
+118 |
+119 |     def nested(key):
+    |
+help: Remove declaration of unused variable `key`
+
+F841 Local variable `unused_var` is assigned to but never used
+   --> F841_locals.pyx:127:5
+    |
+125 | # cpdef function with unused locals
+126 | cpdef void cp_locals():
+127 |     unused_var = 1  # F841
+    |     ^^^^^^^^^^
+128 |     cdef int unused_cdef = 2  # F841
+129 |     return
+    |
+help: Remove assignment to unused variable `unused_var`
+
+F841 Local variable `unused_cdef` is assigned to but never used
+   --> F841_locals.pyx:128:14
+    |
+126 | cpdef void cp_locals():
+127 |     unused_var = 1  # F841
+128 |     cdef int unused_cdef = 2  # F841
+    |              ^^^^^^^^^^^
+129 |     return
+    |
+help: Remove assignment to unused variable `unused_cdef`
+
+F841 Local variable `unused_method` is assigned to but never used
+   --> F841_locals.pyx:135:9
+    |
+133 | cdef class ClassWithLocals:
+134 |     cpdef method_unused(self):
+135 |         unused_method = 1  # F841
+    |         ^^^^^^^^^^^^^
+136 |         cdef int unused_method_cdef = 2  # F841
+137 |         return
+    |
+help: Remove assignment to unused variable `unused_method`
+
+F841 Local variable `unused_method_cdef` is assigned to but never used
+   --> F841_locals.pyx:136:18
+    |
+134 |     cpdef method_unused(self):
+135 |         unused_method = 1  # F841
+136 |         cdef int unused_method_cdef = 2  # F841
+    |                  ^^^^^^^^^^^^^^^^^^
+137 |         return
+    |
+help: Remove assignment to unused variable `unused_method_cdef`
+
+F841 Local variable `unused` is assigned to but never used
+   --> F841_locals.pyx:150:26
+    |
+148 |     except TypeError as used:
+149 |         print(cython.typeof(used), typeof(used), sizeof(used))
+150 |     except ValueError as unused:  # F841
+    |                          ^^^^^^
+151 |         pass
+    |
+help: Remove assignment to unused variable `unused`
+
+F841 Local variable `unused` is assigned to but never used
+   --> F841_locals.pyx:159:26
+    |
+157 |     except TypeError as used:
+158 |         print(typeof(used))
+159 |     except ValueError as unused:  # F841
+    |                          ^^^^^^
+160 |         pass
+161 |     return 0
+    |
+help: Remove assignment to unused variable `unused`
+
+F841 Local variable `unused` is assigned to but never used
+   --> F841_locals.pyx:169:26
+    |
+167 |     except TypeError as used:
+168 |         print(typeof(used))
+169 |     except ValueError as unused:  # F841
+    |                          ^^^^^^
+170 |         pass
+171 |     return 0
+    |
+help: Remove assignment to unused variable `unused`
+
+F841 Local variable `unused` is assigned to but never used
+   --> F841_locals.pyx:180:30
+    |
+178 |         except TypeError as used:
+179 |             print(typeof(used))
+180 |         except ValueError as unused:  # F841
+    |                              ^^^^^^
+181 |             pass
+182 |         return 0
+    |
+help: Remove assignment to unused variable `unused`
+
+F841 Local variable `exc` is assigned to but never used
+   --> F841_locals.pyx:192:26
+    |
+190 |     except TypeError as exc:
+191 |         print(typeof(exc))
+192 |     except ValueError as exc:  # F841
+    |                          ^^^
+193 |         pass
+    |
+help: Remove assignment to unused variable `exc`
+
+F841 Local variable `spare` is declared but never used
+   --> F841_locals.pyx:198:20
+    |
+196 | # A name declared with `cython.declare(name=type)` is a declaration like `cdef type name`.
+197 | def declared_keywords():
+198 |     cython.declare(spare=cython.int, used=cython.int)  # F841
+    |                    ^^^^^
+199 |     used = 1
+200 |     return used
+    |
+help: Remove declaration of unused variable `spare`
+
+F841 Local variable `assigned` is assigned to but never used
+   --> F841_locals.pyx:205:5
+    |
+203 | # The positional form is an assignment, even when no initial value is passed.
+204 | def declared_positional():
+205 |     assigned = cython.declare(cython.int)  # F841: assigned
+    |     ^^^^^^^^
+206 |     initialized = cython.declare(cython.int, 1)  # F841: assigned
+    |
+help: Remove assignment to unused variable `assigned`
+
+F841 Local variable `initialized` is assigned to but never used
+   --> F841_locals.pyx:206:5
+    |
+204 | def declared_positional():
+205 |     assigned = cython.declare(cython.int)  # F841: assigned
+206 |     initialized = cython.declare(cython.int, 1)  # F841: assigned
+    |     ^^^^^^^^^^^
+help: Remove assignment to unused variable `initialized`
+
+F841 Local variable `spare` is declared but never used
+   --> F841_locals.pyx:210:20
+    |
+209 | cdef int cdef_declared_keywords():
+210 |     cython.declare(spare=cython.int)  # F841
+    |                    ^^^^^
+211 |     return 0
+    |
+help: Remove declaration of unused variable `spare`
+
+F841 Local variable `spare` is declared but never used
+   --> F841_locals.pyx:215:20
+    |
+214 | cpdef int cpdef_declared_keywords():
+215 |     cython.declare(spare=cython.int)  # F841
+    |                    ^^^^^
+216 |     return 0
+    |
+help: Remove declaration of unused variable `spare`
+
+F841 Local variable `spare` is declared but never used
+   --> F841_locals.pyx:221:24
+    |
+219 | cdef class DeclaredKeywordsClass:
+220 |     cdef int method(self):
+221 |         cython.declare(spare=cython.int)  # F841
+    |                        ^^^^^
+222 |         return 0
+    |
+help: Remove declaration of unused variable `spare`

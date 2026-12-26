@@ -1,0 +1,91 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+ --> B016.pyx:5:11
+  |
+3 | # Python: should report
+4 | def py_fn():
+5 |     raise False  # B016
+  |           ^^^^^
+6 |     raise 1  # B016
+7 |     raise "error"  # B016
+  |
+
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+ --> B016.pyx:6:11
+  |
+4 | def py_fn():
+5 |     raise False  # B016
+6 |     raise 1  # B016
+  |           ^
+7 |     raise "error"  # B016
+  |
+
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+ --> B016.pyx:7:11
+  |
+5 |     raise False  # B016
+6 |     raise 1  # B016
+7 |     raise "error"  # B016
+  |           ^^^^^^^
+8 |
+9 | # Python: should NOT report
+  |
+
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+  --> B016.pyx:17:11
+   |
+15 | # cdef function: should report
+16 | cdef void c_fn():
+17 |     raise False  # B016
+   |           ^^^^^
+18 |     raise 5  # B016
+   |
+
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+  --> B016.pyx:18:11
+   |
+16 | cdef void c_fn():
+17 |     raise False  # B016
+18 |     raise 5  # B016
+   |           ^
+
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+  --> B016.pyx:23:11
+   |
+21 | # cpdef function: should report
+22 | cpdef void cp_fn():
+23 |     raise False  # B016
+   |           ^^^^^
+24 |     raise 5  # B016
+   |
+
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+  --> B016.pyx:24:11
+   |
+22 | cpdef void cp_fn():
+23 |     raise False  # B016
+24 |     raise 5  # B016
+   |           ^
+
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+  --> B016.pyx:35:15
+   |
+33 | cdef class MyClass:
+34 |     def method(self):
+35 |         raise 1  # B016
+   |               ^
+36 |         raise "error"  # B016
+   |
+
+B016 Cannot raise a literal. Did you intend to return it or raise an Exception?
+  --> B016.pyx:36:15
+   |
+34 |     def method(self):
+35 |         raise 1  # B016
+36 |         raise "error"  # B016
+   |               ^^^^^^^
+37 |
+38 |     def method_ok(self):
+   |

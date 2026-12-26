@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::borrow::Cow;
 use std::iter;
 
@@ -171,7 +172,7 @@ impl Violation for PytestAssertInExcept {
 /// ## References
 /// - [`pytest` documentation: `pytest.fail`](https://docs.pytest.org/en/latest/reference/reference.html#pytest-fail)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct PytestAssertAlwaysFalse;
 
 impl Violation for PytestAssertAlwaysFalse {
@@ -211,7 +212,7 @@ impl Violation for PytestAssertAlwaysFalse {
 /// ## References
 /// - [`pytest` documentation: Assertion introspection details](https://docs.pytest.org/en/7.1.x/how-to/assert.html#assertion-introspection-details)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.208", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct PytestUnittestAssertion {
     assertion: String,
 }
@@ -375,7 +376,7 @@ pub(crate) fn unittest_assertion(
 /// ## References
 /// - [`pytest` documentation: Assertions about expected exceptions](https://docs.pytest.org/en/latest/how-to/assert.html#assertions-about-expected-exceptions)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.285", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.285", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct PytestUnittestRaisesAssertion {
     assertion: String,
 }

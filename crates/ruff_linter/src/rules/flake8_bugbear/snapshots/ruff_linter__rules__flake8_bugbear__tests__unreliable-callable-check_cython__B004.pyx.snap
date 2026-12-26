@@ -1,0 +1,122 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B004 [*] Using `hasattr(x, "__call__")` to test if x is callable is unreliable. Use `callable(x)` for consistent results.
+ --> B004.pyx:6:8
+  |
+4 | def py_fn():
+5 |     x = object()
+6 |     if hasattr(x, "__call__"):  # B004
+  |        ^^^^^^^^^^^^^^^^^^^^^^
+7 |         pass
+8 |     if getattr(x, "__call__", False):  # B004
+  |
+help: Replace with `callable()`
+  |
+5 |     x = object()
+  -     if hasattr(x, "__call__"):  # B004
+6 +     if callable(x):  # B004
+7 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+B004 Using `hasattr(x, "__call__")` to test if x is callable is unreliable. Use `callable(x)` for consistent results.
+ --> B004.pyx:8:8
+  |
+6 |     if hasattr(x, "__call__"):  # B004
+7 |         pass
+8 |     if getattr(x, "__call__", False):  # B004
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 |         pass
+  |
+help: Replace with `callable()`
+
+B004 [*] Using `hasattr(x, "__call__")` to test if x is callable is unreliable. Use `callable(x)` for consistent results.
+  --> B004.pyx:22:8
+   |
+20 | cdef void c_fn():
+21 |     cdef object y = object()
+22 |     if hasattr(y, "__call__"):  # B004
+   |        ^^^^^^^^^^^^^^^^^^^^^^
+23 |         pass
+24 |     if getattr(y, "__call__", False):  # B004
+   |
+help: Replace with `callable()`
+   |
+21 |     cdef object y = object()
+   -     if hasattr(y, "__call__"):  # B004
+22 +     if callable(y):  # B004
+23 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B004 Using `hasattr(x, "__call__")` to test if x is callable is unreliable. Use `callable(x)` for consistent results.
+  --> B004.pyx:24:8
+   |
+22 |     if hasattr(y, "__call__"):  # B004
+23 |         pass
+24 |     if getattr(y, "__call__", False):  # B004
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |         pass
+   |
+help: Replace with `callable()`
+
+B004 [*] Using `hasattr(x, "__call__")` to test if x is callable is unreliable. Use `callable(x)` for consistent results.
+  --> B004.pyx:31:8
+   |
+29 | cpdef void cp_fn():
+30 |     cdef object y = object()
+31 |     if hasattr(y, "__call__"):  # B004
+   |        ^^^^^^^^^^^^^^^^^^^^^^
+32 |         pass
+33 |     if getattr(y, "__call__", False):  # B004
+   |
+help: Replace with `callable()`
+   |
+30 |     cdef object y = object()
+   -     if hasattr(y, "__call__"):  # B004
+31 +     if callable(y):  # B004
+32 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B004 Using `hasattr(x, "__call__")` to test if x is callable is unreliable. Use `callable(x)` for consistent results.
+  --> B004.pyx:33:8
+   |
+31 |     if hasattr(y, "__call__"):  # B004
+32 |         pass
+33 |     if getattr(y, "__call__", False):  # B004
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |         pass
+   |
+help: Replace with `callable()`
+
+B004 [*] Using `hasattr(x, "__call__")` to test if x is callable is unreliable. Use `callable(x)` for consistent results.
+  --> B004.pyx:48:12
+   |
+46 |     def method(self):
+47 |         x = object()
+48 |         if hasattr(x, "__call__"):  # B004
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+49 |             pass
+50 |         if getattr(x, "__call__", False):  # B004
+   |
+help: Replace with `callable()`
+   |
+47 |         x = object()
+   -         if hasattr(x, "__call__"):  # B004
+48 +         if callable(x):  # B004
+49 |             pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B004 Using `hasattr(x, "__call__")` to test if x is callable is unreliable. Use `callable(x)` for consistent results.
+  --> B004.pyx:50:12
+   |
+48 |         if hasattr(x, "__call__"):  # B004
+49 |             pass
+50 |         if getattr(x, "__call__", False):  # B004
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+51 |             pass
+   |
+help: Replace with `callable()`

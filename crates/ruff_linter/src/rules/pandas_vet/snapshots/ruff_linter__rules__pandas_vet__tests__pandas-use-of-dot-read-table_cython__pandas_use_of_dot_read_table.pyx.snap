@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD012 Use `.read_csv` instead of `.read_table` to read CSV files
+ --> pandas_use_of_dot_read_table.pyx:4:6
+  |
+3 | # Positive case: pd.read_table with sep="," should fire
+4 | df = pd.read_table("data.csv", sep=",")  # PD012
+  |      ^^^^^^^^^^^^^
+5 |
+6 | # Negative case: pd.read_table with default sep
+  |
+
+PD012 Use `.read_csv` instead of `.read_table` to read CSV files
+  --> pandas_use_of_dot_read_table.pyx:14:10
+   |
+12 | # Cython context: inside a cdef function
+13 | cdef void load_data():
+14 |     df = pd.read_table("data.csv", sep=",")  # PD012
+   |          ^^^^^^^^^^^^^
+15 |
+16 | # Cython context: inside a cpdef function
+   |
+
+PD012 Use `.read_csv` instead of `.read_table` to read CSV files
+  --> pandas_use_of_dot_read_table.pyx:18:10
+   |
+16 | # Cython context: inside a cpdef function
+17 | cpdef object load_data_cpdef():
+18 |     df = pd.read_table("data.csv", sep=",")  # PD012
+   |          ^^^^^^^^^^^^^
+19 |     return df
+   |
+
+PD012 Use `.read_csv` instead of `.read_table` to read CSV files
+  --> pandas_use_of_dot_read_table.pyx:24:14
+   |
+22 | cdef class DataLoader:
+23 |     def load(self):
+24 |         df = pd.read_table("data.csv", sep=",")  # PD012
+   |              ^^^^^^^^^^^^^
+25 |         return df
+   |
+
+PD012 Use `.read_csv` instead of `.read_table` to read CSV files
+  --> pandas_use_of_dot_read_table.pyx:28:14
+   |
+27 |     cdef object load_cdef(self):
+28 |         df = pd.read_table("data.csv", sep=",")  # PD012
+   |              ^^^^^^^^^^^^^
+29 |         return df
+   |

@@ -1,0 +1,109 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> comments.pyx:3:1
+  |
+1 | # v2 I001
+2 | # Keep this heading
+3 | from zeta cimport Z  # zeta type
+  | ^^^^^^^^^^^^^^^^^^^
+4 | import beta  # beta module
+5 | # ^ I001
+  |
+help: Organize imports
+  |
+3 | from zeta cimport Z  # zeta type
+4 +
+5 | import beta  # beta module
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> comments.pyx:4:1
+  |
+2 | # Keep this heading
+3 | from zeta cimport Z  # zeta type
+4 | import beta  # beta module
+  | ^^^^^^^^^^^
+5 | # ^ I001
+6 | # Between imports
+  |
+help: Organize imports
+  |
+4 | import beta  # beta module
+5 +
+6 | # ^ I001
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> comments.pyx:7:1
+  |
+5 | # ^ I001
+6 | # Between imports
+7 | cimport alpha  # alpha declarations
+  | ^^^^^^^^^^^^^
+8 | # ^ I001
+9 | import alpha  # alpha module
+  |
+help: Organize imports
+  |
+7 | cimport alpha  # alpha declarations
+8 +
+9 | # ^ I001
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> comments.pyx:14:5
+   |
+12 |   cdef void cdef_f():
+13 |       # Keep this heading
+14 | /     import zeta  # I001
+15 | |     # Between imports
+16 | |     import alpha  # alpha module
+   | |________________^
+help: Organize imports
+   |
+13 |     # Keep this heading
+   -     import zeta  # I001
+14 |     # Between imports
+15 |     import alpha  # alpha module
+16 +     import zeta  # I001
+17 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> comments.pyx:21:5
+   |
+19 |   cpdef void cpdef_f():
+20 |       # Keep this heading
+21 | /     import zeta  # I001
+22 | |     # Between imports
+23 | |     import alpha  # alpha module
+   | |________________^
+help: Organize imports
+   |
+20 |     # Keep this heading
+   -     import zeta  # I001
+21 |     # Between imports
+22 |     import alpha  # alpha module
+23 +     import zeta  # I001
+24 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> comments.pyx:29:9
+   |
+27 |       cdef void cdef_method(self):
+28 |           # Keep this heading
+29 | /         import zeta  # I001
+30 | |         # Between imports
+31 | |         import alpha  # alpha module
+   | |____________________^
+help: Organize imports
+   |
+28 |         # Keep this heading
+   -         import zeta  # I001
+29 |         # Between imports
+30 |         import alpha  # alpha module
+31 +         import zeta  # I001
+   |

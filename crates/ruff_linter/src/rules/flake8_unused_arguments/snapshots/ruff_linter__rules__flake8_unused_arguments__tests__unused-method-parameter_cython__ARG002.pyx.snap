@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/flake8_unused_arguments/mod.rs
+---
+ARG002 Unused method parameter: `x`
+ --> ARG002.pyx:3:22
+  |
+1 | # Instance method with unused argument - should trigger
+2 | class MyClass:
+3 |     def method(self, x):  # ARG002
+  |                      ^
+4 |         print("Hello")
+  |
+
+ARG002 Unused method parameter: `x`
+  --> ARG002.pyx:16:22
+   |
+14 | # Cdef class instance method with unused argument
+15 | cdef class CythonClass:
+16 |     def method(self, x):  # ARG002
+   |                      ^
+17 |         print("Hello from cython")
+   |
+
+ARG002 Unused method parameter: `x`
+  --> ARG002.pyx:19:34
+   |
+17 |         print("Hello from cython")
+18 |     
+19 |     cdef void c_method(self, int x):  # ARG002
+   |                                  ^
+20 |         print("Hello from c_method")
+   |
+
+ARG002 Unused method parameter: `x`
+  --> ARG002.pyx:22:39
+   |
+20 |         print("Hello from c_method")
+21 |     
+22 |     cpdef void cpdef_method(self, int x):  # ARG002
+   |                                       ^
+23 |         print("Hello from cpdef_method")
+   |
+
+ARG002 Unused method parameter: `code`
+  --> ARG002.pyx:38:30
+   |
+36 | # signature can't be changed.
+37 | cdef class Base:
+38 |     cdef void hook(self, int code):  # ARG002
+   |                              ^^^^
+39 |         print("Hello from base hook")
+   |

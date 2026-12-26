@@ -1,0 +1,25 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF069 Unreliable floating point equality comparison `x == 1.0`
+  --> RUF069.pyx:13:12
+   |
+11 | # Cython case: in cdef function
+12 | cdef void check_float(double x):
+13 |     assert x == 1.0  # RUF069
+   |            ^^^^^^^^
+
+RUF069 Unreliable floating point equality comparison `y == 2.5`
+  --> RUF069.pyx:18:12
+   |
+16 | # Cpdef case with float comparison
+17 | cpdef void check_float_cpdef(double y):
+18 |     assert y == 2.5  # RUF069
+   |            ^^^^^^^^
+
+RUF069 Unreliable floating point equality comparison `self.value == 3.14`
+  --> RUF069.pyx:29:16
+   |
+28 |     def check(self):
+29 |         assert self.value == 3.14  # RUF069
+   |                ^^^^^^^^^^^^^^^^^^

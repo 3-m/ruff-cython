@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F634 If test is a tuple, which is always `True`
+ --> F634.pyx:4:4
+  |
+2 | # Test in Python def
+3 | x, y = 1, 2
+4 | if (x, y):  # F634
+  |    ^^^^^^
+5 |     pass
+  |
+
+F634 If test is a tuple, which is always `True`
+  --> F634.pyx:10:8
+   |
+ 8 | cdef void test_cdef():
+ 9 |     a, b = 3, 4
+10 |     if (a, b):  # F634
+   |        ^^^^^^
+11 |         pass
+   |
+
+F634 If test is a tuple, which is always `True`
+  --> F634.pyx:16:8
+   |
+14 | cpdef test_cpdef():
+15 |     c, d = 5, 6
+16 |     if (c, d):  # F634
+   |        ^^^^^^
+17 |         pass
+   |
+
+F634 If test is a tuple, which is always `True`
+  --> F634.pyx:23:12
+   |
+21 |     def method(self):
+22 |         e, f = 7, 8
+23 |         if (e, f):  # F634
+   |            ^^^^^^
+24 |             pass
+   |

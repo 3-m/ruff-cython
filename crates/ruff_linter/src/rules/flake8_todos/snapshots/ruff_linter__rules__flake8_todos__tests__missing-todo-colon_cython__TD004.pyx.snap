@@ -1,0 +1,66 @@
+---
+source: crates/ruff_linter/src/rules/flake8_todos/mod.rs
+---
+TD004 Missing colon in TODO
+ --> TD004.pyx:6:7
+  |
+4 | # Python baseline
+5 | def python_def():
+6 |     # TODO(author) no colon
+  |       ^^^^
+7 |     # ^ TD004
+8 |     pass
+  |
+
+TD004 Missing colon in TODO
+  --> TD004.pyx:17:7
+   |
+15 | # cdef function
+16 | cdef int cdef_func():
+17 |     # TODO(author) no colon in cdef
+   |       ^^^^
+18 |     # ^ TD004
+19 |     # TODO(author): has a colon in cdef
+   |
+
+TD004 Missing colon in TODO
+  --> TD004.pyx:24:7
+   |
+22 | # cpdef function
+23 | cpdef int cpdef_func():
+24 |     # TODO(author) no colon in cpdef
+   |       ^^^^
+25 |     # ^ TD004
+26 |     # TODO(author): has a colon in cpdef
+   |
+
+TD004 Missing colon in TODO
+  --> TD004.pyx:31:7
+   |
+29 | # cdef class
+30 | cdef class MyClass:
+31 |     # TODO(author) no colon in cdef class
+   |       ^^^^
+32 |     # ^ TD004
+33 |     # TODO(author): has a colon in cdef class
+   |
+
+TD004 Missing colon in TODO
+  --> TD004.pyx:38:11
+   |
+37 |     cdef int cdef_method(self):
+38 |         # TODO(author) no colon in cdef method
+   |           ^^^^
+39 |         # ^ TD004
+40 |         return self.value
+   |
+
+TD004 Missing colon in TODO
+  --> TD004.pyx:43:11
+   |
+42 |     cpdef int cpdef_method(self):
+43 |         # TODO(author) no colon in cpdef method
+   |           ^^^^
+44 |         # ^ TD004
+45 |         return self.value
+   |

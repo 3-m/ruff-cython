@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use rustc_hash::FxHashSet;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -48,7 +49,7 @@ use crate::codes::Category;
 ///         pass
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.1.15", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.1.15", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct NonSlotAssignment {
     name: String,
 }

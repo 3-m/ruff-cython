@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1141 [*] Unpacking a dictionary in iteration without calling `.items()`
+ --> dict_iter_missing_items.pyx:5:19
+  |
+3 | # Python-style usage (should fire)
+4 | d = {"a": 1, "b": 2}
+5 | for key, value in d:  # PLE1141
+  |                   ^
+6 |     print(key, value)
+  |
+help: Add a call to `.items()`
+  |
+4 | d = {"a": 1, "b": 2}
+  - for key, value in d:  # PLE1141
+5 + for key, value in d.items():  # PLE1141
+6 |     print(key, value)
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE1141 [*] Unpacking a dictionary in iteration without calling `.items()`
+  --> dict_iter_missing_items.pyx:11:17
+   |
+ 9 | cdef void cdef_func():
+10 |     data = {"x": 10, "y": 20}
+11 |     for k, v in data:  # PLE1141
+   |                 ^^^^
+12 |         print(k, v)
+   |
+help: Add a call to `.items()`
+   |
+10 |     data = {"x": 10, "y": 20}
+   -     for k, v in data:  # PLE1141
+11 +     for k, v in data.items():  # PLE1141
+12 |         print(k, v)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE1141 [*] Unpacking a dictionary in iteration without calling `.items()`
+  --> dict_iter_missing_items.pyx:17:17
+   |
+15 | cpdef void cpdef_func():
+16 |     data = {"x": 10, "y": 20}
+17 |     for k, v in data:  # PLE1141
+   |                 ^^^^
+18 |         print(k, v)
+   |
+help: Add a call to `.items()`
+   |
+16 |     data = {"x": 10, "y": 20}
+   -     for k, v in data:  # PLE1141
+17 +     for k, v in data.items():  # PLE1141
+18 |         print(k, v)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLE1141 [*] Unpacking a dictionary in iteration without calling `.items()`
+  --> dict_iter_missing_items.pyx:24:21
+   |
+22 |     def iterate(self):
+23 |         data = {"x": 10, "y": 20}
+24 |         for k, v in data:  # PLE1141
+   |                     ^^^^
+25 |             print(k, v)
+   |
+help: Add a call to `.items()`
+   |
+23 |         data = {"x": 10, "y": 20}
+   -         for k, v in data:  # PLE1141
+24 +         for k, v in data.items():  # PLE1141
+25 |             print(k, v)
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S310 Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.
+ --> S310.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     urllib.request.urlopen("file:///etc/passwd")  # S310
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S310 Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.
+  --> S310.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     urllib.request.urlopen("file:///etc/passwd")  # S310
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S310 Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.
+  --> S310.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     urllib.request.urlopen("file:///etc/passwd")  # S310
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S310 Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.
+  --> S310.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         urllib.request.urlopen("file:///etc/passwd")  # S310
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

@@ -1,0 +1,52 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N817 CamelCase `CaMel` imported as acronym `CM`
+ --> N817.pyx:3:8
+  |
+1 | # N817: CamelCase imported as acronym - should fire on both Python and Cython imports
+2 |
+3 | import mod.CaMel as CM  # N817
+  |        ^^^^^^^^^^^^^^^
+4 | from mod import CamelCase as CC  # N817
+  |
+
+N817 CamelCase `CamelCase` imported as acronym `CC`
+ --> N817.pyx:4:17
+  |
+3 | import mod.CaMel as CM  # N817
+4 | from mod import CamelCase as CC  # N817
+  |                 ^^^^^^^^^^^^^^^
+5 |
+6 | # Case where it should not fire (casing is not all-caps or not an acronym)
+  |
+
+N817 CamelCase `CaMel` imported as acronym `CM`
+  --> N817.pyx:12:12
+   |
+10 | # cdef function with actual acronym (should fire but doesn't in Cython)
+11 | cdef void test_cdef():
+12 |     import mod.CaMel as CM  # N817
+   |            ^^^^^^^^^^^^^^^
+13 |     pass
+   |
+
+N817 CamelCase `CamelCase` imported as acronym `CC`
+  --> N817.pyx:17:21
+   |
+15 | # cpdef function with actual acronym (should fire but doesn't in Cython)
+16 | cpdef void test_cpdef():
+17 |     from mod import CamelCase as CC  # N817
+   |                     ^^^^^^^^^^^^^^^
+18 |     pass
+   |
+
+N817 CamelCase `CamelCase` imported as acronym `CC`
+  --> N817.pyx:23:25
+   |
+21 | cdef class TestClass:
+22 |     def test_method(self):
+23 |         from mod import CamelCase as CC  # N817
+   |                         ^^^^^^^^^^^^^^^
+24 |         pass
+   |

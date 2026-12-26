@@ -1,0 +1,55 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF008 Do not use mutable default values for dataclass attributes
+  --> RUF008.pyx:9:31
+   |
+ 7 | @dataclass
+ 8 | class PythonMutable:
+ 9 |     mutable_list: list[int] = []  # RUF008
+   |                               ^^
+10 |     mutable_dict: dict[str, int] = {}  # RUF008
+   |
+
+RUF008 Do not use mutable default values for dataclass attributes
+  --> RUF008.pyx:10:36
+   |
+ 8 | class PythonMutable:
+ 9 |     mutable_list: list[int] = []  # RUF008
+10 |     mutable_dict: dict[str, int] = {}  # RUF008
+   |                                    ^^
+11 |
+12 | # Python context: should NOT trigger (proper defaults)
+   |
+
+RUF008 Do not use mutable default values for dataclass attributes
+  --> RUF008.pyx:21:23
+   |
+19 | @dataclass
+20 | cdef class CythonDataclass:
+21 |     data: list[int] = []  # RUF008
+   |                       ^^
+22 |
+23 | # Regular Python class with dataclass in Cython context
+   |
+
+RUF008 Do not use mutable default values for dataclass attributes
+  --> RUF008.pyx:26:26
+   |
+24 | @dataclass
+25 | class CythonPythonClass:
+26 |     py_list: list[int] = []  # RUF008
+   |                          ^^
+27 |     py_dict: dict[str, int] = {}  # RUF008
+   |
+
+RUF008 Do not use mutable default values for dataclass attributes
+  --> RUF008.pyx:27:31
+   |
+25 | class CythonPythonClass:
+26 |     py_list: list[int] = []  # RUF008
+27 |     py_dict: dict[str, int] = {}  # RUF008
+   |                               ^^
+28 |
+29 | # No diagnostic: immutable defaults or field()
+   |

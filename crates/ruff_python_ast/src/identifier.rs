@@ -58,8 +58,45 @@ impl Identifier for Stmt {
         match self {
             Stmt::ClassDef(class) => class.identifier(),
             Stmt::FunctionDef(function) => function.identifier(),
+            Stmt::CClassDef(class) => class.identifier(),
+            Stmt::CFunctionDef(function) => function.identifier(),
             _ => self.range(),
         }
+    }
+}
+
+impl Identifier for ast::StmtCFunctionDef {
+    /// Return the [`TextRange`] of the identifier in the given Cython function definition, or the
+    /// range of the whole statement for an operator declarator, which has no name.
+    ///
+    /// For example, return the range of `f` in:
+    /// ```cython
+    /// cdef int *f(int x):
+    ///     ...
+    /// ```
+    fn identifier(&self) -> TextRange {
+        self.payload
+            .declarator
+            .name()
+            .map_or_else(|| self.range(), Ranged::range)
+    }
+}
+
+impl Identifier for ast::StmtCClassDef {
+    /// Return the [`TextRange`] of the identifier in the given extension type definition.
+    ///
+    /// This is the `as` alias when there is one, since that is the name bound in the module, as
+    /// in `Exc` in:
+    /// ```cython
+    /// cdef extern class builtins.Exception [object PyBaseExceptionObject] as Exc:
+    ///     ...
+    /// ```
+    fn identifier(&self) -> TextRange {
+        self.payload
+            .as_name
+            .as_ref()
+            .unwrap_or(&self.payload.name)
+            .range()
     }
 }
 

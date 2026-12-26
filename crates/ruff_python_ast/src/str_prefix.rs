@@ -6,7 +6,7 @@ use std::fmt;
 ///
 /// Bytestrings and f-strings are excluded from this enumeration,
 /// as they are represented by different AST nodes.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, is_macro::Is)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
 pub enum StringLiteralPrefix {
     /// Just a regular string with no prefixes
     Empty,
@@ -23,6 +23,19 @@ pub enum StringLiteralPrefix {
     /// A "raw" string, that has an `r` or `R` prefix,
     /// e.g. `r"foo\."` or `R'bar\d'`.
     Raw { uppercase: bool },
+
+    /// A "raw unicode" string, that has both an `r`/`R` prefix and a `u`/`U` prefix,
+    /// e.g. `ru"foo\."` or `uR'bar\d'`.
+    ///
+    /// Python 2 allowed this combination and Python 3 removed it, but Cython still accepts it at
+    /// `language_level=3`, so it only ever appears in source parsed as Cython. `unicode_first`
+    /// records which of the two characters comes first, because the two orders are both legal and
+    /// a round trip through this type has to reproduce the source. As with [`Self::Unicode`], the
+    /// case of the `u` is not preserved.
+    RawUnicode {
+        uppercase_r: bool,
+        unicode_first: bool,
+    },
 }
 
 impl StringLiteralPrefix {
@@ -33,6 +46,22 @@ impl StringLiteralPrefix {
             Self::Unicode => "u",
             Self::Raw { uppercase: true } => "R",
             Self::Raw { uppercase: false } => "r",
+            Self::RawUnicode {
+                uppercase_r: false,
+                unicode_first: false,
+            } => "ru",
+            Self::RawUnicode {
+                uppercase_r: true,
+                unicode_first: false,
+            } => "Ru",
+            Self::RawUnicode {
+                uppercase_r: false,
+                unicode_first: true,
+            } => "ur",
+            Self::RawUnicode {
+                uppercase_r: true,
+                unicode_first: true,
+            } => "uR",
         }
     }
 
@@ -40,7 +69,27 @@ impl StringLiteralPrefix {
         match self {
             Self::Empty => TextSize::new(0),
             Self::Unicode | Self::Raw { .. } => TextSize::new(1),
+            Self::RawUnicode { .. } => TextSize::new(2),
         }
+    }
+
+    /// Returns `true` if the string has no prefix at all.
+    pub const fn is_empty(self) -> bool {
+        matches!(self, Self::Empty)
+    }
+
+    /// Returns `true` if the only prefix is `u` or `U`.
+    ///
+    /// Cython's `ru`/`ur` spelling is excluded: lint rules that rewrite a redundant
+    /// `u` prefix cannot treat it the same way, because dropping the `u` there would also have to
+    /// keep the string raw.
+    pub const fn is_unicode(self) -> bool {
+        matches!(self, Self::Unicode)
+    }
+
+    /// Returns `true` if the string is raw, e.g. `r"foo\."` or `ru"foo\."`.
+    pub const fn is_raw(self) -> bool {
+        matches!(self, Self::Raw { .. } | Self::RawUnicode { .. })
     }
 }
 

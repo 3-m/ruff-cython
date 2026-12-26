@@ -1,0 +1,22 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC212 Blocking httpx method client.get() in async context, use httpx.AsyncClient
+ --> ASYNC212.pyx:8:16
+  |
+6 | async def async_func():
+7 |     client = httpx.Client()
+8 |     response = client.get("https://example.com")  # ASYNC212
+  |                ^^^^^^^^^^
+9 |     return response
+  |
+
+ASYNC212 Blocking httpx method client.get() in async context, use httpx.AsyncClient
+  --> ASYNC212.pyx:22:20
+   |
+20 |     async def async_method(self):
+21 |         client = httpx.Client()
+22 |         response = client.get("https://example.com")  # ASYNC212
+   |                    ^^^^^^^^^^
+23 |         return response
+   |

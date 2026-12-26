@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D401 First line of docstring should be in imperative mood: "Returns the sum."
+ --> D401.pyx:4:5
+  |
+3 | def python_baseline():
+4 |     """Returns the sum."""  # D401
+  |     ^^^^^^^^^^^^^^^^^^^^^^
+5 |     pass
+  |
+
+D401 First line of docstring should be in imperative mood: "Returns the sum."
+  --> D401.pyx:9:5
+   |
+ 8 | cdef void cdef_func():
+ 9 |     """Returns the sum."""  # D401
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+10 |     pass
+   |
+
+D401 First line of docstring should be in imperative mood: "Returns the sum."
+  --> D401.pyx:14:5
+   |
+13 | cpdef void cpdef_func():
+14 |     """Returns the sum."""  # D401
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+15 |     pass
+   |
+
+D401 First line of docstring should be in imperative mood: "Returns the sum."
+  --> D401.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     cdef void cdef_method(self):
+20 |         """Returns the sum."""  # D401
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+21 |         pass
+   |
+
+D401 First line of docstring should be in imperative mood: "Returns the sum."
+  --> D401.pyx:24:9
+   |
+23 |     def def_method(self):
+24 |         """Returns the sum."""  # D401
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+25 |         pass
+   |
+
+D401 First line of docstring should be in imperative mood: "Returns the sum."
+  --> D401.pyx:28:9
+   |
+27 |     cpdef void cpdef_method(self):
+28 |         """Returns the sum."""  # D401
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+29 |         pass
+   |

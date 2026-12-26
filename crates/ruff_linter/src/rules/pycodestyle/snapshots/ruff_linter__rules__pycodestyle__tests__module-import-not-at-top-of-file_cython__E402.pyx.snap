@@ -1,0 +1,34 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E402 Module level import not at top of file
+  --> E402.pyx:10:1
+   |
+ 8 | x = 1
+ 9 |
+10 | import sys  # E402
+   | ^^^^^^^^^^
+11 |
+12 | cdef object initialized = object()
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> E402.pyx:13:1
+   |
+12 | cdef object initialized = object()
+13 | import pathlib  # E402
+   | ^^^^^^^^^^^^^^
+14 |
+15 | cdef class Executable:
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> E402.pyx:18:1
+   |
+16 |     value = 1
+17 |
+18 | import json  # E402
+   | ^^^^^^^^^^^
+help: Move module level imports to top of file

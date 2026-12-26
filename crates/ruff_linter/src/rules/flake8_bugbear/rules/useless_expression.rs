@@ -1,8 +1,10 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::Expr;
 use ruff_python_ast::helpers::contains_effect;
+use ruff_python_ast::{self as ast, Expr, Stmt};
+use ruff_python_semantic::{BindingKind, SemanticModel};
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -52,7 +54,11 @@ use crate::rules::flake8_bugbear::helpers::at_last_top_level_expression_in_cell;
 ///     _ = obj.attribute
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.100", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.100",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UselessExpression {
     kind: Kind,
 }
@@ -76,6 +82,21 @@ impl Violation for UselessExpression {
 pub(crate) fn useless_expression(checker: &Checker, value: &Expr) {
     // Ignore comparisons, as they're handled by `useless_comparison`.
     if value.is_compare_expr() {
+        return;
+    }
+
+    // Cython calls a no-argument C function when it is named without parentheses, which C API
+    // import macros rely on:
+    // ```cython
+    // cdef extern from "datetime.h":
+    //     void PandasDateTime_IMPORT()
+    //
+    // PandasDateTime_IMPORT
+    // ```
+    if let Expr::Name(name) = value
+        && checker.source_type.is_cython()
+        && may_name_c_function(checker.semantic(), name)
+    {
         return;
     }
 
@@ -124,4 +145,33 @@ pub(crate) fn useless_expression(checker: &Checker, value: &Expr) {
 enum Kind {
     Expression,
     Attribute,
+}
+
+/// Returns `true` if `name` may refer to a C function, so that naming it calls the function.
+///
+/// The declarations behind a `cimport` and behind a name from the companion `.pxd` are not
+/// visible here, so such a name is assumed to be a function.
+fn may_name_c_function(semantic: &SemanticModel, name: &ast::ExprName) -> bool {
+    let Some(binding_id) = semantic.resolve_name(name) else {
+        return semantic.is_cython_companion_name(&name.id);
+    };
+    let binding = semantic.binding(binding_id);
+    if binding.is_cimport() {
+        return true;
+    }
+    match binding.kind {
+        BindingKind::Builtin => semantic.is_cython_companion_name(&name.id),
+        BindingKind::CDeclaration => {
+            let Some(Stmt::CDecl(declaration)) = binding.statement(semantic) else {
+                return false;
+            };
+            declaration.payload.declarators.iter().any(|declarator| {
+                declarator
+                    .name()
+                    .is_some_and(|declared| declared.range() == binding.range())
+                    && declarator.parameters().is_some()
+            })
+        }
+        _ => false,
+    }
 }

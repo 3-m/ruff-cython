@@ -1,0 +1,137 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB118 [*] Use `operator.add` instead of defining a lambda
+  --> FURB118.pyx:8:14
+   |
+ 6 | # Python baseline - should fire
+ 7 | def reimplemented_ops():
+ 8 |     op_add = lambda x, y: x + y  # FURB118
+   |              ^^^^^^^^^^^^^^^^^^
+ 9 |     op_not = lambda x: not x  # FURB118
+10 |     result = op_add(1, 2)
+   |
+help: Replace with `operator.add`
+   |
+2  | import cython
+3  + import operator
+4  |
+--------------------------------------------------------------------------------
+8  | def reimplemented_ops():
+   -     op_add = lambda x, y: x + y  # FURB118
+9  +     op_add = operator.add  # FURB118
+10 |     op_not = lambda x: not x  # FURB118
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB118 [*] Use `operator.not_` instead of defining a lambda
+  --> FURB118.pyx:9:14
+   |
+ 7 | def reimplemented_ops():
+ 8 |     op_add = lambda x, y: x + y  # FURB118
+ 9 |     op_not = lambda x: not x  # FURB118
+   |              ^^^^^^^^^^^^^^^
+10 |     result = op_add(1, 2)
+11 |     return result
+   |
+help: Replace with `operator.not_`
+   |
+2  | import cython
+3  + import operator
+4  |
+--------------------------------------------------------------------------------
+9  |     op_add = lambda x, y: x + y  # FURB118
+   -     op_not = lambda x: not x  # FURB118
+10 +     op_not = operator.not_  # FURB118
+11 |     result = op_add(1, 2)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB118 [*] Use `operator.sub` instead of defining a lambda
+  --> FURB118.pyx:24:14
+   |
+22 | # cdef function
+23 | cdef void cdef_ops():
+24 |     op_sub = lambda x, y: x - y  # FURB118
+   |              ^^^^^^^^^^^^^^^^^^
+25 |     op_mul = lambda x, y: x * y  # FURB118
+   |
+help: Replace with `operator.sub`
+   |
+2  | import cython
+3  + import operator
+4  |
+--------------------------------------------------------------------------------
+24 | cdef void cdef_ops():
+   -     op_sub = lambda x, y: x - y  # FURB118
+25 +     op_sub = operator.sub  # FURB118
+26 |     op_mul = lambda x, y: x * y  # FURB118
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB118 [*] Use `operator.mul` instead of defining a lambda
+  --> FURB118.pyx:25:14
+   |
+23 | cdef void cdef_ops():
+24 |     op_sub = lambda x, y: x - y  # FURB118
+25 |     op_mul = lambda x, y: x * y  # FURB118
+   |              ^^^^^^^^^^^^^^^^^^
+26 |
+27 | # cpdef function - lambdas not supported due to closure limitations
+   |
+help: Replace with `operator.mul`
+   |
+2  | import cython
+3  + import operator
+4  |
+--------------------------------------------------------------------------------
+25 |     op_sub = lambda x, y: x - y  # FURB118
+   -     op_mul = lambda x, y: x * y  # FURB118
+26 +     op_mul = operator.mul  # FURB118
+27 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB118 [*] Use `operator.eq` instead of defining a lambda
+  --> FURB118.pyx:34:17
+   |
+32 | cdef class OpClass:
+33 |     def def_method(self):
+34 |         op_eq = lambda x, y: x == y  # FURB118
+   |                 ^^^^^^^^^^^^^^^^^^^
+35 |         return op_eq(1, 1)
+   |
+help: Replace with `operator.eq`
+   |
+2  | import cython
+3  + import operator
+4  |
+--------------------------------------------------------------------------------
+34 |     def def_method(self):
+   -         op_eq = lambda x, y: x == y  # FURB118
+35 +         op_eq = operator.eq  # FURB118
+36 |         return op_eq(1, 1)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB118 [*] Use `operator.ne` instead of defining a lambda
+  --> FURB118.pyx:38:17
+   |
+37 |     cdef void cdef_method(self):
+38 |         op_ne = lambda x, y: x != y  # FURB118
+   |                 ^^^^^^^^^^^^^^^^^^^
+39 |
+40 |     cpdef int cpdef_method(self):
+   |
+help: Replace with `operator.ne`
+   |
+2  | import cython
+3  + import operator
+4  |
+--------------------------------------------------------------------------------
+38 |     cdef void cdef_method(self):
+   -         op_ne = lambda x, y: x != y  # FURB118
+39 +         op_ne = operator.ne  # FURB118
+40 |
+   |
+note: This is an unsafe fix and may change runtime behavior

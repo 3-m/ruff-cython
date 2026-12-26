@@ -1,0 +1,116 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C411 [*] Unnecessary `list()` call (remove the outer call to `list()`)
+ --> C411.pyx:5:10
+  |
+3 | # Python baseline
+4 | x = [1, 2, 3]
+5 | result = list([i for i in x])  # C411
+  |          ^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+help: Remove outer `list()` call
+  |
+4 | x = [1, 2, 3]
+  - result = list([i for i in x])  # C411
+5 + result = [i for i in x]  # C411
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C411 [*] Unnecessary `list()` call (remove the outer call to `list()`)
+  --> C411.pyx:10:14
+   |
+ 8 | cdef void cdef_c411():
+ 9 |     cdef list x = [1, 2, 3]
+10 |     result = list([i for i in x])  # C411
+   |              ^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # cpdef function
+   |
+help: Remove outer `list()` call
+   |
+9  |     cdef list x = [1, 2, 3]
+   -     result = list([i for i in x])  # C411
+10 +     result = [i for i in x]  # C411
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C411 [*] Unnecessary `list()` call (remove the outer call to `list()`)
+  --> C411.pyx:15:14
+   |
+13 | cpdef void cpdef_c411():
+14 |     x = [1, 2, 3]
+15 |     result = list([i for i in x])  # C411
+   |              ^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class
+   |
+help: Remove outer `list()` call
+   |
+14 |     x = [1, 2, 3]
+   -     result = list([i for i in x])  # C411
+15 +     result = [i for i in x]  # C411
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C411 [*] Unnecessary `list()` call (remove the outer call to `list()`)
+  --> C411.pyx:21:16
+   |
+19 |     def py_method(self):
+20 |         x = [1, 2, 3]
+21 |         return list([i for i in x])  # C411
+   |                ^^^^^^^^^^^^^^^^^^^^
+22 |     
+23 |     cdef cdef_method(self):
+   |
+help: Remove outer `list()` call
+   |
+20 |         x = [1, 2, 3]
+   -         return list([i for i in x])  # C411
+21 +         return [i for i in x]  # C411
+22 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C411 [*] Unnecessary `list()` call (remove the outer call to `list()`)
+  --> C411.pyx:25:16
+   |
+23 |     cdef cdef_method(self):
+24 |         x = [1, 2, 3]
+25 |         return list([i for i in x])  # C411
+   |                ^^^^^^^^^^^^^^^^^^^^
+26 |     
+27 |     cpdef cpdef_method(self):
+   |
+help: Remove outer `list()` call
+   |
+24 |         x = [1, 2, 3]
+   -         return list([i for i in x])  # C411
+25 +         return [i for i in x]  # C411
+26 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C411 [*] Unnecessary `list()` call (remove the outer call to `list()`)
+  --> C411.pyx:29:16
+   |
+27 |     cpdef cpdef_method(self):
+28 |         x = [1, 2, 3]
+29 |         return list([i for i in x])  # C411
+   |                ^^^^^^^^^^^^^^^^^^^^
+30 |
+31 | # Negative case - should not report
+   |
+help: Remove outer `list()` call
+   |
+28 |         x = [1, 2, 3]
+   -         return list([i for i in x])  # C411
+29 +         return [i for i in x]  # C411
+30 |
+   |
+note: This is an unsafe fix and may change runtime behavior

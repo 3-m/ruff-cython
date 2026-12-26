@@ -188,3 +188,51 @@ if a  ==  1:
 # No E225: `=` is not an operator in this case
 def _[T: str=None](): ...
 def _(t: str=None): ...
+
+
+# No E221-E224: the debug `=` and its spacing are part of the rendered text
+f"{x  =}"
+f"{x=  }"
+f"{x = }"
+t"{x  =}"
+t"{x=  }"
+t"{x = }"
+
+# No E225/E226: expression text in a debug f-string is rendered verbatim.
+#:
+f"{3*x+15=}"
+#:
+f"{value,other=}"
+
+# Debug expressions preserve their source text, including conversions and format specs.
+#:
+f"{x=:>10}"
+#:
+f"{x=!r}"
+#:
+f"{x=:{width}10}"
+#:
+f"{f'{x=}'=}"
+#:
+f"""{x=
+}"""
+#:
+f"{x = }"
+
+# Only the non-debug field is checked.
+#: E226 E226
+f"{3*x+15=} {4*y+2}"
+
+# This is a comparison, not a debug expression.
+#: E225
+f"{a==b}"
+
+# T-string equivalents preserve debug expressions too.
+#:
+t"{x=:>10}"
+#:
+t"{x=!r}"
+#:
+t"{x=:{width}10}"
+#:
+t"{x = }"

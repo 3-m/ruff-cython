@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_semantic::{BindingKind, Scope, ScopeId};
@@ -57,7 +58,7 @@ use crate::rules::flake8_builtins::helpers::shadows_builtin;
 /// ## Options
 /// - `lint.flake8-builtins.ignorelist`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.48", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.48", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct BuiltinAttributeShadowing {
     kind: Kind,
     name: String,
@@ -84,7 +85,7 @@ pub(crate) fn builtin_attribute_shadowing(
     checker: &Checker,
     scope_id: ScopeId,
     scope: &Scope,
-    class_def: &ast::StmtClassDef,
+    decorator_list: &[ast::Decorator],
 ) {
     for (name, binding_id) in scope.all_bindings() {
         let binding = checker.semantic().binding(binding_id);
@@ -92,7 +93,9 @@ pub(crate) fn builtin_attribute_shadowing(
         // We only care about methods and attributes.
         let kind = match binding.kind {
             BindingKind::Assignment | BindingKind::Annotation => Kind::Attribute,
-            BindingKind::FunctionDefinition(_) => Kind::Method,
+            BindingKind::FunctionDefinition(_) | BindingKind::CFunctionDefinition(_) => {
+                Kind::Method
+            }
             _ => continue,
         };
 
@@ -103,7 +106,7 @@ pub(crate) fn builtin_attribute_shadowing(
             checker.target_version(),
         ) {
             // Ignore explicit overrides.
-            if class_def.decorator_list.iter().any(|decorator| {
+            if decorator_list.iter().any(|decorator| {
                 checker
                     .semantic()
                     .match_typing_expr(&decorator.expression, "override")

@@ -6,10 +6,11 @@ use ruff_python_ast::{
     self as ast, AtomicNodeIndex, DecoratorList, ExceptHandler, Expr, ExprContext, IpyEscapeKind,
     Operator, PythonVersion, Stmt, Suite, WithItem,
 };
-use ruff_text_size::{Ranged, TextSize};
+use ruff_text_size::{Ranged, TextRange, TextSize};
+use thin_vec::ThinVec;
 
 use crate::error::StarTupleKind;
-use crate::parser::expression::{ArgumentsContext, EXPR_SET, ParsedExpr};
+use crate::parser::expression::{ArgumentsContext, C_PREFIX_EXPR_SET, EXPR_SET, ParsedExpr};
 use crate::parser::progress::ParserProgress;
 use crate::parser::{
     FunctionKind, IpyEscapeContext, Parser, RecoveryContext, RecoveryContextKind, WithItemKind,
@@ -86,13 +87,23 @@ impl<'src> Parser<'src> {
     /// Returns `true` if the current token is the start of a simple statement,
     /// including expressions.
     fn at_simple_stmt(&self) -> bool {
-        self.at_ts(SIMPLE_STMT_WITH_EXPR_SET) || self.at_soft_keyword()
+        self.at_ts(SIMPLE_STMT_WITH_EXPR_SET) || self.at_soft_keyword() || self.at_c_prefix_stmt()
     }
 
     /// Returns `true` if the current token is the start of a simple, compound or expression
     /// statement.
     pub(super) fn at_stmt(&self) -> bool {
-        self.at_ts(STMTS_SET) || self.at_soft_keyword()
+        self.at_ts(STMTS_SET) || self.at_soft_keyword() || self.at_c_prefix_stmt()
+    }
+
+    /// Returns `true` if the current token is a Cython cast or address-of that starts an
+    /// expression statement, as in `<void>f()`.
+    fn at_c_prefix_stmt(&self) -> bool {
+        // test_ok cython_c_prefix_expression_statement
+        // # parse_options: {"mode": "cython"}
+        // <void>f()
+        // &x, &y
+        self.allows_c_syntax() && self.at_ts(C_PREFIX_EXPR_SET)
     }
 
     /// Checks if the parser is currently positioned at the start of a type parameter.
@@ -110,6 +121,15 @@ impl<'src> Parser<'src> {
     /// - <https://docs.python.org/3/reference/compound_stmts.html>
     /// - <https://docs.python.org/3/reference/simple_stmts.html>
     pub(super) fn parse_statement(&mut self) -> Stmt {
+        if self.options.mode == Mode::Cython {
+            return self.parse_cython_statement();
+        }
+
+        self.parse_python_statement()
+    }
+
+    /// Parses a compound or a single simple statement using the Python grammar.
+    fn parse_python_statement(&mut self) -> Stmt {
         let start = self.node_start();
 
         match self.current_token_kind() {
@@ -125,7 +145,9 @@ impl<'src> Parser<'src> {
             TokenKind::Try => Stmt::Try(self.parse_try_statement()),
             TokenKind::With => Stmt::With(self.parse_with_statement(start)),
             TokenKind::At => self.parse_decorators(),
-            TokenKind::Async => self.parse_async_statement(),
+            // In Cython, `async` outside an `async def` is an ordinary name, so a statement such
+            // as `async = 1` is not a coroutine definition at all.
+            TokenKind::Async if self.at_async_statement() => self.parse_async_statement(),
             token => {
                 if token == TokenKind::Match {
                     // Match is considered a soft keyword, so we will treat it as an identifier if
@@ -268,6 +290,52 @@ impl<'src> Parser<'src> {
     /// See: <https://docs.python.org/3/reference/simple_stmts.html>
     fn parse_simple_statement(&mut self) -> Stmt {
         match self.current_token_kind() {
+            TokenKind::Identifier | TokenKind::Raise
+                if self.options.mode == Mode::Cython && self.at_python2_statement() =>
+            {
+                Stmt::COpaque(self.parse_python2_statement())
+            }
+            // test_ok cython_cimport
+            // # parse_options: {"mode": "cython"}
+            // cimport cython
+            // cimport libc.math as math
+            // cimport a, b
+            TokenKind::Identifier if self.allows_c_syntax() && self.at_cimport_keyword() => {
+                let start = self.node_start();
+                Stmt::CImport(self.parse_cimport_statement(start))
+            }
+            // `DEF` is a reserved word in Cython, so a logical line starting with it can only be a
+            // compile-time constant.
+            TokenKind::Identifier
+                if self.allows_c_syntax() && self.current_token_text() == "DEF" =>
+            {
+                Stmt::CompileTimeDef(self.parse_compile_time_def_statement())
+            }
+            // `include` is an ordinary identifier in Cython; only `include "some_file.pxi"` is the
+            // file-inclusion directive. Requiring the string literal keeps code such as
+            // `include = True` or `include(x)` parsing as Python.
+            TokenKind::Identifier
+                if self.allows_c_syntax()
+                    && self.current_token_text() == "include"
+                    && self.peek() == TokenKind::String =>
+            {
+                Stmt::CInclude(self.parse_c_include_statement())
+            }
+            // test_ok cython_cimport_from
+            // # parse_options: {"mode": "cython"}
+            // from libc.math cimport sin
+            // from libc.math cimport sin as c_sin
+            // from libc.math cimport (sin, cos)
+            // from . cimport sibling
+            // from ..pkg cimport thing
+            // from os import path
+            TokenKind::From if self.allows_c_syntax() => {
+                let start = self.node_start();
+                match self.try_parse_cython_from_cimport_statement(start) {
+                    Some(cimport_from) => Stmt::CImportFrom(cimport_from),
+                    None => Stmt::ImportFrom(self.parse_from_import_statement(start, false)),
+                }
+            }
             TokenKind::Return => Stmt::Return(self.parse_return_statement()),
             TokenKind::Import => {
                 let start = self.node_start();
@@ -391,6 +459,534 @@ impl<'src> Parser<'src> {
                 }
             }
         }
+    }
+
+    /// Parses a statement in [`Mode::Cython`].
+    ///
+    /// Python 2 syntax that Cython still accepts at `language_level=2` is collapsed into a single
+    /// [`ast::StmtCOpaque`] so that the surrounding file still parses.
+    fn parse_cython_statement(&mut self) -> Stmt {
+        let start = self.node_start();
+
+        // test_ok cython_pure_python_mode
+        // # parse_options: {"mode": "cython-pure"}
+        // NULL = 5
+        // print(NULL)
+        // sizeof = len
+        // n = sizeof(NULL)
+        // with nogil:
+        //     pass
+        // include = "header.pxi"
+        // try:
+        //     pass
+        // except ValueError, error:
+        //     pass
+
+        // test_err cython_pure_python_mode_c_syntax
+        // # parse_options: {"mode": "cython-pure"}
+        // cdef int x = 1
+        // from libc.math cimport sin
+
+        // Pure Python mode files must remain valid Python, so none of these C-level
+        // statements are recognized there.
+        if self.allows_c_syntax() {
+            if self.at(TokenKind::Identifier) && self.current_token_text() == "IF" {
+                // `IF` is a reserved word in Cython, so a logical line starting with it can only
+                // be a compile-time conditional.
+                return Stmt::CompileTimeIf(self.parse_compile_time_if_statement());
+            }
+
+            if self.at_cython_declaration() {
+                if let Some(definition) = self.try_parse_cython_definition() {
+                    return definition;
+                }
+
+                if let Some(definition) = self.try_parse_c_type_definition() {
+                    return definition;
+                }
+
+                // test_err cython_unrecognised_c_statement
+                // # parse_options: {"mode": "cython"}
+                // cdef 1
+                // x = 1
+                let keyword = self.current_token_text();
+                let range = self.current_token_range();
+                self.add_error(
+                    ParseErrorType::OtherError(format!(
+                        "Expected a C declaration or definition after `{keyword}`"
+                    )),
+                    range,
+                );
+                return Stmt::COpaque(self.parse_cython_opaque_statement());
+            }
+
+            // A legacy `property NAME:` block, and a `cdef` definition written with decorators in
+            // front of it, both start with tokens that are ordinary Python elsewhere.
+            if self.at_c_property() || self.at(TokenKind::At) {
+                if let Some(definition) = self.try_parse_cython_definition() {
+                    return definition;
+                }
+            }
+
+            if self.at(TokenKind::For) && self.at_c_for_from() {
+                return Stmt::CForFrom(self.parse_c_for_from_statement(start));
+            }
+
+            if self.at(TokenKind::With) && self.at_c_with_template() {
+                return Stmt::CWithTemplate(self.parse_c_with_template_statement(start));
+            }
+        }
+
+        // test_ok cython_python2_tuple_parameter
+        // # parse_options: {"mode": "cython"}
+        // def unpack((left, right)):
+        //     return left
+        // @decorator
+        // def unpack_default(x, (a, b)=(1, 2)):
+        //     return a
+        // def typed((int, double) pair):
+        //     return pair
+        if self.at_python2_tuple_parameter_definition() {
+            return Stmt::COpaque(self.parse_cython_opaque_statement());
+        }
+
+        self.parse_python_statement()
+    }
+
+    /// Returns `true` if the parser is at a `def`, possibly decorated, with a Python 2 tuple
+    /// parameter such as the `(a, b)` of `def f((a, b)):`.
+    ///
+    /// A parameter that starts with `(` may also be a C tuple type, as in
+    /// `def f((int, double) pair):`. The two differ in what follows the closing parenthesis: a C
+    /// tuple type is followed by the declarator, and a tuple parameter by `,`, `=` or `)`.
+    pub(in crate::parser) fn at_python2_tuple_parameter_definition(&mut self) -> bool {
+        if !matches!(self.current_token_kind(), TokenKind::Def | TokenKind::At) {
+            return false;
+        }
+
+        let checkpoint = self.checkpoint();
+        let found = self.skip_to_python2_tuple_parameter();
+        self.rewind(checkpoint);
+        found
+    }
+
+    /// Advances through a definition header and returns `true` if it reaches a Python 2 tuple
+    /// parameter. Only [`Parser::at_python2_tuple_parameter_definition`] calls this, and it
+    /// rewinds afterwards.
+    fn skip_to_python2_tuple_parameter(&mut self) -> bool {
+        let mut progress = ParserProgress::default();
+
+        while self.at(TokenKind::At) {
+            while !matches!(
+                self.current_token_kind(),
+                TokenKind::Newline | TokenKind::EndOfFile
+            ) {
+                progress.assert_progressing(self);
+                self.bump_any();
+            }
+            if !self.eat(TokenKind::Newline) {
+                return false;
+            }
+        }
+
+        if !self.eat(TokenKind::Def) || !self.at_identifier_or_soft_keyword() {
+            return false;
+        }
+        self.bump_any();
+        if !self.eat(TokenKind::Lpar) {
+            return false;
+        }
+
+        let mut depth = 1u32;
+        let mut at_parameter_start = true;
+        loop {
+            progress.assert_progressing(self);
+            let token = self.current_token_kind();
+            match token {
+                TokenKind::Newline | TokenKind::EndOfFile => return false,
+                TokenKind::Lpar if depth == 1 && at_parameter_start => {
+                    self.skip_bracketed();
+                    return matches!(
+                        self.current_token_kind(),
+                        TokenKind::Comma | TokenKind::Equal | TokenKind::Rpar
+                    );
+                }
+                TokenKind::Lpar | TokenKind::Lsqb | TokenKind::Lbrace => depth += 1,
+                TokenKind::Rpar | TokenKind::Rsqb | TokenKind::Rbrace => {
+                    depth -= 1;
+                    if depth == 0 {
+                        return false;
+                    }
+                }
+                _ => {}
+            }
+            at_parameter_start = depth == 1 && token == TokenKind::Comma;
+            self.bump_any();
+        }
+    }
+
+    /// Advances past the bracketed group that starts at the current token, including the closing
+    /// bracket.
+    fn skip_bracketed(&mut self) {
+        let mut depth = 0u32;
+        let mut progress = ParserProgress::default();
+
+        while !self.at(TokenKind::EndOfFile) {
+            progress.assert_progressing(self);
+            match self.current_token_kind() {
+                TokenKind::Lpar | TokenKind::Lsqb | TokenKind::Lbrace => depth += 1,
+                TokenKind::Rpar | TokenKind::Rsqb | TokenKind::Rbrace => {
+                    depth = depth.saturating_sub(1);
+                    if depth == 0 {
+                        self.bump_any();
+                        return;
+                    }
+                }
+                _ => {}
+            }
+            self.bump_any();
+        }
+    }
+
+    /// Returns `true` if the parser is at a Python 2 `print`, `exec` or `raise E, value`
+    /// statement.
+    ///
+    /// Cython 3 rejects `print` and `exec` statements but accepts `raise E, value`. Recognising
+    /// them by their first tokens keeps such a file parseable while everything around them is
+    /// still parsed normally.
+    fn at_python2_statement(&mut self) -> bool {
+        // test_ok cython_python2_statements
+        // # parse_options: {"mode": "cython"}
+        // def f(x, d):
+        //     print >>out, "message"
+        //     raise ValueError, "message"
+        //     print(x)
+        //     raise ValueError("message")
+
+        // test_err cython_python2_print_exec
+        // # parse_options: {"mode": "cython"}
+        // def f(x, d):
+        //     print x
+        //     print "x"
+        //     print x, y
+        //     exec "c"
+        //     exec "y = 1" in d
+        //     if x: print "inline"
+        //     y = 1
+        match self.current_token_kind() {
+            TokenKind::Identifier => {
+                let keyword = self.current_token_text();
+                if keyword != "print" && keyword != "exec" {
+                    return false;
+                }
+                let next = self.peek();
+                matches!(
+                    next,
+                    TokenKind::Identifier
+                        | TokenKind::String
+                        | TokenKind::FStringStart
+                        | TokenKind::Int
+                        | TokenKind::Float
+                        | TokenKind::Complex
+                        | TokenKind::None
+                        | TokenKind::True
+                        | TokenKind::False
+                ) || next.is_soft_keyword()
+            }
+            TokenKind::Raise => self.at_raise_with_comma(),
+            _ => false,
+        }
+    }
+
+    /// Returns `true` if the `raise` statement at the parser's position has a comma outside any
+    /// brackets, as in Python 2's `raise ValueError, "message"`.
+    fn at_raise_with_comma(&mut self) -> bool {
+        let checkpoint = self.checkpoint();
+        let mut depth = 0u32;
+        let mut found = false;
+        let mut progress = ParserProgress::default();
+
+        self.bump(TokenKind::Raise);
+        loop {
+            progress.assert_progressing(self);
+            match self.current_token_kind() {
+                TokenKind::Newline | TokenKind::Semi | TokenKind::EndOfFile => break,
+                TokenKind::Lpar | TokenKind::Lsqb | TokenKind::Lbrace => depth += 1,
+                TokenKind::Rpar | TokenKind::Rsqb | TokenKind::Rbrace => {
+                    depth = depth.saturating_sub(1);
+                }
+                TokenKind::Comma if depth == 0 => {
+                    found = true;
+                    break;
+                }
+                _ => {}
+            }
+            self.bump_any();
+        }
+
+        self.rewind(checkpoint);
+        found
+    }
+
+    /// Consumes a Python 2 simple statement up to the `Newline` or `;` that ends it, as a single
+    /// [`ast::StmtCOpaque`].
+    fn parse_python2_statement(&mut self) -> ast::StmtCOpaque {
+        let start = self.node_start();
+        let keyword = match self.current_token_kind() {
+            TokenKind::Identifier => Some(self.current_token_text().to_string()),
+            _ => None,
+        };
+        let mut end = start;
+        let mut operands = ThinVec::new();
+
+        // A legacy `raise type, value, traceback` is Cython's three-argument raise
+        // (`Parsing.py:1840-1863`). Parsing its operands lets flow analysis see their reads.
+        if self.at(TokenKind::Raise) {
+            self.bump(TokenKind::Raise);
+            let list = self.parse_expression_list(ExpressionContext::default());
+            operands = match list.expr {
+                Expr::Tuple(tuple) if !tuple.parenthesized => tuple.elts.into_iter().collect(),
+                expr => ThinVec::from([expr]),
+            };
+            end = self.node_range(start).end();
+        }
+
+        let mut progress = ParserProgress::default();
+
+        while !matches!(
+            self.current_token_kind(),
+            TokenKind::Newline | TokenKind::Semi | TokenKind::EndOfFile
+        ) {
+            progress.assert_progressing(self);
+            end = self.current_token_range().end();
+            self.bump_any();
+        }
+
+        let range = TextRange::new(start, end);
+
+        // An explicit `language_level=2` is already reported once at the start of the file.
+        if let Some(keyword) = keyword
+            && !self.python2_language_level
+        {
+            self.add_error(
+                ParseErrorType::OtherError(format!(
+                    "Python 2 `{keyword}` statement is not supported because Ruff does not support Python 2"
+                )),
+                range,
+            );
+        }
+
+        ast::StmtCOpaque {
+            range,
+            node_index: AtomicNodeIndex::NONE,
+            value: self.source[range].into(),
+            operands,
+        }
+    }
+
+    /// Returns `true` if the parser is positioned at Cython's `cimport` keyword.
+    fn at_cimport_keyword(&self) -> bool {
+        self.at(TokenKind::Identifier) && self.current_token_text() == "cimport"
+    }
+
+    /// Returns `true` if the parser is positioned at the start of a Cython-only declaration.
+    fn at_cython_declaration(&mut self) -> bool {
+        if !self.at(TokenKind::Identifier) {
+            return false;
+        }
+
+        match self.current_token_text() {
+            // These are reserved words in Cython, so a logical line starting with one of them can
+            // never be Python.
+            "cdef" | "cpdef" | "ctypedef" => true,
+            _ => false,
+        }
+    }
+
+    /// Consumes the logical line the parser is positioned at, along with any block that follows
+    /// it, and represents the whole thing as a single [`ast::StmtCOpaque`].
+    fn parse_cython_opaque_statement(&mut self) -> ast::StmtCOpaque {
+        let start = self.node_start();
+
+        // The range ends at the last meaningful token rather than at the trailing
+        // `Newline`/`Dedent`, so that the node's text is exactly the Cython source it stands for.
+        let mut end = start;
+        let mut progress = ParserProgress::default();
+
+        // A decorated definition is spread over several logical lines: one per decorator, then
+        // the definition itself. They all belong to the same statement.
+        while self.at(TokenKind::At) {
+            progress.assert_progressing(self);
+            end = self.consume_cython_logical_line(end);
+        }
+
+        end = self.consume_cython_logical_line(end);
+
+        // An `Indent` immediately after the logical line can only open this statement's block, as
+        // in `cdef class Foo:`. Consume the block in full, including any blocks nested in it.
+        if self.eat(TokenKind::Indent) {
+            let mut depth = 1u32;
+
+            while depth > 0 {
+                progress.assert_progressing(self);
+
+                match self.current_token_kind() {
+                    TokenKind::EndOfFile => break,
+                    TokenKind::Indent => depth += 1,
+                    TokenKind::Dedent => depth -= 1,
+                    TokenKind::Newline => {}
+                    _ => end = self.current_token_range().end(),
+                }
+
+                self.bump_any();
+            }
+        }
+
+        ast::StmtCOpaque {
+            range: TextRange::new(start, end),
+            node_index: AtomicNodeIndex::NONE,
+            value: self.source[TextRange::new(start, end)].into(),
+            operands: ThinVec::new(),
+        }
+    }
+
+    /// Consumes the rest of the current logical line, including its terminating `Newline`.
+    ///
+    /// Returns the end of the last meaningful token on the line, or `end` if the line was already
+    /// over.
+    fn consume_cython_logical_line(&mut self, mut end: TextSize) -> TextSize {
+        let mut progress = ParserProgress::default();
+
+        // The lexer emits `NonLogicalNewline` for line breaks inside brackets, and those are
+        // skipped when bumping, so a `Newline` here always ends the logical line.
+        while !matches!(
+            self.current_token_kind(),
+            TokenKind::EndOfFile | TokenKind::Newline | TokenKind::Dedent
+        ) {
+            progress.assert_progressing(self);
+            end = self.current_token_range().end();
+            self.bump_any();
+        }
+
+        self.eat(TokenKind::Newline);
+
+        end
+    }
+
+    /// Parses a Cython `cimport` statement.
+    ///
+    /// # Panics
+    ///
+    /// If the parser isn't positioned at a `cimport` identifier.
+    fn parse_cimport_statement(&mut self, start: TextSize) -> ast::StmtCImport {
+        self.bump(TokenKind::Identifier);
+
+        let names_snapshot = self.alias_scratch.snapshot();
+        self.parse_comma_separated_list(RecoveryContextKind::ImportNames, |parser| {
+            let alias = parser.parse_alias(ImportStyle::Import);
+            parser.alias_scratch.push(alias);
+        });
+        let names: Vec<_> = self.alias_scratch.take(names_snapshot);
+
+        if names.is_empty() {
+            self.add_error(ParseErrorType::EmptyImportNames, self.current_token_range());
+        }
+
+        ast::StmtCImport {
+            names,
+            range: self.node_range(start),
+            node_index: AtomicNodeIndex::NONE,
+        }
+    }
+
+    /// Parses a Cython `from <module> cimport <names>` statement.
+    ///
+    /// Returns `None` without moving the parser if the statement turns out to be a regular
+    /// `from ... import ...` statement instead.
+    ///
+    /// # Panics
+    ///
+    /// If the parser isn't positioned at a `from` token.
+    fn try_parse_cython_from_cimport_statement(
+        &mut self,
+        start: TextSize,
+    ) -> Option<ast::StmtCImportFrom> {
+        // test_err cython_from_cimport_parenthesized_star
+        // # parse_options: {"mode": "cython"}
+        // from libc.math cimport (*)
+        let checkpoint = self.checkpoint();
+
+        self.bump(TokenKind::From);
+
+        let mut level = 0;
+        let mut progress = ParserProgress::default();
+
+        loop {
+            progress.assert_progressing(self);
+
+            if self.eat(TokenKind::Dot) {
+                level += 1;
+            } else if self.eat(TokenKind::Ellipsis) {
+                level += 3;
+            } else {
+                break;
+            }
+        }
+
+        // `cimport` is a reserved word in Cython, so it can only be the keyword of this statement
+        // and never the module name in `from . cimport x`.
+        //
+        // A missing or malformed module name is reported by `parse_from_import_statement` after
+        // rewinding, so nothing is diagnosed here.
+        let module = if self.at_identifier_or_soft_keyword() && !self.at_cimport_keyword() {
+            Some(self.parse_dotted_name())
+        } else {
+            None
+        };
+
+        if !self.at_cimport_keyword() {
+            self.rewind(checkpoint);
+            return None;
+        }
+
+        self.bump(TokenKind::Identifier);
+
+        let names_snapshot = self.alias_scratch.snapshot();
+        let parenthesized = Parenthesized::from(self.eat(TokenKind::Lpar));
+
+        self.parse_comma_separated_list(
+            RecoveryContextKind::ImportFromAsNames(parenthesized),
+            |parser| {
+                let alias = parser.parse_alias(ImportStyle::ImportFrom);
+                parser.alias_scratch.push(alias);
+            },
+        );
+        let names: Vec<_> = self.alias_scratch.take(names_snapshot);
+
+        if names.is_empty() {
+            self.add_error(ParseErrorType::EmptyImportNames, self.current_token_range());
+        }
+
+        if parenthesized.is_yes()
+            && let Some(star) = names.iter().find(|alias| alias.name.id == "*")
+        {
+            self.add_error(
+                ParseErrorType::OtherError("Star import cannot be parenthesized".to_string()),
+                star.range(),
+            );
+        }
+
+        if parenthesized.is_yes() {
+            self.expect(TokenKind::Rpar);
+        }
+
+        Some(ast::StmtCImportFrom {
+            module,
+            names,
+            level,
+            range: self.node_range(start),
+            node_index: AtomicNodeIndex::NONE,
+        })
     }
 
     /// Parses a delete statement.
@@ -1076,6 +1672,11 @@ impl<'src> Parser<'src> {
             type_range,
         );
 
+        // test_err cython_type_stmt
+        // # parse_options: {"mode": "cython"}
+        // type x = int
+        self.add_cython_pep695_error("the `type` statement", type_range);
+
         let mut name = Expr::Name(self.parse_name(ExpressionContext::default()));
         helpers::set_expr_ctx(&mut name, ExprContext::Store);
 
@@ -1701,6 +2302,7 @@ impl<'src> Parser<'src> {
             );
         }
 
+        let mut comma_target = None;
         let type_ = if self.at_expr() {
             // test_err except_stmt_invalid_expression
             // try:
@@ -1711,7 +2313,38 @@ impl<'src> Parser<'src> {
             //     pass
             // except* *x:
             //     pass
-            let parsed_expr = self.parse_expression_list(ExpressionContext::default());
+            let mut parsed_expr = self.parse_expression_list(ExpressionContext::default());
+
+            // test_ok cython_except_comma_name
+            // # parse_options: {"mode": "cython"}
+            // try:
+            //     pass
+            // except ValueError, error:
+            //     pass
+            // except (KeyError, IndexError), error:
+            //     pass
+
+            // test_ok cython_except_comma_target
+            // # parse_options: {"mode": "cython"}
+            // def f(a, b, c, obj):
+            //     try:
+            //         raise a()
+            //     except ValueError, name:
+            //         pass
+            //     except (a, b), c[1]:
+            //         pass
+            //     except ValueError, obj.attr:
+            //         pass
+            //     except ValueError, (c[0], obj.attr):
+            //         pass
+            //     except ValueError, [first, *rest]:
+            //         pass
+            if self.options.mode == Mode::Cython && !is_star && self.at(TokenKind::Colon) {
+                // Cython reads `except ValueError, error:` as Python 2 did, binding the exception
+                // to `error` rather than catching either type.
+                (parsed_expr.expr, comma_target) = split_except_comma_target(parsed_expr.expr);
+            }
+
             if matches!(
                 parsed_expr.expr,
                 Expr::Tuple(ast::ExprTuple {
@@ -1789,7 +2422,38 @@ impl<'src> Parser<'src> {
             None
         };
 
-        let name = if self.eat(TokenKind::As) {
+        let name_after_comma = comma_target.is_some();
+        let (name, cython_target) = match comma_target {
+            Some(ExceptCommaTarget::Name(name)) => (Some(name), None),
+            Some(ExceptCommaTarget::Expr(target)) => (None, Some(target)),
+            None => (self.parse_except_as_name(), None),
+        };
+
+        // test_err except_stmt_missing_exception_and_as_name
+        // try:
+        //     pass
+        // except as:
+        //     pass
+
+        self.expect(TokenKind::Colon);
+
+        let except_body = self.parse_body(Clause::Except);
+
+        ExceptHandler {
+            is_star,
+            type_,
+            name,
+            name_after_comma,
+            cython_target,
+            body: except_body,
+            range: self.node_range(start),
+            node_index: AtomicNodeIndex::NONE,
+        }
+    }
+
+    /// Parses the optional `as name` part of an `except` clause.
+    fn parse_except_as_name(&mut self) -> Option<ast::Identifier> {
+        if self.eat(TokenKind::As) {
             if self.at_identifier_or_soft_keyword() {
                 // test_ok except_stmt_as_name_soft_keyword
                 // try: ...
@@ -1813,25 +2477,6 @@ impl<'src> Parser<'src> {
             }
         } else {
             None
-        };
-
-        // test_err except_stmt_missing_exception_and_as_name
-        // try:
-        //     pass
-        // except as:
-        //     pass
-
-        self.expect(TokenKind::Colon);
-
-        let except_body = self.parse_body(Clause::Except);
-
-        ExceptHandler {
-            is_star,
-            type_,
-            name,
-            body: except_body,
-            range: self.node_range(start),
-            node_index: AtomicNodeIndex::NONE,
         }
     }
 
@@ -2031,11 +2676,16 @@ impl<'src> Parser<'src> {
         // # parse_options: {"target-version": "3.11"}
         // def foo[T](): ...
         // def foo[](): ...
+
+        // test_err cython_function_type_params
+        // # parse_options: {"mode": "cython"}
+        // def foo[T](x: T) -> T: ...
         if let Some(ast::TypeParams { range, .. }) = &type_params {
             self.add_unsupported_syntax_error(
                 UnsupportedSyntaxErrorKind::TypeParameterList,
                 *range,
             );
+            self.add_cython_pep695_error("type parameter lists", *range);
         }
 
         // test_ok function_def_parameter_range
@@ -2160,11 +2810,16 @@ impl<'src> Parser<'src> {
         // # parse_options: {"target-version": "3.11"}
         // class Foo[S: (str, bytes), T: float, *Ts, **P]: ...
         // class Foo[]: ...
+
+        // test_err cython_class_type_params
+        // # parse_options: {"mode": "cython"}
+        // class Foo[T]: ...
         if let Some(ast::TypeParams { range, .. }) = &type_params {
             self.add_unsupported_syntax_error(
                 UnsupportedSyntaxErrorKind::TypeParameterList,
                 *range,
             );
+            self.add_cython_pep695_error("type parameter lists", *range);
         }
 
         // test_ok class_def_arguments
@@ -2470,6 +3125,12 @@ impl<'src> Parser<'src> {
         // The grammar for the context expression of a with item depends on the state
         // of with item parsing.
         let context_expr = match state {
+            _ if self.allows_c_syntax() && self.at_c_gil_keyword() => {
+                // `with nogil:` and `with gil:` read as ordinary Python, but `nogil` and `gil`
+                // are not values; they ask Cython to release or acquire the GIL around the block.
+                // Recognising them here keeps that distinction in the tree.
+                ParsedExpr::from(Expr::CGil(self.parse_c_gil_expression()))
+            }
             WithItemParsingState::Speculative => {
                 // If it's in a speculative state, the parenthesis (`(`) could be part of any of the
                 // following expression:
@@ -2878,7 +3539,9 @@ impl<'src> Parser<'src> {
             // async def foo(): ...
             TokenKind::Def => Stmt::FunctionDef(ast::StmtFunctionDef {
                 is_async: true,
-                ..self.parse_function_definition(DecoratorList::new(), async_start)
+                ..self.with_async_keywords(|parser| {
+                    parser.parse_function_definition(DecoratorList::new(), async_start)
+                })
             }),
 
             // test_ok async_with_statement
@@ -2921,7 +3584,69 @@ impl<'src> Parser<'src> {
     /// See: <https://docs.python.org/3/reference/compound_stmts.html#grammar-token-python-grammar-decorators>
     fn parse_decorators(&mut self) -> Stmt {
         let start = self.node_start();
+        let decorators = self.parse_decorator_list();
 
+        match self.current_token_kind() {
+            TokenKind::Def => Stmt::FunctionDef(self.parse_function_definition(decorators, start)),
+            TokenKind::Class => Stmt::ClassDef(self.parse_class_definition(decorators, start)),
+            TokenKind::Async if self.peek() == TokenKind::Def => {
+                self.bump(TokenKind::Async);
+
+                // test_ok decorator_async_function
+                // @decorator
+                // async def foo(): ...
+                Stmt::FunctionDef(ast::StmtFunctionDef {
+                    is_async: true,
+                    ..self.with_async_keywords(|parser| {
+                        parser.parse_function_definition(decorators, start)
+                    })
+                })
+            }
+            _ => {
+                // test_err decorator_unexpected_token
+                // @foo
+                // async with x: ...
+                // @foo
+                // x = 1
+                self.add_error(
+                    ParseErrorType::OtherError(
+                        "Expected class, function definition or async function definition \
+                            after decorator"
+                            .to_string(),
+                    ),
+                    self.current_token_range(),
+                );
+
+                let range = self.node_range(start);
+
+                ast::StmtFunctionDef {
+                    node_index: AtomicNodeIndex::default(),
+                    range,
+                    is_async: false,
+                    decorator_list: decorators,
+                    name: ast::Identifier {
+                        id: Name::empty(),
+                        range: self.missing_node_range(),
+                        node_index: AtomicNodeIndex::NONE,
+                    },
+                    type_params: None,
+                    parameters: Box::new(ast::Parameters {
+                        range: self.missing_node_range(),
+                        ..ast::Parameters::default()
+                    }),
+                    returns: None,
+                    body: Suite::new(),
+                }
+                .into()
+            }
+        }
+    }
+
+    /// Parses the run of decorators in front of a definition, stopping at the definition itself.
+    ///
+    /// In [`Mode::Cython`] the definition that follows may be a `cdef` rather than a `def` or a
+    /// `class`, which is why this is separate from [`Parser::parse_decorators`].
+    pub(super) fn parse_decorator_list(&mut self) -> DecoratorList {
         let mut decorators = DecoratorList::new();
         let mut progress = ParserProgress::default();
 
@@ -3044,66 +3769,14 @@ impl<'src> Parser<'src> {
         }
 
         decorators.shrink_to_fit();
-
-        match self.current_token_kind() {
-            TokenKind::Def => Stmt::FunctionDef(self.parse_function_definition(decorators, start)),
-            TokenKind::Class => Stmt::ClassDef(self.parse_class_definition(decorators, start)),
-            TokenKind::Async if self.peek() == TokenKind::Def => {
-                self.bump(TokenKind::Async);
-
-                // test_ok decorator_async_function
-                // @decorator
-                // async def foo(): ...
-                Stmt::FunctionDef(ast::StmtFunctionDef {
-                    is_async: true,
-                    ..self.parse_function_definition(decorators, start)
-                })
-            }
-            _ => {
-                // test_err decorator_unexpected_token
-                // @foo
-                // async with x: ...
-                // @foo
-                // x = 1
-                self.add_error(
-                    ParseErrorType::OtherError(
-                        "Expected class, function definition or async function definition \
-                            after decorator"
-                            .to_string(),
-                    ),
-                    self.current_token_range(),
-                );
-
-                let range = self.node_range(start);
-
-                ast::StmtFunctionDef {
-                    node_index: AtomicNodeIndex::default(),
-                    range,
-                    is_async: false,
-                    decorator_list: decorators,
-                    name: ast::Identifier {
-                        id: Name::empty(),
-                        range: self.missing_node_range(),
-                        node_index: AtomicNodeIndex::NONE,
-                    },
-                    type_params: None,
-                    parameters: Box::new(ast::Parameters {
-                        range: self.missing_node_range(),
-                        ..ast::Parameters::default()
-                    }),
-                    returns: None,
-                    body: Suite::new(),
-                }
-                .into()
-            }
-        }
+        decorators
     }
 
     /// Parses the body of the given [`Clause`].
     ///
     /// This could either be a single statement that's on the same line as the
     /// clause header or an indented block.
-    fn parse_body(&mut self, parent_clause: Clause) -> Suite {
+    pub(super) fn parse_body(&mut self, parent_clause: Clause) -> Suite {
         // Note: The test cases in this method chooses a clause at random to test
         // the error logic.
 
@@ -3181,6 +3854,16 @@ impl<'src> Parser<'src> {
         function_kind: FunctionKind,
         kind: ast::ParameterKind,
     ) -> ast::Parameter {
+        if !kind.is_variadic() {
+            if let Some(mut parameter) =
+                self.try_parse_c_typed_parameter(start, function_kind, kind)
+            {
+                parameter.default = self.parse_parameter_default(kind);
+                parameter.range = self.node_range(start);
+                return parameter;
+            }
+            self.recover_from_unparsable_parenthesized_parameter(function_kind);
+        }
         let name = self.parse_identifier();
 
         // Annotations are only allowed for function definition. For lambda expression,
@@ -3255,7 +3938,20 @@ impl<'src> Parser<'src> {
             _ => None,
         };
 
-        let default = if self.at(TokenKind::Equal) {
+        let default = self.parse_parameter_default(kind);
+        ast::Parameter {
+            range: self.node_range(start),
+            kind,
+            name,
+            annotation,
+            cython: None,
+            default,
+            node_index: AtomicNodeIndex::NONE,
+        }
+    }
+
+    fn parse_parameter_default(&mut self, kind: ast::ParameterKind) -> Option<Box<Expr>> {
+        if self.at(TokenKind::Equal) {
             // test_err params_var_keyword_with_default
             // def foo(a, **kwargs={'b': 1, 'c': 2}): ...
 
@@ -3311,15 +4007,6 @@ impl<'src> Parser<'src> {
             default
         } else {
             None
-        };
-
-        ast::Parameter {
-            range: self.node_range(start),
-            kind,
-            name,
-            annotation,
-            default,
-            node_index: AtomicNodeIndex::NONE,
         }
     }
 
@@ -3440,7 +4127,12 @@ impl<'src> Parser<'src> {
                         );
                     }
 
-                    if seen_keyword_only_separator && !seen_keyword_only_param_after_separator {
+                    // Cython's `p_varargslist` accepts a bare `*` with nothing keyword-only after
+                    // it, and builds the same tree as if the `*` were absent.
+                    if seen_keyword_only_separator
+                        && !seen_keyword_only_param_after_separator
+                        && !parser.allows_c_syntax()
+                    {
                         // test_ok params_seen_keyword_only_param_after_star
                         // def foo(*, a, **kwargs): ...
                         // def foo(*, a=10, **kwargs): ...
@@ -3520,7 +4212,9 @@ impl<'src> Parser<'src> {
 
                     last_keyword_only_separator_range = None;
                 }
-                _ if parser.at_identifier_or_soft_keyword() => {
+                _ if parser.at_identifier_or_soft_keyword()
+                    || parser.at_c_parenthesized_parameter(function_kind) =>
+                {
                     let kind = if seen_keyword_only_separator || seen_vararg {
                         ast::ParameterKind::KeywordOnly
                     } else {
@@ -3561,7 +4255,15 @@ impl<'src> Parser<'src> {
             }
         });
 
-        if let Some(star_range) = last_keyword_only_separator_range {
+        // test_ok cython_bare_star_parameter
+        // # parse_options: {"mode": "cython"}
+        // def trailing(a, *): ...
+        // def trailing_comma(a, *,): ...
+        // def before_kwargs(*, **kwargs): ...
+        // f = lambda a, *: a
+        if let Some(star_range) = last_keyword_only_separator_range
+            && !self.allows_c_syntax()
+        {
             // test_err params_expected_after_star_separator
             // def foo(*): ...
             // def foo(*,): ...
@@ -3589,6 +4291,22 @@ impl<'src> Parser<'src> {
             range: self.node_range(start),
             node_index: AtomicNodeIndex::NONE,
             items,
+        }
+    }
+
+    /// Reports [PEP 695] syntax in [`Mode::Cython`].
+    ///
+    /// Cython does not parse the `type` statement or the type parameter lists of `def` and
+    /// `class`, so a Cython file that uses them fails to compile even when it targets a Python
+    /// version that supports them.
+    ///
+    /// [PEP 695]: https://peps.python.org/pep-0695/
+    fn add_cython_pep695_error(&mut self, syntax: &str, range: TextRange) {
+        if self.options.mode == Mode::Cython {
+            self.add_error(
+                ParseErrorType::OtherError(format!("Cython does not support {syntax}")),
+                range,
+            );
         }
     }
 
@@ -4010,7 +4728,7 @@ impl<'src> Parser<'src> {
 }
 
 #[derive(Copy, Clone)]
-enum Clause {
+pub(super) enum Clause {
     If,
     Else,
     ElIf,
@@ -4124,6 +4842,79 @@ impl ElifOrElse {
             ElifOrElse::Elif => Clause::ElIf,
             ElifOrElse::Else => Clause::Else,
         }
+    }
+}
+
+/// The target of Cython's legacy `except ValueError, target:` form.
+enum ExceptCommaTarget {
+    /// A plain name, as in `except ValueError, error:`.
+    Name(ast::Identifier),
+    /// Any other assignment target, as in `except ValueError, self.error:`.
+    Expr(Box<Expr>),
+}
+
+/// Splits the type and target out of Cython's `except ValueError, target:`, which first parses as
+/// the unparenthesized tuple `ValueError, target`.
+///
+/// Any other expression is returned unchanged, including a tuple whose second element cannot be
+/// assigned to, as in `except KeyError, f():`. The returned target has a store context.
+fn split_except_comma_target(expr: Expr) -> (Expr, Option<ExceptCommaTarget>) {
+    let Expr::Tuple(ast::ExprTuple {
+        node_index,
+        range,
+        elts,
+        ctx,
+        parenthesized: false,
+    }) = expr
+    else {
+        return (expr, None);
+    };
+
+    let tuple = |elts| {
+        Expr::Tuple(ast::ExprTuple {
+            node_index,
+            range,
+            elts,
+            ctx,
+            parenthesized: false,
+        })
+    };
+
+    match <[Expr; 2]>::try_from(elts) {
+        Ok([type_, Expr::Name(name)]) => (
+            type_,
+            Some(ExceptCommaTarget::Name(ast::Identifier {
+                id: name.id,
+                range: name.range,
+                node_index: AtomicNodeIndex::NONE,
+            })),
+        ),
+        Ok([type_, mut target]) if is_valid_except_comma_target(&target) => {
+            helpers::set_expr_ctx(&mut target, ExprContext::Store);
+            (type_, Some(ExceptCommaTarget::Expr(Box::new(target))))
+        }
+        Ok(elts) => (tuple(Vec::from(elts)), None),
+        Err(elts) => (tuple(elts), None),
+    }
+}
+
+/// Returns `true` if `expr` can appear on the right side of Cython's legacy `except E, target:`
+/// form.
+///
+/// Like Cython, this accepts any assignment target except a bare starred expression, which Cython
+/// rejects, as in `except E, *rest:`.
+fn is_valid_except_comma_target(expr: &Expr) -> bool {
+    match expr {
+        Expr::Name(_) | Expr::Attribute(_) | Expr::Subscript(_) => true,
+        Expr::List(ast::ExprList { elts, .. }) | Expr::Tuple(ast::ExprTuple { elts, .. }) => {
+            elts.iter().all(|elt| match elt {
+                Expr::Starred(ast::ExprStarred { value, .. }) => {
+                    is_valid_except_comma_target(value)
+                }
+                elt => is_valid_except_comma_target(elt),
+            })
+        }
+        _ => false,
     }
 }
 

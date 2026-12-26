@@ -1,0 +1,63 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F811 Redefinition of unused `f` from line 17
+  --> F811_redefinition.pyx:20:5
+   |
+16 | # Test case: function redefined before use at module level
+17 | def f():
+   |     - previous definition of `f` here
+18 |     pass
+19 |
+20 | def f():  # F811
+   |     ^ `f` redefined here
+21 |     pass
+   |
+help: Remove definition: `f`
+
+F811 Redefinition of unused `g` from line 25
+  --> F811_redefinition.pyx:27:9
+   |
+23 | # Test inside cdef function (redefinition inside cdef)
+24 | cdef void test_cdef():
+25 |     def g():
+   |         - previous definition of `g` here
+26 |         pass
+27 |     def g():  # F811
+   |         ^ `g` redefined here
+28 |         pass
+   |
+help: Remove definition: `g`
+
+F811 [*] Redefinition of unused `path` from line 32
+  --> F811_redefinition.pyx:33:20
+   |
+30 | # cpdef function - redefinition of local import (no closure needed)
+31 | cpdef void test_cpdef():
+32 |     from os import path
+   |                    ---- previous definition of `path` here
+33 |     from os import path  # F811
+   |                    ^^^^ `path` redefined here
+34 |
+35 | # Test inside cdef class
+   |
+help: Remove definition: `path`
+   |
+32 |     from os import path
+   -     from os import path  # F811
+33 |
+   |
+
+F811 Redefinition of unused `method_a` from line 37
+  --> F811_redefinition.pyx:39:9
+   |
+35 | # Test inside cdef class
+36 | cdef class TestClass:
+37 |     def method_a(self):
+   |         -------- previous definition of `method_a` here
+38 |         pass
+39 |     def method_a(self):  # F811
+   |         ^^^^^^^^ `method_a` redefined here
+40 |         pass
+   |
+help: Remove definition: `method_a`

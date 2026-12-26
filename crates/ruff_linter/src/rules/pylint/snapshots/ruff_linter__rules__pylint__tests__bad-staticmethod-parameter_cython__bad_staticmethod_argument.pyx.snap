@@ -1,0 +1,30 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0211 First parameter of a static method should not be named `self`
+ --> bad_staticmethod_argument.pyx:3:23
+  |
+1 | cdef class Extension:
+2 |     @staticmethod
+3 |     def python_method(self):  # PLW0211
+  |                       ^^^^
+4 |         pass
+  |
+
+PLW0211 First parameter of a static method should not be named `cls`
+ --> bad_staticmethod_argument.pyx:7:24
+  |
+6 |     @staticmethod
+7 |     cdef void c_method(cls):  # PLW0211
+  |                        ^^^
+8 |         pass
+  |
+
+PLW0211 First parameter of a static method should not be named `self`
+  --> bad_staticmethod_argument.pyx:11:20
+   |
+10 |     @staticmethod
+11 |     def bad_method(self):  # PLW0211
+   |                    ^^^^
+12 |         return 1
+   |

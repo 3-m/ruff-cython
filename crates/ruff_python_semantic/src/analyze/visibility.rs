@@ -188,7 +188,25 @@ pub(crate) fn module_visibility(module: Module) -> Visibility {
 
 /// Infer the [`Visibility`] of a function from its name.
 pub(crate) fn function_visibility(function: &ast::StmtFunctionDef) -> Visibility {
-    if function.name.starts_with('_') {
+    name_visibility(Some(&function.name))
+}
+
+pub(crate) fn c_function_visibility(function: &ast::StmtCFunctionDef) -> Visibility {
+    name_visibility(function.payload.declarator.name())
+}
+
+pub(crate) fn c_class_visibility(class: &ast::StmtCClassDef) -> Visibility {
+    name_visibility(Some(
+        class
+            .payload
+            .as_name
+            .as_ref()
+            .unwrap_or(&class.payload.name),
+    ))
+}
+
+fn name_visibility(name: Option<&ast::Identifier>) -> Visibility {
+    if name.is_none_or(|name| name.starts_with('_')) {
         Visibility::Private
     } else {
         Visibility::Public
@@ -197,23 +215,34 @@ pub(crate) fn function_visibility(function: &ast::StmtFunctionDef) -> Visibility
 
 /// Infer the [`Visibility`] of a method from its name and decorators.
 pub fn method_visibility(function: &ast::StmtFunctionDef) -> Visibility {
+    method_name_visibility(&function.name, &function.decorator_list)
+}
+
+pub fn c_method_visibility(function: &ast::StmtCFunctionDef) -> Visibility {
+    let Some(name) = function.payload.declarator.name() else {
+        return Visibility::Private;
+    };
+    method_name_visibility(name, &function.payload.decorator_list)
+}
+
+fn method_name_visibility(name: &ast::Identifier, decorator_list: &[Decorator]) -> Visibility {
     // Is this a setter or deleter?
-    if function.decorator_list.iter().any(|decorator| {
-        UnqualifiedName::from_expr(&decorator.expression).is_some_and(|name| {
-            name.segments() == [function.name.as_str(), "setter"]
-                || name.segments() == [function.name.as_str(), "deleter"]
+    if decorator_list.iter().any(|decorator| {
+        UnqualifiedName::from_expr(&decorator.expression).is_some_and(|decorator_name| {
+            decorator_name.segments() == [name.as_str(), "setter"]
+                || decorator_name.segments() == [name.as_str(), "deleter"]
         })
     }) {
         return Visibility::Private;
     }
 
     // Is the method non-private?
-    if !function.name.starts_with('_') {
+    if !name.starts_with('_') {
         return Visibility::Public;
     }
 
     // Is this a magic method?
-    if is_magic(&function.name) {
+    if is_magic(name) {
         return Visibility::Public;
     }
 

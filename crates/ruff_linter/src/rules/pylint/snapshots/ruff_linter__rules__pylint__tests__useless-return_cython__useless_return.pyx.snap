@@ -1,0 +1,142 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1711 [*] Useless `return` statement at end of function
+ --> useless_return.pyx:6:5
+  |
+4 | def python_func():
+5 |     print(5)
+6 |     return None  # PLR1711
+  |     ^^^^^^^^^^^
+7 |
+8 | # Python function with useless return (should fire)
+  |
+help: Remove useless `return` statement
+  |
+5 |     print(5)
+  -     return None  # PLR1711
+6 +     # PLR1711
+7 |
+  |
+
+PLR1711 [*] Useless `return` statement at end of function
+  --> useless_return.pyx:11:5
+   |
+ 9 | def cpdef_useless():
+10 |     print(5)
+11 |     return None  # PLR1711
+   |     ^^^^^^^^^^^
+12 |
+13 | # Python function (should fire)
+   |
+help: Remove useless `return` statement
+   |
+10 |     print(5)
+   -     return None  # PLR1711
+11 +     # PLR1711
+12 |
+   |
+
+PLR1711 [*] Useless `return` statement at end of function
+  --> useless_return.pyx:16:5
+   |
+14 | def cdef_useless():
+15 |     print(5)
+16 |     return  # PLR1711
+   |     ^^^^^^
+17 |
+18 | # Python function with annotation (should fire)
+   |
+help: Remove useless `return` statement
+   |
+15 |     print(5)
+   -     return  # PLR1711
+16 +     # PLR1711
+17 |
+   |
+
+PLR1711 [*] Useless `return` statement at end of function
+  --> useless_return.pyx:21:5
+   |
+19 | def annotated_func():
+20 |     print(5)
+21 |     return None  # PLR1711
+   |     ^^^^^^^^^^^
+22 |
+23 | # Correct Python function with value return (should not fire)
+   |
+help: Remove useless `return` statement
+   |
+20 |     print(5)
+   -     return None  # PLR1711
+21 +     # PLR1711
+22 |
+   |
+
+PLR1711 [*] Useless `return` statement at end of function
+  --> useless_return.pyx:47:5
+   |
+45 | cdef void cdef_useless_return():
+46 |     print(5)
+47 |     return  # PLR1711
+   |     ^^^^^^
+48 |
+49 | # cpdef function with useless return
+   |
+help: Remove useless `return` statement
+   |
+46 |     print(5)
+   -     return  # PLR1711
+47 +     # PLR1711
+48 |
+   |
+
+PLR1711 [*] Useless `return` statement at end of function
+  --> useless_return.pyx:52:5
+   |
+50 | cpdef void cpdef_useless_return():
+51 |     print(5)
+52 |     return  # PLR1711
+   |     ^^^^^^
+53 |
+54 | # cdef function returning `object` with useless return
+   |
+help: Remove useless `return` statement
+   |
+51 |     print(5)
+   -     return  # PLR1711
+52 +     # PLR1711
+53 |
+   |
+
+PLR1711 [*] Useless `return` statement at end of function
+  --> useless_return.pyx:57:5
+   |
+55 | cdef object cdef_object_useless_return():
+56 |     print(5)
+57 |     return  # PLR1711
+   |     ^^^^^^
+58 |
+59 | # cdef class with useless return
+   |
+help: Remove useless `return` statement
+   |
+56 |     print(5)
+   -     return  # PLR1711
+57 +     # PLR1711
+58 |
+   |
+
+PLR1711 [*] Useless `return` statement at end of function
+  --> useless_return.pyx:63:9
+   |
+61 |     def method_useless_return(self):
+62 |         print(5)
+63 |         return None  # PLR1711
+   |         ^^^^^^^^^^^
+help: Remove useless `return` statement
+   |
+62 |         print(5)
+   -         return None  # PLR1711
+63 +         # PLR1711
+   |

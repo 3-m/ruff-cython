@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_python_ast::{self as ast, Expr};
@@ -36,7 +37,7 @@ use crate::rules::flake8_comprehensions::helpers;
 /// This rule's fix is marked as unsafe, as it may occasionally drop comments
 /// when rewriting the call. In most cases, though, comments will be preserved.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.262", category = Category::Performance)]
+#[violation_metadata(stable_since = "v0.0.262", category = Category::Performance, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryLiteralWithinDictCall {
     kind: DictKind,
 }

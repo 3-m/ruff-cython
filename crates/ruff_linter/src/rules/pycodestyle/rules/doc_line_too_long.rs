@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_trivia::CommentRanges;
 use ruff_source_file::Line;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
@@ -73,7 +74,11 @@ use crate::settings::LinterSettings;
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#maximum-line-length
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.219", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.219",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct DocLineTooLong(usize, usize);
 
 impl Violation for DocLineTooLong {

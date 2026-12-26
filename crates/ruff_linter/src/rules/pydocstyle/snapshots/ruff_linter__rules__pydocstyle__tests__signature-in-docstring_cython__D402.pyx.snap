@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D402 First line should not be the function's signature
+ --> D402.pyx:5:5
+  |
+3 | def python_func():
+4 |     # v D402
+5 |     """python_func(). Toggle the gizmo."""
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     pass
+  |
+
+D402 First line should not be the function's signature
+  --> D402.pyx:11:5
+   |
+ 9 | cdef int cdef_func():
+10 |     # v D402
+11 |     """cdef_func(). Toggle the gizmo."""
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     return 0
+   |
+
+D402 First line should not be the function's signature
+  --> D402.pyx:17:5
+   |
+15 | cpdef int cpdef_func():
+16 |     # v D402
+17 |     """cpdef_func(). Toggle the gizmo."""
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |     return 0
+   |
+
+D402 First line should not be the function's signature
+  --> D402.pyx:24:9
+   |
+22 |     cdef void cdef_method(self):
+23 |         # v D402
+24 |         """cdef_method(). Toggle the gizmo."""
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |         pass
+   |
+
+D402 First line should not be the function's signature
+  --> D402.pyx:29:9
+   |
+27 |     cpdef void cpdef_method(self):
+28 |         # v D402
+29 |         """cpdef_method(). Toggle the gizmo."""
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+   |
+
+D402 First line should not be the function's signature
+  --> D402.pyx:34:9
+   |
+32 |     def def_method(self):
+33 |         # v D402
+34 |         """def_method(). Toggle the gizmo."""
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+35 |         pass
+   |

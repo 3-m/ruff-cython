@@ -1,0 +1,82 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF073 `%` operator used on an f-string
+ --> RUF073.pyx:5:1
+  |
+4 | # Python baseline - Should trigger
+5 | f"{banana}" % banana  # RUF073
+  | ^^^^^^^^^^^^^^^^^^^^
+6 | f"hello %s" % "world"  # RUF073
+  |
+
+RUF073 `%` operator used on an f-string
+ --> RUF073.pyx:6:1
+  |
+4 | # Python baseline - Should trigger
+5 | f"{banana}" % banana  # RUF073
+6 | f"hello %s" % "world"  # RUF073
+  | ^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # In cdef function
+  |
+
+RUF073 `%` operator used on an f-string
+  --> RUF073.pyx:10:5
+   |
+ 8 | # In cdef function
+ 9 | cdef void cdef_func():
+10 |     f"{banana}" % banana  # RUF073
+   |     ^^^^^^^^^^^^^^^^^^^^
+11 |     f"hello %s" % "world"  # RUF073
+   |
+
+RUF073 `%` operator used on an f-string
+  --> RUF073.pyx:11:5
+   |
+ 9 | cdef void cdef_func():
+10 |     f"{banana}" % banana  # RUF073
+11 |     f"hello %s" % "world"  # RUF073
+   |     ^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # In cpdef function
+   |
+
+RUF073 `%` operator used on an f-string
+  --> RUF073.pyx:15:5
+   |
+13 | # In cpdef function
+14 | cpdef void cpdef_func():
+15 |     f"{banana}" % banana  # RUF073
+   |     ^^^^^^^^^^^^^^^^^^^^
+16 |     f"hello %s" % "world"  # RUF073
+   |
+
+RUF073 `%` operator used on an f-string
+  --> RUF073.pyx:16:5
+   |
+14 | cpdef void cpdef_func():
+15 |     f"{banana}" % banana  # RUF073
+16 |     f"hello %s" % "world"  # RUF073
+   |     ^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # In cdef class
+   |
+
+RUF073 `%` operator used on an f-string
+  --> RUF073.pyx:21:9
+   |
+19 | cdef class MyClass:
+20 |     def method(self):
+21 |         f"{banana}" % banana  # RUF073
+   |         ^^^^^^^^^^^^^^^^^^^^
+22 |         f"hello %s" % "world"  # RUF073
+   |
+
+RUF073 `%` operator used on an f-string
+  --> RUF073.pyx:22:9
+   |
+20 |     def method(self):
+21 |         f"{banana}" % banana  # RUF073
+22 |         f"hello %s" % "world"  # RUF073
+   |         ^^^^^^^^^^^^^^^^^^^^^

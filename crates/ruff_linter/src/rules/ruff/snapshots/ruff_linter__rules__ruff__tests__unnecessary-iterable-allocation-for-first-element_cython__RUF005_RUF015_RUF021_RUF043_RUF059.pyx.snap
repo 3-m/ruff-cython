@@ -1,0 +1,76 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF015 [*] Prefer `next(iter(x))` over single element slice
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:34:13
+   |
+32 | def python_ruf015():
+33 |     x = range(10)
+34 |     first = list(x)[0]  # RUF015
+   |             ^^^^^^^^^^
+35 |
+36 | # cdef function
+   |
+help: Replace with `next(iter(x))`
+   |
+33 |     x = range(10)
+   -     first = list(x)[0]  # RUF015
+34 +     first = next(iter(x))  # RUF015
+35 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF015 [*] Prefer `next(iter(x))` over single element slice
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:39:13
+   |
+37 | cdef object cdef_ruf015():
+38 |     x = range(10)
+39 |     first = list(x)[0]  # RUF015
+   |             ^^^^^^^^^^
+40 |     return first
+   |
+help: Replace with `next(iter(x))`
+   |
+38 |     x = range(10)
+   -     first = list(x)[0]  # RUF015
+39 +     first = next(iter(x))  # RUF015
+40 |     return first
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF015 [*] Prefer `next(iter(x))` over single element slice
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:48:13
+   |
+46 | cpdef object cpdef_ruf015():
+47 |     x = range(10)
+48 |     first = list(x)[0]  # RUF015
+   |             ^^^^^^^^^^
+49 |     first_from_comprehension = [value * 2 for value in x][0]  # no diagnostic
+50 |     return first
+   |
+help: Replace with `next(iter(x))`
+   |
+47 |     x = range(10)
+   -     first = list(x)[0]  # RUF015
+48 +     first = next(iter(x))  # RUF015
+49 |     first_from_comprehension = [value * 2 for value in x][0]  # no diagnostic
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF015 [*] Prefer `next(iter(x))` over single element slice
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:56:17
+   |
+54 |     def method(self):
+55 |         x = range(10)
+56 |         first = list(x)[0]  # RUF015
+   |                 ^^^^^^^^^^
+57 |         return first
+   |
+help: Replace with `next(iter(x))`
+   |
+55 |         x = range(10)
+   -         first = list(x)[0]  # RUF015
+56 +         first = next(iter(x))  # RUF015
+57 |         return first
+   |
+note: This is an unsafe fix and may change runtime behavior

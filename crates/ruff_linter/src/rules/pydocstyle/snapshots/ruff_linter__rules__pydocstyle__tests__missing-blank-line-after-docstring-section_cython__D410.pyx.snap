@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D410 [*] Missing blank line after section ("Parameters")
+ --> D410.pyx:6:5
+  |
+4 |     """Summary.
+5 |
+6 |     Parameters
+  |     ^^^^^^^^^^
+7 |     ----------
+8 |     x : int
+  |
+help: Add blank line after "Parameters"
+   |
+9  |         Value.
+10 +
+11 |     Returns
+   |
+
+D410 [*] Missing blank line after section ("Parameters")
+  --> D410.pyx:20:5
+   |
+18 |     """Summary.
+19 |
+20 |     Parameters
+   |     ^^^^^^^^^^
+21 |     ----------
+22 |     x : int
+   |
+help: Add blank line after "Parameters"
+   |
+23 |         Value.
+24 +
+25 |     Returns
+   |
+
+D410 [*] Missing blank line after section ("Parameters")
+  --> D410.pyx:35:5
+   |
+33 |     """Summary.
+34 |
+35 |     Parameters
+   |     ^^^^^^^^^^
+36 |     ----------
+37 |     x : int
+   |
+help: Add blank line after "Parameters"
+   |
+38 |         Value.
+39 +
+40 |     Returns
+   |
+
+D410 [*] Missing blank line after section ("Parameters")
+  --> D410.pyx:51:9
+   |
+49 |         """Summary.
+50 |
+51 |         Parameters
+   |         ^^^^^^^^^^
+52 |         ----------
+53 |         x : int
+   |
+help: Add blank line after "Parameters"
+   |
+54 |             Value.
+55 +
+56 |         Returns
+   |
+
+D410 [*] Missing blank line after section ("Parameters")
+  --> D410.pyx:65:9
+   |
+63 |         """Summary.
+64 |
+65 |         Parameters
+   |         ^^^^^^^^^^
+66 |         ----------
+67 |         x : int
+   |
+help: Add blank line after "Parameters"
+   |
+68 |             Value.
+69 +
+70 |         Returns
+   |
+
+D410 [*] Missing blank line after section ("Parameters")
+  --> D410.pyx:79:9
+   |
+77 |         """Summary.
+78 |
+79 |         Parameters
+   |         ^^^^^^^^^^
+80 |         ----------
+81 |         x : int
+   |
+help: Add blank line after "Parameters"
+   |
+82 |             Value.
+83 +
+84 |         Returns
+   |

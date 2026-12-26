@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Expr, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -62,7 +63,11 @@ use crate::rules::ruff::helpers::{
 /// ## Options
 /// - `lint.flake8-bugbear.extend-immutable-calls`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.262", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.262",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct FunctionCallInDataclassFieldDefault {
     name: Option<String>,
 }
@@ -84,9 +89,37 @@ pub(crate) fn function_call_in_dataclass_field_default(
     class_def: &ast::StmtClassDef,
     scope_id: ScopeId,
 ) {
+    function_call_in_dataclass_default_in(
+        checker,
+        &class_def.decorator_list,
+        &class_def.body,
+        scope_id,
+    );
+}
+
+/// RUF009, for a Cython `cdef class`.
+pub(crate) fn function_call_in_dataclass_default_c_class(
+    checker: &Checker,
+    class_def: &ast::StmtCClassDef,
+    scope_id: ScopeId,
+) {
+    function_call_in_dataclass_default_in(
+        checker,
+        &class_def.payload.decorator_list,
+        &class_def.body,
+        scope_id,
+    );
+}
+
+fn function_call_in_dataclass_default_in(
+    checker: &Checker,
+    decorator_list: &[ast::Decorator],
+    body: &[Stmt],
+    scope_id: ScopeId,
+) {
     let semantic = checker.semantic();
 
-    let Some((dataclass_kind, _)) = dataclass_kind(class_def, semantic) else {
+    let Some((dataclass_kind, _)) = dataclass_kind(decorator_list, semantic) else {
         return;
     };
 
@@ -97,7 +130,7 @@ pub(crate) fn function_call_in_dataclass_field_default(
             AttrsAutoAttribs::Unknown => return,
 
             AttrsAutoAttribs::None => {
-                if any_annotated(&class_def.body) {
+                if any_annotated(body) {
                     Some(AttrsAutoAttribs::True)
                 } else {
                     Some(AttrsAutoAttribs::False)
@@ -121,7 +154,7 @@ pub(crate) fn function_call_in_dataclass_field_default(
         .map(|target| QualifiedName::from_dotted_name(target))
         .collect();
 
-    for statement in &class_def.body {
+    for statement in body {
         let Stmt::AnnAssign(ast::StmtAnnAssign {
             annotation,
             value: Some(expr),
@@ -180,11 +213,13 @@ pub(crate) fn is_frozen_dataclass_instantiation(
         .lookup_attribute_in_scope(func, scope_id)
         .is_some_and(|id| {
             let binding = &semantic.binding(id);
-            let Some(Stmt::ClassDef(class_def)) = binding.statement(semantic) else {
-                return false;
+            let decorator_list = match binding.statement(semantic) {
+                Some(Stmt::ClassDef(class_def)) => &class_def.decorator_list[..],
+                Some(Stmt::CClassDef(class_def)) => &class_def.payload.decorator_list[..],
+                _ => return false,
             };
 
-            let Some((_, dataclass_decorator)) = dataclass_kind(class_def, semantic) else {
+            let Some((_, dataclass_decorator)) = dataclass_kind(decorator_list, semantic) else {
                 return false;
             };
             is_frozen_dataclass(dataclass_decorator, semantic)

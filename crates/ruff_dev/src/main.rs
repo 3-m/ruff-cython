@@ -10,6 +10,8 @@ use ruff::{args::GlobalConfigArgs, check};
 use ruff_linter::logging::set_up_logging;
 use std::process::ExitCode;
 
+mod cython_corpus;
+mod cython_realworld;
 mod format_dev;
 mod generate_all;
 mod generate_cli_help;
@@ -73,6 +75,10 @@ enum Command {
     PrintTokens(print_tokens::Args),
     /// Run round-trip source code generation on a given Python file.
     RoundTrip(round_trip::Args),
+    /// Parse, format and round-trip every Cython file under a directory.
+    CythonCorpus(cython_corpus::Args),
+    /// Run Ruff's Cython lint, format and fix modes over pinned real-world projects.
+    CythonRealworld(cython_realworld::Args),
     /// Run a ruff command n times for profiling/benchmarking
     Repeat {
         #[clap(flatten)]
@@ -120,6 +126,8 @@ fn main() -> Result<ExitCode> {
         Command::PrintCST(args) => print_cst::main(&args)?,
         Command::PrintTokens(args) => print_tokens::main(&args)?,
         Command::RoundTrip(args) => round_trip::main(&args)?,
+        Command::CythonCorpus(args) => cython_corpus::main(&args)?,
+        Command::CythonRealworld(args) => return cython_realworld::main(&args),
         Command::Repeat {
             args: subcommand_args,
             repeat,

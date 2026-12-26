@@ -1,0 +1,113 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pie/mod.rs
+---
+PIE810 [*] Call `startswith` once with a `tuple`
+ --> PIE810.pyx:3:4
+  |
+1 | # Python baseline: multiple startswith calls
+2 | msg = "Hello, world!"
+3 | if msg.startswith("Hello") or msg.startswith("Hi"):  # PIE810
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |     print("Greetings!")
+  |
+help: Merge into a single `startswith` call
+  |
+2 | msg = "Hello, world!"
+  - if msg.startswith("Hello") or msg.startswith("Hi"):  # PIE810
+3 + if msg.startswith(("Hello", "Hi")):  # PIE810
+4 |     print("Greetings!")
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PIE810 [*] Call `startswith` once with a `tuple`
+ --> PIE810.pyx:8:4
+  |
+6 | # cdef scope: bytes string with startswith
+7 | cdef bytes data = b"test"
+8 | if data.startswith(b"te") or data.startswith(b"to"):  # PIE810
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 |     pass
+  |
+help: Merge into a single `startswith` call
+  |
+7 | cdef bytes data = b"test"
+  - if data.startswith(b"te") or data.startswith(b"to"):  # PIE810
+8 + if data.startswith((b"te", b"to")):  # PIE810
+9 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PIE810 [*] Call `endswith` once with a `tuple`
+  --> PIE810.pyx:13:4
+   |
+11 | # cdef scope: multiple endswith
+12 | cdef object s = "filename.txt"
+13 | if s.endswith(".py") or s.endswith(".pyx"):  # PIE810
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |     pass
+   |
+help: Merge into a single `endswith` call
+   |
+12 | cdef object s = "filename.txt"
+   - if s.endswith(".py") or s.endswith(".pyx"):  # PIE810
+13 + if s.endswith((".py", ".pyx")):  # PIE810
+14 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PIE810 [*] Call `startswith` once with a `tuple`
+  --> PIE810.pyx:18:8
+   |
+16 | # cdef function: string in cdef function
+17 | cdef bint check_prefix(bytes b):
+18 |     if b.startswith(b"pre1") or b.startswith(b"pre2"):  # PIE810
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |         return True
+20 |     return False
+   |
+help: Merge into a single `startswith` call
+   |
+17 | cdef bint check_prefix(bytes b):
+   -     if b.startswith(b"pre1") or b.startswith(b"pre2"):  # PIE810
+18 +     if b.startswith((b"pre1", b"pre2")):  # PIE810
+19 |         return True
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PIE810 [*] Call `startswith` once with a `tuple`
+  --> PIE810.pyx:34:8
+   |
+32 | # cpdef function
+33 | cpdef bint cp_check(bytes b):
+34 |     if b.startswith(b"a") or b.startswith(b"b"):  # PIE810
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+35 |         return True
+36 |     return False
+   |
+help: Merge into a single `startswith` call
+   |
+33 | cpdef bint cp_check(bytes b):
+   -     if b.startswith(b"a") or b.startswith(b"b"):  # PIE810
+34 +     if b.startswith((b"a", b"b")):  # PIE810
+35 |         return True
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PIE810 [*] Call `startswith` once with a `tuple`
+  --> PIE810.pyx:41:12
+   |
+39 | cdef class CythonClass:
+40 |     cpdef bint check(self, bytes b):
+41 |         if b.startswith(b"x") or b.startswith(b"y"):  # PIE810
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |             return True
+43 |         return False
+   |
+help: Merge into a single `startswith` call
+   |
+40 |     cpdef bint check(self, bytes b):
+   -         if b.startswith(b"x") or b.startswith(b"y"):  # PIE810
+41 +         if b.startswith((b"x", b"y")):  # PIE810
+42 |             return True
+   |
+note: This is an unsafe fix and may change runtime behavior

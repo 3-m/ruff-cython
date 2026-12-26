@@ -32,6 +32,8 @@ pub(crate) fn definitions(checker: &mut Checker) {
         checker.source_type.is_stub() && checker.is_rule_enabled(Rule::DocstringInStub);
     let enforce_stubs_and_runtime = checker.is_rule_enabled(Rule::IterMethodReturnIterable);
     let enforce_dunder_method = checker.is_rule_enabled(Rule::BadDunderMethodName);
+    let enforce_cython_staticmethod =
+        checker.is_rule_enabled(Rule::BadStaticmethodParameter) && checker.source_type.is_cython();
     let enforce_docstrings = checker.any_rule_enabled(&[
         Rule::MissingBlankLineAfterLastDocstringSection,
         Rule::IncorrectBlankLineAfterDocstringSummary,
@@ -97,6 +99,7 @@ pub(crate) fn definitions(checker: &mut Checker) {
         && !enforce_stubs
         && !enforce_stubs_and_runtime
         && !enforce_dunder_method
+        && !enforce_cython_staticmethod
         && !enforce_pydoclint
     {
         return;
@@ -157,13 +160,26 @@ pub(crate) fn definitions(checker: &mut Checker) {
 
         // pylint
         if enforce_dunder_method {
-            if let Definition::Member(Member {
-                kind: MemberKind::Method(method),
+            if let Definition::Member(Member { kind, parent }) = definition {
+                match kind {
+                    MemberKind::Method(method) => {
+                        pylint::rules::bad_dunder_method_name(checker, method, *parent);
+                    }
+                    MemberKind::CMethod(method) => {
+                        pylint::rules::bad_c_dunder_method_name(checker, method, *parent);
+                    }
+                    _ => {}
+                }
+            }
+        }
+
+        if enforce_cython_staticmethod
+            && let Definition::Member(Member {
+                kind: MemberKind::CMethod(method),
                 ..
             }) = definition
-            {
-                pylint::rules::bad_dunder_method_name(checker, method);
-            }
+        {
+            pylint::rules::bad_c_staticmethod_argument(checker, method);
         }
 
         // pydocstyle, pydoclint

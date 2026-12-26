@@ -1,0 +1,105 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+assertion_line: 164
+---
+UP024 [*] Replace aliased errors with `OSError`
+ --> UP024.pyx:7:8
+  |
+5 | try:
+6 |     pass
+7 | except IOError:  # UP024
+  |        ^^^^^^^
+8 |     pass
+  |
+help: Replace `IOError` with builtin `OSError`
+  |
+6 |     pass
+  - except IOError:  # UP024
+7 + except OSError:  # UP024
+8 |     pass
+  |
+
+UP024 [*] Replace aliased errors with `OSError`
+  --> UP024.pyx:20:12
+   |
+18 |     try:
+19 |         pass
+20 |     except IOError:  # UP024
+   |            ^^^^^^^
+21 |         pass
+   |
+help: Replace `IOError` with builtin `OSError`
+   |
+19 |         pass
+   -     except IOError:  # UP024
+20 +     except OSError:  # UP024
+21 |         pass
+   |
+
+UP024 [*] Replace aliased errors with `OSError`
+  --> UP024.pyx:27:12
+   |
+25 |     try:
+26 |         pass
+27 |     except WindowsError:  # UP024
+   |            ^^^^^^^^^^^^
+28 |         pass
+   |
+help: Replace `WindowsError` with builtin `OSError`
+   |
+26 |         pass
+   -     except WindowsError:  # UP024
+27 +     except OSError:  # UP024
+28 |         pass
+   |
+
+UP024 [*] Replace aliased errors with `OSError`
+  --> UP024.pyx:36:16
+   |
+34 |         try:
+35 |             pass
+36 |         except IOError:  # UP024
+   |                ^^^^^^^
+37 |             pass
+   |
+help: Replace `IOError` with builtin `OSError`
+   |
+35 |             pass
+   -         except IOError:  # UP024
+36 +         except OSError:  # UP024
+37 |             pass
+   |
+
+UP024 [*] Replace aliased errors with `OSError`
+  --> UP024.pyx:43:16
+   |
+41 |         try:
+42 |             pass
+43 |         except WindowsError:  # UP024
+   |                ^^^^^^^^^^^^
+44 |             pass
+   |
+help: Replace `WindowsError` with builtin `OSError`
+   |
+42 |             pass
+   -         except WindowsError:  # UP024
+43 +         except OSError:  # UP024
+44 |             pass
+   |
+
+UP024 [*] Replace aliased errors with `OSError`
+  --> UP024.pyx:50:16
+   |
+48 |         try:
+49 |             pass
+50 |         except IOError:  # UP024
+   |                ^^^^^^^
+51 |             pass
+   |
+help: Replace `IOError` with builtin `OSError`
+   |
+49 |             pass
+   -         except IOError:  # UP024
+50 +         except OSError:  # UP024
+51 |             pass
+   |

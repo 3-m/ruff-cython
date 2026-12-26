@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::comparable::ComparableExpr;
@@ -23,7 +24,11 @@ use crate::codes::Category;
 /// foo = x
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.9.0", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "0.9.0",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct IfExprWithIdenticalBranches;
 
 impl Violation for IfExprWithIdenticalBranches {

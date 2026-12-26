@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF021 [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:63:21
+   |
+61 | # Python baseline
+62 | def python_ruf021():
+63 |     value = True or False and True  # RUF021
+   |                     ^^^^^^^^^^^^^^
+64 |
+65 | # cdef function
+   |
+help: Parenthesize the `and` subexpression
+   |
+62 | def python_ruf021():
+   -     value = True or False and True  # RUF021
+63 +     value = True or (False and True)  # RUF021
+64 |
+   |
+
+RUF021 [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:67:21
+   |
+65 | # cdef function
+66 | cdef bint cdef_ruf021():
+67 |     value = True or False and True  # RUF021
+   |                     ^^^^^^^^^^^^^^
+68 |     return value
+   |
+help: Parenthesize the `and` subexpression
+   |
+66 | cdef bint cdef_ruf021():
+   -     value = True or False and True  # RUF021
+67 +     value = True or (False and True)  # RUF021
+68 |     return value
+   |
+
+RUF021 [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:72:21
+   |
+70 | # cpdef function
+71 | cpdef bint cpdef_ruf021():
+72 |     value = True or False and True  # RUF021
+   |                     ^^^^^^^^^^^^^^
+73 |     return value
+   |
+help: Parenthesize the `and` subexpression
+   |
+71 | cpdef bint cpdef_ruf021():
+   -     value = True or False and True  # RUF021
+72 +     value = True or (False and True)  # RUF021
+73 |     return value
+   |
+
+RUF021 [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:78:25
+   |
+76 | cdef class RUF021Class:
+77 |     def method(self):
+78 |         value = True or False and True  # RUF021
+   |                         ^^^^^^^^^^^^^^
+79 |         return value
+   |
+help: Parenthesize the `and` subexpression
+   |
+77 |     def method(self):
+   -         value = True or False and True  # RUF021
+78 +         value = True or (False and True)  # RUF021
+79 |         return value
+   |

@@ -1,0 +1,109 @@
+---
+source: crates/ruff_linter/src/rules/flake8_raise/mod.rs
+---
+RSE102 [*] Unnecessary parentheses on raised exception
+  --> RSE102.pyx:13:21
+   |
+11 | # Python baseline: Error - raise with empty parentheses
+12 | def error_empty_paren():
+13 |     raise ValueError()  # RSE102
+   |                     ^^
+14 |
+15 | # Python baseline: Error - with whitespace
+   |
+help: Remove unnecessary parentheses
+   |
+12 | def error_empty_paren():
+   -     raise ValueError()  # RSE102
+13 +     raise ValueError  # RSE102
+14 |
+   |
+
+RSE102 [*] Unnecessary parentheses on raised exception
+  --> RSE102.pyx:17:21
+   |
+15 | # Python baseline: Error - with whitespace
+16 | def error_with_space():
+17 |     raise TypeError ()  # RSE102
+   |                     ^^
+18 |
+19 | # Python baseline: Error - with newline
+   |
+help: Remove unnecessary parentheses
+   |
+16 | def error_with_space():
+   -     raise TypeError ()  # RSE102
+17 +     raise TypeError   # RSE102
+18 |
+   |
+
+RSE102 [*] Unnecessary parentheses on raised exception
+  --> RSE102.pyx:21:23
+   |
+19 |   # Python baseline: Error - with newline
+20 |   def error_with_newline():
+21 |       raise RuntimeError(  # RSE102
+   |  _______________________^
+22 | |     )
+   | |_____^
+23 |
+24 |   # Cython: cdef function with unnecessary parens
+   |
+help: Remove unnecessary parentheses
+   |
+20 | def error_with_newline():
+   -     raise RuntimeError(  # RSE102
+   -     )
+21 +     raise RuntimeError
+22 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RSE102 [*] Unnecessary parentheses on raised exception
+  --> RSE102.pyx:26:21
+   |
+24 | # Cython: cdef function with unnecessary parens
+25 | cdef void cdef_raise():
+26 |     raise ValueError()  # RSE102
+   |                     ^^
+27 |
+28 | # Cython: cdef class method with unnecessary parens
+   |
+help: Remove unnecessary parentheses
+   |
+25 | cdef void cdef_raise():
+   -     raise ValueError()  # RSE102
+26 +     raise ValueError  # RSE102
+27 |
+   |
+
+RSE102 [*] Unnecessary parentheses on raised exception
+  --> RSE102.pyx:31:24
+   |
+29 | cdef class CythonClass:
+30 |     def method(self):
+31 |         raise TypeError()  # RSE102
+   |                        ^^
+32 |         raise ValueError("msg")  # OK
+   |
+help: Remove unnecessary parentheses
+   |
+30 |     def method(self):
+   -         raise TypeError()  # RSE102
+31 +         raise TypeError  # RSE102
+32 |         raise ValueError("msg")  # OK
+   |
+
+RSE102 [*] Unnecessary parentheses on raised exception
+  --> RSE102.pyx:36:23
+   |
+34 | # Cython: cpdef function with unnecessary parens
+35 | cpdef cpdef_raise():
+36 |     raise RuntimeError()  # RSE102
+   |                       ^^
+help: Remove unnecessary parentheses
+   |
+35 | cpdef cpdef_raise():
+   -     raise RuntimeError()  # RSE102
+36 +     raise RuntimeError  # RSE102
+   |

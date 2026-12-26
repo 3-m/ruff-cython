@@ -3,14 +3,16 @@ use ruff_python_ast::identifier::Identifier;
 use ruff_python_ast::name::UnqualifiedName;
 use ruff_python_ast::{self as ast, Decorator, Expr, Parameters};
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::function_type::is_cython_vtable_override_candidate;
 use ruff_python_semantic::analyze::visibility;
+use ruff_text_size::{Ranged, TextRange};
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::rules::flake8_boolean_trap::helpers::{
     add_liskov_substitution_principle_help, is_allowed_func_def,
 };
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for the use of boolean positional parameters in function definitions,
@@ -99,7 +101,11 @@ use crate::rules::flake8_boolean_trap::helpers::{
 ///
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.127", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.127",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BooleanAnnotatedPositionalParameter;
 
 impl Violation for BooleanAnnotatedPositionalParameter {
@@ -116,6 +122,66 @@ pub(crate) fn boolean_annotated_positional_parameter(
     decorator_list: &[Decorator],
     parameters: &Parameters,
 ) {
+    let candidates = parameters
+        .iter_positionals()
+        .map(|parameter| BooleanCandidate {
+            range: parameter.identifier(),
+            is_annotated_bool: parameter.annotation().is_some_and(|annotation| {
+                match_annotation_to_complex_bool(annotation, checker.semantic())
+            }),
+            is_c_bool: is_c_bool_parameter(parameter),
+        });
+    check_boolean_candidates(checker, name, decorator_list, candidates);
+}
+
+/// FBT001, for the parameters of a `cdef` or `cpdef` function.
+///
+/// In Cython, a bare `bool` annotation on a C function's parameter is the C type `bint`, so
+/// `flag: bool` is boolean-typed just as `bint flag` is.
+pub(crate) fn boolean_annotated_positional_parameter_c(
+    checker: &Checker,
+    name: &str,
+    decorator_list: &[Decorator],
+    parameters: &[ast::CParameter],
+) {
+    // A `cdef` or `cpdef` method of an extension type with a base class may override an inherited
+    // vtable entry, and can't be marked with `@typing.override`.
+    if is_cython_vtable_override_candidate(checker.semantic().current_scope()) {
+        return;
+    }
+
+    let candidates = parameters
+        .iter()
+        .filter(|parameter| !parameter.kw_only)
+        .map(|parameter| BooleanCandidate {
+            range: parameter.name().map_or(parameter.range, Ranged::range),
+            is_annotated_bool: parameter.annotation.as_deref().is_some_and(|annotation| {
+                match_annotation_to_complex_bool(annotation, checker.semantic())
+            }),
+            is_c_bool: parameter.implicit_name().is_none()
+                && is_bint(
+                    parameter.base_type.as_deref(),
+                    Some(parameter.declarator.as_ref()),
+                ),
+        });
+    check_boolean_candidates(checker, name, decorator_list, candidates);
+}
+
+/// A positional parameter that the rule may report.
+struct BooleanCandidate {
+    range: TextRange,
+    /// Whether the parameter has a Python-style annotation that includes `bool`.
+    is_annotated_bool: bool,
+    /// Whether the parameter is declared with the C type `bint`.
+    is_c_bool: bool,
+}
+
+fn check_boolean_candidates(
+    checker: &Checker,
+    name: &str,
+    decorator_list: &[Decorator],
+    candidates: impl Iterator<Item = BooleanCandidate>,
+) {
     // https://github.com/astral-sh/ruff/issues/14535
     if checker.source_type.is_stub() {
         return;
@@ -125,11 +191,13 @@ pub(crate) fn boolean_annotated_positional_parameter(
         return;
     }
 
-    for parameter in parameters.iter_positionals() {
-        let Some(annotation) = parameter.annotation() else {
-            continue;
-        };
-        if !match_annotation_to_complex_bool(annotation, checker.semantic()) {
+    for BooleanCandidate {
+        range,
+        is_annotated_bool,
+        is_c_bool,
+    } in candidates
+    {
+        if !is_annotated_bool && !is_c_bool {
             continue;
         }
 
@@ -147,16 +215,52 @@ pub(crate) fn boolean_annotated_positional_parameter(
             return;
         }
 
-        // If `bool` isn't actually a reference to the `bool` built-in, return.
-        if !checker.semantic().has_builtin_binding("bool") {
+        // If `bool` isn't actually a reference to the `bool` built-in, return. A `bint` parameter
+        // doesn't depend on the `bool` name.
+        if !is_c_bool && !checker.semantic().has_builtin_binding("bool") {
             return;
         }
 
-        let mut diagnostic =
-            checker.report_diagnostic(BooleanAnnotatedPositionalParameter, parameter.identifier());
+        let mut diagnostic = checker.report_diagnostic(BooleanAnnotatedPositionalParameter, range);
 
         add_liskov_substitution_principle_help(&mut diagnostic, name, decorator_list, checker);
     }
+}
+
+/// Returns `true` if a Cython `def` parameter is declared with the C boolean type, as in
+/// `def f(bint flag)`.
+fn is_c_bool_parameter(parameter: &ast::Parameter) -> bool {
+    let Some(cython) = parameter.cython.as_deref() else {
+        return false;
+    };
+    is_bint(cython.base_type.as_deref(), cython.declarator.as_deref())
+}
+
+/// Returns `true` if a parameter's C type is `bint` and its declarator is a plain name.
+fn is_bint(base_type: Option<&ast::CType>, declarator: Option<&ast::CDeclarator>) -> bool {
+    // A pointer, array or function declarator, as in `bint *flag`, isn't a boolean.
+    if declarator.is_some_and(|declarator| !matches!(declarator, ast::CDeclarator::Name(_))) {
+        return false;
+    }
+    // `const bint flag` and `volatile bint flag` are booleans too.
+    let mut base_type = base_type;
+    while let Some(ast::CType::Qualified(ast::CTypeQualified {
+        base_type: inner, ..
+    })) = base_type
+    {
+        base_type = Some(inner);
+    }
+    matches!(
+        base_type,
+        Some(ast::CType::Name(ast::CTypeName {
+            path,
+            name: Some(name),
+            signedness: ast::CSignedness::Unspecified,
+            longness: ast::CLongness::Unspecified,
+            is_complex: false,
+            ..
+        })) if path.is_empty() && name.as_str() == "bint"
+    )
 }
 
 /// Returns `true` if the annotation is a boolean type hint (e.g., `bool`), or a type hint that

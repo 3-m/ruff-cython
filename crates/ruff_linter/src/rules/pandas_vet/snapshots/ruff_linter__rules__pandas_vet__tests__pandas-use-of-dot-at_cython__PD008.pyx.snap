@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD008 Use `.loc` instead of `.at`. If speed is important, use NumPy.
+ --> PD008.pyx:5:1
+  |
+3 | # Python case: .at access (should fire)
+4 | students_df = pd.read_csv("students.csv")
+5 | students_df.at["Maria"]  # PD008
+  | ^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: good
+  |
+
+PD008 Use `.loc` instead of `.at`. If speed is important, use NumPy.
+  --> PD008.pyx:14:5
+   |
+12 |     cdef int n
+13 |     students_df = pd.read_csv("students.csv")
+14 |     students_df.at["Maria"]  # PD008
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # Cython context: cpdef
+   |
+
+PD008 Use `.loc` instead of `.at`. If speed is important, use NumPy.
+  --> PD008.pyx:20:5
+   |
+18 |     cdef int n
+19 |     students_df = pd.read_csv("students.csv")
+20 |     students_df.at["Maria"]  # PD008
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Cython class
+   |
+
+PD008 Use `.loc` instead of `.at`. If speed is important, use NumPy.
+  --> PD008.pyx:28:9
+   |
+26 |     def method(self):
+27 |         students_df = pd.read_csv("students.csv")
+28 |         students_df.at["Maria"]  # PD008
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+29 |     
+30 |     cdef void cdef_method(self):
+   |
+
+PD008 Use `.loc` instead of `.at`. If speed is important, use NumPy.
+  --> PD008.pyx:32:9
+   |
+30 |     cdef void cdef_method(self):
+31 |         students_df = pd.read_csv("students.csv")
+32 |         students_df.at["Maria"]  # PD008
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+33 |
+34 | # Negative case
+   |

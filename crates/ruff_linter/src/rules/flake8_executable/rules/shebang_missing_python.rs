@@ -4,10 +4,10 @@ use regex::Regex;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::TextRange;
 
-use crate::Violation;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::comments::shebang::ShebangDirective;
+use crate::{CythonSupport, Violation};
 
 static UV_RUN_REGEX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -52,7 +52,11 @@ static UV_RUN_REGEX: LazyLock<Regex> = LazyLock::new(|| {
 /// ## References
 /// - [Python documentation: Executable Python Scripts](https://docs.python.org/3/tutorial/appendix.html#executable-python-scripts)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.229", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.229",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ShebangMissingPython;
 
 impl Violation for ShebangMissingPython {

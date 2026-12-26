@@ -26,12 +26,20 @@ pub(crate) fn violation_metadata(input: DeriveInput) -> syn::Result<TokenStream>
 
     let name = input.ident;
 
+    let cython_support = metadata.cython.map(|cython| {
+        quote! {
+            const CYTHON_SUPPORT: crate::cython::CythonSupport = #cython;
+        }
+    });
+
     let (impl_generics, ty_generics, where_clause) = &input.generics.split_for_impl();
 
     Ok(quote! {
         #[automatically_derived]
         #[expect(deprecated)]
         impl #impl_generics crate::ViolationMetadata for #name #ty_generics #where_clause {
+            #cython_support
+
             fn rule() -> crate::registry::Rule {
                 crate::registry::Rule::#name
             }
@@ -87,6 +95,9 @@ fn get_docs(attrs: &[Attribute]) -> syn::Result<String> {
 /// struct MyRule;
 /// ```
 ///
+/// A rule can optionally declare its Cython support status with
+/// `cython = CythonSupport::Supported`.
+///
 /// The rule status is stored as a `TokenStream` so that the version string literal can be combined
 /// with the proper `RuleStatus` variant, e.g. `RuleStatus::Stable` for `stable_since` above.
 fn get_metadata(attrs: &[Attribute]) -> syn::Result<Metadata> {
@@ -113,6 +124,9 @@ fn get_metadata(attrs: &[Attribute]) -> syn::Result<Metadata> {
                 } else if meta.path.is_ident("category") {
                     metadata.category = Some(meta.value()?.parse()?);
                     return Ok(());
+                } else if meta.path.is_ident("cython") {
+                    metadata.cython = Some(meta.value()?.parse()?);
+                    return Ok(());
                 }
                 Err(Error::new_spanned(
                     attr,
@@ -128,6 +142,8 @@ fn get_metadata(attrs: &[Attribute]) -> syn::Result<Metadata> {
 struct Metadata {
     status: Option<TokenStream>,
     category: Option<Path>,
+    /// The `cython` key, e.g. `CythonSupport::Supported`, if the rule declares one.
+    cython: Option<Path>,
 }
 
 fn parse_attr<'a, const LEN: usize>(

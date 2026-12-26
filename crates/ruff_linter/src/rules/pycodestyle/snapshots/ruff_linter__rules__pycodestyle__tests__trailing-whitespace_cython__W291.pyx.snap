@@ -1,0 +1,100 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+W291 [*] Trailing whitespace
+ --> W291.pyx:2:14
+  |
+1 | # W291: trailing-whitespace
+2 | x = 1  # W291   
+  |              ^^^
+3 | y = 1
+  |
+help: Remove trailing whitespace
+  |
+1 | # W291: trailing-whitespace
+  - x = 1  # W291   
+2 + x = 1  # W291
+3 | y = 1
+  |
+
+W291 [*] Trailing whitespace
+ --> W291.pyx:7:27
+  |
+5 | # cdef function
+6 | cdef f_cdef():  # W291: cdef function
+7 |     cdef int a = 1  # W291   
+  |                           ^^^
+8 |     return a
+  |
+help: Remove trailing whitespace
+  |
+6 | cdef f_cdef():  # W291: cdef function
+  -     cdef int a = 1  # W291   
+7 +     cdef int a = 1  # W291
+8 |     return a
+  |
+
+W291 [*] Trailing whitespace
+  --> W291.pyx:12:27
+   |
+10 | # cpdef function
+11 | cpdef f_cpdef():  # W291: cpdef function
+12 |     cdef int b = 2  # W291   
+   |                           ^^^
+13 |     return b
+   |
+help: Remove trailing whitespace
+   |
+11 | cpdef f_cpdef():  # W291: cpdef function
+   -     cdef int b = 2  # W291   
+12 +     cdef int b = 2  # W291
+13 |     return b
+   |
+
+W291 [*] Trailing whitespace
+  --> W291.pyx:17:23
+   |
+15 | # cdef class with trailing whitespace
+16 | cdef class C:  # W291: cdef class
+17 |     cdef int x  # W291   
+   |                       ^^^
+18 |     
+19 |     def py_method(self):
+   |
+help: Remove trailing whitespace
+   |
+16 | cdef class C:  # W291: cdef class
+   -     cdef int x  # W291   
+17 +     cdef int x  # W291
+18 |     
+   |
+
+W291 [*] Trailing whitespace
+  --> W291.pyx:20:30
+   |
+19 |     def py_method(self):
+20 |         return self.x  # W291   
+   |                              ^^^
+21 |     
+22 |     cdef c_method(self):
+   |
+help: Remove trailing whitespace
+   |
+19 |     def py_method(self):
+   -         return self.x  # W291   
+20 +         return self.x  # W291
+21 |     
+   |
+
+W291 [*] Trailing whitespace
+  --> W291.pyx:23:30
+   |
+22 |     cdef c_method(self):
+23 |         return self.x  # W291   
+   |                              ^^^
+help: Remove trailing whitespace
+   |
+22 |     cdef c_method(self):
+   -         return self.x  # W291   
+23 +         return self.x  # W291
+   |

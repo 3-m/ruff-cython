@@ -1,0 +1,139 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> I001.pyx:2:1
+  |
+1 |   # Module-level unsorted imports (reported)
+2 | / import sys  # I001
+3 | | import os
+  | |_________^
+4 |
+5 |   x = 1
+  |
+help: Organize imports
+  |
+1 | # Module-level unsorted imports (reported)
+2 + import os
+3 | import sys  # I001
+  - import os
+4 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> I001.pyx:9:5
+   |
+ 7 |   # Python function with unsorted imports (reported)
+ 8 |   def py_f():
+ 9 | /     import sys  # I001
+10 | |     import os
+   | |_____________^
+11 |
+12 |   # cdef function with unsorted imports (reported)
+   |
+help: Organize imports
+   |
+8  | def py_f():
+9  +     import os
+10 |     import sys  # I001
+   -     import os
+11 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> I001.pyx:14:5
+   |
+12 |   # cdef function with unsorted imports (reported)
+13 |   cdef void cdef_f():
+14 | /     import sys  # I001
+15 | |     import os
+   | |_____________^
+16 |
+17 |   # cpdef function with unsorted imports (reported)
+   |
+help: Organize imports
+   |
+13 | cdef void cdef_f():
+14 +     import os
+15 |     import sys  # I001
+   -     import os
+16 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> I001.pyx:19:5
+   |
+17 |   # cpdef function with unsorted imports (reported)
+18 |   cpdef void cpdef_f():
+19 | /     import sys  # I001
+20 | |     import os
+   | |_____________^
+21 |
+22 |   # cdef class with unsorted imports (reported inside methods)
+   |
+help: Organize imports
+   |
+18 | cpdef void cpdef_f():
+19 +     import os
+20 |     import sys  # I001
+   -     import os
+21 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> I001.pyx:25:9
+   |
+23 |   cdef class C:
+24 |       def py_method(self):
+25 | /         import sys  # I001
+26 | |         import os
+   | |_________________^
+27 |       
+28 |       cdef void cdef_method(self):
+   |
+help: Organize imports
+   |
+24 |     def py_method(self):
+25 +         import os
+26 |         import sys  # I001
+   -         import os
+27 |     
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> I001.pyx:29:9
+   |
+28 |       cdef void cdef_method(self):
+29 | /         import sys  # I001
+30 | |         import os
+   | |_________________^
+31 |       
+32 |       cpdef void cpdef_method(self):
+   |
+help: Organize imports
+   |
+28 |     cdef void cdef_method(self):
+29 +         import os
+30 |         import sys  # I001
+   -         import os
+31 |     
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> I001.pyx:33:9
+   |
+32 |       cpdef void cpdef_method(self):
+33 | /         import sys  # I001
+34 | |         import os
+   | |_________________^
+35 |
+36 |   # Sorted imports (baseline, no error)
+   |
+help: Organize imports
+   |
+32 |     cpdef void cpdef_method(self):
+33 +         import os
+34 |         import sys  # I001
+   -         import os
+35 |
+   |

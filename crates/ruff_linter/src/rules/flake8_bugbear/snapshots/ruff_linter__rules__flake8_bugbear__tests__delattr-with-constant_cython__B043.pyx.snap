@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B043 [*] Do not call `delattr` with a constant attribute value. It is not any safer than normal property deletion.
+ --> B043.pyx:5:1
+  |
+4 | # Should trigger - using string constant
+5 | delattr(C, "attr")  # B043
+  | ^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Ok - using variable
+  |
+help: Replace `delattr` with `del` statement
+  |
+4 | # Should trigger - using string constant
+  - delattr(C, "attr")  # B043
+5 + del C.attr  # B043
+6 |
+  |
+
+B043 [*] Do not call `delattr` with a constant attribute value. It is not any safer than normal property deletion.
+  --> B043.pyx:14:5
+   |
+12 | cdef void cdef_del():
+13 |     cdef object obj = C
+14 |     delattr(obj, "attr")  # B043
+   |     ^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # Cpdef function with delattr
+   |
+help: Replace `delattr` with `del` statement
+   |
+13 |     cdef object obj = C
+   -     delattr(obj, "attr")  # B043
+14 +     del obj.attr  # B043
+15 |
+   |
+
+B043 [*] Do not call `delattr` with a constant attribute value. It is not any safer than normal property deletion.
+  --> B043.pyx:19:5
+   |
+17 | cpdef void cpdef_del():
+18 |     cdef object obj = C
+19 |     delattr(obj, "attr")  # B043
+   |     ^^^^^^^^^^^^^^^^^^^^
+20 |
+21 | # Cdef class with delattr
+   |
+help: Replace `delattr` with `del` statement
+   |
+18 |     cdef object obj = C
+   -     delattr(obj, "attr")  # B043
+19 +     del obj.attr  # B043
+20 |
+   |
+
+B043 [*] Do not call `delattr` with a constant attribute value. It is not any safer than normal property deletion.
+  --> B043.pyx:25:9
+   |
+23 |     def del_method(self):
+24 |         cdef object obj = C
+25 |         delattr(obj, "attr")  # B043
+   |         ^^^^^^^^^^^^^^^^^^^^
+help: Replace `delattr` with `del` statement
+   |
+24 |         cdef object obj = C
+   -         delattr(obj, "attr")  # B043
+25 +         del obj.attr  # B043
+   |

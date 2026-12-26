@@ -7,7 +7,8 @@ use log::{debug, warn};
 use path_absolutize::CWD;
 use ruff_db::system::{OsSystem, SystemPath, SystemPathBuf};
 use ruff_graph::{
-    Direction, ImportMap, ModuleDb, ModuleImports, ResolverEnvironment, resolve_search_paths,
+    Direction, ImportMap, ModuleDb, ModuleImports, ResolverEnvironment, cython_package_context,
+    resolve_search_paths,
 };
 use ruff_linter::package::PackageRoot;
 use ruff_linter::source_kind::SourceKind;
@@ -15,6 +16,7 @@ use ruff_linter::{warn_user, warn_user_once};
 use ruff_python_ast::SourceType;
 use ruff_workspace::resolver::{ResolvedFile, match_exclusion, project_files_in_path};
 use rustc_hash::{FxBuildHasher, FxHashMap};
+use std::collections::BTreeSet;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -71,6 +73,32 @@ pub(crate) fn analyze_graph(
         })
         .collect::<FxHashMap<_, _>>();
 
+    // Python package discovery does not recognize Cython-only initializers. Add those package
+    // roots to the module search paths without changing package discovery for other consumers.
+    let cython_package_roots = paths
+        .iter()
+        .filter_map(|resolved_file| resolved_file.as_ref().ok())
+        .filter_map(|resolved_file| {
+            let path = resolved_file.path();
+            let analyze = &resolver.resolve(path).analyze;
+            let SourceType::Python(source_type) = analyze
+                .extension
+                .get_source_type_for_preview(path, analyze.preview.is_enabled())
+            else {
+                return None;
+            };
+            let resolver_package = path
+                .parent()
+                .and_then(|parent| package_roots.get(parent))
+                .and_then(Option::as_deref);
+            let package_context = cython_package_context(path, source_type, resolver_package)?;
+            if Some(package_context.as_path()) == resolver_package {
+                return None;
+            }
+            Some(package_context)
+        })
+        .collect::<BTreeSet<_>>();
+
     // Create a database from the source roots, combining configured `src` paths with detected
     // package roots. Configured paths are added first so they take precedence, and duplicates
     // are removed.
@@ -96,6 +124,13 @@ pub(crate) fn analyze_graph(
             .filter_map(|package| package.as_deref())
             .filter_map(|path| path.parent())
             .filter_map(|path| SystemPathBuf::from_path_buf(path.to_path_buf()).ok()),
+    );
+
+    src_roots.extend(
+        cython_package_roots
+            .into_iter()
+            .filter_map(|package| package.parent().map(Path::to_path_buf))
+            .filter_map(|path| SystemPathBuf::from_path_buf(path).ok()),
     );
 
     let system = OsSystem::new_with_version(&root, crate::version::version().into());
@@ -136,7 +171,10 @@ pub(crate) fn analyze_graph(
                 let include_dependencies = settings.analyze.include_dependencies.get(path).cloned();
                 let type_checking_imports = settings.analyze.type_checking_imports;
                 let python_version = settings.analyze.target_version;
-                let source_type = settings.analyze.extension.get_source_type(path);
+                let source_type = settings
+                    .analyze
+                    .extension
+                    .get_source_type_for_preview(path, settings.analyze.preview.is_enabled());
 
                 // Skip excluded files.
                 if (settings.file_resolver.force_exclude || !resolved_file.is_root())

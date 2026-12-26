@@ -8,7 +8,7 @@ mod tests {
     use std::path::Path;
 
     use anyhow::Result;
-    use ruff_python_ast::PythonVersion;
+    use ruff_python_ast::{PySourceType, PythonVersion};
     use ruff_python_trivia::textwrap::dedent;
     use rustc_hash::FxHashMap;
     use test_case::test_case;
@@ -21,7 +21,7 @@ mod tests {
     };
     use crate::settings::LinterSettings;
     use crate::source_kind::SourceKind;
-    use crate::test::{test_contents, test_path};
+    use crate::test::{test_contents, test_path, test_resource_path};
 
     #[test]
     fn banned_api_package() -> Result<()> {
@@ -45,8 +45,68 @@ mod tests {
                     ]),
                     ..Default::default()
                 },
-                namespace_packages: vec![Path::new("my_package").to_path_buf()],
+                namespace_packages: vec![test_resource_path(
+                    "fixtures/flake8_tidy_imports/cython/TID252/my_package",
+                )],
                 ..LinterSettings::for_rules(vec![Rule::BannedApi])
+            },
+        )?;
+        assert_diagnostics!(diagnostics);
+        Ok(())
+    }
+
+    #[test_case(
+        Rule::BannedApi,
+        Path::new("cython/TID251.pyx"),
+        "banned_api_cython_TID251_pyx"
+    )]
+    #[test_case(
+        Rule::BannedApi,
+        Path::new("cython/TID251.pxd"),
+        "banned_api_cython_TID251_pxd"
+    )]
+    #[test_case(
+        Rule::BannedModuleLevelImports,
+        Path::new("cython/TID253.pyx"),
+        "banned_module_level_imports_cython_TID253_pyx"
+    )]
+    #[test_case(
+        Rule::BannedModuleLevelImports,
+        Path::new("cython/TID253.pxd"),
+        "banned_module_level_imports_cython_TID253_pxd"
+    )]
+    fn cython(rule_code: Rule, path: &Path, snapshot: &str) -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("flake8_tidy_imports").join(path),
+            &LinterSettings {
+                flake8_tidy_imports: flake8_tidy_imports::settings::Settings {
+                    banned_api: FxHashMap::from_iter([(
+                        "cython".to_string(),
+                        ApiBan {
+                            msg: "Use Cython imports only where needed.".to_string(),
+                        },
+                    )]),
+                    banned_module_level_imports: vec!["os".to_string()],
+                    ..Default::default()
+                },
+                ..LinterSettings::for_rules([rule_code])
+            },
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    #[test]
+    fn relative_imports_cython() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("flake8_tidy_imports/TID/my_package/sublib/api/application.pyx"),
+            &LinterSettings {
+                namespace_packages: vec![Path::new("my_package").to_path_buf()],
+                flake8_tidy_imports: flake8_tidy_imports::settings::Settings {
+                    ban_relative_imports: Strictness::Parents,
+                    ..Default::default()
+                },
+                ..LinterSettings::for_rule(Rule::RelativeImports)
             },
         )?;
         assert_diagnostics!(diagnostics);
@@ -166,7 +226,7 @@ mod tests {
                 "#,
             )
             .to_string(),
-            is_stub: false,
+            source_type: PySourceType::Python,
         };
 
         let (diagnostics, _) = test_contents(

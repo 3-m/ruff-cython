@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC0208 [*] Use a sequence type instead of a `set` when iterating over values
+ --> iteration_over_set.pyx:4:15
+  |
+3 | # Positive example from docs (should fire)
+4 | for number in {1, 2, 3}:  # PLC0208
+  |               ^^^^^^^^^
+5 |     pass
+  |
+help: Convert to `tuple`
+  |
+3 | # Positive example from docs (should fire)
+  - for number in {1, 2, 3}:  # PLC0208
+4 + for number in (1, 2, 3):  # PLC0208
+5 |     pass
+  |
+
+PLC0208 [*] Use a sequence type instead of a `set` when iterating over values
+  --> iteration_over_set.pyx:9:17
+   |
+ 7 | # cdef function
+ 8 | cdef void test_in_cdef():
+ 9 |     for item in {"a", "b", "c"}:  # PLC0208
+   |                 ^^^^^^^^^^^^^^^
+10 |         pass
+   |
+help: Convert to `tuple`
+   |
+8  | cdef void test_in_cdef():
+   -     for item in {"a", "b", "c"}:  # PLC0208
+9  +     for item in ("a", "b", "c"):  # PLC0208
+10 |         pass
+   |
+
+PLC0208 [*] Use a sequence type instead of a `set` when iterating over values
+  --> iteration_over_set.pyx:14:14
+   |
+12 | # cpdef function
+13 | cpdef test_in_cpdef():
+14 |     for x in {1, 2, 3}:  # PLC0208
+   |              ^^^^^^^^^
+15 |         pass
+   |
+help: Convert to `tuple`
+   |
+13 | cpdef test_in_cpdef():
+   -     for x in {1, 2, 3}:  # PLC0208
+14 +     for x in (1, 2, 3):  # PLC0208
+15 |         pass
+   |
+
+PLC0208 [*] Use a sequence type instead of a `set` when iterating over values
+  --> iteration_over_set.pyx:20:18
+   |
+18 | cdef class MyClass:
+19 |     def test_in_method(self):
+20 |         for x in {"red", "green", "blue"}:  # PLC0208
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^
+21 |             pass
+   |
+help: Convert to `tuple`
+   |
+19 |     def test_in_method(self):
+   -         for x in {"red", "green", "blue"}:  # PLC0208
+20 +         for x in ("red", "green", "blue"):  # PLC0208
+21 |             pass
+   |

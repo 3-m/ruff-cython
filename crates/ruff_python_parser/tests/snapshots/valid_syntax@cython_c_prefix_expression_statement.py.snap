@@ -1,0 +1,121 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_c_prefix_expression_statement.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..53,
+        body: [
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 36..45,
+                    value: CCast(
+                        ExprCCast {
+                            node_index: NodeIndex(None),
+                            range: 36..45,
+                            base_type: Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 37..41,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("void"),
+                                            range: 37..41,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unspecified,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: true,
+                                },
+                            ),
+                            declarator: Name(
+                                CDeclaratorName {
+                                    node_index: NodeIndex(None),
+                                    range: 41..41,
+                                    name: None,
+                                    cname: None,
+                                    default: None,
+                                    calling_convention: Unspecified,
+                                },
+                            ),
+                            value: Call(
+                                ExprCall {
+                                    node_index: NodeIndex(None),
+                                    range: 42..45,
+                                    func: Name(
+                                        ExprName {
+                                            node_index: NodeIndex(None),
+                                            range: 42..43,
+                                            id: Name("f"),
+                                            ctx: Load,
+                                        },
+                                    ),
+                                    arguments: Arguments {
+                                        range: 43..45,
+                                        node_index: NodeIndex(None),
+                                        args: [],
+                                        keywords: [],
+                                    },
+                                },
+                            ),
+                            typecheck: false,
+                        },
+                    ),
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 46..52,
+                    value: Tuple(
+                        ExprTuple {
+                            node_index: NodeIndex(None),
+                            range: 46..52,
+                            elts: [
+                                CAddressOf(
+                                    ExprCAddressOf {
+                                        node_index: NodeIndex(None),
+                                        range: 46..48,
+                                        operand: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 47..48,
+                                                id: Name("x"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                    },
+                                ),
+                                CAddressOf(
+                                    ExprCAddressOf {
+                                        node_index: NodeIndex(None),
+                                        range: 50..52,
+                                        operand: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 51..52,
+                                                id: Name("y"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                    },
+                                ),
+                            ],
+                            ctx: Load,
+                            parenthesized: false,
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```

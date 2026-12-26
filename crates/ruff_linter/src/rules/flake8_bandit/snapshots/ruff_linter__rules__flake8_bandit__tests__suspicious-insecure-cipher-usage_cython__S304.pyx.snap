@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S304 Use of insecure cipher, replace with a known secure cipher such as AES
+ --> S304.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     DES.new(b"12345678")  # S304
+  |     ^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S304 Use of insecure cipher, replace with a known secure cipher such as AES
+  --> S304.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     DES.new(b"12345678")  # S304
+   |     ^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S304 Use of insecure cipher, replace with a known secure cipher such as AES
+  --> S304.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     DES.new(b"12345678")  # S304
+   |     ^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S304 Use of insecure cipher, replace with a known secure cipher such as AES
+  --> S304.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         DES.new(b"12345678")  # S304
+   |         ^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

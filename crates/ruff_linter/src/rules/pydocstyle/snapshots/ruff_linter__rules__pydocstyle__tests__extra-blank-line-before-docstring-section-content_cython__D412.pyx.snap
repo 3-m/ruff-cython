@@ -1,0 +1,66 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D412 [*] No blank lines allowed between a section header and its content ("Short summary")
+ --> D412.pyx:8:5
+  |
+6 |     """Toggle the gizmo.
+7 |
+8 |     Short summary
+  |     ^^^^^^^^^^^^^
+9 |     -------
+  |
+help: Remove blank line(s)
+   |
+9  |     -------
+   -
+10 |     A value.
+   |
+
+D412 [*] No blank lines allowed between a section header and its content ("Short summary")
+  --> D412.pyx:29:5
+   |
+27 |     """Toggle the gizmo.
+28 |
+29 |     Short summary
+   |     ^^^^^^^^^^^^^
+30 |     -------
+   |
+help: Remove blank line(s)
+   |
+30 |     -------
+   -
+31 |     A value.
+   |
+
+D412 [*] No blank lines allowed between a section header and its content ("Short summary")
+  --> D412.pyx:40:5
+   |
+38 |     """Toggle the gizmo.
+39 |
+40 |     Short summary
+   |     ^^^^^^^^^^^^^
+41 |     -------
+   |
+help: Remove blank line(s)
+   |
+41 |     -------
+   -
+42 |     A value.
+   |
+
+D412 [*] No blank lines allowed between a section header and its content ("Short summary")
+  --> D412.pyx:52:9
+   |
+50 |         """Toggle the gizmo.
+51 |
+52 |         Short summary
+   |         ^^^^^^^^^^^^^
+53 |         -------
+   |
+help: Remove blank line(s)
+   |
+53 |         -------
+   -
+54 |         A value.
+   |

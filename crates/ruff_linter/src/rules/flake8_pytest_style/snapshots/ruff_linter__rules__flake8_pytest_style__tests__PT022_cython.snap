@@ -1,0 +1,74 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT022 [*] No teardown in fixture `error_yield_fixture`, use `return` instead of `yield`
+  --> PT022.pyx:9:5
+   |
+ 7 | @pytest.fixture
+ 8 | def error_yield_fixture():
+ 9 |     yield 1  # PT022
+   |     ^^^^^^^
+10 |
+11 | # OK: fixture with return
+   |
+help: Replace `yield` with `return`
+   |
+8  | def error_yield_fixture():
+   -     yield 1  # PT022
+9  +     return 1  # PT022
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT022 [*] No teardown in fixture `ok_yield`, use `return` instead of `yield`
+  --> PT022.pyx:19:5
+   |
+17 | @pytest.fixture
+18 | def ok_yield():
+19 |     yield 1  # PT022
+   |     ^^^^^^^
+20 |
+21 | # In Cython class
+   |
+help: Replace `yield` with `return`
+   |
+18 | def ok_yield():
+   -     yield 1  # PT022
+19 +     return 1  # PT022
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT022 [*] No teardown in fixture `error_method_yield`, use `return` instead of `yield`
+  --> PT022.pyx:25:9
+   |
+23 |     @pytest.fixture
+24 |     def error_method_yield(self):
+25 |         yield 1  # PT022
+   |         ^^^^^^^
+26 |     
+27 |     @pytest.fixture
+   |
+help: Replace `yield` with `return`
+   |
+24 |     def error_method_yield(self):
+   -         yield 1  # PT022
+25 +         return 1  # PT022
+26 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT022 [*] No teardown in fixture `inner_error`, use `return` instead of `yield`
+  --> PT022.pyx:35:9
+   |
+33 |     @pytest.fixture
+34 |     def inner_error():
+35 |         yield 1  # PT022
+   |         ^^^^^^^
+help: Replace `yield` with `return`
+   |
+34 |     def inner_error():
+   -         yield 1  # PT022
+35 +         return 1  # PT022
+   |
+note: This is an unsafe fix and may change runtime behavior

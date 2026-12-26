@@ -7,6 +7,7 @@ use ruff_python_ast::visitor::source_order::SourceOrderVisitor;
 use ruff_python_ast::{
     AnyStringFlags, BytesLiteral, FString, InterpolatedStringElement, InterpolatedStringElements,
     StringFlags, StringLikePart, StringLiteral,
+    str_prefix::{AnyStringPrefix, StringLiteralPrefix},
 };
 use ruff_text_size::{Ranged, TextRange, TextSlice};
 
@@ -246,6 +247,7 @@ impl<'a, 'src> StringNormalizer<'a, 'src> {
                 first_quote_or_escape_offset,
                 quote_selection.flags,
                 false,
+                self.context.options().source_type().is_cython(),
             )
         } else {
             Cow::Borrowed(raw_content)
@@ -666,6 +668,7 @@ pub(crate) fn normalize_string(
     start_offset: usize,
     new_flags: AnyStringFlags,
     escape_braces: bool,
+    is_cython: bool,
 ) -> Cow<'_, str> {
     // The normalized string if `input` is not yet normalized.
     // `output` must remain empty if `input` is already normalized.
@@ -715,10 +718,16 @@ pub(crate) fn normalize_string(
                     } else {
                         // Length of the `\` plus the length of the escape sequence character (`u` | `U` | `x`)
                         let escape_start_len = '\\'.len_utf8() + next.len_utf8();
-                        if let Some(normalised) =
-                            UnicodeEscape::new(next, !new_flags.is_byte_string()).and_then(
-                                |escape| escape.normalize(&input[index + escape_start_len..]),
-                            )
+                        // Unprefixed Cython strings also carry raw byte-literal escape values in
+                        // `UnicodeNode.bytes_value`, where `\u`, `\U`, and `\N` are literal bytes.
+                        let allow_unicode = !(new_flags.is_byte_string()
+                            || is_cython
+                                && matches!(
+                                    new_flags.prefix(),
+                                    AnyStringPrefix::Regular(StringLiteralPrefix::Empty)
+                                ));
+                        if let Some(normalised) = UnicodeEscape::new(next, allow_unicode)
+                            .and_then(|escape| escape.normalize(&input[index + escape_start_len..]))
                         {
                             let escape_start_offset = index + escape_start_len;
                             if let Cow::Owned(normalised) = &normalised {
@@ -1146,6 +1155,7 @@ mod tests {
                 Quote::Double,
                 TripleQuotes::No,
             ),
+            false,
             false,
         );
 

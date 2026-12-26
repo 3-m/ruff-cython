@@ -1,0 +1,19 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP005 [*] `assertEquals` is deprecated, use `assertEqual`
+ --> UP005.pyx:8:9
+  |
+6 | class Suite(unittest.TestCase):
+7 |     def test(self):
+8 |         self.assertEquals(1, 2)  # UP005
+  |         ^^^^^^^^^^^^^^^^^
+9 |         self.assertEqual(1, 2)
+  |
+help: Replace `assertEqual` with `assertEquals`
+  |
+7 |     def test(self):
+  -         self.assertEquals(1, 2)  # UP005
+8 +         self.assertEqual(1, 2)  # UP005
+9 |         self.assertEqual(1, 2)
+  |

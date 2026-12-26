@@ -1,0 +1,132 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP037 [*] Remove quotes from type annotation
+ --> UP037.pyx:7:13
+  |
+6 | # Python baseline case - should fire
+7 | def func(x: "int") -> "str":  # UP037
+  |             ^^^^^
+8 |     return str(x)
+  |
+help: Remove quotes
+  |
+6 | # Python baseline case - should fire
+  - def func(x: "int") -> "str":  # UP037
+7 + def func(x: int) -> "str":  # UP037
+8 |     return str(x)
+  |
+
+UP037 [*] Remove quotes from type annotation
+ --> UP037.pyx:7:23
+  |
+6 | # Python baseline case - should fire
+7 | def func(x: "int") -> "str":  # UP037
+  |                       ^^^^^
+8 |     return str(x)
+  |
+help: Remove quotes
+  |
+6 | # Python baseline case - should fire
+  - def func(x: "int") -> "str":  # UP037
+7 + def func(x: "int") -> str:  # UP037
+8 |     return str(x)
+  |
+
+UP037 [*] Remove quotes from type annotation
+  --> UP037.pyx:11:14
+   |
+10 | # Python baseline case 2
+11 | def func2(y: "float") -> "None":  # UP037
+   |              ^^^^^^^
+12 |     pass
+   |
+help: Remove quotes
+   |
+10 | # Python baseline case 2
+   - def func2(y: "float") -> "None":  # UP037
+11 + def func2(y: float) -> "None":  # UP037
+12 |     pass
+   |
+
+UP037 [*] Remove quotes from type annotation
+  --> UP037.pyx:11:26
+   |
+10 | # Python baseline case 2
+11 | def func2(y: "float") -> "None":  # UP037
+   |                          ^^^^^^
+12 |     pass
+   |
+help: Remove quotes
+   |
+10 | # Python baseline case 2
+   - def func2(y: "float") -> "None":  # UP037
+11 + def func2(y: "float") -> None:  # UP037
+12 |     pass
+   |
+
+UP037 [*] Remove quotes from type annotation
+  --> UP037.pyx:15:23
+   |
+14 | # Cython context: cdef function with quoted parameter annotations
+15 | cdef str cdef_func(x: "int"):  # UP037
+   |                       ^^^^^
+16 |     return str(x)
+   |
+help: Remove quotes
+   |
+14 | # Cython context: cdef function with quoted parameter annotations
+   - cdef str cdef_func(x: "int"):  # UP037
+15 + cdef str cdef_func(x: int):  # UP037
+16 |     return str(x)
+   |
+
+UP037 [*] Remove quotes from type annotation
+  --> UP037.pyx:19:25
+   |
+18 | # Cython context: cpdef function with quoted parameter annotations
+19 | cpdef str cpdef_func(x: "int"):  # UP037
+   |                         ^^^^^
+20 |     return str(x)
+   |
+help: Remove quotes
+   |
+18 | # Cython context: cpdef function with quoted parameter annotations
+   - cpdef str cpdef_func(x: "int"):  # UP037
+19 + cpdef str cpdef_func(x: int):  # UP037
+20 |     return str(x)
+   |
+
+UP037 [*] Remove quotes from type annotation
+  --> UP037.pyx:25:29
+   |
+23 | cdef class AnnotationChecker:
+24 |     # def method in cdef class (Python context)
+25 |     def def_method(self, x: "int") -> "str":  # UP037
+   |                             ^^^^^
+26 |         return str(x)
+   |
+help: Remove quotes
+   |
+24 |     # def method in cdef class (Python context)
+   -     def def_method(self, x: "int") -> "str":  # UP037
+25 +     def def_method(self, x: int) -> "str":  # UP037
+26 |         return str(x)
+   |
+
+UP037 [*] Remove quotes from type annotation
+  --> UP037.pyx:25:39
+   |
+23 | cdef class AnnotationChecker:
+24 |     # def method in cdef class (Python context)
+25 |     def def_method(self, x: "int") -> "str":  # UP037
+   |                                       ^^^^^
+26 |         return str(x)
+   |
+help: Remove quotes
+   |
+24 |     # def method in cdef class (Python context)
+   -     def def_method(self, x: "int") -> "str":  # UP037
+25 +     def def_method(self, x: "int") -> str:  # UP037
+26 |         return str(x)
+   |

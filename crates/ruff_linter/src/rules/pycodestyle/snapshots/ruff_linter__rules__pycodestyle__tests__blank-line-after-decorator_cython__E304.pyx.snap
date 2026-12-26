@@ -1,0 +1,66 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E304 [*] Blank lines found after function decorator (1)
+ --> E304.pyx:8:1
+  |
+6 | @deco
+7 |
+8 | def f():  # E304
+  | ^^^
+9 |     pass
+  |
+help: Remove extraneous blank line(s)
+  |
+6 | @deco
+  -
+7 | def f():  # E304
+  |
+
+E304 [*] Blank lines found after function decorator (1)
+  --> E304.pyx:22:1
+   |
+20 | @cython.boundscheck(False)
+21 |
+22 | cdef int cdef_f():  # E304
+   | ^^^^
+23 |     return 0
+   |
+help: Remove extraneous blank line(s)
+   |
+20 | @cython.boundscheck(False)
+   -
+21 | cdef int cdef_f():  # E304
+   |
+
+E304 [*] Blank lines found after function decorator (1)
+  --> E304.pyx:34:1
+   |
+32 | @cython.boundscheck(False)
+33 |
+34 | cpdef int cpdef_f():  # E304
+   | ^^^^^
+35 |     return 0
+   |
+help: Remove extraneous blank line(s)
+   |
+32 | @cython.boundscheck(False)
+   -
+33 | cpdef int cpdef_f():  # E304
+   |
+
+E304 [*] Blank lines found after function decorator (1)
+  --> E304.pyx:47:5
+   |
+45 |     @cython.boundscheck(False)
+46 |
+47 |     def method_a(self):  # E304
+   |     ^^^
+48 |         pass
+   |
+help: Remove extraneous blank line(s)
+   |
+45 |     @cython.boundscheck(False)
+   -
+46 |     def method_a(self):  # E304
+   |

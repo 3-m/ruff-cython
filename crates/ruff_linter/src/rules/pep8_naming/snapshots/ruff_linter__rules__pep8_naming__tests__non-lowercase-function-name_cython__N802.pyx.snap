@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N802 Function name `MyFunction` should be lowercase
+ --> N802.pyx:4:5
+  |
+3 | # Python case: CamelCase function (should fire)
+4 | def MyFunction():  # N802
+  |     ^^^^^^^^^^
+5 |     pass
+  |
+
+N802 Function name `MyInnerFunc` should be lowercase
+  --> N802.pyx:9:9
+   |
+ 7 | # Python case inside cdef function (should fire)
+ 8 | cdef void outer():
+ 9 |     def MyInnerFunc():  # N802
+   |         ^^^^^^^^^^^
+10 |         pass
+   |
+
+N802 Function name `InvalidName` should be lowercase
+  --> N802.pyx:13:11
+   |
+12 | # cdef function with invalid name (should fire)
+13 | cdef void InvalidName():  # N802
+   |           ^^^^^^^^^^^
+14 |     pass
+   |
+
+N802 Function name `GetValue` should be lowercase
+  --> N802.pyx:17:11
+   |
+16 | # cpdef function with invalid name (should fire)
+17 | cpdef str GetValue():  # N802
+   |           ^^^^^^^^
+18 |     return "test"
+   |
+
+N802 Function name `BadMethod` should be lowercase
+  --> N802.pyx:38:9
+   |
+36 | # cdef class method with invalid name (in def method, also reported)
+37 | cdef class TestClass:
+38 |     def BadMethod(self):  # N802
+   |         ^^^^^^^^^
+39 |         pass
+   |
+
+N802 Function name `BadCdefMethod` should be lowercase
+  --> N802.pyx:41:14
+   |
+39 |         pass
+40 |
+41 |     cdef int BadCdefMethod(self):  # N802
+   |              ^^^^^^^^^^^^^
+42 |         return 0
+   |
+
+N802 Function name `BadCpdefMethod` should be lowercase
+  --> N802.pyx:44:15
+   |
+42 |         return 0
+43 |
+44 |     cpdef int BadCpdefMethod(self):  # N802
+   |               ^^^^^^^^^^^^^^
+45 |         return 0
+   |
+
+N802 Function name `BadVtableName` should be lowercase
+  --> N802.pyx:52:15
+   |
+51 | cdef class BaseOverride:
+52 |     cpdef int BadVtableName(self, int a, int b, int c, int d, int e, int f):  # N802
+   |               ^^^^^^^^^^^^^
+53 |         return 0
+   |
+
+N802 Function name `BAD_PROTOTYPE` should be lowercase
+  --> N802.pyx:62:10
+   |
+61 | # A module prototype names our own function, just like a definition.
+62 | cdef int BAD_PROTOTYPE(int x)  # N802
+   |          ^^^^^^^^^^^^^

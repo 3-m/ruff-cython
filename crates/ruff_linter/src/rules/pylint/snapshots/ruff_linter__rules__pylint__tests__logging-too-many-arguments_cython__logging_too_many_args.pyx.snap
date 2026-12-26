@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1205 Too many arguments for `logging` format string
+  --> logging_too_many_args.pyx:9:5
+   |
+ 7 |     pass
+ 8 | except Exception as e:
+ 9 |     logging.error("Error: %s", type(e), e)  # PLE1205
+   |     ^^^^^^^^^^^^^
+10 |
+11 | # Should not fire: correct number of arguments
+   |
+
+PLE1205 Too many arguments for `logging` format string
+  --> logging_too_many_args.pyx:19:5
+   |
+17 | # Cython: cdef function case
+18 | cdef void cdef_func():
+19 |     logging.error("Error: %s", "type", "error")  # PLE1205
+   |     ^^^^^^^^^^^^^
+20 |
+21 | # Cython: cpdef function case
+   |
+
+PLE1205 Too many arguments for `logging` format string
+  --> logging_too_many_args.pyx:23:5
+   |
+21 | # Cython: cpdef function case
+22 | cpdef void cpdef_func():
+23 |     logging.error("Error: %s", "type", "error")  # PLE1205
+   |     ^^^^^^^^^^^^^
+24 |
+25 | # Cython: cdef class case
+   |
+
+PLE1205 Too many arguments for `logging` format string
+  --> logging_too_many_args.pyx:28:9
+   |
+26 | cdef class CythonClass:
+27 |     def method(self):
+28 |         logging.error("Error: %s", "type", "error")  # PLE1205
+   |         ^^^^^^^^^^^^^

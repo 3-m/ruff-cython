@@ -5,6 +5,31 @@ target-version = "py315"
 lint.select = ["E712"]
 ```
 
+## Annotated float in Python
+
+```py
+annotated_float: float = 2.0
+# snapshot: true-false-comparison
+if annotated_float == True:
+    pass
+```
+
+```snapshot
+error[E712]: Avoid equality comparisons to `True`; use `annotated_float:` for truth checks
+ --> src/mdtest_snippet.py:3:4
+  |
+3 | if annotated_float == True:
+  |    ^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `annotated_float`
+  |
+2 | # snapshot: true-false-comparison
+  - if annotated_float == True:
+3 + if annotated_float:
+4 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+```
+
 ## Boolean comparisons in conditions
 
 Comparing a condition to `True` or `False` is reported. The unsafe fix replaces a simple equality or

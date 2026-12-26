@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF006 Store a reference to the return value of `asyncio.create_task`
+  --> RUF006.pyx:12:9
+   |
+10 |     for i in range(10):
+11 |         # Should fire: return value not stored
+12 |         asyncio.create_task(some_coro(param=i))  # RUF006
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Python: Should fire: task not stored
+   |
+
+RUF006 Store a reference to the return value of `asyncio.ensure_future`
+  --> RUF006.pyx:16:5
+   |
+14 | # Python: Should fire: task not stored
+15 | async def bad_ensure_future():
+16 |     asyncio.ensure_future(some_coro(param=0))  # RUF006
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # Python: Valid: task stored in variable
+   |
+
+RUF006 Store a reference to the return value of `asyncio.create_task`
+  --> RUF006.pyx:21:16
+   |
+19 | async def good_create_tasks():
+20 |     for i in range(10):
+21 |         task = asyncio.create_task(some_coro(param=i))  # RUF006
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |
+23 | # Python: Valid: task stored in collection
+   |
+
+RUF006 Store a reference to the return value of `asyncio.create_task`
+  --> RUF006.pyx:34:5
+   |
+32 | async def cython_async():
+33 |     # Should fire: task not stored
+34 |     asyncio.create_task(some_coro(param=0))  # RUF006
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+35 |     
+36 |     # Valid: stored
+   |
+
+RUF006 Store a reference to the return value of `asyncio.create_task`
+  --> RUF006.pyx:44:9
+   |
+42 |     async def async_method(self):
+43 |         # Should fire: task not stored
+44 |         asyncio.create_task(some_coro(param=0))  # RUF006
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+45 |         
+46 |         # Valid: stored
+   |

@@ -1,0 +1,55 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT028 [*] Test function parameter `x` has a default value
+ --> is_pytest_test.pyx:7:20
+  |
+5 | @pytest.mark.parametrize("x", [1, 2, 3])
+6 | # v PT028
+7 | def test_default(x=10):
+  |                    ^^
+8 |     pass
+  |
+help: Remove default value
+  |
+6 | # v PT028
+  - def test_default(x=10):
+7 + def test_default(x):
+8 |     pass
+  |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PT028 [*] Test function parameter `x` has a default value
+  --> is_pytest_test.pyx:19:37
+   |
+18 | # Cython cpdef function - should fire (the Python-visible wrapper is collected)
+19 | cpdef void test_cpdef_default(int x=10):  # PT028
+   |                                     ^^
+20 |     pass
+   |
+help: Remove default value
+   |
+18 | # Cython cpdef function - should fire (the Python-visible wrapper is collected)
+   - cpdef void test_cpdef_default(int x=10):  # PT028
+19 + cpdef void test_cpdef_default(int x):  # PT028
+20 |     pass
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PT028 [*] Test function parameter `x` has a default value
+  --> is_pytest_test.pyx:22:28
+   |
+20 |     pass
+21 |
+22 | cpdef test_cpdef_untyped(x=10):  # PT028
+   |                            ^^
+23 |     pass
+   |
+help: Remove default value
+   |
+21 |
+   - cpdef test_cpdef_untyped(x=10):  # PT028
+22 + cpdef test_cpdef_untyped(x):  # PT028
+23 |     pass
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically

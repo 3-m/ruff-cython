@@ -1,0 +1,49 @@
+---
+source: crates/ruff_linter/src/rules/flake8_builtins/mod.rs
+---
+A002 Function parameter `list` is shadowing a Python builtin
+ --> A002.pyx:2:10
+  |
+1 | # Python baseline case - should fire
+2 | def func(list):  # A002
+  |          ^^^^
+3 |     return list
+  |
+
+A002 Function parameter `type` is shadowing a Python builtin
+ --> A002.pyx:6:16
+  |
+5 | # Cython cdef function case
+6 | cdef func_cdef(type):  # A002
+  |                ^^^^
+7 |     return type
+  |
+
+A002 Function parameter `dict` is shadowing a Python builtin
+  --> A002.pyx:10:18
+   |
+ 9 | # Cython cpdef function case
+10 | cpdef func_cpdef(dict):  # A002
+   |                  ^^^^
+11 |     return dict
+   |
+
+A002 Function parameter `str` is shadowing a Python builtin
+  --> A002.pyx:15:22
+   |
+13 | # Cython cdef class case
+14 | cdef class MyClass:
+15 |     def method(self, str):  # A002
+   |                      ^^^
+16 |         return str
+   |
+
+A002 Function parameter `max` is shadowing a Python builtin
+  --> A002.pyx:18:35
+   |
+16 |         return str
+17 |     
+18 |     cpdef void cpdef_method(self, max):  # A002
+   |                                   ^^^
+19 |         pass
+   |

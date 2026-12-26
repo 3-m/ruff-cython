@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S404 `subprocess` module is possibly insecure
+ --> S404.pyx:5:12
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     import subprocess  # S404
+  |            ^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S404 `subprocess` module is possibly insecure
+  --> S404.pyx:9:12
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     import subprocess  # S404
+   |            ^^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S404 `subprocess` module is possibly insecure
+  --> S404.pyx:13:12
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     import subprocess  # S404
+   |            ^^^^^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S404 `subprocess` module is possibly insecure
+  --> S404.pyx:18:16
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         import subprocess  # S404
+   |                ^^^^^^^^^^
+19 |
+20 | # Negative
+   |

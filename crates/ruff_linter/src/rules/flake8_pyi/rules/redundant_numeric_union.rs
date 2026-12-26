@@ -1,7 +1,10 @@
+use crate::CythonSupport;
 use bitflags::bitflags;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{Expr, ExprBinOp, Operator, PythonVersion, StmtFunctionDef};
+use ruff_python_ast::{
+    Expr, ExprBinOp, Operator, PythonVersion, StmtCFunctionDef, StmtFunctionDef,
+};
 use ruff_python_semantic::analyze::typing::traverse_union;
 use ruff_text_size::{Ranged, TextRange};
 
@@ -50,13 +53,17 @@ use super::generate_union_fix;
 /// Note that while the fix may flatten nested unions into a single top-level union,
 /// the semantics of the annotation will remain unchanged.
 ///
+/// In Cython files where the `annotation_typing` directive is enabled, this rule is not emitted
+/// when the union would collapse to a bare `float` or `complex`: Cython converts those to C
+/// `double` and `double complex`, while it keeps a union as a Python object.
+///
 /// ## References
 /// - [Python documentation: The numeric tower](https://docs.python.org/3/library/numbers.html#the-numeric-tower)
 /// - [PEP 484: The numeric tower](https://peps.python.org/pep-0484/#the-numeric-tower)
 ///
 /// [typing specification]: https://typing.python.org/en/latest/spec/special-types.html#special-cases-for-float-and-complex
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.279", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.279", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct RedundantNumericUnion {
     redundancy: Redundancy,
 }
@@ -86,17 +93,49 @@ pub(crate) fn redundant_numeric_union(checker: &Checker, function_def: &StmtFunc
     let skip_dispatch_annotation =
         is_singledispatch_implementation(function_def, checker.semantic());
 
-    for annotation in function_def
+    let cython_typed =
+        checker.source_type.is_cython() && checker.cython_annotation_typing_enabled();
+
+    for (parameter, annotation) in function_def
         .parameters
-        .iter_annotations()
+        .iter()
+        .filter_map(|parameter| Some((parameter, parameter.annotation()?)))
         .skip(usize::from(skip_dispatch_annotation))
     {
-        check_annotation(checker, annotation);
+        // Cython never converts `*args` and `**kwargs` to C values.
+        check_annotation(
+            checker,
+            annotation,
+            cython_typed && !parameter.is_variadic(),
+        );
     }
 }
 
-fn check_annotation<'a, 'b>(checker: &Checker<'a>, unresolved_annotation: &'b Expr)
-where
+/// PYI041
+pub(crate) fn redundant_numeric_union_c_function(
+    checker: &Checker,
+    c_function_def: &StmtCFunctionDef,
+) {
+    let cython_typed = checker.cython_annotation_typing_enabled();
+
+    let Some(parameters) = c_function_def.payload.declarator.parameters() else {
+        return;
+    };
+
+    for annotation in parameters
+        .iter()
+        .filter_map(|parameter| parameter.annotation.as_deref())
+    {
+        check_annotation(checker, annotation, cython_typed);
+    }
+}
+
+/// `cython_typed` is set when Cython treats the annotation as a type declaration.
+fn check_annotation<'a, 'b>(
+    checker: &Checker<'a>,
+    unresolved_annotation: &'b Expr,
+    cython_typed: bool,
+) where
     'a: 'b,
 {
     let mut numeric_flags = NumericFlags::empty();
@@ -144,6 +183,13 @@ where
 
     // Traverse the union a second time to construct a [`Fix`].
     traverse_union(&mut remove_numeric_type, checker.semantic(), &annotation);
+
+    // Cython keeps a union as a Python object but converts a bare `float` or `complex` annotation
+    // to a C value, so collapsing `int | float` to `float` changes the parameter's runtime type.
+    // A union that stays a union after simplification is still a Python object.
+    if cython_typed && necessary_nodes.len() == 1 {
+        return;
+    }
 
     let mut diagnostic =
         checker.report_diagnostic(RedundantNumericUnion { redundancy }, annotation.range());

@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E731 [*] Do not assign a `lambda` expression, use a `def`
+ --> E731.pyx:5:1
+  |
+4 | # Python baseline
+5 | f = lambda x: 2 * x  # E731
+  | ^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Negative case
+  |
+help: Rewrite `f` as a `def`
+  |
+4 | # Python baseline
+  - f = lambda x: 2 * x  # E731
+5 + def f(x):
+6 +     return 2 * x  # E731
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+E731 [*] Do not assign a `lambda` expression, use a `def`
+  --> E731.pyx:12:5
+   |
+10 | # cdef function
+11 | cdef f_cdef():
+12 |     cdef_f = lambda x: 2 * x  # E731
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+13 |     return cdef_f
+   |
+help: Rewrite `cdef_f` as a `def`
+   |
+11 | cdef f_cdef():
+   -     cdef_f = lambda x: 2 * x  # E731
+12 +     def cdef_f(x):
+13 +         return 2 * x  # E731
+14 |     return cdef_f
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E731 [*] Do not assign a `lambda` expression, use a `def`
+  --> E731.pyx:18:9
+   |
+16 | cdef class C:
+17 |     def py_method(self):
+18 |         py_f = lambda x: 2 * x  # E731
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+19 |         return py_f
+   |
+help: Rewrite `py_f` as a `def`
+   |
+17 |     def py_method(self):
+   -         py_f = lambda x: 2 * x  # E731
+18 +         def py_f(x):
+19 +             return 2 * x  # E731
+20 |         return py_f
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E731 [*] Do not assign a `lambda` expression, use a `def`
+  --> E731.pyx:22:9
+   |
+21 |     cdef c_method(self):
+22 |         cdef_f = lambda x: 2 * x  # E731
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+23 |         return cdef_f
+   |
+help: Rewrite `cdef_f` as a `def`
+   |
+21 |     cdef c_method(self):
+   -         cdef_f = lambda x: 2 * x  # E731
+22 +         def cdef_f(x):
+23 +             return 2 * x  # E731
+24 |         return cdef_f
+   |
+note: This is an unsafe fix and may change runtime behavior

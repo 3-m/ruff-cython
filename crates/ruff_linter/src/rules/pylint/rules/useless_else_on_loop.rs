@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Result;
 
 use ast::whitespace::indentation;
@@ -53,7 +54,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python documentation: `break` and `continue` Statements, and `else` Clauses on Loops](https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements-and-else-clauses-on-loops)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.156", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.156", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UselessElseOnLoop;
 
 impl Violation for UselessElseOnLoop {

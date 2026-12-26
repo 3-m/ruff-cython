@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ast::{ExprContext, Operator};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
@@ -50,7 +51,7 @@ use crate::{AlwaysFixableViolation, Fix, FixAvailability, Violation};
 ///
 /// [PEP 613]: https://peps.python.org/pep-0613/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.10.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.10.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct UnquotedTypeAlias;
 
 impl Violation for UnquotedTypeAlias {

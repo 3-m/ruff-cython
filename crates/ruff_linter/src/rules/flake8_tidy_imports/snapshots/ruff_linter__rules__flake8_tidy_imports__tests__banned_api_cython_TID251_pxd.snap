@@ -1,0 +1,35 @@
+---
+source: crates/ruff_linter/src/rules/flake8_tidy_imports/mod.rs
+---
+TID251 `cython` is banned: Use Cython imports only where needed.
+ --> TID251.pxd:3:8
+  |
+1 | # Test TID251: banned api (cython pxd)
+2 |
+3 | import cython  # TID251
+  |        ^^^^^^
+4 |
+5 | # cdef inline - reported banned import in the function scope
+  |
+
+TID251 `cython` is banned: Use Cython imports only where needed.
+ --> TID251.pxd:7:12
+  |
+5 | # cdef inline - reported banned import in the function scope
+6 | cdef inline void cdef_func():
+7 |     import cython.parallel  # TID251
+  |            ^^^^^^^^^^^^^^^
+8 |
+9 | # cpdef inline - reported banned import in the function scope
+  |
+
+TID251 `cython` is banned: Use Cython imports only where needed.
+  --> TID251.pxd:11:12
+   |
+ 9 | # cpdef inline - reported banned import in the function scope
+10 | cpdef inline void cpdef_func():
+11 |     import cython.parallel  # TID251
+   |            ^^^^^^^^^^^^^^^
+12 |
+13 | # For cdef class: can't test in .pxd due to Cython syntax limitations
+   |

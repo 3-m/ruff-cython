@@ -3,9 +3,9 @@ use ruff_python_trivia::is_python_whitespace;
 use ruff_text_size::{TextRange, TextSize};
 
 use crate::Locator;
-use crate::Violation;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for a shebang directive that is not at the beginning of the file.
@@ -34,7 +34,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: Executable Python Scripts](https://docs.python.org/3/tutorial/appendix.html#executable-python-scripts)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.229", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.229",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ShebangNotFirstLine;
 
 impl Violation for ShebangNotFirstLine {

@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM113 Use `enumerate()` for index variable `index` in `for` loop
+ --> SIM113.pyx:5:9
+  |
+3 |     for value in range(3):
+4 |         print(index, value)
+5 |         index += 1  # SIM113
+  |         ^^^^^^^^^^
+6 |     return 0
+  |
+
+SIM113 Use `enumerate()` for index variable `index` in `for` loop
+  --> SIM113.pyx:13:9
+   |
+11 |     for value in range(3):
+12 |         print(index, value)
+13 |         index += 1  # SIM113
+   |         ^^^^^^^^^^
+14 |     return 0
+   |
+
+SIM113 Use `enumerate()` for index variable `index` in `for` loop
+  --> SIM113.pyx:22:13
+   |
+20 |         for value in range(3):
+21 |             print(index, value)
+22 |             index += 1  # SIM113
+   |             ^^^^^^^^^^
+23 |         return 0
+   |

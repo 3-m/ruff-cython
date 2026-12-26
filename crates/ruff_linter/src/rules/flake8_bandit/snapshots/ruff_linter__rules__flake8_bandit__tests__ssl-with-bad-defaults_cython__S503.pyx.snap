@@ -1,0 +1,59 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S503 Argument default set to insecure SSL protocol: `PROTOCOL_SSLv2`
+ --> S503.pyx:6:23
+  |
+5 | # Python baseline
+6 | def py_fn(ssl_version=ssl.PROTOCOL_SSLv2):  # S503
+  |                       ^^^^^^^^^^^^^^^^^^
+7 |     pass
+  |
+
+S503 Argument default set to insecure SSL protocol: `PROTOCOL_SSLv2`
+  --> S503.pyx:10:23
+   |
+ 9 | # cdef function
+10 | cdef c_fn(ssl_version=ssl.PROTOCOL_SSLv2):  # S503
+   |                       ^^^^^^^^^^^^^^^^^^
+11 |     pass
+   |
+
+S503 Argument default set to insecure SSL protocol: `PROTOCOL_TLSv1`
+  --> S503.pyx:14:32
+   |
+13 | # cpdef function
+14 | cpdef cp_fn(int n, ssl_version=ssl.PROTOCOL_TLSv1):  # S503
+   |                                ^^^^^^^^^^^^^^^^^^
+15 |     pass
+   |
+
+S503 Argument default set to insecure SSL protocol: `PROTOCOL_SSLv3`
+  --> S503.pyx:19:34
+   |
+17 | # cdef class with methods
+18 | cdef class MyClass:
+19 |     def method(self, ssl_version=ssl.PROTOCOL_SSLv3):  # S503
+   |                                  ^^^^^^^^^^^^^^^^^^
+20 |         pass
+   |
+
+S503 Argument default set to insecure SSL protocol: `PROTOCOL_TLSv1_1`
+  --> S503.pyx:22:37
+   |
+20 |         pass
+21 |
+22 |     cdef c_method(self, ssl_version=ssl.PROTOCOL_TLSv1_1):  # S503
+   |                                     ^^^^^^^^^^^^^^^^^^^^
+23 |         pass
+   |
+
+S503 Argument default set to insecure SSL protocol: `PROTOCOL_SSLv2`
+  --> S503.pyx:25:39
+   |
+23 |         pass
+24 |
+25 |     cpdef cp_method(self, ssl_version=ssl.PROTOCOL_SSLv2):  # S503
+   |                                       ^^^^^^^^^^^^^^^^^^
+26 |         pass
+   |

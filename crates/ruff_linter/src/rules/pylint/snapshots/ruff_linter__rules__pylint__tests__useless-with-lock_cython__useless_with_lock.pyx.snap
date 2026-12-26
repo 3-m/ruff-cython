@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW2101 Threading lock directly created in `with` statement has no effect
+  --> useless_with_lock.pyx:10:10
+   |
+ 8 | def increment_bad():
+ 9 |     global counter
+10 |     with threading.Lock():  # PLW2101
+   |          ^^^^^^^^^^^^^^^^
+11 |         counter += 1
+   |
+
+PLW2101 Threading lock directly created in `with` statement has no effect
+  --> useless_with_lock.pyx:16:10
+   |
+14 | def increment_rlock():
+15 |     global counter
+16 |     with threading.RLock():  # PLW2101
+   |          ^^^^^^^^^^^^^^^^^
+17 |         counter += 1
+   |
+
+PLW2101 Threading lock directly created in `with` statement has no effect
+  --> useless_with_lock.pyx:31:10
+   |
+29 |     # Should fire: lock created directly in with statement in function
+30 |     global counter
+31 |     with threading.Lock():  # PLW2101
+   |          ^^^^^^^^^^^^^^^^
+32 |         counter += 1
+   |
+
+PLW2101 Threading lock directly created in `with` statement has no effect
+  --> useless_with_lock.pyx:37:10
+   |
+35 | cdef void cython_cdef_increment_bad():
+36 |     # Should fire: lock created directly in with statement in cdef function
+37 |     with threading.Lock():  # PLW2101
+   |          ^^^^^^^^^^^^^^^^
+38 |         pass
+   |
+
+PLW2101 Threading lock directly created in `with` statement has no effect
+  --> useless_with_lock.pyx:43:10
+   |
+41 | cpdef void cython_cpdef_increment_bad():
+42 |     # Should fire: lock created directly in with statement in cpdef function
+43 |     with threading.RLock():  # PLW2101
+   |          ^^^^^^^^^^^^^^^^^
+44 |         pass
+   |
+
+PLW2101 Threading lock directly created in `with` statement has no effect
+  --> useless_with_lock.pyx:49:14
+   |
+47 | cdef class LockHandler:
+48 |     def use_lock_def(self):
+49 |         with threading.Lock():  # PLW2101
+   |              ^^^^^^^^^^^^^^^^
+50 |             pass
+   |
+
+PLW2101 Threading lock directly created in `with` statement has no effect
+  --> useless_with_lock.pyx:53:14
+   |
+52 |     cpdef void use_lock_cpdef(self):
+53 |         with threading.RLock():  # PLW2101
+   |              ^^^^^^^^^^^^^^^^^
+54 |             pass
+   |

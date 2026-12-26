@@ -1,0 +1,76 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF012 Mutable default value for class attribute
+ --> RUF012.pyx:7:25
+  |
+6 | class PythonBad:
+7 |     values: list[int] = []  # RUF012
+  |                         ^^
+help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+
+RUF012 Mutable default value for class attribute
+  --> RUF012.pyx:17:29
+   |
+15 | cdef void cdef_scope():
+16 |     class CdefBad:
+17 |         values: list[int] = []  # RUF012
+   |                             ^^
+help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+
+RUF012 Mutable default value for class attribute
+  --> RUF012.pyx:26:16
+   |
+24 | # In a `cdef class` body, an assignment is stored on the type and shared by every instance.
+25 | cdef class Shared:
+26 |     py_items = []  # RUF012
+   |                ^^
+27 |     annotated_items: list = []  # RUF012
+28 |     mapping = {}  # RUF012
+   |
+help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+
+RUF012 Mutable default value for class attribute
+  --> RUF012.pyx:27:29
+   |
+25 | cdef class Shared:
+26 |     py_items = []  # RUF012
+27 |     annotated_items: list = []  # RUF012
+   |                             ^^
+28 |     mapping = {}  # RUF012
+29 |     chained = other = []  # RUF012
+   |
+help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+
+RUF012 Mutable default value for class attribute
+  --> RUF012.pyx:28:15
+   |
+26 |     py_items = []  # RUF012
+27 |     annotated_items: list = []  # RUF012
+28 |     mapping = {}  # RUF012
+   |               ^^
+29 |     chained = other = []  # RUF012
+30 |     immutable_items = ()  # no diagnostic
+   |
+help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+
+RUF012 Mutable default value for class attribute
+  --> RUF012.pyx:29:23
+   |
+27 |     annotated_items: list = []  # RUF012
+28 |     mapping = {}  # RUF012
+29 |     chained = other = []  # RUF012
+   |                       ^^
+30 |     immutable_items = ()  # no diagnostic
+31 |     class_items: ClassVar[list] = []  # no diagnostic
+   |
+help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+
+RUF012 Mutable default value for class attribute
+  --> RUF012.pyx:35:33
+   |
+33 |     def method(self):
+34 |         class MethodBad:
+35 |             values: list[int] = []  # RUF012
+   |                                 ^^
+help: Consider initializing in `__init__` or annotating with `typing.ClassVar`

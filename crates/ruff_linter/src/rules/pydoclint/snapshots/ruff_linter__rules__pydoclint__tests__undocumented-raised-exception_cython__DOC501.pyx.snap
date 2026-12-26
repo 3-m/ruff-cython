@@ -1,0 +1,276 @@
+---
+source: crates/ruff_linter/src/rules/pydoclint/mod.rs
+---
+DOC501 Raised exception `FasterThanLightError` missing from docstring
+  --> DOC501.pyx:35:5
+   |
+34 |   def calculate_speed(distance: float, time: float) -> float:
+35 | /     """Calculate speed as distance divided by time.
+36 | |
+37 | |     Args:
+38 | |         distance: Distance traveled.
+39 | |         time: Time spent traveling.
+40 | |
+41 | |     Returns:
+42 | |         Speed as distance divided by time.
+43 | |     """  # ^8 DOC501
+   | |_______^
+44 |       try:
+45 |           return distance / time
+   |
+help: Add `FasterThanLightError` to the docstring
+
+DOC501 Raised exception `FasterThanLightError` missing from docstring
+  --> DOC501.pyx:51:5
+   |
+50 |   def calculate_speed(distance: float, time: float) -> float:
+51 | /     """Calculate speed as distance divided by time.
+52 | |
+53 | |     Args:
+54 | |         distance: Distance traveled.
+55 | |         time: Time spent traveling.
+56 | |
+57 | |     Returns:
+58 | |         Speed as distance divided by time.
+59 | |     """  # ^8 DOC501
+   | |_______^
+60 |       try:
+61 |           return distance / time
+   |
+help: Add `FasterThanLightError` to the docstring
+
+DOC501 Raised exception `ValueError` missing from docstring
+  --> DOC501.pyx:51:5
+   |
+50 |   def calculate_speed(distance: float, time: float) -> float:
+51 | /     """Calculate speed as distance divided by time.
+52 | |
+53 | |     Args:
+54 | |         distance: Distance traveled.
+55 | |         time: Time spent traveling.
+56 | |
+57 | |     Returns:
+58 | |         Speed as distance divided by time.
+59 | |     """  # ^8 DOC501
+   | |_______^
+60 |       try:
+61 |           return distance / time
+   |
+help: Add `ValueError` to the docstring
+
+DOC501 Raised exception `ZeroDivisionError` missing from docstring
+  --> DOC501.pyx:69:5
+   |
+68 |   def calculate_speed(distance: float, time: float) -> float:
+69 | /     """Calculate speed as distance divided by time.
+70 | |
+71 | |     Args:
+72 | |         distance: Distance traveled.
+73 | |         time: Time spent traveling.
+74 | |
+75 | |     Returns:
+76 | |         Speed as distance divided by time.
+77 | |     """  # ^8 DOC501
+   | |_______^
+78 |       try:
+79 |           return distance / time
+   |
+help: Add `ZeroDivisionError` to the docstring
+
+DOC501 Raised exception `ValueError` missing from docstring
+  --> DOC501.pyx:86:5
+   |
+85 |   def calculate_speed(distance: float, time: float) -> float:
+86 | /     """Calculate speed as distance divided by time.
+87 | |
+88 | |     Args:
+89 | |         distance: Distance traveled.
+90 | |         time: Time spent traveling.
+91 | |
+92 | |     Returns:
+93 | |         Speed as distance divided by time.
+94 | |     """  # ^8 DOC501
+   | |_______^
+95 |       try:
+96 |           return distance / time
+   |
+help: Add `ValueError` to the docstring
+
+DOC501 Raised exception `ZeroDivisionError` missing from docstring
+  --> DOC501.pyx:86:5
+   |
+85 |   def calculate_speed(distance: float, time: float) -> float:
+86 | /     """Calculate speed as distance divided by time.
+87 | |
+88 | |     Args:
+89 | |         distance: Distance traveled.
+90 | |         time: Time spent traveling.
+91 | |
+92 | |     Returns:
+93 | |         Speed as distance divided by time.
+94 | |     """  # ^8 DOC501
+   | |_______^
+95 |       try:
+96 |           return distance / time
+   |
+help: Add `ZeroDivisionError` to the docstring
+
+DOC501 Raised exception `AnotherError` missing from docstring
+   --> DOC501.pyx:103:5
+    |
+102 |   def calculate_speed(distance: float, time: float) -> float:
+103 | /     """Calculate speed as distance divided by time.
+104 | |
+105 | |     Args:
+106 | |         distance: Distance traveled.
+107 | |         time: Time spent traveling.
+108 | |
+109 | |     Returns:
+110 | |         Speed as distance divided by time.
+111 | |     """  # ^8 DOC501
+    | |_______^
+112 |       raise AnotherError
+    |
+help: Add `AnotherError` to the docstring
+
+DOC501 Raised exception `AnotherError` missing from docstring
+   --> DOC501.pyx:116:5
+    |
+115 |   def calculate_speed(distance: float, time: float) -> float:
+116 | /     """Calculate speed as distance divided by time.
+117 | |
+118 | |     Args:
+119 | |         distance: Distance traveled.
+120 | |         time: Time spent traveling.
+121 | |
+122 | |     Returns:
+123 | |         Speed as distance divided by time.
+124 | |     """  # ^8 DOC501
+    | |_______^
+125 |       raise AnotherError()
+    |
+help: Add `AnotherError` to the docstring
+
+DOC501 Raised exception `SomeError` missing from docstring
+   --> DOC501.pyx:129:5
+    |
+128 |   def foo(bar: int):
+129 | /     """Foo.
+130 | |
+131 | |     Args:
+132 | |         bar: Bar.
+133 | |     """  # ^4 DOC501
+    | |_______^
+134 |       raise something.SomeError
+    |
+help: Add `SomeError` to the docstring
+
+DOC501 Raised exception `ZeroDivisionError` missing from docstring
+   --> DOC501.pyx:190:5
+    |
+189 |   def calculate_speed(distance: float, time: float) -> float:
+190 | /     """Calculate speed as distance divided by time.
+191 | |
+192 | |     Args:
+193 | |         distance: Distance traveled.
+194 | |         time: Time spent traveling.
+195 | |
+196 | |     Returns:
+197 | |         Speed as distance divided by time.
+198 | |
+199 | |     Raises:
+200 | |         TypeError: if you didn't pass a number for both parameters
+201 | |     """  # ^11 DOC501
+    | |_______^
+202 |       try:
+203 |           return distance / time
+    |
+help: Add `ZeroDivisionError` to the docstring
+
+DOC501 Raised exception `TypeError` missing from docstring
+   --> DOC501.pyx:231:5
+    |
+230 |   def foo():
+231 | /     """Foo.
+232 | |
+233 | |     Returns:
+234 | |         42: int.
+235 | |     """  # ^4 DOC501
+    | |_______^
+236 |       if True:
+237 |           raise TypeError
+    |
+help: Add `TypeError` to the docstring
+
+DOC501 Raised exception `ValueError` missing from docstring
+   --> DOC501.pyx:231:5
+    |
+230 |   def foo():
+231 | /     """Foo.
+232 | |
+233 | |     Returns:
+234 | |         42: int.
+235 | |     """  # ^4 DOC501
+    | |_______^
+236 |       if True:
+237 |           raise TypeError
+    |
+help: Add `ValueError` to the docstring
+
+DOC501 Raised exception `ValueError` missing from docstring
+   --> DOC501.pyx:246:5
+    |
+244 |   # Cython cdef function
+245 |   cdef object cdef_func(int x):
+246 | /     """A function.
+247 | |
+248 | |     Args:
+249 | |         x (int): A number.
+250 | |     """  # ^4 DOC501
+    | |_______^
+251 |       raise ValueError
+    |
+help: Add `ValueError` to the docstring
+
+DOC501 Raised exception `ValueError` missing from docstring
+   --> DOC501.pyx:256:5
+    |
+254 |   # Cython cpdef function
+255 |   cpdef object cpdef_func(int x):
+256 | /     """A function.
+257 | |
+258 | |     Args:
+259 | |         x (int): A number.
+260 | |     """  # ^4 DOC501
+    | |_______^
+261 |       raise ValueError
+    |
+help: Add `ValueError` to the docstring
+
+DOC501 Raised exception `ValueError` missing from docstring
+   --> DOC501.pyx:267:5
+    |
+265 |   # import, so the missing-exception check can inspect the raised exception.
+266 |   def builtin_exception_after_cimport():
+267 | /     """
+268 | |     A function.
+269 | |     """  # ^2 DOC501
+    | |_______^
+270 |       raise ValueError
+    |
+help: Add `ValueError` to the docstring
+
+DOC501 Raised exception `ValueError` missing from docstring
+   --> DOC501.pyx:276:9
+    |
+274 |   cdef class CdefClass:
+275 |       def method_raises(self):
+276 | /         """A method.
+277 | |
+278 | |         Args:
+279 | |             self: The instance.
+280 | |         """  # ^4 DOC501
+    | |___________^
+281 |           raise ValueError
+    |
+help: Add `ValueError` to the docstring

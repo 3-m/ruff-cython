@@ -21,6 +21,7 @@ Module(
                             value: Int(
                                 2,
                             ),
+                            suffix: None,
                         },
                     ),
                     cases: [

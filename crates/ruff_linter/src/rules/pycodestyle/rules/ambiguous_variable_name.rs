@@ -1,7 +1,9 @@
-use ruff_text_size::TextRange;
+use ruff_python_ast as ast;
+use ruff_text_size::{Ranged, TextRange};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -34,7 +36,11 @@ use crate::rules::pycodestyle::helpers::is_ambiguous_name;
 /// i = 42
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.34", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.34",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct AmbiguousVariableName(pub String);
 
 impl Violation for AmbiguousVariableName {
@@ -52,5 +58,20 @@ pub(crate) fn ambiguous_variable_name(checker: &Checker, name: &str, range: Text
     }
     if is_ambiguous_name(name) {
         checker.report_diagnostic(AmbiguousVariableName(name.to_string()), range);
+    }
+}
+
+/// E741, for the variables a `cdef` declaration introduces.
+///
+/// Declarators with a parameter list declare functions (see E743), not variables.
+pub(crate) fn ambiguous_c_declaration_name(checker: &Checker, c_decl: &ast::StmtCDecl) {
+    for name in c_decl
+        .payload
+        .declarators
+        .iter()
+        .filter(|declarator| declarator.parameters().is_none())
+        .filter_map(ast::CDeclarator::name)
+    {
+        ambiguous_variable_name(checker, name, name.range());
     }
 }

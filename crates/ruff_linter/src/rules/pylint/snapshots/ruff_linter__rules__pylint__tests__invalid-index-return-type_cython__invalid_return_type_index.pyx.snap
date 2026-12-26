@@ -1,0 +1,26 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0305 `__index__` does not return an integer
+ --> invalid_return_type_index.pyx:6:16
+  |
+4 | class PyClass:
+5 |     def __index__(self):
+6 |         return "2"  # PLE0305
+  |                ^^^
+
+PLE0305 `__index__` does not return an integer
+  --> invalid_return_type_index.pyx:13:20
+   |
+11 |     class DefClass:
+12 |         def __index__(self):
+13 |             return "2"  # PLE0305
+   |                    ^^^
+
+PLE0305 `__index__` does not return an integer
+  --> invalid_return_type_index.pyx:23:16
+   |
+21 | cdef class CythonClass:
+22 |     def __index__(self):
+23 |         return 2.5  # PLE0305
+   |                ^^^

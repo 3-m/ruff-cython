@@ -37,6 +37,7 @@ Module(
                                             value: Int(
                                                 1,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                     iter: Name(
@@ -429,6 +430,7 @@ Module(
                                                             },
                                                             annotation: None,
                                                             default: None,
+                                                            cython: None,
                                                         },
                                                     ],
                                                 },
@@ -513,6 +515,7 @@ Module(
                                                                             value: Int(
                                                                                 1,
                                                                             ),
+                                                                            suffix: None,
                                                                         },
                                                                     ),
                                                                 ),
@@ -523,6 +526,7 @@ Module(
                                                                         value: Int(
                                                                             2,
                                                                         ),
+                                                                        suffix: None,
                                                                     },
                                                                 ),
                                                             },
@@ -903,6 +907,7 @@ Module(
                                                                 },
                                                                 annotation: None,
                                                                 default: None,
+                                                                cython: None,
                                                             },
                                                         ],
                                                     },

@@ -37,6 +37,54 @@ impl<'a> Collector<'a> {
         walk_module(&mut self, module);
         self.imports
     }
+
+    /// Returns the name each alias of a `from ... import` or `from ... cimport` statement may
+    /// refer to as a module: `a.b.c` for `from a.b import c`, resolved against the current
+    /// module for a relative import.
+    fn imported_module_names(
+        &self,
+        module: Option<&str>,
+        level: u32,
+        names: &[ast::Alias],
+    ) -> Vec<ModuleName> {
+        let mut module_names = Vec::with_capacity(names.len());
+        for alias in names {
+            let mut components = vec![];
+
+            if level > 0 {
+                // If we're resolving a relative import, we must have a module path.
+                let Some(module_path) = self.module_path else {
+                    return module_names;
+                };
+
+                // Start with the containing module.
+                components.extend(module_path.iter().map(String::as_str));
+
+                // Remove segments based on the number of dots.
+                for _ in 0..level {
+                    if components.is_empty() {
+                        return module_names;
+                    }
+                    components.pop();
+                }
+            }
+
+            // Add the module path.
+            if let Some(module) = module {
+                components.extend(module.split('.'));
+            }
+
+            // Add the alias name, unless it's a wildcard import.
+            if alias.name.as_str() != "*" {
+                components.push(alias.name.as_str());
+            }
+
+            if let Some(module_name) = ModuleName::from_components(components) {
+                module_names.push(module_name);
+            }
+        }
+        module_names
+    }
 }
 
 impl<'ast> SourceOrderVisitor<'ast> for Collector<'_> {
@@ -50,41 +98,29 @@ impl<'ast> SourceOrderVisitor<'ast> for Collector<'_> {
                 range: _,
                 node_index: _,
             }) => {
-                let module = module.as_deref();
-                let level = *level;
+                for module_name in self.imported_module_names(module.as_deref(), *level, names) {
+                    self.imports.push(CollectedImport::ImportFrom(module_name));
+                }
+            }
+            Stmt::CImportFrom(ast::StmtCImportFrom {
+                names,
+                module,
+                level,
+                range: _,
+                node_index: _,
+            }) => {
+                for module_name in self.imported_module_names(module.as_deref(), *level, names) {
+                    self.imports.push(CollectedImport::CImportFrom(module_name));
+                }
+            }
+            Stmt::CImport(ast::StmtCImport {
+                names,
+                range: _,
+                node_index: _,
+            }) => {
                 for alias in names {
-                    let mut components = vec![];
-
-                    if level > 0 {
-                        // If we're resolving a relative import, we must have a module path.
-                        let Some(module_path) = self.module_path else {
-                            return;
-                        };
-
-                        // Start with the containing module.
-                        components.extend(module_path.iter().map(String::as_str));
-
-                        // Remove segments based on the number of dots.
-                        for _ in 0..level {
-                            if components.is_empty() {
-                                return;
-                            }
-                            components.pop();
-                        }
-                    }
-
-                    // Add the module path.
-                    if let Some(module) = module {
-                        components.extend(module.split('.'));
-                    }
-
-                    // Add the alias name, unless it's a wildcard import.
-                    if alias.name.as_str() != "*" {
-                        components.push(alias.name.as_str());
-                    }
-
-                    if let Some(module_name) = ModuleName::from_components(components) {
-                        self.imports.push(CollectedImport::ImportFrom(module_name));
+                    if let Some(module_name) = ModuleName::new(alias.name.as_str()) {
+                        self.imports.push(CollectedImport::CImport(module_name));
                     }
                 }
             }
@@ -122,7 +158,20 @@ impl<'ast> SourceOrderVisitor<'ast> for Collector<'_> {
             | Stmt::With(_)
             | Stmt::Match(_)
             | Stmt::Try(_)
-            | Stmt::For(_) => {
+            | Stmt::For(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CDefBlock(_)
+            | Stmt::CExtern(_)
+            | Stmt::CStruct(_)
+            | Stmt::CEnum(_)
+            | Stmt::CFused(_)
+            | Stmt::CppClass(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_)
+            | Stmt::CompileTimeDef(_)
+            | Stmt::CompileTimeIf(_)
+            | Stmt::CForFrom(_)
+            | Stmt::CWithTemplate(_) => {
                 // Always traverse into compound statements.
                 walk_stmt(self, stmt);
             }
@@ -141,7 +190,11 @@ impl<'ast> SourceOrderVisitor<'ast> for Collector<'_> {
             | Stmt::Pass(_)
             | Stmt::Break(_)
             | Stmt::Continue(_)
-            | Stmt::IpyEscapeCommand(_) => {
+            | Stmt::IpyEscapeCommand(_)
+            | Stmt::COpaque(_)
+            | Stmt::CDecl(_)
+            | Stmt::CTypedef(_)
+            | Stmt::CInclude(_) => {
                 // Only traverse simple statements when string imports is enabled.
                 if self.string_imports.enabled {
                     walk_stmt(self, stmt);
@@ -214,4 +267,11 @@ pub(crate) enum CollectedImport {
     /// Unlike regular imports, the trailing components may refer to attributes rather than
     /// modules. The resolver will try progressively shorter prefixes until one resolves.
     StringImport(ModuleName, usize),
+    /// The import was part of a Cython `cimport` statement, which loads a `.pxd` file.
+    CImport(ModuleName),
+    /// The import was part of a Cython `from ... cimport` statement.
+    ///
+    /// Like [`CollectedImport::ImportFrom`], the last component may name a declaration in the
+    /// parent module's `.pxd` rather than a module of its own.
+    CImportFrom(ModuleName),
 }

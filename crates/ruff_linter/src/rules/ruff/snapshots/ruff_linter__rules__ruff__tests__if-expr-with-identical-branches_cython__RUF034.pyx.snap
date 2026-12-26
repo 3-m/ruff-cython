@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF034 Useless `if`-`else` condition
+ --> RUF034.pyx:2:5
+  |
+1 | # Python case - should fire
+2 | x = 1 if True else 1  # RUF034
+  |     ^^^^^^^^^^^^^^^^
+3 |
+4 | # Cython cdef function - should fire
+  |
+
+RUF034 Useless `if`-`else` condition
+ --> RUF034.pyx:6:9
+  |
+4 | # Cython cdef function - should fire
+5 | cdef void cdef_useless_if():
+6 |     x = 1 if True else 1  # RUF034
+  |         ^^^^^^^^^^^^^^^^
+7 |     x = "a" if False else "a"  # RUF034
+8 |     x = 0.1 if True else 0.1  # RUF034
+  |
+
+RUF034 Useless `if`-`else` condition
+ --> RUF034.pyx:7:9
+  |
+5 | cdef void cdef_useless_if():
+6 |     x = 1 if True else 1  # RUF034
+7 |     x = "a" if False else "a"  # RUF034
+  |         ^^^^^^^^^^^^^^^^^^^^^
+8 |     x = 0.1 if True else 0.1  # RUF034
+  |
+
+RUF034 Useless `if`-`else` condition
+  --> RUF034.pyx:8:9
+   |
+ 6 |     x = 1 if True else 1  # RUF034
+ 7 |     x = "a" if False else "a"  # RUF034
+ 8 |     x = 0.1 if True else 0.1  # RUF034
+   |         ^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Cython cpdef function - should fire
+   |
+
+RUF034 Useless `if`-`else` condition
+  --> RUF034.pyx:12:9
+   |
+10 | # Cython cpdef function - should fire
+11 | cpdef void cpdef_useless_if():
+12 |     x = 1 if True else 1  # RUF034
+   |         ^^^^^^^^^^^^^^^^
+13 |     x = "a" if False else "a"  # RUF034
+   |
+
+RUF034 Useless `if`-`else` condition
+  --> RUF034.pyx:13:9
+   |
+11 | cpdef void cpdef_useless_if():
+12 |     x = 1 if True else 1  # RUF034
+13 |     x = "a" if False else "a"  # RUF034
+   |         ^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # Cython class method - should fire
+   |
+
+RUF034 Useless `if`-`else` condition
+  --> RUF034.pyx:18:13
+   |
+16 | cdef class CythonClass:
+17 |     def method(self):
+18 |         x = 1 if True else 1  # RUF034
+   |             ^^^^^^^^^^^^^^^^
+19 |         x = "a" if False else "a"  # RUF034
+   |
+
+RUF034 Useless `if`-`else` condition
+  --> RUF034.pyx:19:13
+   |
+17 |     def method(self):
+18 |         x = 1 if True else 1  # RUF034
+19 |         x = "a" if False else "a"  # RUF034
+   |             ^^^^^^^^^^^^^^^^^^^^^
+20 |
+21 | # Okay
+   |

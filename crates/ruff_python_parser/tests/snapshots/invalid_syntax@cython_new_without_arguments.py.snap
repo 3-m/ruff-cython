@@ -1,0 +1,67 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_new_without_arguments.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..50,
+        body: [
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 36..49,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 36..37,
+                                id: Name("a"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CNew(
+                        ExprCNew {
+                            node_index: NodeIndex(None),
+                            range: 40..49,
+                            base_type: Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 44..49,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("Point"),
+                                            range: 44..49,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unspecified,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: false,
+                                },
+                            ),
+                            arguments: Arguments {
+                                range: 49..49,
+                                node_index: NodeIndex(None),
+                                args: [],
+                                keywords: [],
+                            },
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | a = new Point
+  |              ^ Syntax Error: Expected `(`, found newline

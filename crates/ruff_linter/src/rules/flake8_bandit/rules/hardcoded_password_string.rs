@@ -1,10 +1,11 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{self as ast, Expr};
+use ruff_python_ast::{self as ast, CDeclarator, CDeclaratorName, Expr};
 use ruff_text_size::Ranged;
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 use crate::rules::flake8_bandit::helpers::{matches_password_name, string_literal};
 
@@ -35,7 +36,7 @@ use crate::rules::flake8_bandit::helpers::{matches_password_name, string_literal
 /// ## References
 /// - [Common Weakness Enumeration: CWE-259](https://cwe.mitre.org/data/definitions/259.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.116", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.116", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct HardcodedPasswordString {
     name: String,
 }
@@ -107,5 +108,42 @@ pub(crate) fn assign_hardcoded_password_string(checker: &Checker, value: &Expr, 
                 return;
             }
         }
+    }
+}
+
+/// S105, for the initialized declarators of a `cdef` or `cpdef` declaration, such as
+/// `cdef str password = "s3cr3t"`.
+pub(crate) fn assign_hardcoded_password_string_c(checker: &Checker, c_decl: &ast::StmtCDecl) {
+    for declarator in &c_decl.payload.declarators {
+        if let Some(CDeclaratorName {
+            name: Some(name),
+            default: Some(value),
+            ..
+        }) = initialized_name(declarator)
+            && string_literal(value).is_some_and(|string| !string.is_empty())
+            && matches_password_name(name.as_str())
+        {
+            checker.report_diagnostic(
+                HardcodedPasswordString {
+                    name: name.to_string(),
+                },
+                value.range(),
+            );
+        }
+    }
+}
+
+/// Returns the name declarator at the leaf of `declarator`, which holds the initializer even when
+/// the name is wrapped, as in `cdef char *password = "s3cr3t"`.
+fn initialized_name(declarator: &CDeclarator) -> Option<&CDeclaratorName> {
+    match declarator {
+        CDeclarator::Name(name) => Some(name),
+        CDeclarator::Pointer(ast::CDeclaratorPointer { base, .. })
+        | CDeclarator::Qualified(ast::CDeclaratorQualified { base, .. })
+        | CDeclarator::Reference(ast::CDeclaratorReference { base, .. })
+        | CDeclarator::Array(ast::CDeclaratorArray { base, .. })
+        | CDeclarator::Function(ast::CDeclaratorFunction { base, .. }) => initialized_name(base),
+        CDeclarator::Grouped(ast::CDeclaratorGrouped { inner, .. }) => initialized_name(inner),
+        CDeclarator::Operator(_) => None,
     }
 }

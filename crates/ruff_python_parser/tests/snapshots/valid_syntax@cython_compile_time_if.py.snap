@@ -1,0 +1,128 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_compile_time_if.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..160,
+        body: [
+            CompileTimeIf(
+                StmtCompileTimeIf {
+                    node_index: NodeIndex(None),
+                    range: 36..159,
+                    test: Name(
+                        ExprName {
+                            node_index: NodeIndex(None),
+                            range: 39..46,
+                            id: Name("WINDOWS"),
+                            ctx: Load,
+                        },
+                    ),
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 52..56,
+                            },
+                        ),
+                    ],
+                    elif_else_clauses: [
+                        ElifElseClause {
+                            range: 57..123,
+                            node_index: NodeIndex(None),
+                            test: Some(
+                                Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 62..67,
+                                        id: Name("POSIX"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            ),
+                            body: [
+                                CompileTimeIf(
+                                    StmtCompileTimeIf {
+                                        node_index: NodeIndex(None),
+                                        range: 73..123,
+                                        test: Name(
+                                            ExprName {
+                                                node_index: NodeIndex(None),
+                                                range: 76..86,
+                                                id: Name("HAVE_EPOLL"),
+                                                ctx: Load,
+                                            },
+                                        ),
+                                        body: [
+                                            Pass(
+                                                StmtPass {
+                                                    node_index: NodeIndex(None),
+                                                    range: 96..100,
+                                                },
+                                            ),
+                                        ],
+                                        elif_else_clauses: [
+                                            ElifElseClause {
+                                                range: 105..123,
+                                                node_index: NodeIndex(None),
+                                                test: None,
+                                                body: [
+                                                    Pass(
+                                                        StmtPass {
+                                                            node_index: NodeIndex(None),
+                                                            range: 119..123,
+                                                        },
+                                                    ),
+                                                ],
+                                            },
+                                        ],
+                                    },
+                                ),
+                            ],
+                        },
+                        ElifElseClause {
+                            range: 124..144,
+                            node_index: NodeIndex(None),
+                            test: Some(
+                                Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 129..134,
+                                        id: Name("OTHER"),
+                                        ctx: Load,
+                                    },
+                                ),
+                            ),
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 140..144,
+                                    },
+                                ),
+                            ],
+                        },
+                        ElifElseClause {
+                            range: 145..159,
+                            node_index: NodeIndex(None),
+                            test: None,
+                            body: [
+                                Pass(
+                                    StmtPass {
+                                        node_index: NodeIndex(None),
+                                        range: 155..159,
+                                    },
+                                ),
+                            ],
+                        },
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```

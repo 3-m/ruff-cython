@@ -3,9 +3,15 @@ use rustc_hash::FxHashMap;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::{self, generate_comparison};
-use ruff_python_ast::{self as ast, CmpOp, Expr};
+use ruff_python_ast::{self as ast, CmpOp, Expr, Stmt};
+use ruff_python_semantic::BindingKind;
+use ruff_python_semantic::analyze::cython::{
+    binding_has_declared_c_type, binding_is_bint, is_bint_c_type, is_python_object_c_type,
+    name_has_declared_bint_type, name_has_declared_c_type,
+};
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::{Category, Rule};
 use crate::fix::snippet::SourceCodeSnippet;
@@ -22,7 +28,14 @@ impl EqCmpOp {
         match value {
             CmpOp::Eq => Some(EqCmpOp::Eq),
             CmpOp::NotEq => Some(EqCmpOp::NotEq),
-            _ => None,
+            CmpOp::Lt
+            | CmpOp::LtE
+            | CmpOp::Gt
+            | CmpOp::GtE
+            | CmpOp::Is
+            | CmpOp::IsNot
+            | CmpOp::In
+            | CmpOp::NotIn => None,
         }
     }
 }
@@ -58,7 +71,11 @@ impl EqCmpOp {
 /// [PEP 8]: https://peps.python.org/pep-0008/#programming-recommendations
 /// [this issue]: https://github.com/astral-sh/ruff/issues/4560
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.28", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.28",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NoneComparison(EqCmpOp);
 
 impl AlwaysFixableViolation for NoneComparison {
@@ -121,7 +138,11 @@ impl AlwaysFixableViolation for NoneComparison {
 /// [PEP 8]: https://peps.python.org/pep-0008/#programming-recommendations
 /// [this issue]: https://github.com/astral-sh/ruff/issues/4560
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.28", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.28",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TrueFalseComparison {
     value: bool,
     op: EqCmpOp,
@@ -203,6 +224,133 @@ fn generate_redundant_comparison(
     }
 }
 
+fn is_non_bint_c_value(checker: &Checker, expression: &Expr) -> bool {
+    if !checker.source_type.is_cython() {
+        return false;
+    }
+
+    match expression {
+        Expr::Name(name) => {
+            let semantic = checker.semantic();
+            let symbol = semantic.lookup_symbol(&name.id);
+            let has_non_bint_c_binding = semantic
+                .current_scope()
+                .get_all(&name.id)
+                .chain(symbol.binding_id())
+                .any(|binding_id| {
+                    let binding = semantic.binding(binding_id);
+                    binding_has_declared_c_type(binding, semantic)
+                        && !binding_is_bint(binding, semantic)
+                });
+            let has_bint_binding = semantic
+                .current_scope()
+                .get_all(&name.id)
+                .chain(symbol.binding_id())
+                .any(|binding_id| binding_is_bint(semantic.binding(binding_id), semantic))
+                || name_has_declared_bint_type(semantic, &name.id);
+
+            has_non_bint_c_binding
+                || (name_has_declared_c_type(semantic, &name.id) && !has_bint_binding)
+        }
+        Expr::Attribute(attribute) => {
+            if let Some(binding_id) = checker.semantic().lookup_attribute(expression) {
+                let binding = checker.semantic().binding(binding_id);
+                return binding_has_declared_c_type(binding, checker.semantic())
+                    && !binding_is_bint(binding, checker.semantic());
+            }
+
+            let Some(base) = attribute.value.as_name_expr() else {
+                return false;
+            };
+            let Some(binding_id) = checker.semantic().resolve_name(base) else {
+                return false;
+            };
+            let binding = checker.semantic().binding(binding_id);
+            match binding.kind {
+                BindingKind::CClassDefinition(scope_id) => {
+                    let Some(attribute_id) =
+                        checker.semantic().scopes[scope_id].get(&attribute.attr)
+                    else {
+                        // If the extension type's attribute declaration is unavailable, retain
+                        // E712 rather than assuming that the attribute is a non-boolean C value.
+                        return false;
+                    };
+                    let attribute_binding = checker.semantic().binding(attribute_id);
+                    binding_has_declared_c_type(attribute_binding, checker.semantic())
+                        && !binding_is_bint(attribute_binding, checker.semantic())
+                }
+                BindingKind::CDeclaration => {
+                    let Some(Stmt::CDecl(declaration)) = binding.statement(checker.semantic())
+                    else {
+                        return false;
+                    };
+                    let Some(c_type) = declaration.payload.base_type.as_deref() else {
+                        return false;
+                    };
+                    if !is_python_object_c_type(checker.semantic(), c_type) {
+                        return true;
+                    }
+                    let Some(name) = c_type
+                        .as_name_c_type()
+                        .and_then(|name| name.name.as_deref())
+                    else {
+                        return false;
+                    };
+                    checker
+                        .semantic()
+                        .lookup_symbol(name)
+                        .binding_id()
+                        .and_then(|binding_id| {
+                            let BindingKind::CClassDefinition(scope_id) =
+                                checker.semantic().binding(binding_id).kind
+                            else {
+                                return None;
+                            };
+                            checker.semantic().scopes[scope_id]
+                                .get(&attribute.attr)
+                                .map(|attribute_id| checker.semantic().binding(attribute_id))
+                        })
+                        .is_some_and(|attribute_binding| {
+                            binding_has_declared_c_type(attribute_binding, checker.semantic())
+                                && !binding_is_bint(attribute_binding, checker.semantic())
+                        })
+                }
+                _ => false,
+            }
+        }
+        Expr::Call(call) => {
+            let Some(func) = call.func.as_name_expr() else {
+                return false;
+            };
+            let Some(binding_id) = checker.semantic().resolve_name(func) else {
+                return false;
+            };
+            let binding = checker.semantic().binding(binding_id);
+            match binding.kind {
+                BindingKind::CFunctionDefinition(_) => {
+                    let Some(Stmt::CFunctionDef(function)) = binding.statement(checker.semantic())
+                    else {
+                        return false;
+                    };
+                    let Some(return_type) = function.payload.return_type.as_deref() else {
+                        return false;
+                    };
+                    !is_python_object_c_type(checker.semantic(), return_type)
+                        && !is_bint_c_type(return_type, checker.semantic())
+                }
+                BindingKind::CDeclaration => {
+                    binding_has_declared_c_type(binding, checker.semantic())
+                        && !binding_is_bint(binding, checker.semantic())
+                }
+                _ => false,
+            }
+        }
+        // Unknown expressions are treated like ordinary Python expressions. This keeps E712
+        // diagnostics for values whose C type cannot be established.
+        _ => false,
+    }
+}
+
 /// E711, E712
 pub(crate) fn literal_comparisons(checker: &Checker, compare: &ast::ExprCompare) {
     // Mapping from (bad operator index) to (replacement operator). As we iterate
@@ -238,7 +386,9 @@ pub(crate) fn literal_comparisons(checker: &Checker, compare: &ast::ExprCompare)
                 }
             }
 
-            if checker.is_rule_enabled(Rule::TrueFalseComparison) {
+            if checker.is_rule_enabled(Rule::TrueFalseComparison)
+                && !is_non_bint_c_value(checker, next)
+            {
                 if let Expr::BooleanLiteral(ast::ExprBooleanLiteral { value, .. }) = comparator {
                     match op {
                         EqCmpOp::Eq => {
@@ -306,7 +456,9 @@ pub(crate) fn literal_comparisons(checker: &Checker, compare: &ast::ExprCompare)
                 }
             }
 
-            if checker.is_rule_enabled(Rule::TrueFalseComparison) {
+            if checker.is_rule_enabled(Rule::TrueFalseComparison)
+                && !is_non_bint_c_value(checker, comparator)
+            {
                 if let Expr::BooleanLiteral(ast::ExprBooleanLiteral { value, .. }) = next {
                     match op {
                         EqCmpOp::Eq => {

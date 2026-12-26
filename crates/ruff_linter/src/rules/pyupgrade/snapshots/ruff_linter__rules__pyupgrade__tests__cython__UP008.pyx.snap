@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP008 [*] Use `super()` instead of `super(__class__, self)`
+  --> UP008.pyx:11:14
+   |
+ 9 | class B(A):
+10 |     def f(self):
+11 |         super(B, self).f()  # UP008
+   |              ^^^^^^^^^
+12 |
+13 |     def g(self):
+   |
+help: Remove `super()` arguments
+   |
+10 |     def f(self):
+   -         super(B, self).f()  # UP008
+11 +         super().f()  # UP008
+12 |
+   |
+
+UP008 [*] Use `super()` instead of `super(__class__, self)`
+  --> UP008.pyx:23:14
+   |
+21 | cdef class CyB(CyA):
+22 |     def f(self):
+23 |         super(CyB, self).f()  # UP008
+   |              ^^^^^^^^^^^
+24 |
+25 |     cdef void cdef_method(self):
+   |
+help: Remove `super()` arguments
+   |
+22 |     def f(self):
+   -         super(CyB, self).f()  # UP008
+23 +         super().f()  # UP008
+24 |
+   |
+
+UP008 [*] Use `super()` instead of `super(__class__, self)`
+  --> UP008.pyx:38:14
+   |
+36 |     @staticmethod
+37 |     def static_method(self):
+38 |         super(CyB, self).f()  # UP008
+   |              ^^^^^^^^^^^
+39 |
+40 |     def nested_method(self):
+   |
+help: Remove `super()` arguments
+   |
+37 |     def static_method(self):
+   -         super(CyB, self).f()  # UP008
+38 +         super().f()  # UP008
+39 |
+   |
+
+UP008 [*] Use `super()` instead of `super(__class__, self)`
+  --> UP008.pyx:51:18
+   |
+49 |     class Inner(CyA):
+50 |         def method(self):
+51 |             super(Inner, self).method()  # UP008
+   |                  ^^^^^^^^^^^^^
+help: Remove `super()` arguments
+   |
+50 |         def method(self):
+   -             super(Inner, self).method()  # UP008
+51 +             super().method()  # UP008
+   |

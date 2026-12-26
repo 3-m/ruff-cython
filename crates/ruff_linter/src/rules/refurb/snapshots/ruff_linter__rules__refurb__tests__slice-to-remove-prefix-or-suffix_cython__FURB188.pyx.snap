@@ -1,0 +1,103 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB188 [*] Prefer `str.removesuffix()` over conditionally replacing with slice.
+ --> FURB188.pyx:5:8
+  |
+3 | # Python baseline - should fire
+4 | filename = "document.txt"
+5 | name = filename[:-4] if filename.endswith(".txt") else filename  # FURB188
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Negative case - correct usage
+  |
+help: Use removesuffix instead of ternary expression conditional upon endswith.
+  |
+4 | filename = "document.txt"
+  - name = filename[:-4] if filename.endswith(".txt") else filename  # FURB188
+5 + name = filename.removesuffix(".txt")  # FURB188
+6 |
+  |
+
+FURB188 [*] Prefer `str.removesuffix()` over conditionally replacing with slice.
+  --> FURB188.pyx:13:12
+   |
+11 | cdef str cdef_strip_ext():  # FURB188: cdef function
+12 |     f = "image.png"
+13 |     return f[:-4] if f.endswith(".png") else f  # FURB188
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+help: Use removesuffix instead of ternary expression conditional upon endswith.
+   |
+12 |     f = "image.png"
+   -     return f[:-4] if f.endswith(".png") else f  # FURB188
+13 +     return f.removesuffix(".png")  # FURB188
+14 |
+   |
+
+FURB188 [*] Prefer `str.removesuffix()` over conditionally replacing with slice.
+  --> FURB188.pyx:18:12
+   |
+16 | cpdef str cpdef_strip_ext():  # FURB188: cpdef function
+17 |     data = "file.txt"
+18 |     return data[:-4] if data.endswith(".txt") else data  # FURB188
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |
+20 | # cdef class with methods
+   |
+help: Use removesuffix instead of ternary expression conditional upon endswith.
+   |
+17 |     data = "file.txt"
+   -     return data[:-4] if data.endswith(".txt") else data  # FURB188
+18 +     return data.removesuffix(".txt")  # FURB188
+19 |
+   |
+
+FURB188 [*] Prefer `str.removesuffix()` over conditionally replacing with slice.
+  --> FURB188.pyx:25:16
+   |
+24 |     def py_method(self):  # FURB188: method in cdef class
+25 |         return self.filename[:-4] if self.filename.endswith(".txt") else self.filename  # FURB188
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     
+27 |     cdef cdef_method(self):  # FURB188: cdef method
+   |
+help: Use removesuffix instead of ternary expression conditional upon endswith.
+   |
+24 |     def py_method(self):  # FURB188: method in cdef class
+   -         return self.filename[:-4] if self.filename.endswith(".txt") else self.filename  # FURB188
+25 +         return self.filename.removesuffix(".txt")  # FURB188
+26 |     
+   |
+
+FURB188 [*] Prefer `str.removesuffix()` over conditionally replacing with slice.
+  --> FURB188.pyx:28:16
+   |
+27 |     cdef cdef_method(self):  # FURB188: cdef method
+28 |         return self.filename[:-4] if self.filename.endswith(".txt") else self.filename  # FURB188
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |     
+30 |     cpdef cpdef_method(self):  # FURB188: cpdef method
+   |
+help: Use removesuffix instead of ternary expression conditional upon endswith.
+   |
+27 |     cdef cdef_method(self):  # FURB188: cdef method
+   -         return self.filename[:-4] if self.filename.endswith(".txt") else self.filename  # FURB188
+28 +         return self.filename.removesuffix(".txt")  # FURB188
+29 |     
+   |
+
+FURB188 [*] Prefer `str.removesuffix()` over conditionally replacing with slice.
+  --> FURB188.pyx:31:16
+   |
+30 |     cpdef cpdef_method(self):  # FURB188: cpdef method
+31 |         return self.filename[:-4] if self.filename.endswith(".txt") else self.filename  # FURB188
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Use removesuffix instead of ternary expression conditional upon endswith.
+   |
+30 |     cpdef cpdef_method(self):  # FURB188: cpdef method
+   -         return self.filename[:-4] if self.filename.endswith(".txt") else self.filename  # FURB188
+31 +         return self.filename.removesuffix(".txt")  # FURB188
+   |

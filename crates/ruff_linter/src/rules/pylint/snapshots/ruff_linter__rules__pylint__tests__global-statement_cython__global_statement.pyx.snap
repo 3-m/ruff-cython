@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0603 Using the global statement to update `x` is discouraged
+ --> global_statement.pyx:5:12
+  |
+4 | def func():
+5 |     global x  # PLW0603
+  |            ^
+6 |     x = 2
+  |
+
+PLW0603 Using the global statement to update `x` is discouraged
+  --> global_statement.pyx:10:12
+   |
+ 8 | # Cython cdef
+ 9 | cdef global_in_cdef():
+10 |     global x  # PLW0603
+   |            ^
+11 |     x = 3
+   |
+
+PLW0603 Using the global statement to update `x` is discouraged
+  --> global_statement.pyx:15:12
+   |
+13 | # Cython cpdef
+14 | cpdef global_in_cpdef():
+15 |     global x  # PLW0603
+   |            ^
+16 |     x = 4
+   |
+
+PLW0603 Using the global statement to update `x` is discouraged
+  --> global_statement.pyx:21:16
+   |
+19 | cdef class GlobalUser:
+20 |     def use_global(self):
+21 |         global x  # PLW0603
+   |                ^
+22 |         x = 5
+   |

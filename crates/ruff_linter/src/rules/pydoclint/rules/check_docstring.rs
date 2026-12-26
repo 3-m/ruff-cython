@@ -1,10 +1,11 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::docstrings::leading_space;
 use ruff_python_ast::helpers::{map_callable, map_subscript};
 use ruff_python_ast::name::QualifiedName;
 use ruff_python_ast::visitor::Visitor;
-use ruff_python_ast::{self as ast, Expr, Stmt, visitor};
+use ruff_python_ast::{self as ast, Decorator, Expr, Stmt, visitor};
 use ruff_python_semantic::analyze::{function_type, visibility};
 use ruff_python_semantic::{Definition, SemanticModel};
 use ruff_python_stdlib::identifiers::is_identifier;
@@ -68,7 +69,11 @@ use crate::rules::pydocstyle::settings::Convention;
 /// - `lint.pydoclint.ignore-one-line-docstrings`
 /// - `lint.pydocstyle.convention`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.14.1", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "0.14.1",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ExtraneousDocstringParameter {
     id: String,
 }
@@ -129,7 +134,11 @@ impl Violation for ExtraneousDocstringParameter {
 /// - `lint.pydocstyle.convention`
 /// - `lint.pydocstyle.property-decorators`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.5.6", category = Category::Restriction)]
+#[violation_metadata(
+    preview_since = "0.5.6",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingDocstringReturnsSection;
 
 impl Violation for MissingDocstringReturnsSection {
@@ -186,7 +195,11 @@ impl Violation for MissingDocstringReturnsSection {
 /// - `lint.pydoclint.ignore-one-line-docstrings`
 /// - `lint.pydocstyle.convention`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.5.6", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "0.5.6",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ExtraneousDocstringReturnsSection;
 
 impl Violation for ExtraneousDocstringReturnsSection {
@@ -244,7 +257,11 @@ impl Violation for ExtraneousDocstringReturnsSection {
 /// - `lint.pydoclint.ignore-one-line-docstrings`
 /// - `lint.pydocstyle.convention`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.5.7", category = Category::Restriction)]
+#[violation_metadata(
+    preview_since = "0.5.7",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingDocstringYieldsSection;
 
 impl Violation for MissingDocstringYieldsSection {
@@ -301,7 +318,11 @@ impl Violation for MissingDocstringYieldsSection {
 /// - `lint.pydoclint.ignore-one-line-docstrings`
 /// - `lint.pydocstyle.convention`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.5.7", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "0.5.7",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ExtraneousDocstringYieldsSection;
 
 impl Violation for ExtraneousDocstringYieldsSection {
@@ -378,7 +399,11 @@ impl Violation for ExtraneousDocstringYieldsSection {
 /// - `lint.pydoclint.ignore-one-line-docstrings`
 /// - `lint.pydocstyle.convention`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.5.5", category = Category::Restriction)]
+#[violation_metadata(
+    preview_since = "0.5.5",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UndocumentedRaisedException {
     id: String,
 }
@@ -451,7 +476,11 @@ impl Violation for UndocumentedRaisedException {
 /// - `lint.pydoclint.ignore-one-line-docstrings`
 /// - `lint.pydocstyle.convention`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.5.5", category = Category::Pedantic)]
+#[violation_metadata(
+    preview_since = "0.5.5",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ExtraneousDocstringException {
     ids: Vec<String>,
 }
@@ -1059,7 +1088,10 @@ impl<'a> Visitor<'a> for BodyVisitor<'a> {
                     kind: ReturnEntryKind::ImplicitNone,
                 });
             }
-            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => return,
+            Stmt::FunctionDef(_)
+            | Stmt::ClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_) => return,
             _ => {}
         }
 
@@ -1127,8 +1159,8 @@ fn returns_documented(
         || (matches!(convention, Some(Convention::Google)) && starts_with_returns(docstring))
 }
 
-fn should_document_returns(function_def: &ast::StmtFunctionDef) -> bool {
-    !matches!(function_def.name.as_str(), "__new__")
+fn should_document_returns(name: &str) -> bool {
+    !matches!(name, "__new__")
 }
 
 fn starts_with_yields(docstring: &Docstring) -> bool {
@@ -1225,6 +1257,49 @@ fn is_generator_function_annotated_as_returning_none(
         .is_some_and(GeneratorOrIteratorArguments::indicates_none_returned)
 }
 
+/// The parts of a `def`, `cdef` or `cpdef` function that [`check_docstring`] consults.
+struct FunctionParts<'a> {
+    name: &'a str,
+    decorator_list: &'a [Decorator],
+    body: &'a [Stmt],
+    /// The return annotation. A `cdef` or `cpdef` function has none; its C return type is not
+    /// an annotation expression.
+    returns: Option<&'a Expr>,
+    /// Whether the signature has `*args` or `**kwargs`. Cython's `cdef` and `cpdef` functions
+    /// can't.
+    has_variadic_parameters: bool,
+    is_stub: bool,
+}
+
+impl<'a> FunctionParts<'a> {
+    fn from_definition(definition: &Definition<'a>, semantic: &SemanticModel) -> Option<Self> {
+        if let Some(function) = definition.as_function_def() {
+            Some(Self {
+                name: function.name.as_str(),
+                decorator_list: &function.decorator_list,
+                body: &function.body,
+                returns: function.returns.as_deref(),
+                has_variadic_parameters: function
+                    .parameters
+                    .iter()
+                    .any(ast::Parameter::is_variadic),
+                is_stub: function_type::is_stub(function, semantic),
+            })
+        } else if let Some(function) = definition.as_c_function_def() {
+            Some(Self {
+                name: definition.name()?,
+                decorator_list: &function.payload.decorator_list,
+                body: &function.body,
+                returns: None,
+                has_variadic_parameters: false,
+                is_stub: function_type::is_stub_body(&function.body, semantic),
+            })
+        } else {
+            None
+        }
+    }
+}
+
 fn is_one_line(docstring: &Docstring) -> bool {
     let mut non_empty_line_count = 0;
     for line in NewlineWithTrailingNewline::from(docstring.body().as_str()) {
@@ -1246,8 +1321,10 @@ pub(crate) fn check_docstring(
     section_contexts: &SectionContexts,
     convention: Option<Convention>,
 ) {
+    let semantic = checker.semantic();
+
     // Only check function docstrings.
-    let Some(function_def) = definition.as_function_def() else {
+    let Some(function) = FunctionParts::from_definition(definition, semantic) else {
         return;
     };
 
@@ -1255,9 +1332,7 @@ pub(crate) fn check_docstring(
         return;
     }
 
-    let semantic = checker.semantic();
-
-    if function_type::is_stub(function_def, semantic) {
+    if function.is_stub {
         return;
     }
 
@@ -1274,19 +1349,19 @@ pub(crate) fn check_docstring(
 
     let body_entries = {
         let mut visitor = BodyVisitor::new(semantic);
-        visitor.visit_body(&function_def.body);
+        visitor.visit_body(function.body);
         visitor.finish()
     };
 
     // DOC201
     if checker.is_rule_enabled(Rule::MissingDocstringReturnsSection) {
-        if should_document_returns(function_def)
+        if should_document_returns(function.name)
             && !returns_documented(docstring, &docstring_sections, convention)
         {
             let extra_property_decorators = checker.settings().pydocstyle.property_decorators();
             if !definition.is_property(extra_property_decorators, semantic) {
                 if !body_entries.returns.is_empty() {
-                    match function_def.returns.as_deref() {
+                    match function.returns {
                         // Ignore it if it's annotated as returning `None`
                         // or it's a generator function annotated as returning `None`,
                         // i.e. any of `-> None`, `-> Iterator[...]` or `-> Generator[..., ..., None]`
@@ -1324,7 +1399,7 @@ pub(crate) fn check_docstring(
     if checker.is_rule_enabled(Rule::MissingDocstringYieldsSection) {
         if !yields_documented(docstring, &docstring_sections, convention) {
             if !body_entries.yields.is_empty() {
-                match function_def.returns.as_deref() {
+                match function.returns {
                     Some(returns)
                         if !generator_annotation_arguments(returns, semantic).is_some_and(
                             |arguments| arguments.first().is_none_or(Expr::is_none_literal_expr),
@@ -1376,13 +1451,21 @@ pub(crate) fn check_docstring(
             && !docstring_params.parameters.is_empty()
         {
             // Don't report extraneous parameters if the signature defines *args or **kwargs
-            if !function_def
-                .parameters
-                .iter()
-                .any(ast::Parameter::is_variadic)
-            {
+            if !function.has_variadic_parameters {
                 for docstring_param in &docstring_params.parameters {
-                    if function_def.parameters.find(docstring_param.name).is_none() {
+                    let present = if let Some(function) = docstring.definition.as_function_def() {
+                        function.parameters.find(docstring_param.name).is_some()
+                    } else {
+                        docstring
+                            .definition
+                            .as_c_function_def()
+                            .and_then(|function| function.payload.declarator.parameters())
+                            .unwrap_or_default()
+                            .iter()
+                            .filter_map(ast::CParameter::name)
+                            .any(|name| name.as_str() == docstring_param.name)
+                    };
+                    if !present {
                         checker.report_diagnostic(
                             ExtraneousDocstringParameter {
                                 id: docstring_param.name.to_string(),
@@ -1397,7 +1480,7 @@ pub(crate) fn check_docstring(
 
     // Avoid applying "extraneous" rules to abstract methods. An abstract method's docstring _could_
     // document that it raises an exception without including the exception in the implementation.
-    if !visibility::is_abstract(&function_def.decorator_list, semantic) {
+    if !visibility::is_abstract(function.decorator_list, semantic) {
         // DOC202
         if checker.is_rule_enabled(Rule::ExtraneousDocstringReturnsSection) {
             if docstring_sections.returns.is_some() {

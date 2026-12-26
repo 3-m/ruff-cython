@@ -1,0 +1,96 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB148 [*] `enumerate` value is unused, use `for x in range(len(y))` instead
+ --> FURB148.pyx:6:17
+  |
+4 |     # Python case
+5 |     items = [1, 2, 3]
+6 |     for i, x in enumerate(items):  # FURB148
+  |                 ^^^^^^^^^
+7 |         total = i  # only i used, not x
+  |
+help: Replace with `range(len(...))`
+  |
+5 |     items = [1, 2, 3]
+  -     for i, x in enumerate(items):  # FURB148
+6 +     for i in range(len(items)):  # FURB148
+7 |         total = i  # only i used, not x
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB148 [*] `enumerate` value is unused, use `for x in range(len(y))` instead
+  --> FURB148.pyx:11:21
+   |
+ 9 | def enumerate_with_index():
+10 |     data = ["a", "b", "c"]
+11 |     for idx, val in enumerate(data):  # FURB148
+   |                     ^^^^^^^^^
+12 |         result = idx  # if only idx used, should flag
+13 |     return result
+   |
+help: Replace with `range(len(...))`
+   |
+10 |     data = ["a", "b", "c"]
+   -     for idx, val in enumerate(data):  # FURB148
+11 +     for idx in range(len(data)):  # FURB148
+12 |         result = idx  # if only idx used, should flag
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB148 [*] `enumerate` value is unused, use `for x in range(len(y))` instead
+  --> FURB148.pyx:18:19
+   |
+16 | cdef enumerate_cdef():
+17 |     arr = [10, 20, 30]
+18 |     for i, val in enumerate(arr):  # FURB148
+   |                   ^^^^^^^^^
+19 |         total = i  # only i used, not val
+20 |     return total
+   |
+help: Replace with `range(len(...))`
+   |
+17 |     arr = [10, 20, 30]
+   -     for i, val in enumerate(arr):  # FURB148
+18 +     for i in range(len(arr)):  # FURB148
+19 |         total = i  # only i used, not val
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB148 [*] `enumerate` value is unused, use `for x in range(len(y))` instead
+  --> FURB148.pyx:26:19
+   |
+24 |     # Cython case
+25 |     arr = [10, 20, 30]
+26 |     for i, val in enumerate(arr):  # FURB148
+   |                   ^^^^^^^^^
+27 |         total = i  # only i used, not val
+28 |     return total
+   |
+help: Replace with `range(len(...))`
+   |
+25 |     arr = [10, 20, 30]
+   -     for i, val in enumerate(arr):  # FURB148
+26 +     for i in range(len(arr)):  # FURB148
+27 |         total = i  # only i used, not val
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB148 [*] `enumerate` value is unused, use `for x in range(len(y))` instead
+  --> FURB148.pyx:35:21
+   |
+33 |         items = [1, 2, 3]
+34 |         result = 0
+35 |         for i, x in enumerate(items):  # FURB148
+   |                     ^^^^^^^^^
+36 |             result = i  # only i used, not x
+37 |         return result
+   |
+help: Replace with `range(len(...))`
+   |
+34 |         result = 0
+   -         for i, x in enumerate(items):  # FURB148
+35 +         for i in range(len(items)):  # FURB148
+36 |             result = i  # only i used, not x
+   |
+note: This is an unsafe fix and may change runtime behavior

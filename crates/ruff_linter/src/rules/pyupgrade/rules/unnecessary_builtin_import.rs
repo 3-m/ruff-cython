@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_python_ast::{Alias, Stmt};
 
@@ -42,7 +43,7 @@ use crate::{AlwaysFixableViolation, Fix};
 /// ## References
 /// - [Python documentation: The Python Standard Library](https://docs.python.org/3/library/index.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.211", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.211", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryBuiltinImport {
     pub names: Vec<String>,
 }

@@ -1,0 +1,45 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0602 Using global for `DEBUG` but no assignment is done
+  --> global_variable_not_assigned.pyx:8:12
+   |
+ 6 | def foo():
+ 7 |     # PLW0602: global is declared but DEBUG is only read
+ 8 |     global DEBUG  # PLW0602
+   |            ^^^^^
+ 9 |     if DEBUG:
+10 |         print("foo() called")
+   |
+
+PLW0602 Using global for `DEBUG` but no assignment is done
+  --> global_variable_not_assigned.pyx:14:12
+   |
+12 | # Cython cdef
+13 | cdef void cdef_func():
+14 |     global DEBUG  # PLW0602
+   |            ^^^^^
+15 |     if DEBUG:
+16 |         pass
+   |
+
+PLW0602 Using global for `DEBUG` but no assignment is done
+  --> global_variable_not_assigned.pyx:20:12
+   |
+18 | # Cython cpdef
+19 | cpdef void cpdef_func():
+20 |     global DEBUG  # PLW0602
+   |            ^^^^^
+21 |     if DEBUG:
+22 |         pass
+   |
+
+PLW0602 Using global for `DEBUG` but no assignment is done
+  --> global_variable_not_assigned.pyx:27:16
+   |
+25 | cdef class DebugChecker:
+26 |     def check(self):
+27 |         global DEBUG  # PLW0602
+   |                ^^^^^
+28 |         return DEBUG
+   |

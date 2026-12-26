@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Expr;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -28,7 +29,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `raise` statement](https://docs.python.org/3/reference/simple_stmts.html#the-raise-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.102", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.102", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct RaiseLiteral;
 
 impl Violation for RaiseLiteral {

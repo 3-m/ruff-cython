@@ -5,7 +5,7 @@ use ruff_text_size::Ranged;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::renamer::ShadowedKind;
-use crate::{Edit, Fix, FixAvailability, Violation};
+use crate::{CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for the presence of unused variables in unpacked assignments.
@@ -53,7 +53,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// [F841]: https://docs.astral.sh/ruff/rules/unused-variable/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.13.0", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "0.13.0",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedUnpackedVariable {
     pub name: String,
 }

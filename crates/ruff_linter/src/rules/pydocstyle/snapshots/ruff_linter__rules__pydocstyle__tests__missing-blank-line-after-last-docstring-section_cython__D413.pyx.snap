@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D413 [*] Missing blank line after last section ("Returns")
+ --> D413.pyx:7:5
+  |
+5 |     """Summary.
+6 |
+7 |     Returns
+  |     ^^^^^^^
+8 |     -------
+9 |     A value.
+  |
+help: Add blank line after "Returns"
+   |
+9  |     A value.
+10 +
+11 |     """  # ^3 D413
+   |
+
+D413 [*] Missing blank line after last section ("Returns")
+  --> D413.pyx:28:5
+   |
+26 |     """Summary.
+27 |
+28 |     Returns
+   |     ^^^^^^^
+29 |     -------
+30 |     A value.
+   |
+help: Add blank line after "Returns"
+   |
+30 |     A value.
+31 +
+32 |     """  # ^3 D413
+   |
+
+D413 [*] Missing blank line after last section ("Returns")
+  --> D413.pyx:38:5
+   |
+36 |     """Summary.
+37 |
+38 |     Returns
+   |     ^^^^^^^
+39 |     -------
+40 |     A value.
+   |
+help: Add blank line after "Returns"
+   |
+40 |     A value.
+41 +
+42 |     """  # ^3 D413
+   |
+
+D413 [*] Missing blank line after last section ("Returns")
+  --> D413.pyx:49:9
+   |
+47 |         """Summary.
+48 |
+49 |         Returns
+   |         ^^^^^^^
+50 |         -------
+51 |         A value.
+   |
+help: Add blank line after "Returns"
+   |
+51 |         A value.
+52 +
+53 |         """  # ^3 D413
+   |

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S603 `subprocess` call: check for execution of untrusted input
+  --> S603.pyx:8:5
+   |
+ 6 | def py_fn():
+ 7 |     cmd = input()
+ 8 |     subprocess.run(cmd, shell=False)  # S603
+   |     ^^^^^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> S603.pyx:13:5
+   |
+11 | cdef void c_fn():
+12 |     cmd = input()
+13 |     subprocess.run(cmd, shell=False)  # S603
+   |     ^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> S603.pyx:18:5
+   |
+16 | cpdef void cp_fn():
+17 |     cmd = input()
+18 |     subprocess.run(cmd, shell=False)  # S603
+   |     ^^^^^^^^^^^^^^
+19 |
+20 | # cdef class with method
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> S603.pyx:24:9
+   |
+22 |     def method(self):
+23 |         cmd = input()
+24 |         subprocess.run(cmd, shell=False)  # S603
+   |         ^^^^^^^^^^^^^^
+25 |
+26 | # Negative
+   |

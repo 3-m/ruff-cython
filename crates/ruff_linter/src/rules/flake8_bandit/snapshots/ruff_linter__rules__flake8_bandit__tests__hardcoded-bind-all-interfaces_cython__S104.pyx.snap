@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S104 Possible binding to all interfaces
+ --> S104.pyx:5:5
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     "0.0.0.0"  # S104
+  |     ^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S104 Possible binding to all interfaces
+  --> S104.pyx:9:5
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     "0.0.0.0"  # S104
+   |     ^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S104 Possible binding to all interfaces
+  --> S104.pyx:13:5
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     "0.0.0.0"  # S104
+   |     ^^^^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S104 Possible binding to all interfaces
+  --> S104.pyx:18:9
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         "0.0.0.0"  # S104
+   |         ^^^^^^^^^
+19 |
+20 | # Negative
+   |

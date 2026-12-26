@@ -1,5 +1,6 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::codes::Category;
 
@@ -41,7 +42,11 @@ use crate::codes::Category;
 ///
 /// [preview]: https://docs.astral.sh/ruff/preview/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.25", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.25",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UndefinedExport {
     pub name: String,
 }

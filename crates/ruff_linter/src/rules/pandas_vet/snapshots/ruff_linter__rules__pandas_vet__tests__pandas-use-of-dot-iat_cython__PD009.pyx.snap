@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD009 Use `.iloc` instead of `.iat`. If speed is important, use NumPy.
+ --> PD009.pyx:5:1
+  |
+3 | # Python case: .iat access (should fire)
+4 | students_df = pd.read_csv("students.csv")
+5 | students_df.iat[0]  # PD009
+  | ^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: good
+  |
+
+PD009 Use `.iloc` instead of `.iat`. If speed is important, use NumPy.
+  --> PD009.pyx:14:5
+   |
+12 |     cdef int n
+13 |     students_df = pd.read_csv("students.csv")
+14 |     students_df.iat[0]  # PD009
+   |     ^^^^^^^^^^^^^^^^^^
+15 |
+16 | # Cython context: cpdef
+   |
+
+PD009 Use `.iloc` instead of `.iat`. If speed is important, use NumPy.
+  --> PD009.pyx:20:5
+   |
+18 |     cdef int n
+19 |     students_df = pd.read_csv("students.csv")
+20 |     students_df.iat[0]  # PD009
+   |     ^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Cython class
+   |
+
+PD009 Use `.iloc` instead of `.iat`. If speed is important, use NumPy.
+  --> PD009.pyx:28:9
+   |
+26 |     def method(self):
+27 |         students_df = pd.read_csv("students.csv")
+28 |         students_df.iat[0]  # PD009
+   |         ^^^^^^^^^^^^^^^^^^
+29 |     
+30 |     cdef void cdef_method(self):
+   |
+
+PD009 Use `.iloc` instead of `.iat`. If speed is important, use NumPy.
+  --> PD009.pyx:32:9
+   |
+30 |     cdef void cdef_method(self):
+31 |         students_df = pd.read_csv("students.csv")
+32 |         students_df.iat[0]  # PD009
+   |         ^^^^^^^^^^^^^^^^^^
+33 |
+34 | # Negative case
+   |

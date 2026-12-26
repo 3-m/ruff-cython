@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -50,7 +51,7 @@ use crate::{AlwaysFixableViolation, Fix};
 /// ## Options
 /// - `target-version`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct FutureRequiredTypeAnnotation {
     reason: Reason,
 }

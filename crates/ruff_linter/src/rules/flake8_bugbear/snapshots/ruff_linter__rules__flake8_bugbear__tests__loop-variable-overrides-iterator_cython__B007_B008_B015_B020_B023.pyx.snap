@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B020 Loop control variable `items` overrides iterable it iterates
+   --> B007_B008_B015_B020_B023.pyx:150:9
+    |
+148 | def b020_check():
+149 |     items = [1, 2, 3]
+150 |     for items in items:  # B020, B007
+    |         ^^^^^
+151 |         pass
+    |
+
+B020 Loop control variable `values` overrides iterable it iterates
+   --> B007_B008_B015_B020_B023.pyx:162:9
+    |
+160 | cdef void b020_cdef():
+161 |     cdef list values = [1, 2, 3]
+162 |     for values in values:  # B020, B007
+    |         ^^^^^^
+163 |         pass
+    |
+
+B020 Loop control variable `values` overrides iterable it iterates
+   --> B007_B008_B015_B020_B023.pyx:174:9
+    |
+172 | cpdef void b020_cpdef():
+173 |     cdef list values = [1, 2, 3]
+174 |     for values in values:  # B020, B007
+    |         ^^^^^^
+175 |         pass
+    |
+
+B020 Loop control variable `values` overrides iterable it iterates
+   --> B007_B008_B015_B020_B023.pyx:239:13
+    |
+237 |     def method_with_b020(self):
+238 |         cdef list values = [1, 2, 3]
+239 |         for values in values:  # B020, B007
+    |             ^^^^^^
+240 |             pass
+    |

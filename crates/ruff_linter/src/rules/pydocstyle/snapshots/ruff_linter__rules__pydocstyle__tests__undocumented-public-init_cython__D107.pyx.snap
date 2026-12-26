@@ -1,0 +1,31 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D107 Missing docstring in `__init__`
+  --> D107.pyx:63:9
+   |
+62 |     @expect('D107: Missing docstring in __init__')
+63 |     def __init__(self=None):  # D107
+   |         ^^^^^^^^
+64 |         pass
+   |
+
+D107 Missing docstring in `__init__`
+   --> D107.pyx:537:9
+    |
+535 |     """
+536 |
+537 |     def __init__(self, x):  # D107
+    |         ^^^^^^^^
+538 |         pass
+    |
+
+D107 Missing docstring in `__init__`
+   --> D107.pyx:742:9
+    |
+740 |     cdef public int value
+741 |
+742 |     def __init__(self, int value):  # D107
+    |         ^^^^^^^^
+743 |         self.value = value
+    |

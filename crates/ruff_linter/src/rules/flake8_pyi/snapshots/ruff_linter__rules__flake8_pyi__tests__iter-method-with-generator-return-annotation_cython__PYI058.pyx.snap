@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI058 [*] Use `Iterator` as the return value for simple `__iter__` methods
+ --> PYI058.pyx:6:9
+  |
+4 | # Python baseline
+5 | class BadIter:
+6 |     def __iter__(self) -> Generator[int, None, None]:  # PYI058
+  |         ^^^^^^^^
+7 |         pass
+  |
+help: Convert the return annotation of your `__iter__` method to `Iterator`
+  |
+5 | class BadIter:
+  -     def __iter__(self) -> Generator[int, None, None]:  # PYI058
+6 +     def __iter__(self) -> Iterator[int]:  # PYI058
+7 |         pass
+  |
+
+PYI058 [*] Use `Iterator` as the return value for simple `__iter__` methods
+  --> PYI058.pyx:16:13
+   |
+14 | cdef void cdef_func():
+15 |     class LocalBadIter:
+16 |         def __iter__(self) -> Generator[int, None, None]:  # PYI058
+   |             ^^^^^^^^
+17 |             pass
+   |
+help: Convert the return annotation of your `__iter__` method to `Iterator`
+   |
+15 |     class LocalBadIter:
+   -         def __iter__(self) -> Generator[int, None, None]:  # PYI058
+16 +         def __iter__(self) -> Iterator[int]:  # PYI058
+17 |             pass
+   |
+
+PYI058 [*] Use `Iterator` as the return value for simple `__iter__` methods
+  --> PYI058.pyx:28:9
+   |
+26 | # Cdef class - reported
+27 | cdef class CdefBadIter:
+28 |     def __iter__(self) -> Generator[int, None, None]:  # PYI058
+   |         ^^^^^^^^
+29 |         pass
+   |
+help: Convert the return annotation of your `__iter__` method to `Iterator`
+   |
+27 | cdef class CdefBadIter:
+   -     def __iter__(self) -> Generator[int, None, None]:  # PYI058
+28 +     def __iter__(self) -> Iterator[int]:  # PYI058
+29 |         pass
+   |

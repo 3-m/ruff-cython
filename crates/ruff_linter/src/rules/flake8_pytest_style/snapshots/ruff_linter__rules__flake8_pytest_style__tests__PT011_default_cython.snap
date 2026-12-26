@@ -1,0 +1,91 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+ --> PT011.pyx:6:24
+  |
+4 | # Error: ValueError is too broad by default
+5 | def test_ok():
+6 |     with pytest.raises(ValueError):  # PT011
+  |                        ^^^^^^^^^^
+7 |         raise ValueError("error")
+  |
+
+PT011 `pytest.raises(Exception)` is too broad, set the `match` parameter or use a more specific exception
+  --> PT011.pyx:11:24
+   |
+ 9 | # Error: base exception class (too broad)
+10 | def test_error():
+11 |     with pytest.raises(Exception):  # PT011
+   |                        ^^^^^^^^^
+12 |         raise ValueError("error")
+   |
+
+PT011 `pytest.raises(Exception)` is too broad, set the `match` parameter or use a more specific exception
+  --> PT011.pyx:27:24
+   |
+25 | cdef test_cdef_raises():
+26 |     # Error
+27 |     with pytest.raises(Exception):  # PT011
+   |                        ^^^^^^^^^
+28 |         raise ValueError("error")
+29 |     # Error
+   |
+
+PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> PT011.pyx:30:24
+   |
+28 |         raise ValueError("error")
+29 |     # Error
+30 |     with pytest.raises(ValueError):  # PT011
+   |                        ^^^^^^^^^^
+31 |         raise ValueError("error")
+   |
+
+PT011 `pytest.raises(BaseException)` is too broad, set the `match` parameter or use a more specific exception
+  --> PT011.pyx:36:24
+   |
+34 | cpdef test_cpdef_raises():
+35 |     # Error
+36 |     with pytest.raises(BaseException):  # PT011
+   |                        ^^^^^^^^^^^^^
+37 |         raise ValueError("error")
+   |
+
+PT011 `pytest.raises(Exception)` is too broad, set the `match` parameter or use a more specific exception
+  --> PT011.pyx:43:28
+   |
+41 |     def test_method(self):
+42 |         # Error
+43 |         with pytest.raises(Exception):  # PT011
+   |                            ^^^^^^^^^
+44 |             raise ValueError("error")
+   |
+
+PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> PT011.pyx:47:28
+   |
+46 |         # Error
+47 |         with pytest.raises(ValueError):  # PT011
+   |                            ^^^^^^^^^^
+48 |             raise ValueError("error")
+   |
+
+PT011 `pytest.raises(BaseException)` is too broad, set the `match` parameter or use a more specific exception
+  --> PT011.pyx:52:24
+   |
+50 | def py_test_function():
+51 |     # Error
+52 |     with pytest.raises(BaseException):  # PT011
+   |                        ^^^^^^^^^^^^^
+53 |         raise ValueError("error")
+   |
+
+PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> PT011.pyx:56:24
+   |
+55 |     # Error
+56 |     with pytest.raises(ValueError):  # PT011
+   |                        ^^^^^^^^^^
+57 |         raise ValueError("error")
+   |

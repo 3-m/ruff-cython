@@ -1,0 +1,84 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0133 Two constants compared in a comparison, consider replacing `1 == 1`
+ --> comparison_of_constant.pyx:2:7
+  |
+1 | # Python constants compared - should fire
+2 | foo = 1 == 1  # PLR0133
+  |       ^
+3 | bar = "hello" == "hello"  # PLR0133
+4 | baz = True is True  # PLR0133
+  |
+
+PLR0133 Two constants compared in a comparison, consider replacing `"hello" == "hello"`
+ --> comparison_of_constant.pyx:3:7
+  |
+1 | # Python constants compared - should fire
+2 | foo = 1 == 1  # PLR0133
+3 | bar = "hello" == "hello"  # PLR0133
+  |       ^^^^^^^
+4 | baz = True is True  # PLR0133
+  |
+
+PLR0133 Two constants compared in a comparison, consider replacing `True is True`
+ --> comparison_of_constant.pyx:4:7
+  |
+2 | foo = 1 == 1  # PLR0133
+3 | bar = "hello" == "hello"  # PLR0133
+4 | baz = True is True  # PLR0133
+  |       ^^^^
+5 |
+6 | # Different constants compared - should fire
+  |
+
+PLR0133 Two constants compared in a comparison, consider replacing `1 < 2`
+ --> comparison_of_constant.pyx:7:5
+  |
+6 | # Different constants compared - should fire
+7 | x = 1 < 2  # PLR0133
+  |     ^
+8 | y = "a" == "b"  # PLR0133
+  |
+
+PLR0133 Two constants compared in a comparison, consider replacing `"a" == "b"`
+  --> comparison_of_constant.pyx:8:5
+   |
+ 6 | # Different constants compared - should fire
+ 7 | x = 1 < 2  # PLR0133
+ 8 | y = "a" == "b"  # PLR0133
+   |     ^^^
+ 9 |
+10 | # Non-constants - should not fire
+   |
+
+PLR0133 Two constants compared in a comparison, consider replacing `1 == 1`
+  --> comparison_of_constant.pyx:26:10
+   |
+25 |     # Python constant comparison in C function - should fire
+26 |     c = (1 == 1)  # PLR0133
+   |          ^
+27 |     return 0
+   |
+
+PLR0133 Two constants compared in a comparison, consider replacing `True == True`
+  --> comparison_of_constant.pyx:34:17
+   |
+32 |     def python_method(self):
+33 |         # Python constant comparison inside cdef class - should fire
+34 |         return (True == True)  # PLR0133
+   |                 ^^^^
+35 |
+36 | # Cython: cpdef function
+   |
+
+PLR0133 Two constants compared in a comparison, consider replacing `1 == 1`
+  --> comparison_of_constant.pyx:39:8
+   |
+37 | cpdef int cpdef_const_compare(int x):
+38 |     # Constant comparison - should fire
+39 |     if 1 == 1:  # PLR0133
+   |        ^
+40 |         return x
+41 |     # Non-constant comparison - should not fire
+   |

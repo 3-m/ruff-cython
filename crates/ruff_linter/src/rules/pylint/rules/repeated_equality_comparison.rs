@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use rustc_hash::{FxBuildHasher, FxHashMap};
 
@@ -7,6 +8,7 @@ use ruff_python_ast::comparable::ComparableExpr;
 use ruff_python_ast::helpers::{any_over_expr, contains_effect};
 use ruff_python_ast::{self as ast, AtomicNodeIndex, BoolOp, CmpOp, Expr};
 use ruff_python_semantic::SemanticModel;
+use ruff_python_semantic::analyze::cython::{is_cimported_expr, is_fused_type};
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::Locator;
@@ -54,7 +56,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// - [Python documentation: Membership test operations](https://docs.python.org/3/reference/expressions.html#membership-test-operations)
 /// - [Python documentation: `set`](https://docs.python.org/3/library/stdtypes.html#set)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.279", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.279", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct RepeatedEqualityComparison {
     expression: SourceCodeSnippet,
     all_hashable: bool,
@@ -241,6 +243,14 @@ fn to_allowed_value<'a>(
 
     // Ignore self-comparisons, e.g., `foo == foo`.
     if ComparableExpr::from(left) == ComparableExpr::from(right) {
+        return None;
+    }
+
+    if is_fused_type(semantic, left)
+        || is_fused_type(semantic, right)
+        || is_cimported_expr(semantic, left)
+        || is_cimported_expr(semantic, right)
+    {
         return None;
     }
 

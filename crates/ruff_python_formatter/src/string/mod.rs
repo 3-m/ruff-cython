@@ -18,11 +18,13 @@ mod normalize;
 
 impl Format<PyFormatContext<'_>> for AnyStringPrefix {
     fn fmt(&self, f: &mut PyFormatter) -> FormatResult<()> {
-        // Remove the unicode prefix `u` if any because it is meaningless in Python 3+.
-        if !matches!(
-            self,
-            AnyStringPrefix::Regular(StringLiteralPrefix::Empty | StringLiteralPrefix::Unicode)
-        ) {
+        // Remove `u` for Python, where it is meaningless, but keep it for Cython's string coercion.
+        let is_redundant_unicode_prefix =
+            matches!(self, AnyStringPrefix::Regular(StringLiteralPrefix::Unicode))
+                && !f.options().source_type().is_cython();
+        if !matches!(self, AnyStringPrefix::Regular(StringLiteralPrefix::Empty))
+            && !is_redundant_unicode_prefix
+        {
             token(self.as_str()).fmt(f)?;
         }
         Ok(())

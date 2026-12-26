@@ -1,0 +1,122 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF064 [*] Non-octal mode
+ --> RUF064.pyx:3:17
+  |
+1 | # Python case - should fire
+2 | import os
+3 | os.chmod("foo", 644)  # RUF064
+  |                 ^^^
+4 | os.chmod("bar", 755)  # RUF064
+  |
+info: Current value of 644 (0o1204) sets permissions: u=-w-, g=---, o=r--
+info: Suggested value of 0o644 sets permissions: u=rw-, g=r--, o=r--
+help: Replace with octal literal
+  |
+2 | import os
+  - os.chmod("foo", 644)  # RUF064
+3 + os.chmod("foo", 0o644)  # RUF064
+4 | os.chmod("bar", 755)  # RUF064
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF064 [*] Non-octal mode
+ --> RUF064.pyx:4:17
+  |
+2 | import os
+3 | os.chmod("foo", 644)  # RUF064
+4 | os.chmod("bar", 755)  # RUF064
+  |                 ^^^
+5 |
+6 | # Cython function - should fire
+  |
+info: Current value of 755 (0o1363) sets permissions: u=-wx, g=rw-, o=-wx
+info: Suggested value of 0o755 sets permissions: u=rwx, g=r-x, o=r-x
+help: Replace with octal literal
+  |
+3 | os.chmod("foo", 644)  # RUF064
+  - os.chmod("bar", 755)  # RUF064
+4 + os.chmod("bar", 0o755)  # RUF064
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF064 [*] Non-octal mode
+  --> RUF064.pyx:9:26
+   |
+ 7 | def cython_function():
+ 8 |     import os
+ 9 |     os.chmod("file.txt", 644)  # RUF064
+   |                          ^^^
+10 |
+11 | # Inside cdef function - should fire
+   |
+info: Current value of 644 (0o1204) sets permissions: u=-w-, g=---, o=r--
+info: Suggested value of 0o644 sets permissions: u=rw-, g=r--, o=r--
+help: Replace with octal literal
+   |
+8  |     import os
+   -     os.chmod("file.txt", 644)  # RUF064
+9  +     os.chmod("file.txt", 0o644)  # RUF064
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF064 [*] Non-octal mode
+  --> RUF064.pyx:14:27
+   |
+12 | cdef void cdef_test():
+13 |     import os
+14 |     os.chmod("file2.txt", 755)  # RUF064
+   |                           ^^^
+15 |
+16 | # Inside cpdef function - should fire
+   |
+info: Current value of 755 (0o1363) sets permissions: u=-wx, g=rw-, o=-wx
+info: Suggested value of 0o755 sets permissions: u=rwx, g=r-x, o=r-x
+help: Replace with octal literal
+   |
+13 |     import os
+   -     os.chmod("file2.txt", 755)  # RUF064
+14 +     os.chmod("file2.txt", 0o755)  # RUF064
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF064 [*] Non-octal mode
+  --> RUF064.pyx:20:27
+   |
+18 |     import os
+19 |     # This uses a literal decimal permission, should fire
+20 |     os.chmod("file3.txt", 755)  # RUF064
+   |                           ^^^
+21 |     return 0
+   |
+info: Current value of 755 (0o1363) sets permissions: u=-wx, g=rw-, o=-wx
+info: Suggested value of 0o755 sets permissions: u=rwx, g=r-x, o=r-x
+help: Replace with octal literal
+   |
+19 |     # This uses a literal decimal permission, should fire
+   -     os.chmod("file3.txt", 755)  # RUF064
+20 +     os.chmod("file3.txt", 0o755)  # RUF064
+21 |     return 0
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF064 [*] Non-octal mode
+  --> RUF064.pyx:27:31
+   |
+25 |     def method(self):
+26 |         import os
+27 |         os.chmod("file4.txt", 644)  # RUF064
+   |                               ^^^
+info: Current value of 644 (0o1204) sets permissions: u=-w-, g=---, o=r--
+info: Suggested value of 0o644 sets permissions: u=rw-, g=r--, o=r--
+help: Replace with octal literal
+   |
+26 |         import os
+   -         os.chmod("file4.txt", 644)  # RUF064
+27 +         os.chmod("file4.txt", 0o644)  # RUF064
+   |
+note: This is an unsafe fix and may change runtime behavior

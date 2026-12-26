@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{Expr, Keyword};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -47,7 +48,11 @@ use crate::codes::Category;
 /// - [Python documentation: Calls](https://docs.python.org/3/reference/expressions.html#calls)
 /// - [Disallow iterable argument unpacking after a keyword argument?](https://github.com/python/cpython/issues/82741)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.109", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.109",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StarArgAfterKeyword;
 
 impl Violation for StarArgAfterKeyword {

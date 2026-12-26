@@ -3,6 +3,7 @@ use ruff_python_ast::Alias;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -31,7 +32,11 @@ use crate::codes::Category;
 ///
 /// [PEP 672]: https://peps.python.org/pep-0672/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "0.5.0",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonAsciiImportName {
     name: String,
     kind: Kind,

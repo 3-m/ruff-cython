@@ -1,0 +1,111 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> definitions.pyx:1:1
+  |
+1 | / import sys  # I001
+2 | | import os
+  | |_________^
+3 |   cdef int answer():
+4 |       return 42
+  |
+help: Organize imports
+  |
+1 + import os
+2 | import sys  # I001
+  - import os
+3 +
+4 +
+5 | cdef int answer():
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> definitions.pyx:5:1
+  |
+3 |   cdef int answer():
+4 |       return 42
+5 | / from libc.math cimport sqrt  # I001
+6 | | from libc.stdlib cimport malloc
+  | |_______________________________^
+7 |   cdef class Point:
+8 |       pass
+  |
+help: Organize imports
+  |
+6 | from libc.stdlib cimport malloc
+7 +
+8 +
+9 | cdef class Point:
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> definitions.pyx:9:1
+   |
+ 7 | cdef class Point:
+ 8 |     pass
+ 9 | import time  # I001
+   | ^^^^^^^^^^^
+10 | cdef int count = 0
+   |
+help: Organize imports
+   |
+9  | import time  # I001
+10 +
+11 | cdef int count = 0
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> definitions.pyx:14:5
+   |
+13 |   cdef int nested_cdef():
+14 | /     import sys  # I001
+15 | |     import os
+   | |_____________^
+16 |       return 0
+   |
+help: Organize imports
+   |
+13 | cdef int nested_cdef():
+14 +     import os
+15 |     import sys  # I001
+   -     import os
+16 |     return 0
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> definitions.pyx:20:5
+   |
+19 |   cpdef int nested_cpdef():
+20 | /     import sys  # I001
+21 | |     import os
+   | |_____________^
+22 |       return 0
+   |
+help: Organize imports
+   |
+19 | cpdef int nested_cpdef():
+20 +     import os
+21 |     import sys  # I001
+   -     import os
+22 |     return 0
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> definitions.pyx:27:9
+   |
+25 |   cdef class Nested:
+26 |       cdef int cdef_method(self):
+27 | /         import sys  # I001
+28 | |         import os
+   | |_________________^
+29 |           return 0
+   |
+help: Organize imports
+   |
+26 |     cdef int cdef_method(self):
+27 +         import os
+28 |         import sys  # I001
+   -         import os
+29 |         return 0
+   |

@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D406 [*] Section name should end with a newline ("Returns")
+ --> D406.pyx:6:5
+  |
+4 |     """Summary.
+5 |
+6 |     Returns:
+  |     ^^^^^^^
+7 |     --------
+8 |     Some value.
+  |
+help: Add newline after "Returns"
+  |
+5 |
+  -     Returns:
+6 +     Returns
+7 |     --------
+  |
+
+D406 [*] Section name should end with a newline ("Returns")
+  --> D406.pyx:15:5
+   |
+13 |     """Summary.
+14 |
+15 |     Returns:
+   |     ^^^^^^^
+16 |     --------
+17 |     Some value.
+   |
+help: Add newline after "Returns"
+   |
+14 |
+   -     Returns:
+15 +     Returns
+16 |     --------
+   |
+
+D406 [*] Section name should end with a newline ("Returns")
+  --> D406.pyx:25:5
+   |
+23 |     """Summary.
+24 |
+25 |     Returns:
+   |     ^^^^^^^
+26 |     --------
+27 |     Some value.
+   |
+help: Add newline after "Returns"
+   |
+24 |
+   -     Returns:
+25 +     Returns
+26 |     --------
+   |
+
+D406 [*] Section name should end with a newline ("Returns")
+  --> D406.pyx:36:9
+   |
+34 |         """Summary.
+35 |
+36 |         Returns:
+   |         ^^^^^^^
+37 |         --------
+38 |         Some value.
+   |
+help: Add newline after "Returns"
+   |
+35 |
+   -         Returns:
+36 +         Returns
+37 |         --------
+   |
+
+D406 [*] Section name should end with a newline ("Returns")
+  --> D406.pyx:45:9
+   |
+43 |         """Summary.
+44 |
+45 |         Returns:
+   |         ^^^^^^^
+46 |         --------
+47 |         Some value.
+   |
+help: Add newline after "Returns"
+   |
+44 |
+   -         Returns:
+45 +         Returns
+46 |         --------
+   |
+
+D406 [*] Section name should end with a newline ("Returns")
+  --> D406.pyx:54:9
+   |
+52 |         """Summary.
+53 |
+54 |         Returns:
+   |         ^^^^^^^
+55 |         --------
+56 |         Some value.
+   |
+help: Add newline after "Returns"
+   |
+53 |
+   -         Returns:
+54 +         Returns
+55 |         --------
+   |

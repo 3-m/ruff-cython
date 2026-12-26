@@ -74,6 +74,27 @@ impl RuleTable {
         self.enabled.remove(rule);
         self.should_fix.remove(rule);
     }
+
+    /// Disables every enabled rule for which `predicate` returns `false`.
+    pub fn retain(&mut self, mut predicate: impl FnMut(Rule) -> bool) {
+        let disabled: Vec<Rule> = self
+            .iter_enabled()
+            .filter(|rule| !predicate(*rule))
+            .collect();
+
+        for rule in disabled {
+            self.disable(rule);
+        }
+    }
+
+    /// Disables the fix of every enabled rule for which `predicate` returns `true`.
+    pub fn disable_fixes(&mut self, mut predicate: impl FnMut(Rule) -> bool) {
+        for rule in &self.enabled {
+            if predicate(rule) {
+                self.should_fix.remove(rule);
+            }
+        }
+    }
 }
 
 impl Display for RuleTable {

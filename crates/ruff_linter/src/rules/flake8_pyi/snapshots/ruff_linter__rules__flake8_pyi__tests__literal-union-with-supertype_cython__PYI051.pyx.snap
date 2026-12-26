@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI051 `Literal["a"]` is redundant in a union with `str`
+ --> PYI051.pyx:5:24
+  |
+4 | # Python baseline - reported
+5 | def py_func(x: Literal["a"] | str):  # PYI051
+  |                        ^^^
+6 |     pass
+  |
+
+PYI051 `Literal[1]` is redundant in a union with `int`
+ --> PYI051.pyx:8:43
+  |
+6 |     pass
+7 |
+8 | def py_func_typing_union(x: Union[Literal[1], int]):  # PYI051
+  |                                           ^
+9 |     pass
+  |
+
+PYI051 `Literal["a"]` is redundant in a union with `str`
+  --> PYI051.pyx:12:32
+   |
+11 | # Cdef function - reported
+12 | cdef void cdef_func(x: Literal["a"] | str):  # PYI051
+   |                                ^^^
+13 |     pass
+   |
+
+PYI051 `Literal[b"a"]` is redundant in a union with `bytes`
+  --> PYI051.pyx:16:40
+   |
+15 | # Cpdef function - reported
+16 | cpdef void cpdef_func(x: Union[Literal[b"a"], bytes]):  # PYI051
+   |                                        ^^^^
+17 |     pass
+   |
+
+PYI051 `Literal[1]` is redundant in a union with `int`
+  --> PYI051.pyx:21:33
+   |
+19 | # Cdef class - reported
+20 | cdef class Holder:
+21 |     def method(self, x: Literal[1] | int):  # PYI051
+   |                                 ^
+22 |         pass
+   |
+
+PYI051 `Literal["a"]` is redundant in a union with `str`
+  --> PYI051.pyx:24:41
+   |
+22 |         pass
+23 |
+24 |     cdef void c_method(self, x: Literal["a"] | str):  # PYI051
+   |                                         ^^^
+25 |         pass
+   |
+
+PYI051 `Literal["a"]` is redundant in a union with `str`
+  --> PYI051.pyx:28:16
+   |
+27 | # Module-level - reported
+28 | field: Literal["a"] | str  # PYI051
+   |                ^^^
+29 |
+30 | # Negative cases: the literal and builtin types don't overlap
+   |

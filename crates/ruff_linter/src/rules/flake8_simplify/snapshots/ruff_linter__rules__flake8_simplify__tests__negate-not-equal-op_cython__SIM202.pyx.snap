@@ -1,0 +1,112 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM202 [*] Use `a == b` instead of `not a != b`
+ --> SIM202.pyx:7:14
+  |
+5 |     a = 1
+6 |     b = 2
+7 |     result = not a != b  # SIM202
+  |              ^^^^^^^^^^
+8 |
+9 | # Python case - correct usage - should not trigger
+  |
+help: Replace with `==` operator
+  |
+6 |     b = 2
+  -     result = not a != b  # SIM202
+7 +     result = a == b  # SIM202
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM202 [*] Use `a == b` instead of `not a != b`
+  --> SIM202.pyx:19:14
+   |
+17 |     a = 1
+18 |     b = 2
+19 |     result = not a != b  # SIM202
+   |              ^^^^^^^^^^
+20 |
+21 | # cpdef function
+   |
+help: Replace with `==` operator
+   |
+18 |     b = 2
+   -     result = not a != b  # SIM202
+19 +     result = a == b  # SIM202
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM202 [*] Use `a == b` instead of `not a != b`
+  --> SIM202.pyx:25:14
+   |
+23 |     a = 1
+24 |     b = 2
+25 |     result = not a != b  # SIM202
+   |              ^^^^^^^^^^
+26 |
+27 | # cdef class with methods
+   |
+help: Replace with `==` operator
+   |
+24 |     b = 2
+   -     result = not a != b  # SIM202
+25 +     result = a == b  # SIM202
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM202 [*] Use `a == b` instead of `not a != b`
+  --> SIM202.pyx:32:18
+   |
+30 |         a = 1
+31 |         b = 2
+32 |         result = not a != b  # SIM202
+   |                  ^^^^^^^^^^
+33 |     
+34 |     cdef void cdef_method(self):
+   |
+help: Replace with `==` operator
+   |
+31 |         b = 2
+   -         result = not a != b  # SIM202
+32 +         result = a == b  # SIM202
+33 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM202 [*] Use `a == b` instead of `not a != b`
+  --> SIM202.pyx:37:18
+   |
+35 |         cdef int a = 1
+36 |         cdef int b = 2
+37 |         result = not a != b  # SIM202
+   |                  ^^^^^^^^^^
+38 |     
+39 |     cpdef void cpdef_method(self):
+   |
+help: Replace with `==` operator
+   |
+36 |         cdef int b = 2
+   -         result = not a != b  # SIM202
+37 +         result = a == b  # SIM202
+38 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM202 [*] Use `a == b` instead of `not a != b`
+  --> SIM202.pyx:42:18
+   |
+40 |         a = 1
+41 |         b = 2
+42 |         result = not a != b  # SIM202
+   |                  ^^^^^^^^^^
+help: Replace with `==` operator
+   |
+41 |         b = 2
+   -         result = not a != b  # SIM202
+42 +         result = a == b  # SIM202
+   |
+note: This is an unsafe fix and may change runtime behavior

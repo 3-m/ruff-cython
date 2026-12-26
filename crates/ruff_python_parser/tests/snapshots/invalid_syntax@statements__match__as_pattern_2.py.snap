@@ -74,6 +74,7 @@ Module(
                                                             real: 0.0,
                                                             imag: 1.0,
                                                         },
+                                                        suffix: None,
                                                     },
                                                 ),
                                             },

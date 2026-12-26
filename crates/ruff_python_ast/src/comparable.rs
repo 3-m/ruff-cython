@@ -498,6 +498,11 @@ struct ComparableParameter<'a> {
     kind: ast::ParameterKind,
     name: &'a str,
     annotation: Option<ComparableExpr<'a>>,
+    /// The C type a Cython `def` signature may give the parameter, as in `def f(int x)`.
+    ///
+    /// Always `None` in Python source, so a Python parameter compares exactly as it did before
+    /// Cython support existed.
+    cython: Option<Box<ComparableCParameterType<'a>>>,
     default: Option<ComparableExpr<'a>>,
 }
 
@@ -507,6 +512,7 @@ impl<'a> From<&'a ast::Parameter> for ComparableParameter<'a> {
             kind,
             name,
             annotation,
+            cython,
             default,
             range: _,
             node_index: _,
@@ -515,6 +521,7 @@ impl<'a> From<&'a ast::Parameter> for ComparableParameter<'a> {
             kind: *kind,
             name: name.as_str(),
             annotation: annotation.as_ref().map(Into::into),
+            cython: cython.as_deref().map(|cython| Box::new(cython.into())),
             default: default.as_ref().map(Into::into),
         }
     }
@@ -573,6 +580,8 @@ struct ComparableExceptHandler<'a> {
     is_star: bool,
     type_: Option<ComparableExpr<'a>>,
     name: Option<&'a str>,
+    name_after_comma: bool,
+    cython_target: Option<ComparableExpr<'a>>,
     body: ComparableStmtSlice<'a>,
 }
 
@@ -582,6 +591,8 @@ impl<'a> From<&'a ast::ExceptHandler> for ComparableExceptHandler<'a> {
             is_star,
             type_,
             name,
+            name_after_comma,
+            cython_target,
             body,
             range: _,
             node_index: _,
@@ -590,6 +601,8 @@ impl<'a> From<&'a ast::ExceptHandler> for ComparableExceptHandler<'a> {
             is_star: *is_star,
             type_: type_.as_ref().map(Into::into),
             name: name.as_deref(),
+            name_after_comma: *name_after_comma,
+            cython_target: cython_target.as_deref().map(Into::into),
             body: ComparableSlice::new(body),
         }
     }
@@ -899,6 +912,12 @@ impl<'a> From<&'a ast::StringLiteral> for ComparableText<'a> {
     }
 }
 
+impl<'a> From<&'a ast::ExprStringLiteral> for ComparableText<'a> {
+    fn from(literal: &'a ast::ExprStringLiteral) -> Self {
+        Self(string_literal_fields(literal))
+    }
+}
+
 #[derive(Debug, PartialEq, Eq, Hash)]
 struct ComparableBytesLiteral<'a>(&'a [u8]);
 impl<'a> From<&'a ast::BytesLiteral> for ComparableBytesLiteral<'a> {
@@ -926,6 +945,731 @@ impl<'a> From<&'a ast::DictItem> for ComparableDictItem<'a> {
             value: value.into(),
         }
     }
+}
+
+// The Cython C type and declarator grammar.
+//
+// A C declaration splits into a *base type* shared by every name it introduces and a per-name
+// *declarator* that wraps it, so `cdef int *a, b[10]` is one `int` with the two declarators `*a`
+// and `b[10]`. Neither half is an expression, so each gets its own comparable hierarchy here,
+// mirroring [`ast::CType`] and [`ast::CDeclarator`].
+//
+// Two spellings that Cython's AST already collapses also collapse here, because the comparable
+// form can only see what the tree stores. `const volatile char *a` and `volatile const char *b`
+// agree on their qualifiers, and `unsigned long x` and `long unsigned y` agree on signedness and
+// longness, so neither pair can be told apart by comparison. A formatter that reorders qualifiers
+// therefore needs token-level tests of its own. Fields that do preserve a spelling, such as
+// [`ast::CDeclaratorPointer::written_as_double`], take part in the comparison like any other.
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CTypeName<'a> {
+    path: Vec<&'a str>,
+    name: Option<&'a str>,
+    signedness: ast::CSignedness,
+    longness: ast::CLongness,
+    is_complex: bool,
+    is_basic: bool,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CTypeQualified<'a> {
+    base_type: Box<ComparableCType<'a>>,
+    is_const: bool,
+    is_volatile: bool,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CTypeGrouped<'a> {
+    base_type: Option<Box<ComparableCType<'a>>>,
+    declarator: Box<ComparableCDeclarator<'a>>,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CTypeTuple<'a> {
+    components: Vec<ComparableCTypeId<'a>>,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CTypeTemplated<'a> {
+    base_type: Box<ComparableCType<'a>>,
+    arguments: Vec<ComparableCTypeArgument<'a>>,
+    keywords: Vec<ComparableCTypeKeyword<'a>>,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CTypeMemoryView<'a> {
+    base_type: Box<ComparableCType<'a>>,
+    axes: ComparableExprSlice<'a>,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CTypeNested<'a> {
+    base_type: Box<ComparableCType<'a>>,
+    name: &'a str,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+enum ComparableCType<'a> {
+    Name(CTypeName<'a>),
+    Qualified(CTypeQualified<'a>),
+    Grouped(CTypeGrouped<'a>),
+    Tuple(CTypeTuple<'a>),
+    Templated(CTypeTemplated<'a>),
+    MemoryView(CTypeMemoryView<'a>),
+    Nested(CTypeNested<'a>),
+}
+
+impl<'a> From<&'a ast::CType> for ComparableCType<'a> {
+    fn from(c_type: &'a ast::CType) -> Self {
+        match c_type {
+            ast::CType::Name(ast::CTypeName {
+                path,
+                name,
+                signedness,
+                longness,
+                is_complex,
+                is_basic,
+                range: _,
+                node_index: _,
+            }) => Self::Name(CTypeName {
+                path: path.iter().map(ast::Identifier::as_str).collect(),
+                name: name.as_deref(),
+                signedness: *signedness,
+                longness: *longness,
+                is_complex: *is_complex,
+                is_basic: *is_basic,
+            }),
+            ast::CType::Qualified(ast::CTypeQualified {
+                base_type,
+                is_const,
+                is_volatile,
+                range: _,
+                node_index: _,
+            }) => Self::Qualified(CTypeQualified {
+                base_type: base_type.into(),
+                is_const: *is_const,
+                is_volatile: *is_volatile,
+            }),
+            ast::CType::Grouped(ast::CTypeGrouped {
+                base_type,
+                declarator,
+                range: _,
+                node_index: _,
+            }) => Self::Grouped(CTypeGrouped {
+                base_type: base_type.as_ref().map(|bt| Box::new(bt.as_ref().into())),
+                declarator: declarator.into(),
+            }),
+            ast::CType::Tuple(ast::CTypeTuple {
+                components,
+                range: _,
+                node_index: _,
+            }) => Self::Tuple(CTypeTuple {
+                components: components.iter().map(Into::into).collect(),
+            }),
+            ast::CType::Templated(ast::CTypeTemplated {
+                base_type,
+                arguments,
+                keywords,
+                range: _,
+                node_index: _,
+            }) => Self::Templated(CTypeTemplated {
+                base_type: base_type.into(),
+                arguments: arguments.iter().map(Into::into).collect(),
+                keywords: keywords.iter().map(Into::into).collect(),
+            }),
+            ast::CType::MemoryView(ast::CTypeMemoryView {
+                base_type,
+                axes,
+                range: _,
+                node_index: _,
+            }) => Self::MemoryView(CTypeMemoryView {
+                base_type: base_type.into(),
+                axes: ComparableSlice::new(axes),
+            }),
+            ast::CType::Nested(ast::CTypeNested {
+                base_type,
+                name,
+                range: _,
+                node_index: _,
+            }) => Self::Nested(CTypeNested {
+                base_type: base_type.into(),
+                name: name.as_str(),
+            }),
+        }
+    }
+}
+
+impl<'a> From<&'a Box<ast::CType>> for ComparableCType<'a> {
+    fn from(c_type: &'a Box<ast::CType>) -> Self {
+        (c_type.as_ref()).into()
+    }
+}
+
+impl<'a> From<&'a Box<ast::CType>> for Box<ComparableCType<'a>> {
+    fn from(c_type: &'a Box<ast::CType>) -> Self {
+        Box::new((c_type.as_ref()).into())
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CDeclaratorName<'a> {
+    name: Option<&'a str>,
+    cname: Option<ComparableText<'a>>,
+    default: Option<ComparableExpr<'a>>,
+    calling_convention: ast::CCallingConvention,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CDeclaratorOperator<'a> {
+    op: &'a str,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CDeclaratorPointer<'a> {
+    base: Box<ComparableCDeclarator<'a>>,
+    /// `**p` is one node with this flag set rather than two pointer nodes, so the flag has to take
+    /// part in the comparison for `**p` and `*(*p)` to stay distinguishable.
+    written_as_double: bool,
+    calling_convention: ast::CCallingConvention,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CDeclaratorQualified<'a> {
+    base: Box<ComparableCDeclarator<'a>>,
+    is_const: bool,
+    is_restrict: bool,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CDeclaratorReference<'a> {
+    base: Box<ComparableCDeclarator<'a>>,
+    is_rvalue: bool,
+    calling_convention: ast::CCallingConvention,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CDeclaratorArray<'a> {
+    base: Box<ComparableCDeclarator<'a>>,
+    dimension: Option<ComparableExpr<'a>>,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "these flags are independent pieces of syntax"
+)]
+struct CDeclaratorFunction<'a> {
+    base: Box<ComparableCDeclarator<'a>>,
+    parameters: Vec<ComparableCParameter<'a>>,
+    has_varargs: bool,
+    exception: Option<ComparableCExceptionSpec<'a>>,
+    nogil: bool,
+    with_gil: bool,
+    is_const_method: bool,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CDeclaratorGrouped<'a> {
+    inner: Box<ComparableCDeclarator<'a>>,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+enum ComparableCDeclarator<'a> {
+    Name(CDeclaratorName<'a>),
+    Operator(CDeclaratorOperator<'a>),
+    Pointer(CDeclaratorPointer<'a>),
+    Qualified(CDeclaratorQualified<'a>),
+    Reference(CDeclaratorReference<'a>),
+    Array(CDeclaratorArray<'a>),
+    Function(CDeclaratorFunction<'a>),
+    Grouped(CDeclaratorGrouped<'a>),
+}
+
+impl<'a> From<&'a ast::CDeclarator> for ComparableCDeclarator<'a> {
+    fn from(declarator: &'a ast::CDeclarator) -> Self {
+        match declarator {
+            ast::CDeclarator::Name(ast::CDeclaratorName {
+                name,
+                cname,
+                default,
+                calling_convention,
+                range: _,
+                node_index: _,
+            }) => Self::Name(CDeclaratorName {
+                name: name.as_deref(),
+                cname: cname.as_deref().map(Into::into),
+                default: default.as_ref().map(Into::into),
+                calling_convention: *calling_convention,
+            }),
+            ast::CDeclarator::Operator(ast::CDeclaratorOperator {
+                op,
+                range: _,
+                node_index: _,
+            }) => Self::Operator(CDeclaratorOperator { op }),
+            ast::CDeclarator::Pointer(ast::CDeclaratorPointer {
+                base,
+                written_as_double,
+                calling_convention,
+                range: _,
+                node_index: _,
+            }) => Self::Pointer(CDeclaratorPointer {
+                base: base.into(),
+                written_as_double: *written_as_double,
+                calling_convention: *calling_convention,
+            }),
+            ast::CDeclarator::Qualified(ast::CDeclaratorQualified {
+                base,
+                is_const,
+                is_restrict,
+                range: _,
+                node_index: _,
+            }) => Self::Qualified(CDeclaratorQualified {
+                base: base.into(),
+                is_const: *is_const,
+                is_restrict: *is_restrict,
+            }),
+            ast::CDeclarator::Reference(ast::CDeclaratorReference {
+                base,
+                is_rvalue,
+                calling_convention,
+                range: _,
+                node_index: _,
+            }) => Self::Reference(CDeclaratorReference {
+                base: base.into(),
+                is_rvalue: *is_rvalue,
+                calling_convention: *calling_convention,
+            }),
+            ast::CDeclarator::Array(ast::CDeclaratorArray {
+                base,
+                dimension,
+                range: _,
+                node_index: _,
+            }) => Self::Array(CDeclaratorArray {
+                base: base.into(),
+                dimension: dimension.as_ref().map(Into::into),
+            }),
+            ast::CDeclarator::Function(ast::CDeclaratorFunction {
+                base,
+                parameters,
+                has_varargs,
+                exception,
+                nogil,
+                with_gil,
+                is_const_method,
+                range: _,
+                node_index: _,
+            }) => Self::Function(CDeclaratorFunction {
+                base: base.into(),
+                parameters: parameters.iter().map(Into::into).collect(),
+                has_varargs: *has_varargs,
+                exception: exception.as_deref().map(Into::into),
+                nogil: *nogil,
+                with_gil: *with_gil,
+                is_const_method: *is_const_method,
+            }),
+            ast::CDeclarator::Grouped(ast::CDeclaratorGrouped {
+                inner,
+                range: _,
+                node_index: _,
+            }) => Self::Grouped(CDeclaratorGrouped {
+                inner: inner.into(),
+            }),
+        }
+    }
+}
+
+impl<'a> From<&'a Box<ast::CDeclarator>> for ComparableCDeclarator<'a> {
+    fn from(declarator: &'a Box<ast::CDeclarator>) -> Self {
+        (declarator.as_ref()).into()
+    }
+}
+
+impl<'a> From<&'a Box<ast::CDeclarator>> for Box<ComparableCDeclarator<'a>> {
+    fn from(declarator: &'a Box<ast::CDeclarator>) -> Self {
+        Box::new((declarator.as_ref()).into())
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCTypeId<'a> {
+    base_type: Option<ComparableCType<'a>>,
+    declarator: ComparableCDeclarator<'a>,
+}
+
+impl<'a> From<&'a ast::CTypeId> for ComparableCTypeId<'a> {
+    fn from(type_id: &'a ast::CTypeId) -> Self {
+        let ast::CTypeId {
+            base_type,
+            declarator,
+            range: _,
+            node_index: _,
+        } = type_id;
+        Self {
+            base_type: base_type.as_ref().map(Into::into),
+            declarator: declarator.into(),
+        }
+    }
+}
+
+impl<'a> From<&'a Box<ast::CTypeId>> for Box<ComparableCTypeId<'a>> {
+    fn from(type_id: &'a Box<ast::CTypeId>) -> Self {
+        Box::new((type_id.as_ref()).into())
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+enum ComparableCTypeArgument<'a> {
+    Type(Box<ComparableCTypeId<'a>>),
+    Value(ComparableExpr<'a>),
+}
+
+impl<'a> From<&'a ast::CTypeArgument> for ComparableCTypeArgument<'a> {
+    fn from(argument: &'a ast::CTypeArgument) -> Self {
+        match argument {
+            ast::CTypeArgument::Type(type_id) => Self::Type(type_id.into()),
+            ast::CTypeArgument::Value(value) => Self::Value(value.into()),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCTypeKeyword<'a> {
+    name: &'a str,
+    value: ComparableCTypeArgument<'a>,
+}
+
+impl<'a> From<&'a ast::CTypeKeyword> for ComparableCTypeKeyword<'a> {
+    fn from(keyword: &'a ast::CTypeKeyword) -> Self {
+        let ast::CTypeKeyword {
+            name,
+            value,
+            range: _,
+            node_index: _,
+        } = keyword;
+        Self {
+            name: name.as_str(),
+            value: value.into(),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+enum ComparableCSizeofOperand<'a> {
+    Type(Box<ComparableCTypeId<'a>>),
+    Value(ComparableExpr<'a>),
+}
+
+impl<'a> From<&'a ast::CSizeofOperand> for ComparableCSizeofOperand<'a> {
+    fn from(operand: &'a ast::CSizeofOperand) -> Self {
+        match operand {
+            ast::CSizeofOperand::Type(type_id) => Self::Type(type_id.into()),
+            ast::CSizeofOperand::Value(value) => Self::Value(value.into()),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+enum ComparableCPlusHandler<'a> {
+    Star,
+    Name(&'a str),
+}
+
+impl<'a> From<&'a ast::CPlusHandler> for ComparableCPlusHandler<'a> {
+    fn from(handler: &'a ast::CPlusHandler) -> Self {
+        match handler {
+            ast::CPlusHandler::Star => Self::Star,
+            ast::CPlusHandler::Name(name) => Self::Name(name.as_str()),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+enum ComparableCExceptionKind<'a> {
+    NoExcept,
+    Star,
+    Value {
+        value: ComparableExpr<'a>,
+        check: bool,
+    },
+    Plus {
+        handler: Option<ComparableCPlusHandler<'a>>,
+    },
+}
+
+impl<'a> From<&'a ast::CExceptionKind> for ComparableCExceptionKind<'a> {
+    fn from(kind: &'a ast::CExceptionKind) -> Self {
+        match kind {
+            ast::CExceptionKind::NoExcept => Self::NoExcept,
+            ast::CExceptionKind::Star => Self::Star,
+            ast::CExceptionKind::Value { value, check } => Self::Value {
+                value: value.into(),
+                check: *check,
+            },
+            ast::CExceptionKind::Plus { handler } => Self::Plus {
+                handler: handler.as_ref().map(Into::into),
+            },
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCExceptionSpec<'a> {
+    kind: ComparableCExceptionKind<'a>,
+}
+
+impl<'a> From<&'a ast::CExceptionSpec> for ComparableCExceptionSpec<'a> {
+    fn from(spec: &'a ast::CExceptionSpec) -> Self {
+        let ast::CExceptionSpec {
+            kind,
+            range: _,
+            node_index: _,
+        } = spec;
+        Self { kind: kind.into() }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCParameter<'a> {
+    base_type: Option<ComparableCType<'a>>,
+    declarator: Box<ComparableCDeclarator<'a>>,
+    annotation: Option<ComparableExpr<'a>>,
+    default: Option<ComparableExpr<'a>>,
+    pxd_default: ast::CPxdDefault,
+    none_check: ast::CNoneCheck,
+    kw_only: bool,
+    pos_only: bool,
+}
+
+impl<'a> From<&'a ast::CParameter> for ComparableCParameter<'a> {
+    fn from(parameter: &'a ast::CParameter) -> Self {
+        let ast::CParameter {
+            base_type,
+            declarator,
+            annotation,
+            default,
+            pxd_default,
+            none_check,
+            kw_only,
+            pos_only,
+            range: _,
+            node_index: _,
+        } = parameter;
+        Self {
+            base_type: base_type.as_ref().map(Into::into),
+            declarator: declarator.into(),
+            annotation: annotation.as_ref().map(Into::into),
+            default: default.as_ref().map(Into::into),
+            pxd_default: *pxd_default,
+            none_check: *none_check,
+            kw_only: *kw_only,
+            pos_only: *pos_only,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCParameterType<'a> {
+    base_type: Option<ComparableCType<'a>>,
+    declarator: Option<ComparableCDeclarator<'a>>,
+    none_check: ast::CNoneCheck,
+}
+
+impl<'a> From<&'a ast::CParameterType> for ComparableCParameterType<'a> {
+    fn from(parameter_type: &'a ast::CParameterType) -> Self {
+        let ast::CParameterType {
+            base_type,
+            declarator,
+            none_check,
+            range: _,
+            node_index: _,
+        } = parameter_type;
+        Self {
+            base_type: base_type.as_ref().map(Into::into),
+            declarator: declarator.as_ref().map(Into::into),
+            none_check: *none_check,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCEnumItem<'a> {
+    name: &'a str,
+    cname: Option<ComparableText<'a>>,
+    value: Option<ComparableExpr<'a>>,
+}
+
+impl<'a> From<&'a ast::CEnumItem> for ComparableCEnumItem<'a> {
+    fn from(item: &'a ast::CEnumItem) -> Self {
+        let ast::CEnumItem {
+            name,
+            cname,
+            value,
+            range: _,
+            node_index: _,
+        } = item;
+        Self {
+            name: name.as_str(),
+            cname: cname.as_deref().map(Into::into),
+            value: value.as_ref().map(Into::into),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCTemplateParam<'a> {
+    name: &'a str,
+    required: bool,
+}
+
+impl<'a> From<&'a ast::CTemplateParam> for ComparableCTemplateParam<'a> {
+    fn from(param: &'a ast::CTemplateParam) -> Self {
+        let ast::CTemplateParam {
+            name,
+            required,
+            range: _,
+            node_index: _,
+        } = param;
+        Self {
+            name: name.as_str(),
+            required: *required,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCClassOptions<'a> {
+    objstruct_name: Option<&'a str>,
+    typeobj_name: Option<&'a str>,
+    check_size: Option<&'a str>,
+}
+
+impl<'a> From<&'a ast::CClassOptions> for ComparableCClassOptions<'a> {
+    fn from(options: &'a ast::CClassOptions) -> Self {
+        let ast::CClassOptions {
+            objstruct_name,
+            typeobj_name,
+            check_size,
+            range: _,
+            node_index: _,
+        } = options;
+        // Cython accepts the three options in any order, and the AST stores each under its own
+        // field, so `[object S, type T]` and `[type T, object S]` already compare equal.
+        Self {
+            objstruct_name: objstruct_name.as_deref(),
+            typeobj_name: typeobj_name.as_deref(),
+            check_size: check_size.as_deref(),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CCastFields<'a> {
+    base_type: ComparableCType<'a>,
+    declarator: ComparableCDeclarator<'a>,
+    value: ComparableExpr<'a>,
+    /// True for the checked `<int?>x` spelling, which means something different from `<int>x`.
+    typecheck: bool,
+}
+
+fn c_cast_fields(node: &ast::ExprCCast) -> CCastFields<'_> {
+    let ast::ExprCCast {
+        base_type,
+        declarator,
+        value,
+        typecheck,
+        range: _,
+        node_index: _,
+    } = node;
+    CCastFields {
+        base_type: base_type.into(),
+        declarator: declarator.into(),
+        value: value.into(),
+        typecheck: *typecheck,
+    }
+}
+
+fn c_sizeof_fields(node: &ast::ExprCSizeof) -> ComparableCSizeofOperand<'_> {
+    let ast::ExprCSizeof {
+        operand,
+        range: _,
+        node_index: _,
+    } = node;
+    operand.as_ref().into()
+}
+
+fn c_address_of_fields(node: &ast::ExprCAddressOf) -> ComparableExpr<'_> {
+    let ast::ExprCAddressOf {
+        operand,
+        range: _,
+        node_index: _,
+    } = node;
+    operand.into()
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CNewFields<'a> {
+    base_type: ComparableCType<'a>,
+    arguments: ComparableArguments<'a>,
+}
+
+fn c_new_fields(node: &ast::ExprCNew) -> CNewFields<'_> {
+    let ast::ExprCNew {
+        base_type,
+        arguments,
+        range: _,
+        node_index: _,
+    } = node;
+    CNewFields {
+        base_type: base_type.into(),
+        arguments: arguments.as_ref().into(),
+    }
+}
+
+fn c_gil_fields(node: &ast::ExprCGil) -> (ast::CGilState, Option<ComparableExpr<'_>>) {
+    let ast::ExprCGil {
+        state,
+        condition,
+        range: _,
+        node_index: _,
+    } = node;
+    (*state, condition.as_ref().map(Into::into))
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct CForFromBoundsFields<'a> {
+    bound1: ComparableExpr<'a>,
+    relation1: ast::CmpOp,
+    name: &'a str,
+    relation2: ast::CmpOp,
+    bound2: ComparableExpr<'a>,
+    step: Option<ComparableExpr<'a>>,
+    has_from: bool,
+}
+
+fn c_for_from_bounds_fields(node: &ast::ExprCForFromBounds) -> CForFromBoundsFields<'_> {
+    let ast::ExprCForFromBounds {
+        payload,
+        range: _,
+        node_index: _,
+    } = node;
+    CForFromBoundsFields {
+        bound1: payload.bound1.as_ref().into(),
+        relation1: payload.relation1,
+        name: payload.name.as_str(),
+        relation2: payload.relation2,
+        bound2: payload.bound2.as_ref().into(),
+        step: payload.step.as_deref().map(Into::into),
+        has_from: payload.has_from,
+    }
+}
+
+fn c_char_literal_fields(node: &ast::ExprCCharLiteral) -> &str {
+    let ast::ExprCCharLiteral {
+        value,
+        range: _,
+        node_index: _,
+    } = node;
+    value
 }
 
 /// A borrowed expression key that ignores source locations and expression context.
@@ -966,6 +1710,14 @@ compare_enum!(ComparableExpr(ExprRef) {
     Tuple => tuple_fields,
     Slice => slice_fields,
     IpyEscapeCommand => ipy_escape_command_fields,
+    CCast => c_cast_fields,
+    CSizeof => c_sizeof_fields,
+    CAddressOf => c_address_of_fields,
+    CNew => c_new_fields,
+    CNull(ast::ExprCNull { range: _, node_index: _ }),
+    CGil => c_gil_fields,
+    CCharLiteral => c_char_literal_fields,
+    CForFromBounds => c_for_from_bounds_fields,
 });
 
 impl<'a> From<&'a ast::Expr> for ComparableExpr<'a> {
@@ -1294,13 +2046,16 @@ fn bytes_literal_fields(node: &ast::ExprBytesLiteral) -> ComparableBytes<'_> {
     ComparableBytes(value)
 }
 
-fn number_literal_fields(node: &ast::ExprNumberLiteral) -> ComparableNumber<'_> {
+/// Two literals with the same value but different C integer suffixes, such as `1` and `1UL`,
+/// are not interchangeable in Cython, so the suffix takes part in the comparison.
+fn number_literal_fields(node: &ast::ExprNumberLiteral) -> (ComparableNumber<'_>, ast::CIntSuffix) {
     let ast::ExprNumberLiteral {
         value,
+        suffix,
         range: _,
         node_index: _,
     } = node;
-    ComparableNumber(value)
+    (ComparableNumber(value), *suffix)
 }
 
 fn boolean_literal_fields(node: &ast::ExprBooleanLiteral) -> bool {
@@ -1562,6 +2317,25 @@ compare_enum!(ComparableStmt(Stmt) {
     Assert => stmt_assert_fields,
     Import => stmt_import_fields,
     ImportFrom => stmt_import_from_fields,
+    CImport => stmt_cimport_fields,
+    CImportFrom => stmt_cimport_from_fields,
+    COpaque => stmt_c_opaque_fields,
+    CDecl => stmt_c_decl_fields,
+    CFunctionDef => stmt_c_function_def_fields,
+    CDefBlock => stmt_c_def_block_fields,
+    CExtern => stmt_c_extern_fields,
+    CTypedef => stmt_c_typedef_fields,
+    CStruct => stmt_c_struct_fields,
+    CEnum => stmt_c_enum_fields,
+    CFused => stmt_c_fused_fields,
+    CppClass => stmt_cpp_class_fields,
+    CClassDef => stmt_c_class_def_fields,
+    CProperty => stmt_c_property_fields,
+    CInclude => stmt_c_include_fields,
+    CompileTimeDef => stmt_compile_time_def_fields,
+    CompileTimeIf => stmt_compile_time_if_fields,
+    CForFrom => stmt_c_for_from_fields,
+    CWithTemplate => stmt_c_with_template_fields,
     Global => stmt_global_fields,
     Nonlocal => stmt_nonlocal_fields,
     IpyEscapeCommand => stmt_ipy_escape_command_fields,
@@ -1957,6 +2731,555 @@ fn stmt_import_from_fields(node: &ast::StmtImportFrom) -> StmtImportFromFields<'
         level: *level,
         is_lazy: *is_lazy,
     }
+}
+
+fn stmt_cimport_fields(
+    node: &ast::StmtCImport,
+) -> ComparableSlice<'_, ast::Alias, ComparableAlias<'_>> {
+    let ast::StmtCImport {
+        names,
+        range: _,
+        node_index: _,
+    } = node;
+    ComparableSlice::new(names)
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCImportFromFields<'a> {
+    module: Option<&'a str>,
+    names: ComparableSlice<'a, ast::Alias, ComparableAlias<'a>>,
+    level: u32,
+}
+
+fn stmt_cimport_from_fields(node: &ast::StmtCImportFrom) -> StmtCImportFromFields<'_> {
+    let ast::StmtCImportFrom {
+        module,
+        names,
+        level,
+        range: _,
+        node_index: _,
+    } = node;
+    StmtCImportFromFields {
+        module: module.as_deref(),
+        names: ComparableSlice::new(names),
+        level: *level,
+    }
+}
+
+type ComparableDecoratorSlice<'a> = ComparableSlice<'a, ast::Decorator, ComparableExpr<'a>>;
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCDeclFields<'a> {
+    base_type: Option<ComparableCType<'a>>,
+    declarators: Vec<ComparableCDeclarator<'a>>,
+    decorator_list: ComparableDecoratorSlice<'a>,
+    kind: ast::CDefKind,
+    visibility: ast::CVisibility,
+    api: bool,
+    inline_count: u32,
+}
+
+fn stmt_c_decl_fields(node: &ast::StmtCDecl) -> StmtCDeclFields<'_> {
+    let ast::StmtCDecl {
+        payload,
+        range: _,
+        node_index: _,
+    } = node;
+    let ast::CDeclPayload {
+        base_type,
+        declarators,
+        decorator_list,
+        kind,
+        visibility,
+        api,
+        inline_count,
+    } = &**payload;
+    StmtCDeclFields {
+        base_type: base_type.as_ref().map(Into::into),
+        declarators: declarators.iter().map(Into::into).collect(),
+        decorator_list: ComparableSlice::new(decorator_list),
+        kind: *kind,
+        visibility: *visibility,
+        api: *api,
+        inline_count: *inline_count,
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCFunctionDefFields<'a> {
+    return_type: Option<ComparableCType<'a>>,
+    declarator: ComparableCDeclarator<'a>,
+    decorator_list: ComparableDecoratorSlice<'a>,
+    kind: ast::CDefKind,
+    visibility: ast::CVisibility,
+    api: bool,
+    inline_count: u32,
+    body: ComparableStmtSlice<'a>,
+}
+
+fn stmt_c_function_def_fields(node: &ast::StmtCFunctionDef) -> StmtCFunctionDefFields<'_> {
+    let ast::StmtCFunctionDef {
+        payload,
+        body,
+        range: _,
+        node_index: _,
+    } = node;
+    let ast::CFunctionDefPayload {
+        return_type,
+        declarator,
+        decorator_list,
+        kind,
+        visibility,
+        api,
+        inline_count,
+    } = &**payload;
+    StmtCFunctionDefFields {
+        return_type: return_type.as_ref().map(Into::into),
+        declarator: declarator.into(),
+        decorator_list: ComparableSlice::new(decorator_list),
+        kind: *kind,
+        visibility: *visibility,
+        api: *api,
+        inline_count: *inline_count,
+        body: ComparableSlice::new(body),
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCDefBlockFields<'a> {
+    decorator_list: ComparableDecoratorSlice<'a>,
+    visibility: ast::CVisibility,
+    api: bool,
+    nogil: bool,
+    body: ComparableStmtSlice<'a>,
+}
+
+fn stmt_c_def_block_fields(node: &ast::StmtCDefBlock) -> StmtCDefBlockFields<'_> {
+    let ast::StmtCDefBlock {
+        decorator_list,
+        visibility,
+        api,
+        nogil,
+        body,
+        range: _,
+        node_index: _,
+    } = node;
+    StmtCDefBlockFields {
+        decorator_list: ComparableSlice::new(decorator_list),
+        visibility: *visibility,
+        api: *api,
+        nogil: *nogil,
+        body: ComparableSlice::new(body),
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCExternFields<'a> {
+    include_file: Option<ComparableCPathLiteral<'a>>,
+    namespace: Option<ComparableText<'a>>,
+    verbatim: Option<ComparableText<'a>>,
+    nogil: bool,
+    is_legacy_import: bool,
+    body: ComparableStmtSlice<'a>,
+}
+
+fn stmt_c_extern_fields(node: &ast::StmtCExtern) -> StmtCExternFields<'_> {
+    let ast::StmtCExtern {
+        payload,
+        body,
+        range: _,
+        node_index: _,
+    } = node;
+    let ast::CExternPayload {
+        include_file,
+        namespace,
+        verbatim,
+        nogil,
+        is_legacy_import,
+    } = &**payload;
+    StmtCExternFields {
+        include_file: include_file.as_deref().map(Into::into),
+        namespace: namespace.as_deref().map(Into::into),
+        verbatim: verbatim.as_deref().map(Into::into),
+        nogil: *nogil,
+        is_legacy_import: *is_legacy_import,
+        body: ComparableSlice::new(body),
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCTypedefFields<'a> {
+    decorator_list: ComparableDecoratorSlice<'a>,
+    base_type: ComparableCType<'a>,
+    declarators: Vec<ComparableCDeclarator<'a>>,
+    visibility: ast::CVisibility,
+    api: bool,
+}
+
+fn stmt_c_typedef_fields(node: &ast::StmtCTypedef) -> StmtCTypedefFields<'_> {
+    let ast::StmtCTypedef {
+        decorator_list,
+        base_type,
+        declarators,
+        visibility,
+        api,
+        range: _,
+        node_index: _,
+    } = node;
+    StmtCTypedefFields {
+        decorator_list: ComparableSlice::new(decorator_list),
+        base_type: base_type.into(),
+        declarators: declarators.iter().map(Into::into).collect(),
+        visibility: *visibility,
+        api: *api,
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "these flags are independent pieces of syntax"
+)]
+struct StmtCStructFields<'a> {
+    decorator_list: ComparableDecoratorSlice<'a>,
+    name: &'a str,
+    cname: Option<ComparableText<'a>>,
+    kind: ast::CStructKind,
+    packed: bool,
+    visibility: ast::CVisibility,
+    api: bool,
+    is_ctypedef: bool,
+    /// A forward declaration such as `ctypedef struct Opaque` has no body at all, which is not the
+    /// same as the empty body of `cdef struct S: pass`.
+    has_body: bool,
+    body: ComparableStmtSlice<'a>,
+}
+
+fn stmt_c_struct_fields(node: &ast::StmtCStruct) -> StmtCStructFields<'_> {
+    let ast::StmtCStruct {
+        payload,
+        body,
+        range: _,
+        node_index: _,
+    } = node;
+    let ast::CStructPayload {
+        decorator_list,
+        name,
+        cname,
+        kind,
+        packed,
+        visibility,
+        api,
+        is_ctypedef,
+        has_body,
+    } = &**payload;
+    StmtCStructFields {
+        decorator_list: ComparableSlice::new(decorator_list),
+        name: name.as_str(),
+        cname: cname.as_deref().map(Into::into),
+        kind: *kind,
+        packed: *packed,
+        visibility: *visibility,
+        api: *api,
+        is_ctypedef: *is_ctypedef,
+        has_body: *has_body,
+        body: ComparableSlice::new(body),
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "these flags are independent pieces of syntax"
+)]
+struct StmtCEnumFields<'a> {
+    decorator_list: ComparableDecoratorSlice<'a>,
+    name: Option<&'a str>,
+    cname: Option<ComparableText<'a>>,
+    underlying_type: Option<ComparableCType<'a>>,
+    items: Vec<ComparableCEnumItem<'a>>,
+    doc: Option<ComparableText<'a>>,
+    scoped_kind: ast::CEnumScope,
+    create_wrapper: bool,
+    single_line: bool,
+    visibility: ast::CVisibility,
+    api: bool,
+    is_ctypedef: bool,
+}
+
+fn stmt_c_enum_fields(node: &ast::StmtCEnum) -> StmtCEnumFields<'_> {
+    let ast::StmtCEnum {
+        payload,
+        range: _,
+        node_index: _,
+    } = node;
+    let ast::CEnumPayload {
+        decorator_list,
+        name,
+        cname,
+        underlying_type,
+        items,
+        doc,
+        scoped_kind,
+        create_wrapper,
+        single_line,
+        visibility,
+        api,
+        is_ctypedef,
+    } = &**payload;
+    StmtCEnumFields {
+        decorator_list: ComparableSlice::new(decorator_list),
+        name: name.as_deref(),
+        cname: cname.as_deref().map(Into::into),
+        underlying_type: underlying_type.as_ref().map(Into::into),
+        items: items.iter().map(Into::into).collect(),
+        doc: doc.as_deref().map(Into::into),
+        scoped_kind: *scoped_kind,
+        create_wrapper: *create_wrapper,
+        single_line: *single_line,
+        visibility: *visibility,
+        api: *api,
+        is_ctypedef: *is_ctypedef,
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCFusedFields<'a> {
+    name: &'a str,
+    types: Vec<ComparableCTypeId<'a>>,
+    is_ctypedef: bool,
+}
+
+fn stmt_c_fused_fields(node: &ast::StmtCFused) -> StmtCFusedFields<'_> {
+    let ast::StmtCFused {
+        name,
+        types,
+        is_ctypedef,
+        range: _,
+        node_index: _,
+    } = node;
+    StmtCFusedFields {
+        name: name.as_str(),
+        types: types.iter().map(Into::into).collect(),
+        is_ctypedef: *is_ctypedef,
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCppClassFields<'a> {
+    decorator_list: ComparableDecoratorSlice<'a>,
+    name: &'a str,
+    cname: Option<ComparableText<'a>>,
+    /// `None` means no bracket was written, which differs from an empty bracket.
+    templates: Option<Vec<ComparableCTemplateParam<'a>>>,
+    bases: Vec<ComparableCTypeId<'a>>,
+    nogil: bool,
+    has_body: bool,
+    body: ComparableStmtSlice<'a>,
+}
+
+fn stmt_cpp_class_fields(node: &ast::StmtCppClass) -> StmtCppClassFields<'_> {
+    let ast::StmtCppClass {
+        payload,
+        body,
+        range: _,
+        node_index: _,
+    } = node;
+    let ast::CppClassPayload {
+        decorator_list,
+        name,
+        cname,
+        templates,
+        bases,
+        nogil,
+        has_body,
+    } = &**payload;
+    StmtCppClassFields {
+        decorator_list: ComparableSlice::new(decorator_list),
+        name: name.as_str(),
+        cname: cname.as_deref().map(Into::into),
+        templates: templates
+            .as_ref()
+            .map(|templates| templates.iter().map(Into::into).collect()),
+        bases: bases.iter().map(Into::into).collect(),
+        nogil: *nogil,
+        has_body: *has_body,
+        body: ComparableSlice::new(body),
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCClassDefFields<'a> {
+    module_path: Vec<&'a str>,
+    name: &'a str,
+    as_name: Option<&'a str>,
+    bases: Vec<ComparableCTypeId<'a>>,
+    options: Option<ComparableCClassOptions<'a>>,
+    decorator_list: ComparableDecoratorSlice<'a>,
+    visibility: ast::CVisibility,
+    api: bool,
+    is_ctypedef: bool,
+    has_body: bool,
+    body: ComparableStmtSlice<'a>,
+}
+
+fn stmt_c_class_def_fields(node: &ast::StmtCClassDef) -> StmtCClassDefFields<'_> {
+    let ast::StmtCClassDef {
+        payload,
+        body,
+        range: _,
+        node_index: _,
+    } = node;
+    let ast::CClassDefPayload {
+        module_path,
+        name,
+        as_name,
+        bases,
+        options,
+        decorator_list,
+        visibility,
+        api,
+        is_ctypedef,
+        has_body,
+    } = &**payload;
+    StmtCClassDefFields {
+        module_path: module_path.iter().map(ast::Identifier::as_str).collect(),
+        name: name.as_str(),
+        as_name: as_name.as_deref(),
+        bases: bases.iter().map(Into::into).collect(),
+        options: options.as_ref().map(Into::into),
+        decorator_list: ComparableSlice::new(decorator_list),
+        visibility: *visibility,
+        api: *api,
+        is_ctypedef: *is_ctypedef,
+        has_body: *has_body,
+        body: ComparableSlice::new(body),
+    }
+}
+
+fn stmt_c_property_fields(node: &ast::StmtCProperty) -> (&str, ComparableStmtSlice<'_>) {
+    let ast::StmtCProperty {
+        name,
+        body,
+        range: _,
+        node_index: _,
+    } = node;
+    (name.as_str(), ComparableSlice::new(body))
+}
+
+/// Compares a path by the name Cython reads, so `include b"x.pxi"` equals `include "x.pxi"`.
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct ComparableCPathLiteral<'a>(Cow<'a, str>);
+
+impl<'a> From<&'a ast::CPathLiteral> for ComparableCPathLiteral<'a> {
+    fn from(path: &'a ast::CPathLiteral) -> Self {
+        Self(path.to_str())
+    }
+}
+
+fn stmt_c_include_fields(node: &ast::StmtCInclude) -> ComparableCPathLiteral<'_> {
+    let ast::StmtCInclude {
+        path,
+        range: _,
+        node_index: _,
+    } = node;
+    path.as_ref().into()
+}
+
+fn stmt_compile_time_def_fields(node: &ast::StmtCompileTimeDef) -> (&str, ComparableExpr<'_>) {
+    let ast::StmtCompileTimeDef {
+        name,
+        value,
+        range: _,
+        node_index: _,
+    } = node;
+    (name.as_str(), value.into())
+}
+
+fn stmt_compile_time_if_fields(node: &ast::StmtCompileTimeIf) -> StmtIfFields<'_> {
+    let ast::StmtCompileTimeIf {
+        test,
+        body,
+        elif_else_clauses,
+        range: _,
+        node_index: _,
+    } = node;
+    StmtIfFields {
+        test: test.into(),
+        body: ComparableSlice::new(body),
+        elif_else_clauses: ComparableSlice::new(elif_else_clauses),
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StmtCForFromFields<'a> {
+    target: ComparableExpr<'a>,
+    bound1: ComparableExpr<'a>,
+    relation1: ast::CmpOp,
+    bound2: ComparableExpr<'a>,
+    relation2: ast::CmpOp,
+    step: Option<ComparableExpr<'a>>,
+    /// `for i from 0 <= i < n:` and the shorter `for 0 <= i < n:` build the same bounds, so the
+    /// flag is what keeps the two spellings apart.
+    has_from: bool,
+    body: ComparableStmtSlice<'a>,
+    orelse: ComparableStmtSlice<'a>,
+}
+
+fn stmt_c_for_from_fields(node: &ast::StmtCForFrom) -> StmtCForFromFields<'_> {
+    let ast::StmtCForFrom {
+        payload,
+        body,
+        orelse,
+        range: _,
+        node_index: _,
+    } = node;
+    let ast::CForFromPayload {
+        target,
+        bound1,
+        relation1,
+        bound2,
+        relation2,
+        step,
+        has_from,
+    } = &**payload;
+    StmtCForFromFields {
+        target: target.into(),
+        bound1: bound1.into(),
+        relation1: *relation1,
+        bound2: bound2.into(),
+        relation2: *relation2,
+        step: step.as_ref().map(Into::into),
+        has_from: *has_from,
+        body: ComparableSlice::new(body),
+        orelse: ComparableSlice::new(orelse),
+    }
+}
+
+fn stmt_c_with_template_fields(
+    node: &ast::StmtCWithTemplate,
+) -> (
+    ComparableSlice<'_, ast::Identifier, ComparableText<'_>>,
+    ComparableStmtSlice<'_>,
+) {
+    let ast::StmtCWithTemplate {
+        templates,
+        body,
+        range: _,
+        node_index: _,
+    } = node;
+    (ComparableSlice::new(templates), ComparableSlice::new(body))
+}
+
+/// The Cython fallback node, compared by its source text.
+fn stmt_c_opaque_fields(node: &ast::StmtCOpaque) -> &str {
+    let ast::StmtCOpaque {
+        value,
+        operands: _,
+        range: _,
+        node_index: _,
+    } = node;
+    value
 }
 
 fn stmt_global_fields(

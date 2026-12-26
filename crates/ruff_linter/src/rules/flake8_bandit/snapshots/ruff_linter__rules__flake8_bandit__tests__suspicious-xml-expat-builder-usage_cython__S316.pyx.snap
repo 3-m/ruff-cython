@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S316 Using `xml` to parse untrusted data is known to be vulnerable to XML attacks; use `defusedxml` equivalents
+ --> S316.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     expatbuilder.parse("data.xml")  # S316
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S316 Using `xml` to parse untrusted data is known to be vulnerable to XML attacks; use `defusedxml` equivalents
+  --> S316.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     expatbuilder.parse("data.xml")  # S316
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S316 Using `xml` to parse untrusted data is known to be vulnerable to XML attacks; use `defusedxml` equivalents
+  --> S316.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     expatbuilder.parse("data.xml")  # S316
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S316 Using `xml` to parse untrusted data is known to be vulnerable to XML attacks; use `defusedxml` equivalents
+  --> S316.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         expatbuilder.parse("data.xml")  # S316
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

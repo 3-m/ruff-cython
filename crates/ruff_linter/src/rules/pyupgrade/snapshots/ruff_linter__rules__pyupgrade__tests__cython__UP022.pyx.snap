@@ -1,0 +1,124 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP022 [*] Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+ --> UP022.pyx:6:1
+  |
+5 | # Python baseline: should fire
+6 | subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # Python baseline: should NOT fire
+  |
+help: Replace with `capture_output` keyword argument
+  |
+5 | # Python baseline: should fire
+  - subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+6 + subprocess.run(["ls"], capture_output=True)  # UP022
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+UP022 [*] Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> UP022.pyx:13:5
+   |
+11 | # cdef function: should fire
+12 | cdef void check_cdef():
+13 |     subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # cpdef function: should fire
+   |
+help: Replace with `capture_output` keyword argument
+   |
+12 | cdef void check_cdef():
+   -     subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+13 +     subprocess.run(["ls"], capture_output=True)  # UP022
+14 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP022 [*] Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> UP022.pyx:17:5
+   |
+15 | # cpdef function: should fire
+16 | cpdef void check_cpdef():
+17 |     subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |
+19 | # cdef class with methods
+   |
+help: Replace with `capture_output` keyword argument
+   |
+16 | cpdef void check_cpdef():
+   -     subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+17 +     subprocess.run(["ls"], capture_output=True)  # UP022
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP022 [*] Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> UP022.pyx:23:9
+   |
+21 |     # cdef method: should fire
+22 |     cdef void method_cdef(self):
+23 |         subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     
+25 |     # cpdef method: should fire
+   |
+help: Replace with `capture_output` keyword argument
+   |
+22 |     cdef void method_cdef(self):
+   -         subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+23 +         subprocess.run(["ls"], capture_output=True)  # UP022
+24 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP022 [*] Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> UP022.pyx:27:9
+   |
+25 |     # cpdef method: should fire
+26 |     cpdef void method_cpdef(self):
+27 |         subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |     
+29 |     # def method: should fire
+   |
+help: Replace with `capture_output` keyword argument
+   |
+26 |     cpdef void method_cpdef(self):
+   -         subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+27 +         subprocess.run(["ls"], capture_output=True)  # UP022
+28 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP022 [*] Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> UP022.pyx:31:9
+   |
+29 |     # def method: should fire
+30 |     def method_def(self):
+31 |         subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 |
+33 | # Negative case: capture_output=False should not be modified, but still has stdout/stderr=PIPE
+   |
+help: Replace with `capture_output` keyword argument
+   |
+30 |     def method_def(self):
+   -         subprocess.run(["ls"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+31 +         subprocess.run(["ls"], capture_output=True)  # UP022
+32 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP022 Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> UP022.pyx:35:5
+   |
+33 | # Negative case: capture_output=False should not be modified, but still has stdout/stderr=PIPE
+34 | def negative_case():
+35 |     subprocess.run(["ls"], capture_output=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # UP022
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `capture_output` keyword argument

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Expr;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -47,7 +48,11 @@ use crate::rules::flake8_gettext::is_ngettext_call;
 /// ## References
 /// - [Python documentation: `gettext` — Multilingual internationalization services](https://docs.python.org/3/library/gettext.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.260", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.260",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StrFormatInGettextCall {
     is_plural: bool,
 }

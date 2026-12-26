@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+assertion_line: 164
+---
+UP026 [*] `mock` is deprecated, use `unittest.mock`
+ --> UP026.pyx:5:8
+  |
+4 | # Python baseline: should fire
+5 | import mock  # UP026
+  |        ^^^^
+6 |
+7 | # Python baseline: should NOT fire
+  |
+help: Import from `unittest.mock` instead
+  |
+4 | # Python baseline: should fire
+  - import mock  # UP026
+5 + from unittest import mock  # UP026
+6 |
+  |
+
+UP026 [*] `mock` is deprecated, use `unittest.mock`
+  --> UP026.pyx:12:12
+   |
+10 | # cdef function: should fire
+11 | cdef void check_cdef():
+12 |     import mock  # UP026
+   |            ^^^^
+13 |
+14 | # cpdef function: should fire
+   |
+help: Import from `unittest.mock` instead
+   |
+11 | cdef void check_cdef():
+   -     import mock  # UP026
+12 +     from unittest import mock  # UP026
+13 |
+   |
+
+UP026 [*] `mock` is deprecated, use `unittest.mock`
+  --> UP026.pyx:16:12
+   |
+14 | # cpdef function: should fire
+15 | cpdef void check_cpdef():
+16 |     import mock  # UP026
+   |            ^^^^
+17 |
+18 | # cdef class with methods
+   |
+help: Import from `unittest.mock` instead
+   |
+15 | cpdef void check_cpdef():
+   -     import mock  # UP026
+16 +     from unittest import mock  # UP026
+17 |
+   |
+
+UP026 [*] `mock` is deprecated, use `unittest.mock`
+  --> UP026.pyx:22:16
+   |
+20 |     # cdef method: should fire
+21 |     cdef void method_cdef(self):
+22 |         import mock  # UP026
+   |                ^^^^
+23 |     
+24 |     # cpdef method: should fire
+   |
+help: Import from `unittest.mock` instead
+   |
+21 |     cdef void method_cdef(self):
+   -         import mock  # UP026
+22 +         from unittest import mock  # UP026
+23 |     
+   |
+
+UP026 [*] `mock` is deprecated, use `unittest.mock`
+  --> UP026.pyx:26:16
+   |
+24 |     # cpdef method: should fire
+25 |     cpdef void method_cpdef(self):
+26 |         import mock  # UP026
+   |                ^^^^
+27 |     
+28 |     # def method: should fire
+   |
+help: Import from `unittest.mock` instead
+   |
+25 |     cpdef void method_cpdef(self):
+   -         import mock  # UP026
+26 +         from unittest import mock  # UP026
+27 |     
+   |
+
+UP026 [*] `mock` is deprecated, use `unittest.mock`
+  --> UP026.pyx:30:16
+   |
+28 |     # def method: should fire
+29 |     def method_def(self):
+30 |         import mock  # UP026
+   |                ^^^^
+31 |
+32 | # Negative case: correct import
+   |
+help: Import from `unittest.mock` instead
+   |
+29 |     def method_def(self):
+   -         import mock  # UP026
+30 +         from unittest import mock  # UP026
+31 |
+   |

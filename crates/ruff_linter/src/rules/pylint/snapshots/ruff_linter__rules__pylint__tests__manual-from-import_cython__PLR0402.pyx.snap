@@ -1,0 +1,119 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0402 [*] Use `from concurrent import futures` in lieu of alias
+ --> PLR0402.pyx:4:8
+  |
+3 | # Python baseline (module scope - should fire)
+4 | import concurrent.futures as futures  # PLR0402
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | # Cython baseline (module scope - should fire)
+  |
+help: Replace with `from concurrent import futures`
+  |
+3 | # Python baseline (module scope - should fire)
+  - import concurrent.futures as futures  # PLR0402
+4 + from concurrent import futures  # PLR0402
+5 |
+  |
+
+PLR0402 [*] Use `from os import path` in lieu of alias
+ --> PLR0402.pyx:7:8
+  |
+6 | # Cython baseline (module scope - should fire)
+7 | import os.path as path  # PLR0402
+  |        ^^^^^^^^^^^^^^^
+8 |
+9 | # Using the imported names
+  |
+help: Replace with `from os import path`
+  |
+6 | # Cython baseline (module scope - should fire)
+  - import os.path as path  # PLR0402
+7 + from os import path  # PLR0402
+8 |
+  |
+
+PLR0402 [*] Use `from collections import abc` in lieu of alias
+  --> PLR0402.pyx:23:12
+   |
+21 | # cdef function with import - rule applies to imports in any scope
+22 | cdef void cdef_func():
+23 |     import collections.abc as abc  # PLR0402
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+24 |     pass
+   |
+help: Replace with `from collections import abc`
+   |
+22 | cdef void cdef_func():
+   -     import collections.abc as abc  # PLR0402
+23 +     from collections import abc  # PLR0402
+24 |     pass
+   |
+
+PLR0402 [*] Use `from email import mime` in lieu of alias
+  --> PLR0402.pyx:28:12
+   |
+26 | # cpdef function with import - rule applies to imports in any scope
+27 | cpdef void cpdef_func():
+28 |     import email.mime as mime  # PLR0402
+   |            ^^^^^^^^^^^^^^^^^^
+29 |     pass
+   |
+help: Replace with `from email import mime`
+   |
+27 | cpdef void cpdef_func():
+   -     import email.mime as mime  # PLR0402
+28 +     from email import mime  # PLR0402
+29 |     pass
+   |
+
+PLR0402 [*] Use `from urllib import parse` in lieu of alias
+  --> PLR0402.pyx:34:16
+   |
+32 | cdef class CythonClass:
+33 |     def python_method(self):
+34 |         import urllib.parse as parse  # PLR0402
+   |                ^^^^^^^^^^^^^^^^^^^^^
+35 |         pass
+   |
+help: Replace with `from urllib import parse`
+   |
+33 |     def python_method(self):
+   -         import urllib.parse as parse  # PLR0402
+34 +         from urllib import parse  # PLR0402
+35 |         pass
+   |
+
+PLR0402 [*] Use `from xml import etree` in lieu of alias
+  --> PLR0402.pyx:38:16
+   |
+37 |     cdef void cdef_method(self):
+38 |         import xml.etree as etree  # PLR0402
+   |                ^^^^^^^^^^^^^^^^^^
+39 |         pass
+   |
+help: Replace with `from xml import etree`
+   |
+37 |     cdef void cdef_method(self):
+   -         import xml.etree as etree  # PLR0402
+38 +         from xml import etree  # PLR0402
+39 |         pass
+   |
+
+PLR0402 [*] Use `from json import tool` in lieu of alias
+  --> PLR0402.pyx:42:16
+   |
+41 |     cpdef void cpdef_method(self):
+42 |         import json.tool as tool  # PLR0402
+   |                ^^^^^^^^^^^^^^^^^
+43 |         pass
+   |
+help: Replace with `from json import tool`
+   |
+41 |     cpdef void cpdef_method(self):
+   -         import json.tool as tool  # PLR0402
+42 +         from json import tool  # PLR0402
+43 |         pass
+   |

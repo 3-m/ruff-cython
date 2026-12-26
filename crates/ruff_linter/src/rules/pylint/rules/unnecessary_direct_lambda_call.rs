@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Expr;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -27,7 +28,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: Lambdas](https://docs.python.org/3/reference/expressions.html#lambda)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.153", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.153", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryDirectLambdaCall;
 
 impl Violation for UnnecessaryDirectLambdaCall {

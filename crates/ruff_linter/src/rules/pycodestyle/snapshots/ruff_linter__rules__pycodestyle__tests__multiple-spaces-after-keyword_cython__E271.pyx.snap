@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E271 [*] Multiple spaces after keyword
+ --> E271.pyx:4:13
+  |
+3 | # Python baseline
+4 | x = True and  False  # E271
+  |             ^^
+5 | y = True and False
+  |
+help: Replace with single space
+  |
+3 | # Python baseline
+  - x = True and  False  # E271
+4 + x = True and False  # E271
+5 | y = True and False
+  |
+
+E271 [*] Multiple spaces after keyword
+  --> E271.pyx:9:17
+   |
+ 7 | # cdef function
+ 8 | cdef int cdef_func():
+ 9 |     a = True and  False  # E271
+   |                 ^^
+10 |     b = True and False
+11 |     return a
+   |
+help: Replace with single space
+   |
+8  | cdef int cdef_func():
+   -     a = True and  False  # E271
+9  +     a = True and False  # E271
+10 |     b = True and False
+   |
+
+E271 [*] Multiple spaces after keyword
+  --> E271.pyx:15:17
+   |
+13 | # cpdef function
+14 | cpdef int cpdef_func():
+15 |     c = True and  False  # E271
+   |                 ^^
+16 |     d = True and False
+17 |     return c
+   |
+help: Replace with single space
+   |
+14 | cpdef int cpdef_func():
+   -     c = True and  False  # E271
+15 +     c = True and False  # E271
+16 |     d = True and False
+   |
+
+E271 [*] Multiple spaces after keyword
+  --> E271.pyx:24:30
+   |
+23 |     def __init__(self):
+24 |         self.value = True and  False  # E271
+   |                              ^^
+25 |         self.x = True and False
+   |
+help: Replace with single space
+   |
+23 |     def __init__(self):
+   -         self.value = True and  False  # E271
+24 +         self.value = True and False  # E271
+25 |         self.x = True and False
+   |

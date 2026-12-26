@@ -1,0 +1,305 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E711 [*] Comparison to `None` should be `cond is None`
+ --> E7_statements.pyx:6:13
+  |
+4 | def comparisons(a, b):
+5 |     # E711, E712: comparing against a singleton with `==`.
+6 |     if a == None:  # E711
+  |             ^^^^
+7 |         pass
+8 |     if b != None:  # E711
+  |
+help: Replace with `cond is None`
+  |
+5 |     # E711, E712: comparing against a singleton with `==`.
+  -     if a == None:  # E711
+6 +     if a is None:  # E711
+7 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+E711 [*] Comparison to `None` should be `cond is not None`
+  --> E7_statements.pyx:8:13
+   |
+ 6 |     if a == None:  # E711
+ 7 |         pass
+ 8 |     if b != None:  # E711
+   |             ^^^^
+ 9 |         pass
+10 |     if a == True:  # E712
+   |
+help: Replace with `cond is not None`
+  |
+7 |         pass
+  -     if b != None:  # E711
+8 +     if b is not None:  # E711
+9 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `a:` for truth checks
+  --> E7_statements.pyx:10:8
+   |
+ 8 |     if b != None:  # E711
+ 9 |         pass
+10 |     if a == True:  # E712
+   |        ^^^^^^^^^
+11 |         pass
+12 |     # E713, E714: negating a membership or identity test.
+   |
+help: Replace with `a`
+   |
+9  |         pass
+   -     if a == True:  # E712
+10 +     if a:  # E712
+11 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E713 [*] Test for membership should be `not in`
+  --> E7_statements.pyx:13:12
+   |
+11 |         pass
+12 |     # E713, E714: negating a membership or identity test.
+13 |     if not a in b:  # E713
+   |            ^^^^^^
+14 |         pass
+15 |     if not a is b:  # E714
+   |
+help: Convert to `not in`
+   |
+12 |     # E713, E714: negating a membership or identity test.
+   -     if not a in b:  # E713
+13 +     if a not in b:  # E713
+14 |         pass
+   |
+
+E714 [*] Test for object identity should be `is not`
+  --> E7_statements.pyx:15:12
+   |
+13 |     if not a in b:  # E713
+14 |         pass
+15 |     if not a is b:  # E714
+   |            ^^^^^^
+16 |         pass
+17 |     # E721: comparing types instead of using `isinstance`.
+   |
+help: Convert to `is not`
+   |
+14 |         pass
+   -     if not a is b:  # E714
+15 +     if a is not b:  # E714
+16 |         pass
+   |
+
+E721 Use `is` and `is not` for type comparisons, or `isinstance()` for isinstance checks
+  --> E7_statements.pyx:18:8
+   |
+16 |         pass
+17 |     # E721: comparing types instead of using `isinstance`.
+18 |     if type(a) == type(b):  # E721
+   |        ^^^^^^^^^^^^^^^^^^
+19 |         pass
+   |
+
+E711 [*] Comparison to `None` should be `cond is None`
+  --> E7_statements.pyx:24:13
+   |
+22 | cdef int compare_typed(object a):
+23 |     """C function bodies hold ordinary Python statements, so the same rules apply."""
+24 |     if a == None:  # E711
+   |             ^^^^
+25 |         return 1
+26 |     return 0
+   |
+help: Replace with `cond is None`
+   |
+23 |     """C function bodies hold ordinary Python statements, so the same rules apply."""
+   -     if a == None:  # E711
+24 +     if a is None:  # E711
+25 |         return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E722 Do not use bare `except`
+  --> E7_statements.pyx:33:5
+   |
+31 |         pass
+32 |     # E722: a bare `except` is as broad in Cython as in Python.
+33 |     except:  # E722
+   |     ^^^^^^
+34 |         pass
+   |
+
+E731 [*] Do not assign a `lambda` expression, use a `def`
+  --> E7_statements.pyx:38:1
+   |
+37 | # E731: binding a lambda to a name.
+38 | square = lambda x: x * x  # E731
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+help: Rewrite `square` as a `def`
+   |
+37 | # E731: binding a lambda to a name.
+   - square = lambda x: x * x  # E731
+38 + def square(x):
+39 +     return x * x  # E731
+40 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E741 Ambiguous variable name: `l`
+  --> E7_statements.pyx:41:28
+   |
+41 | def ambiguous_python_names(l, I, O):  # E741
+   |                            ^
+42 |     # E741: `l`, `I` and `O` are as hard to read in Cython as in Python.
+43 |     l = 1  # E741
+   |
+
+E741 Ambiguous variable name: `I`
+  --> E7_statements.pyx:41:31
+   |
+41 | def ambiguous_python_names(l, I, O):  # E741
+   |                               ^
+42 |     # E741: `l`, `I` and `O` are as hard to read in Cython as in Python.
+43 |     l = 1  # E741
+   |
+
+E741 Ambiguous variable name: `O`
+  --> E7_statements.pyx:41:34
+   |
+41 | def ambiguous_python_names(l, I, O):  # E741
+   |                                  ^
+42 |     # E741: `l`, `I` and `O` are as hard to read in Cython as in Python.
+43 |     l = 1  # E741
+   |
+
+E741 Ambiguous variable name: `l`
+  --> E7_statements.pyx:43:5
+   |
+41 | def ambiguous_python_names(l, I, O):  # E741
+42 |     # E741: `l`, `I` and `O` are as hard to read in Cython as in Python.
+43 |     l = 1  # E741
+   |     ^
+44 |     for I in range(l):  # E741
+45 |         pass
+   |
+
+E741 Ambiguous variable name: `I`
+  --> E7_statements.pyx:44:9
+   |
+42 |     # E741: `l`, `I` and `O` are as hard to read in Cython as in Python.
+43 |     l = 1  # E741
+44 |     for I in range(l):  # E741
+   |         ^
+45 |         pass
+46 |     with open("f") as O:  # E741
+   |
+
+E741 Ambiguous variable name: `O`
+  --> E7_statements.pyx:46:23
+   |
+44 |     for I in range(l):  # E741
+45 |         pass
+46 |     with open("f") as O:  # E741
+   |                       ^
+47 |         pass
+48 |     return lambda l: l  # E741
+   |
+
+E741 Ambiguous variable name: `l`
+  --> E7_statements.pyx:48:19
+   |
+46 |     with open("f") as O:  # E741
+47 |         pass
+48 |     return lambda l: l  # E741
+   |                   ^
+
+E741 Ambiguous variable name: `l`
+  --> E7_statements.pyx:51:10
+   |
+51 | cdef int l = 0  # E741
+   |          ^
+52 | cdef void ambiguous_c_declaration(  # E302
+53 |     int l,  # E741
+   |
+
+E302 [*] Expected 2 blank lines, found 0
+  --> E7_statements.pyx:52:1
+   |
+51 | cdef int l = 0  # E741
+52 | cdef void ambiguous_c_declaration(  # E302
+   | ^^^^
+53 |     int l,  # E741
+54 | ):
+   |
+help: Add missing blank line(s)
+   |
+51 | cdef int l = 0  # E741
+52 +
+53 +
+54 | cdef void ambiguous_c_declaration(  # E302
+   |
+
+E741 Ambiguous variable name: `l`
+  --> E7_statements.pyx:53:9
+   |
+51 | cdef int l = 0  # E741
+52 | cdef void ambiguous_c_declaration(  # E302
+53 |     int l,  # E741
+   |         ^
+54 | ):
+55 |     # E741 reads the `cdef int l` above and this C parameter as it reads Python names.
+   |
+
+E742 Ambiguous class name: `I`
+  --> E7_statements.pyx:60:7
+   |
+59 | # E742: an ambiguous class name.
+60 | class I:  # E742
+   |       ^
+61 |     pass
+   |
+
+E742 Ambiguous class name: `O`
+  --> E7_statements.pyx:64:12
+   |
+64 | cdef class O:  # E742
+   |            ^
+65 |     pass
+   |
+
+E743 Ambiguous function name: `l`
+  --> E7_statements.pyx:69:5
+   |
+68 | # E743: an ambiguous function name.
+69 | def l():  # E743
+   |     ^
+70 |     pass
+   |
+
+E743 Ambiguous function name: `I`
+  --> E7_statements.pyx:73:10
+   |
+73 | cdef int I():  # E743
+   |          ^
+74 |     return 0
+   |
+
+E204 [*] Whitespace after decorator
+  --> E7_statements.pyx:77:2
+   |
+77 | @ cython.cfunc  # E204
+   |  ^
+78 | # E204: whitespace after the `@` of a decorator.
+79 | def decorated() -> cython.int:
+   |
+help: Remove whitespace
+   |
+76 |
+   - @ cython.cfunc  # E204
+77 + @cython.cfunc  # E204
+78 | # E204: whitespace after the `@` of a decorator.
+   |

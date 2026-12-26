@@ -5,7 +5,7 @@ use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::{AlwaysFixableViolation, Edit, Fix};
+use crate::{AlwaysFixableViolation, CythonSupport, Edit, Fix};
 
 /// ## What it does
 /// Checks for chained operators where adding parentheses could improve the
@@ -35,7 +35,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// y = (d and e) or f
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "0.8.0",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnclearBooleanPrecedence;
 
 impl AlwaysFixableViolation for UnclearBooleanPrecedence {

@@ -1,0 +1,115 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+assertion_line: 164
+---
+UP029 [*] Unnecessary builtin import: `str`
+ --> UP029.pyx:5:1
+  |
+4 | # Python baseline: should fire
+5 | from builtins import str  # UP029
+  | ^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: should NOT fire
+  |
+help: Remove unnecessary builtin import
+  |
+4 | # Python baseline: should fire
+  - from builtins import str  # UP029
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+UP029 [*] Unnecessary builtin import: `list`
+  --> UP029.pyx:12:5
+   |
+10 | # cdef function: should fire
+11 | cdef void check_cdef():
+12 |     from builtins import list  # UP029
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cpdef function: should fire
+   |
+help: Remove unnecessary builtin import
+   |
+11 | cdef void check_cdef():
+   -     from builtins import list  # UP029
+12 +     pass  # UP029
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP029 [*] Unnecessary builtin import: `dict`
+  --> UP029.pyx:16:5
+   |
+14 | # cpdef function: should fire
+15 | cpdef void check_cpdef():
+16 |     from builtins import dict  # UP029
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # cdef class with methods
+   |
+help: Remove unnecessary builtin import
+   |
+15 | cpdef void check_cpdef():
+   -     from builtins import dict  # UP029
+16 +     pass  # UP029
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP029 [*] Unnecessary builtin import: `int`
+  --> UP029.pyx:22:9
+   |
+20 |     # cdef method: should fire
+21 |     cdef void method_cdef(self):
+22 |         from builtins import int  # UP029
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     
+24 |     # cpdef method: should fire
+   |
+help: Remove unnecessary builtin import
+   |
+21 |     cdef void method_cdef(self):
+   -         from builtins import int  # UP029
+22 +         pass  # UP029
+23 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP029 [*] Unnecessary builtin import: `str`
+  --> UP029.pyx:26:9
+   |
+24 |     # cpdef method: should fire
+25 |     cpdef void method_cpdef(self):
+26 |         from builtins import str  # UP029
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+27 |     
+28 |     # def method: should fire
+   |
+help: Remove unnecessary builtin import
+   |
+25 |     cpdef void method_cpdef(self):
+   -         from builtins import str  # UP029
+26 +         pass  # UP029
+27 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP029 [*] Unnecessary builtin import: `list`
+  --> UP029.pyx:30:9
+   |
+28 |     # def method: should fire
+29 |     def method_def(self):
+30 |         from builtins import list  # UP029
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+31 |
+32 | # Negative case: plain import
+   |
+help: Remove unnecessary builtin import
+   |
+29 |     def method_def(self):
+   -         from builtins import list  # UP029
+30 +         pass  # UP029
+31 |
+   |
+note: This is an unsafe fix and may change runtime behavior

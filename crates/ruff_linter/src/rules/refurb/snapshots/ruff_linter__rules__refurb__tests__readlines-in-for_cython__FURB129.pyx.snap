@@ -1,0 +1,105 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB129 [*] Instead of calling `readlines()`, iterate over file object directly
+ --> FURB129.pyx:5:17
+  |
+3 | # Case 1: for loop with readlines() (should fire)
+4 | with open("file.txt") as f:
+5 |     for line in f.readlines():  # FURB129
+  |                 ^^^^^^^^^^^^^
+6 |         print(line)
+  |
+help: Remove `readlines()`
+  |
+4 | with open("file.txt") as f:
+  -     for line in f.readlines():  # FURB129
+5 +     for line in f:  # FURB129
+6 |         print(line)
+  |
+
+FURB129 [*] Instead of calling `readlines()`, iterate over file object directly
+  --> FURB129.pyx:11:17
+   |
+ 9 | from pathlib import Path
+10 | with Path("file.txt").open() as f:
+11 |     for line in f.readlines():  # FURB129
+   |                 ^^^^^^^^^^^^^
+12 |         pass
+   |
+help: Remove `readlines()`
+   |
+10 | with Path("file.txt").open() as f:
+   -     for line in f.readlines():  # FURB129
+11 +     for line in f:  # FURB129
+12 |         pass
+   |
+
+FURB129 [*] Instead of calling `readlines()`, iterate over file object directly
+  --> FURB129.pyx:16:39
+   |
+14 | # Case 3: List comprehension with readlines (should fire)
+15 | with open("file.txt") as f:
+16 |     lines = [line.strip() for line in f.readlines()]  # FURB129
+   |                                       ^^^^^^^^^^^^^
+17 |
+18 | # Case 4: No diagnostic - already optimal
+   |
+help: Remove `readlines()`
+   |
+15 | with open("file.txt") as f:
+   -     lines = [line.strip() for line in f.readlines()]  # FURB129
+16 +     lines = [line.strip() for line in f]  # FURB129
+17 |
+   |
+
+FURB129 [*] Instead of calling `readlines()`, iterate over file object directly
+  --> FURB129.pyx:31:21
+   |
+29 | cdef read_lines_cdef():
+30 |     with open("file.txt") as f:
+31 |         for line in f.readlines():  # FURB129
+   |                     ^^^^^^^^^^^^^
+32 |             pass
+   |
+help: Remove `readlines()`
+   |
+30 |     with open("file.txt") as f:
+   -         for line in f.readlines():  # FURB129
+31 +         for line in f:  # FURB129
+32 |             pass
+   |
+
+FURB129 [*] Instead of calling `readlines()`, iterate over file object directly
+  --> FURB129.pyx:37:21
+   |
+35 | cpdef read_lines_cpdef():
+36 |     with open("file.txt") as f:
+37 |         for line in f.readlines():  # FURB129
+   |                     ^^^^^^^^^^^^^
+38 |             pass
+   |
+help: Remove `readlines()`
+   |
+36 |     with open("file.txt") as f:
+   -         for line in f.readlines():  # FURB129
+37 +         for line in f:  # FURB129
+38 |             pass
+   |
+
+FURB129 [*] Instead of calling `readlines()`, iterate over file object directly
+  --> FURB129.pyx:44:25
+   |
+42 |     def read_all(self):
+43 |         with open("file.txt") as f:
+44 |             for line in f.readlines():  # FURB129
+   |                         ^^^^^^^^^^^^^
+45 |                 pass
+   |
+help: Remove `readlines()`
+   |
+43 |         with open("file.txt") as f:
+   -             for line in f.readlines():  # FURB129
+44 +             for line in f:  # FURB129
+45 |                 pass
+   |

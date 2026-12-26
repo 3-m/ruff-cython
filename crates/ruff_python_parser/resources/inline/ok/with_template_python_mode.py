@@ -1,0 +1,2 @@
+with template[T]:
+    pass

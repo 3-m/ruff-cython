@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::BindingKind;
 use ruff_text_size::TextRange;
@@ -46,7 +47,7 @@ use crate::rules::flake8_builtins::helpers::shadows_builtin;
 /// ## References
 /// - [_Why is it a bad idea to name a variable `id` in Python?_](https://stackoverflow.com/questions/77552/id-is-a-bad-variable-name-in-python)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.48", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.48", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct BuiltinVariableShadowing {
     name: String,
 }

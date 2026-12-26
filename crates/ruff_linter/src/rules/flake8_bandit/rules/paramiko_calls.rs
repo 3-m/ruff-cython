@@ -7,6 +7,7 @@ use ruff_text_size::Ranged;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for `paramiko` calls.
@@ -28,7 +29,7 @@ use crate::codes::Category;
 /// - [Common Weakness Enumeration: CWE-78](https://cwe.mitre.org/data/definitions/78.html)
 /// - [Paramiko documentation: `SSHClient.exec_command()`](https://docs.paramiko.org/en/stable/api/client.html#paramiko.client.SSHClient.exec_command)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.270", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.270", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct ParamikoCall;
 
 impl Violation for ParamikoCall {

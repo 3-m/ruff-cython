@@ -1,0 +1,139 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB157 [*] Verbose expression in `Decimal` constructor
+ --> FURB157.pyx:5:9
+  |
+4 | # Python baseline - should fire
+5 | Decimal("0")  # FURB157
+  |         ^^^
+6 | Decimal(float("Infinity"))  # FURB157
+  |
+help: Replace with `0`
+  |
+4 | # Python baseline - should fire
+  - Decimal("0")  # FURB157
+5 + Decimal(0)  # FURB157
+6 | Decimal(float("Infinity"))  # FURB157
+  |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+ --> FURB157.pyx:6:9
+  |
+4 | # Python baseline - should fire
+5 | Decimal("0")  # FURB157
+6 | Decimal(float("Infinity"))  # FURB157
+  |         ^^^^^^^^^^^^^^^^^
+7 |
+8 | # cdef function
+  |
+help: Replace with `"Infinity"`
+  |
+5 | Decimal("0")  # FURB157
+  - Decimal(float("Infinity"))  # FURB157
+6 + Decimal("Infinity")  # FURB157
+7 |
+  |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> FURB157.pyx:10:18
+   |
+ 8 | # cdef function
+ 9 | cdef void cdef_decimal():
+10 |     d1 = Decimal("42")  # FURB157
+   |                  ^^^^
+11 |     d2 = Decimal("-10")  # FURB157
+   |
+help: Replace with `42`
+   |
+9  | cdef void cdef_decimal():
+   -     d1 = Decimal("42")  # FURB157
+10 +     d1 = Decimal(42)  # FURB157
+11 |     d2 = Decimal("-10")  # FURB157
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> FURB157.pyx:11:18
+   |
+ 9 | cdef void cdef_decimal():
+10 |     d1 = Decimal("42")  # FURB157
+11 |     d2 = Decimal("-10")  # FURB157
+   |                  ^^^^^
+12 |
+13 | # cpdef function
+   |
+help: Replace with `-10`
+   |
+10 |     d1 = Decimal("42")  # FURB157
+   -     d2 = Decimal("-10")  # FURB157
+11 +     d2 = Decimal(-10)  # FURB157
+12 |
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> FURB157.pyx:15:22
+   |
+13 | # cpdef function
+14 | cpdef object cpdef_decimal():
+15 |     result = Decimal("100")  # FURB157
+   |                      ^^^^^
+16 |     return result
+   |
+help: Replace with `100`
+   |
+14 | cpdef object cpdef_decimal():
+   -     result = Decimal("100")  # FURB157
+15 +     result = Decimal(100)  # FURB157
+16 |     return result
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> FURB157.pyx:21:23
+   |
+19 | cdef class DecimalClass:
+20 |     def def_method(self):
+21 |         val = Decimal("5")  # FURB157
+   |                       ^^^
+22 |         return val
+   |
+help: Replace with `5`
+   |
+20 |     def def_method(self):
+   -         val = Decimal("5")  # FURB157
+21 +         val = Decimal(5)  # FURB157
+22 |         return val
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> FURB157.pyx:25:24
+   |
+24 |     cdef object cdef_method(self):
+25 |         return Decimal("15")  # FURB157
+   |                        ^^^^
+26 |     
+27 |     cpdef void cpdef_method(self):
+   |
+help: Replace with `15`
+   |
+24 |     cdef object cdef_method(self):
+   -         return Decimal("15")  # FURB157
+25 +         return Decimal(15)  # FURB157
+26 |     
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> FURB157.pyx:28:21
+   |
+27 |     cpdef void cpdef_method(self):
+28 |         x = Decimal("99")  # FURB157
+   |                     ^^^^
+29 |
+30 | # Negative case - should not fire
+   |
+help: Replace with `99`
+   |
+27 |     cpdef void cpdef_method(self):
+   -         x = Decimal("99")  # FURB157
+28 +         x = Decimal(99)  # FURB157
+29 |
+   |

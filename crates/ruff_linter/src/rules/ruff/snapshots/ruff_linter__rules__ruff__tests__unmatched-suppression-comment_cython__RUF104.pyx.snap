@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF104 Suppression comment without matching `#ruff:enable` comment
+ --> RUF104.pyx:2:5
+  |
+1 | def f():
+2 |     # ruff: disable[E741, F841]
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |     # ^ RUF104
+4 |     I = 1
+  |
+
+RUF104 Suppression comment without matching `#ruff:enable` comment
+  --> RUF104.pyx:8:5
+   |
+ 7 | cdef int g():
+ 8 |     # ruff: disable[E741, F841]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |     # ^ RUF104
+10 |     I = 1
+   |
+
+RUF104 Suppression comment without matching `#ruff:enable` comment
+  --> RUF104.pyx:15:5
+   |
+14 | cpdef int h():
+15 |     # ruff: disable[E741, F841]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |     # ^ RUF104
+17 |     J = 2
+   |
+
+RUF104 Suppression comment without matching `#ruff:enable` comment
+  --> RUF104.pyx:23:9
+   |
+21 | cdef class MyClass:
+22 |     def method(self):
+23 |         # ruff: disable[E741, F841]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |         # ^ RUF104
+25 |         K = 3
+   |

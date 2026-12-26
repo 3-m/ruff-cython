@@ -1,0 +1,50 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI046 Private protocol `_PrivateProto` is never used
+ --> PYI046.pyx:5:7
+  |
+4 | # Module-level - reported
+5 | class _PrivateProto(Protocol):  # PYI046
+  |       ^^^^^^^^^^^^^
+6 |     def method(self) -> int: ...
+  |
+
+PYI046 Private protocol `_LocalProto` is never used
+  --> PYI046.pyx:19:11
+   |
+17 | # Python function - a private protocol local to a function is reported
+18 | def python_func():
+19 |     class _LocalProto(Protocol):  # PYI046
+   |           ^^^^^^^^^^^
+20 |         def method(self) -> int: ...
+   |
+
+PYI046 Private protocol `_LocalProto` is never used
+  --> PYI046.pyx:24:11
+   |
+22 | # Cdef function - a private protocol local to a function is reported
+23 | cdef void cdef_func():
+24 |     class _LocalProto(Protocol):  # PYI046
+   |           ^^^^^^^^^^^
+25 |         def method(self) -> int: ...
+   |
+
+PYI046 Private protocol `_MethodProto` is never used
+  --> PYI046.pyx:33:15
+   |
+31 | cdef class Holder:
+32 |     def py_method(self):
+33 |         class _MethodProto(Protocol):  # PYI046
+   |               ^^^^^^^^^^^^
+34 |             def method(self) -> int: ...
+   |
+
+PYI046 Private protocol `_CMethodProto` is never used
+  --> PYI046.pyx:37:15
+   |
+36 |     cdef void c_method(self):
+37 |         class _CMethodProto(Protocol):  # PYI046
+   |               ^^^^^^^^^^^^^
+38 |             def method(self) -> int: ...
+   |

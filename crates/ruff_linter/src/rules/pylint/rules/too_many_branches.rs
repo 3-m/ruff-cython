@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::identifier::Identifier;
 use ruff_python_ast::{self as ast, Stmt};
@@ -147,7 +148,7 @@ use crate::checkers::ast::Checker;
 /// ## Options
 /// - `lint.pylint.max-branches`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.242", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.242", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct TooManyBranches {
     branches: usize,
     max_branches: usize,
@@ -180,6 +181,18 @@ fn num_branches(stmts: &[Stmt]) -> usize {
                         .map(|clause| num_branches(&clause.body))
                         .sum::<usize>()
             }
+            Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
+                body,
+                elif_else_clauses,
+                ..
+            }) => {
+                1 + num_branches(body)
+                    + elif_else_clauses.len()
+                    + elif_else_clauses
+                        .iter()
+                        .map(|clause| num_branches(&clause.body))
+                        .sum::<usize>()
+            }
             Stmt::Match(ast::StmtMatch { cases, .. }) => {
                 cases.len()
                     + cases
@@ -191,6 +204,14 @@ fn num_branches(stmts: &[Stmt]) -> usize {
             Stmt::With(ast::StmtWith { body, .. }) => num_branches(body),
             Stmt::For(ast::StmtFor { body, orelse, .. })
             | Stmt::While(ast::StmtWhile { body, orelse, .. }) => {
+                1 + num_branches(body)
+                    + (if orelse.is_empty() {
+                        0
+                    } else {
+                        1 + num_branches(orelse)
+                    })
+            }
+            Stmt::CForFrom(ast::StmtCForFrom { body, orelse, .. }) => {
                 1 + num_branches(body)
                     + (if orelse.is_empty() {
                         0
@@ -250,7 +271,7 @@ pub(crate) fn too_many_branches(
 #[cfg(test)]
 mod tests {
     use anyhow::Result;
-    use ruff_python_parser::parse_module;
+    use ruff_python_parser::{Mode, ParseOptions, parse, parse_module};
 
     use super::num_branches;
 
@@ -272,6 +293,26 @@ else:
         pass
 ";
         test_helper(source, 4)?;
+        Ok(())
+    }
+
+    #[test]
+    fn cython_compile_time_if() -> Result<()> {
+        let source = r"
+IF HAVE_FIRST:
+    if condition:
+        pass
+    else:
+        pass
+ELIF HAVE_SECOND:
+    pass
+ELSE:
+    pass
+";
+        let parsed = parse(source, ParseOptions::from(Mode::Cython))?
+            .try_into_module()
+            .ok_or_else(|| anyhow::anyhow!("expected Cython module"))?;
+        assert_eq!(num_branches(parsed.suite()), 5);
         Ok(())
     }
 

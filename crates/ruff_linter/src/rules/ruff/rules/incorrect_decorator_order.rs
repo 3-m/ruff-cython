@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use itertools::Itertools;
@@ -45,7 +46,7 @@ use crate::codes::Category;
 /// - [Python documentation: `abc.abstractmethod`](https://docs.python.org/3/library/abc.html#abc.abstractmethod)
 /// - [Python documentation: `contextlib.contextmanager`](https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.14", category = Category::Correctness)]
+#[violation_metadata(preview_since = "0.15.14", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct IncorrectDecoratorOrder {
     outer_decorator: KnownDecorator,
     inner_decorator: KnownDecorator,

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use anyhow::Result;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{
@@ -54,7 +55,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Typing documentation: Legal parameters for `Literal` at type check time](https://typing.python.org/en/latest/spec/literal.html#legal-parameters-for-literal-at-type-check-time)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.13.0", category = Category::Complexity)]
+#[violation_metadata(stable_since = "0.13.0", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct RedundantNoneLiteral {
     union_kind: UnionKind,
 }

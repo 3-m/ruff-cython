@@ -1,0 +1,96 @@
+---
+source: crates/ruff_linter/src/rules/numpy/mod.rs
+---
+NPY002 Replace legacy `np.random.seed` call with `np.random.Generator`
+  --> NPY002.pyx:9:5
+   |
+ 7 | # Python baseline case: legacy np.random call (should fire)
+ 8 | def python_legacy_random():
+ 9 |     np.random.seed(1337)  # NPY002
+   |     ^^^^^^^^^^^^^^
+10 |     np.random.normal()  # NPY002
+   |
+
+NPY002 Replace legacy `np.random.normal` call with `np.random.Generator`
+  --> NPY002.pyx:10:5
+   |
+ 8 | def python_legacy_random():
+ 9 |     np.random.seed(1337)  # NPY002
+10 |     np.random.normal()  # NPY002
+   |     ^^^^^^^^^^^^^^^^
+11 |
+12 | # Cdef function: legacy np.random call (should fire)
+   |
+
+NPY002 Replace legacy `np.random.seed` call with `np.random.Generator`
+  --> NPY002.pyx:14:5
+   |
+12 | # Cdef function: legacy np.random call (should fire)
+13 | cdef void cdef_legacy_random():
+14 |     np.random.seed(1337)  # NPY002
+   |     ^^^^^^^^^^^^^^
+15 |     np.random.normal()  # NPY002
+   |
+
+NPY002 Replace legacy `np.random.normal` call with `np.random.Generator`
+  --> NPY002.pyx:15:5
+   |
+13 | cdef void cdef_legacy_random():
+14 |     np.random.seed(1337)  # NPY002
+15 |     np.random.normal()  # NPY002
+   |     ^^^^^^^^^^^^^^^^
+16 |
+17 | # Cpdef function: legacy np.random call (should fire)
+   |
+
+NPY002 Replace legacy `np.random.seed` call with `np.random.Generator`
+  --> NPY002.pyx:19:5
+   |
+17 | # Cpdef function: legacy np.random call (should fire)
+18 | cpdef void cpdef_legacy_random():
+19 |     np.random.seed(42)  # NPY002
+   |     ^^^^^^^^^^^^^^
+20 |     np.random.poisson(3.0)  # NPY002
+   |
+
+NPY002 Replace legacy `np.random.poisson` call with `np.random.Generator`
+  --> NPY002.pyx:20:5
+   |
+18 | cpdef void cpdef_legacy_random():
+19 |     np.random.seed(42)  # NPY002
+20 |     np.random.poisson(3.0)  # NPY002
+   |     ^^^^^^^^^^^^^^^^^
+21 |
+22 | # Cdef class with methods
+   |
+
+NPY002 Replace legacy `np.random.normal` call with `np.random.Generator`
+  --> NPY002.pyx:25:9
+   |
+23 | cdef class LegacyRandomClass:
+24 |     cdef void cdef_method(self):
+25 |         np.random.normal(0, 1)  # NPY002
+   |         ^^^^^^^^^^^^^^^^
+26 |
+27 |     def def_method(self):
+   |
+
+NPY002 Replace legacy `np.random.uniform` call with `np.random.Generator`
+  --> NPY002.pyx:28:9
+   |
+27 |     def def_method(self):
+28 |         np.random.uniform()  # NPY002
+   |         ^^^^^^^^^^^^^^^^^
+29 |
+30 |     cpdef void cpdef_method(self):
+   |
+
+NPY002 Replace legacy `np.random.randint` call with `np.random.Generator`
+  --> NPY002.pyx:31:9
+   |
+30 |     cpdef void cpdef_method(self):
+31 |         np.random.randint(10)  # NPY002
+   |         ^^^^^^^^^^^^^^^^^
+32 |
+33 | # Negative case: using new Generator API (should not fire)
+   |

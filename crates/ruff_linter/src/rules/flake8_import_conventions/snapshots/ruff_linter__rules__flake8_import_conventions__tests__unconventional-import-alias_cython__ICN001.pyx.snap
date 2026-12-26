@@ -1,0 +1,100 @@
+---
+source: crates/ruff_linter/src/rules/flake8_import_conventions/mod.rs
+---
+ICN001 `matplotlib.pyplot` should be imported as `plt`
+ --> ICN001.pyx:5:8
+  |
+4 | # Python baseline: should fire
+5 | import matplotlib.pyplot  # ICN001
+  |        ^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline with proper alias: should NOT fire
+  |
+help: Alias `matplotlib.pyplot` to `plt`
+
+ICN001 `numpy` should be imported as `np`
+  --> ICN001.pyx:16:17
+   |
+15 | # Python imports remain subject to the convention.
+16 | import numpy as cnp  # ICN001
+   |                 ^^^
+17 |
+18 | # cdef function: should fire for unconventional alias
+   |
+help: Alias `numpy` to `np`
+
+ICN001 [*] `altair` should be imported as `alt`
+  --> ICN001.pyx:20:12
+   |
+18 | # cdef function: should fire for unconventional alias
+19 | cdef int check_cdef():
+20 |     import altair  # ICN001
+   |            ^^^^^^
+21 |     return 1
+   |
+help: Alias `altair` to `alt`
+   |
+19 | cdef int check_cdef():
+   -     import altair  # ICN001
+20 +     import altair as alt  # ICN001
+21 |     return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ICN001 [*] `altair` should be imported as `alt`
+  --> ICN001.pyx:25:12
+   |
+23 | # cpdef function: should fire for unconventional alias
+24 | cpdef int check_cpdef():
+25 |     import altair  # ICN001
+   |            ^^^^^^
+26 |     return 1
+   |
+help: Alias `altair` to `alt`
+   |
+24 | cpdef int check_cpdef():
+   -     import altair  # ICN001
+25 +     import altair as alt  # ICN001
+26 |     return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ICN001 `numpy` should be imported as `np`
+  --> ICN001.pyx:32:16
+   |
+30 |     # cdef method: should fire
+31 |     cdef int method_cdef(self):
+32 |         import numpy  # ICN001
+   |                ^^^^^
+33 |         return 1
+   |
+help: Alias `numpy` to `np`
+
+ICN001 [*] `pandas` should be imported as `pd`
+  --> ICN001.pyx:37:16
+   |
+35 |     # cpdef method: should fire
+36 |     cpdef int method_cpdef(self):
+37 |         import pandas  # ICN001
+   |                ^^^^^^
+38 |         return 1
+   |
+help: Alias `pandas` to `pd`
+   |
+36 |     cpdef int method_cpdef(self):
+   -         import pandas  # ICN001
+37 +         import pandas as pd  # ICN001
+38 |         return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ICN001 `matplotlib.pyplot` should be imported as `plt`
+  --> ICN001.pyx:42:16
+   |
+40 |     # def method: should fire
+41 |     def method_def(self):
+42 |         import matplotlib.pyplot  # ICN001
+   |                ^^^^^^^^^^^^^^^^^
+43 |         return 1
+   |
+help: Alias `matplotlib.pyplot` to `plt`

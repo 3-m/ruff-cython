@@ -1,0 +1,82 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI006 Use `<` or `>=` for `sys.version_info` comparisons
+ --> PYI006.pyx:6:8
+  |
+4 | # Python baseline - reported
+5 | def py_func():
+6 |     if sys.version_info > (3, 10):  # PYI006
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |         pass
+8 |     if sys.version_info >= (3, 10):  # no diagnostic
+  |
+
+PYI006 Use `<` or `>=` for `sys.version_info` comparisons
+  --> PYI006.pyx:15:8
+   |
+13 | # Cdef function - reported
+14 | cdef void cdef_func():
+15 |     if sys.version_info == (3, 10):  # PYI006
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |         pass
+17 |     if sys.version_info >= (3, 10):  # no diagnostic
+   |
+
+PYI006 Use `<` or `>=` for `sys.version_info` comparisons
+  --> PYI006.pyx:22:8
+   |
+20 | # Cpdef function - reported
+21 | cpdef void cpdef_func():
+22 |     if sys.version_info <= (3, 10):  # PYI006
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |         pass
+24 |     elif sys.version_info > (3, 11):  # PYI006
+   |
+
+PYI006 Use `<` or `>=` for `sys.version_info` comparisons
+  --> PYI006.pyx:24:10
+   |
+22 |     if sys.version_info <= (3, 10):  # PYI006
+23 |         pass
+24 |     elif sys.version_info > (3, 11):  # PYI006
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |         pass
+   |
+
+PYI006 Use `<` or `>=` for `sys.version_info` comparisons
+  --> PYI006.pyx:29:8
+   |
+27 | # Cdef class - reported in the class body and in a method
+28 | cdef class Holder:
+29 |     if sys.version_info > (3, 10):  # PYI006
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+   |
+
+PYI006 Use `<` or `>=` for `sys.version_info` comparisons
+  --> PYI006.pyx:33:12
+   |
+32 |     def method(self):
+33 |         if sys.version_info > (3, 10):  # PYI006
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |             pass
+   |
+
+PYI006 Use `<` or `>=` for `sys.version_info` comparisons
+  --> PYI006.pyx:37:12
+   |
+36 |     cdef void c_method(self):
+37 |         if sys.version_info <= (3, 10):  # PYI006
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |             pass
+   |
+
+PYI006 Use `<` or `>=` for `sys.version_info` comparisons
+  --> PYI006.pyx:41:4
+   |
+40 | # Module-level - reported
+41 | if sys.version_info == (3, 10):  # PYI006
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |     pass
+   |

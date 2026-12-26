@@ -1,0 +1,109 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP023 [*] `cElementTree` is deprecated, use `ElementTree`
+ --> UP023.pyx:5:23
+  |
+4 | # Python baseline: should fire
+5 | from xml.etree import cElementTree as ET  # UP023
+  |                       ^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: should NOT fire
+  |
+help: Replace with `ElementTree`
+  |
+4 | # Python baseline: should fire
+  - from xml.etree import cElementTree as ET  # UP023
+5 + from xml.etree import ElementTree as ET  # UP023
+6 |
+  |
+
+UP023 [*] `cElementTree` is deprecated, use `ElementTree`
+  --> UP023.pyx:12:27
+   |
+10 | # cdef function: should fire
+11 | cdef void check_cdef():
+12 |     from xml.etree import cElementTree as ET  # UP023
+   |                           ^^^^^^^^^^^^^^^^^^
+13 |
+14 | # cpdef function: should fire
+   |
+help: Replace with `ElementTree`
+   |
+11 | cdef void check_cdef():
+   -     from xml.etree import cElementTree as ET  # UP023
+12 +     from xml.etree import ElementTree as ET  # UP023
+13 |
+   |
+
+UP023 [*] `cElementTree` is deprecated, use `ElementTree`
+  --> UP023.pyx:16:27
+   |
+14 | # cpdef function: should fire
+15 | cpdef void check_cpdef():
+16 |     from xml.etree import cElementTree as ET  # UP023
+   |                           ^^^^^^^^^^^^^^^^^^
+17 |
+18 | # cdef class with methods
+   |
+help: Replace with `ElementTree`
+   |
+15 | cpdef void check_cpdef():
+   -     from xml.etree import cElementTree as ET  # UP023
+16 +     from xml.etree import ElementTree as ET  # UP023
+17 |
+   |
+
+UP023 [*] `cElementTree` is deprecated, use `ElementTree`
+  --> UP023.pyx:22:31
+   |
+20 |     # cdef method: should fire
+21 |     cdef void method_cdef(self):
+22 |         from xml.etree import cElementTree as ET  # UP023
+   |                               ^^^^^^^^^^^^^^^^^^
+23 |     
+24 |     # cpdef method: should fire
+   |
+help: Replace with `ElementTree`
+   |
+21 |     cdef void method_cdef(self):
+   -         from xml.etree import cElementTree as ET  # UP023
+22 +         from xml.etree import ElementTree as ET  # UP023
+23 |     
+   |
+
+UP023 [*] `cElementTree` is deprecated, use `ElementTree`
+  --> UP023.pyx:26:31
+   |
+24 |     # cpdef method: should fire
+25 |     cpdef void method_cpdef(self):
+26 |         from xml.etree import cElementTree as ET  # UP023
+   |                               ^^^^^^^^^^^^^^^^^^
+27 |     
+28 |     # def method: should fire
+   |
+help: Replace with `ElementTree`
+   |
+25 |     cpdef void method_cpdef(self):
+   -         from xml.etree import cElementTree as ET  # UP023
+26 +         from xml.etree import ElementTree as ET  # UP023
+27 |     
+   |
+
+UP023 [*] `cElementTree` is deprecated, use `ElementTree`
+  --> UP023.pyx:30:31
+   |
+28 |     # def method: should fire
+29 |     def method_def(self):
+30 |         from xml.etree import cElementTree as ET  # UP023
+   |                               ^^^^^^^^^^^^^^^^^^
+31 |
+32 | # Negative case: correct import
+   |
+help: Replace with `ElementTree`
+   |
+29 |     def method_def(self):
+   -         from xml.etree import cElementTree as ET  # UP023
+30 +         from xml.etree import ElementTree as ET  # UP023
+31 |
+   |

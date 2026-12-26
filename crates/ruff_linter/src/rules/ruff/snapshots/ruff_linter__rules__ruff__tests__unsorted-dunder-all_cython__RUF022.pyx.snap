@@ -1,0 +1,36 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF022 [*] `__all__` is not sorted
+ --> RUF022.pyx:5:11
+  |
+4 | # Python baseline: should trigger
+5 | __all__ = ["d", "c", "b", "a"]  # RUF022
+  |           ^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Module-level __all__ in Cython: should trigger
+  |
+help: Apply an isort-style sorting to `__all__`
+  |
+4 | # Python baseline: should trigger
+  - __all__ = ["d", "c", "b", "a"]  # RUF022
+5 + __all__ = ["a", "b", "c", "d"]  # RUF022
+6 |
+  |
+
+RUF022 [*] `__all__` is not sorted
+  --> RUF022.pyx:8:12
+   |
+ 7 | # Module-level __all__ in Cython: should trigger
+ 8 | __all__ += ["z", "y", "x"]  # RUF022
+   |            ^^^^^^^^^^^^^^^
+ 9 |
+10 | # OK: sorted
+   |
+help: Apply an isort-style sorting to `__all__`
+  |
+7 | # Module-level __all__ in Cython: should trigger
+  - __all__ += ["z", "y", "x"]  # RUF022
+8 + __all__ += ["x", "y", "z"]  # RUF022
+9 |
+  |

@@ -1,0 +1,59 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D102 Missing docstring in public method
+  --> D102.pyx:24:9
+   |
+23 |     @expect('D102: Missing docstring in public method')
+24 |     def method(self=None):  # D102
+   |         ^^^^^^
+25 |         pass
+   |
+
+D102 Missing docstring in public method
+  --> D102.pyx:57:9
+   |
+56 |     @expect('D102: Missing docstring in public method')
+57 |     def __new__(self=None):  # D102
+   |         ^^^^^^^
+58 |         pass
+   |
+
+D102 Missing docstring in public method
+  --> D102.pyx:69:9
+   |
+68 |     @expect('D102: Missing docstring in public method')
+69 |     def __call__(self=None, x=None, y=None, z=None):  # D102
+   |         ^^^^^^^^
+70 |         pass
+   |
+
+D102 Missing docstring in public method
+   --> D102.pyx:651:9
+    |
+649 | class StatementOnSameLineAsDocstring:
+650 |     "After this docstring there's another statement on the same line separated by a semicolon." ; priorities=1
+651 |     def sort_services(self):  # D102
+    |         ^^^^^^^^^^^^^
+652 |         pass
+    |
+
+D102 Missing docstring in public method
+   --> D102.pyx:660:9
+    |
+658 | class CommentAfterDocstring:
+659 |     "After this docstring there's a comment."  # priorities=1
+660 |     def sort_services(self):  # D102
+    |         ^^^^^^^^^^^^^
+661 |         pass
+    |
+
+D102 Missing docstring in public method
+   --> D102.pyx:744:16
+    |
+742 |         pass
+743 |
+744 |     cpdef void undocumented_cpdef_method(self):  # D102
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+745 |         pass
+    |

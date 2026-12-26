@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt::Display;
 
 use smallvec::SmallVec;
@@ -56,7 +57,7 @@ use super::suppression_comment_visitor::{
 /// This fix is always marked as unsafe because it deletes the invalid suppression comment,
 /// rather than trying to move it to a valid position, which the user more likely intended.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.12.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.12.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidFormatterSuppressionComment {
     reason: IgnoredReason,
 }
@@ -275,6 +276,25 @@ const fn is_valid_enclosing_node(node: AnyNodeRef) -> bool {
         | AnyNodeRef::StmtAssert(_)
         | AnyNodeRef::StmtImport(_)
         | AnyNodeRef::StmtImportFrom(_)
+        | AnyNodeRef::StmtCImport(_)
+        | AnyNodeRef::StmtCImportFrom(_)
+        | AnyNodeRef::StmtCOpaque(_)
+        | AnyNodeRef::StmtCDecl(_)
+        | AnyNodeRef::StmtCFunctionDef(_)
+        | AnyNodeRef::StmtCDefBlock(_)
+        | AnyNodeRef::StmtCExtern(_)
+        | AnyNodeRef::StmtCTypedef(_)
+        | AnyNodeRef::StmtCStruct(_)
+        | AnyNodeRef::StmtCEnum(_)
+        | AnyNodeRef::StmtCFused(_)
+        | AnyNodeRef::StmtCppClass(_)
+        | AnyNodeRef::StmtCClassDef(_)
+        | AnyNodeRef::StmtCProperty(_)
+        | AnyNodeRef::StmtCInclude(_)
+        | AnyNodeRef::StmtCompileTimeDef(_)
+        | AnyNodeRef::StmtCompileTimeIf(_)
+        | AnyNodeRef::StmtCForFrom(_)
+        | AnyNodeRef::StmtCWithTemplate(_)
         | AnyNodeRef::StmtGlobal(_)
         | AnyNodeRef::StmtNonlocal(_)
         | AnyNodeRef::StmtExpr(_)
@@ -346,6 +366,37 @@ const fn is_valid_enclosing_node(node: AnyNodeRef) -> bool {
         | AnyNodeRef::TString(_)
         | AnyNodeRef::StringLiteral(_)
         | AnyNodeRef::BytesLiteral(_)
-        | AnyNodeRef::Identifier(_) => false,
+        | AnyNodeRef::Identifier(_)
+        | AnyNodeRef::ExprCCast(_)
+        | AnyNodeRef::ExprCSizeof(_)
+        | AnyNodeRef::ExprCAddressOf(_)
+        | AnyNodeRef::ExprCNew(_)
+        | AnyNodeRef::ExprCNull(_)
+        | AnyNodeRef::ExprCGil(_)
+        | AnyNodeRef::ExprCCharLiteral(_)
+        | AnyNodeRef::CTypeName(_)
+        | AnyNodeRef::CTypeQualified(_)
+        | AnyNodeRef::CTypeGrouped(_)
+        | AnyNodeRef::CTypeTuple(_)
+        | AnyNodeRef::CTypeTemplated(_)
+        | AnyNodeRef::CTypeMemoryView(_)
+        | AnyNodeRef::CTypeNested(_)
+        | AnyNodeRef::CDeclaratorName(_)
+        | AnyNodeRef::CDeclaratorOperator(_)
+        | AnyNodeRef::CDeclaratorPointer(_)
+        | AnyNodeRef::CDeclaratorQualified(_)
+        | AnyNodeRef::CDeclaratorReference(_)
+        | AnyNodeRef::CDeclaratorArray(_)
+        | AnyNodeRef::CDeclaratorFunction(_)
+        | AnyNodeRef::CDeclaratorGrouped(_)
+        | AnyNodeRef::CTypeId(_)
+        | AnyNodeRef::ExprCForFromBounds(_)
+        | AnyNodeRef::CTypeKeyword(_)
+        | AnyNodeRef::CParameter(_)
+        | AnyNodeRef::CParameterType(_)
+        | AnyNodeRef::CExceptionSpec(_)
+        | AnyNodeRef::CEnumItem(_)
+        | AnyNodeRef::CTemplateParam(_)
+        | AnyNodeRef::CClassOptions(_) => false,
     }
 }

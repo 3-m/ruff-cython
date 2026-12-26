@@ -1,0 +1,76 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT003 [*] `scope='function'` is implied in `@pytest.fixture()`
+  --> PT003.pyx:17:17
+   |
+16 | # Error: default scope="function"
+17 | @pytest.fixture(scope="function")  # PT003
+   |                 ^^^^^^^^^^^^^^^^
+18 | def error_default_scope():
+19 |     return 3
+   |
+help: Remove implied `scope` argument
+   |
+16 | # Error: default scope="function"
+   - @pytest.fixture(scope="function")  # PT003
+17 + @pytest.fixture()  # PT003
+18 | def error_default_scope():
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT003 [*] `scope='function'` is implied in `@pytest.fixture()`
+  --> PT003.pyx:23:21
+   |
+21 | # Error in Cython class
+22 | cdef class CythonClass:
+23 |     @pytest.fixture(scope="function")  # PT003
+   |                     ^^^^^^^^^^^^^^^^
+24 |     def error_in_cdef_class(self):
+25 |         return 4
+   |
+help: Remove implied `scope` argument
+   |
+22 | cdef class CythonClass:
+   -     @pytest.fixture(scope="function")  # PT003
+23 +     @pytest.fixture()  # PT003
+24 |     def error_in_cdef_class(self):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT003 [*] `scope='function'` is implied in `@pytest.fixture()`
+  --> PT003.pyx:28:17
+   |
+27 | # Error with multiple args
+28 | @pytest.fixture(scope="function", name="my_fixture")  # PT003
+   |                 ^^^^^^^^^^^^^^^^
+29 | def error_multiple(self):
+30 |     return 5
+   |
+help: Remove implied `scope` argument
+   |
+27 | # Error with multiple args
+   - @pytest.fixture(scope="function", name="my_fixture")  # PT003
+28 + @pytest.fixture(name="my_fixture")  # PT003
+29 | def error_multiple(self):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT003 [*] `scope='function'` is implied in `@pytest.fixture()`
+  --> PT003.pyx:34:5
+   |
+32 | # Error multiline
+33 | @pytest.fixture(
+34 |     scope="function",  # PT003
+   |     ^^^^^^^^^^^^^^^^
+35 |     name="my_fixture",
+36 | )
+   |
+help: Remove implied `scope` argument
+   |
+33 | @pytest.fixture(
+   -     scope="function",  # PT003
+34 +     # PT003
+35 |     name="my_fixture",
+   |
+note: This is an unsafe fix and may change runtime behavior

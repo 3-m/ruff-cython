@@ -1,0 +1,21 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF029 Function `never_awaits` is declared `async`, but doesn't `await` or use `async` features.
+  --> RUF029.pyx:8:11
+   |
+ 7 | # Error: async function that doesn't use await (Python baseline)
+ 8 | async def never_awaits():  # RUF029
+   |           ^^^^^^^^^^^^
+ 9 |     x = 5
+10 |     return x
+   |
+
+RUF029 Function `async_no_await_in_cython` is declared `async`, but doesn't `await` or use `async` features.
+  --> RUF029.pyx:13:11
+   |
+12 | # Error: async in Cython context (Python-like at module level)
+13 | async def async_no_await_in_cython():  # RUF029
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^
+14 |     return 42
+   |

@@ -19,6 +19,7 @@ pub(crate) use whitespace_before_comment::*;
 pub(crate) use whitespace_before_open_bracket::*;
 
 use crate::Locator;
+use crate::cython::CTokenRoles;
 use crate::rules::pycodestyle::helpers::is_non_logical_token;
 
 mod extraneous_whitespace;
@@ -55,18 +56,32 @@ bitflags! {
 pub(crate) struct LogicalLines<'a> {
     tokens: Vec<LogicalLineToken>,
     lines: Vec<Line>,
+    debug_ranges: Vec<TextRange>,
+    debug_text_ranges: Vec<TextRange>,
     locator: &'a Locator<'a>,
 }
 
 impl<'a> LogicalLines<'a> {
-    pub(crate) fn from_tokens(tokens: &Tokens, locator: &'a Locator<'a>) -> Self {
+    /// Builds the logical lines of a file.
+    ///
+    /// `c_token_roles` is `Some` for Cython sources only. It tells the rules which tokens spell C
+    /// declaration syntax, such as the `*` of `cdef int *p`, so that they are not mistaken for
+    /// Python operators.
+    pub(crate) fn from_tokens(
+        tokens: &Tokens,
+        locator: &'a Locator<'a>,
+        c_token_roles: Option<&CTokenRoles>,
+    ) -> Self {
         assert!(u32::try_from(tokens.len()).is_ok());
 
         let mut builder = LogicalLinesBuilder::with_capacity(tokens.len());
         let mut tokens_iter = tokens.iter_with_context();
+        let mut index = 0usize;
 
         while let Some(token) = tokens_iter.next() {
-            builder.push_token(token.kind(), token.range());
+            let c_syntax = c_token_roles.is_some_and(|roles| roles.is_c_syntax(index));
+            index += 1;
+            builder.push_token(token.kind(), token.range(), c_syntax);
 
             if token.kind().is_any_newline() && !tokens_iter.in_parenthesized_context() {
                 builder.finish_line();
@@ -214,6 +229,20 @@ impl<'a> LogicalLine<'a> {
     pub(crate) const fn flags(&self) -> TokenFlags {
         self.line.flags
     }
+
+    pub(crate) fn is_in_debug_expression(&self, range: TextRange) -> bool {
+        self.lines
+            .debug_ranges
+            .iter()
+            .any(|debug_range| debug_range.contains_range(range))
+    }
+
+    pub(crate) fn is_in_debug_text(&self, range: TextRange) -> bool {
+        self.lines
+            .debug_text_ranges
+            .iter()
+            .any(|debug_range| debug_range.contains_range(range))
+    }
 }
 
 /// Helper struct to pretty print [`LogicalLine`] with `dbg`
@@ -272,6 +301,7 @@ impl FusedIterator for LogicalLinesIter<'_> {}
 pub(crate) struct LogicalLineToken {
     kind: TokenKind,
     range: TextRange,
+    c_syntax: bool,
 }
 
 impl LogicalLineToken {
@@ -279,6 +309,17 @@ impl LogicalLineToken {
     #[inline]
     pub(crate) const fn kind(&self) -> TokenKind {
         self.kind
+    }
+
+    /// Returns `true` if this token spells Cython's C declaration syntax rather than Python.
+    ///
+    /// Always `false` in a Python source. In a Cython source it is `true` for the `*` of
+    /// `cdef int *p`, the `<` and `>` of `x = <int>y`, the `&` of `p = &value`, and the rest of
+    /// the punctuation that Cython borrows from C. Rules about whitespace around *operators*
+    /// have nothing to say about those tokens.
+    #[inline]
+    pub(crate) const fn is_c_syntax(&self) -> bool {
+        self.c_syntax
     }
 }
 
@@ -389,7 +430,7 @@ impl LogicalLinesBuilder {
     }
 
     // SAFETY: `LogicalLines::from_tokens` asserts that the file has less than `u32::MAX` tokens and each tokens is at least one character long
-    fn push_token(&mut self, kind: TokenKind, range: TextRange) {
+    fn push_token(&mut self, kind: TokenKind, range: TextRange, c_syntax: bool) {
         let line = &mut self.current_line;
 
         if matches!(kind, TokenKind::Comment) {
@@ -420,7 +461,11 @@ impl LogicalLinesBuilder {
             line.flags.insert(TokenFlags::NON_TRIVIA);
         }
 
-        self.tokens.push(LogicalLineToken { kind, range });
+        self.tokens.push(LogicalLineToken {
+            kind,
+            range,
+            c_syntax,
+        });
     }
 
     // SAFETY: `LogicalLines::from_tokens` asserts that the file has less than `u32::MAX` tokens and each tokens is at least one character long
@@ -448,13 +493,80 @@ impl LogicalLinesBuilder {
 
     fn finish<'a>(mut self, locator: &'a Locator<'a>) -> LogicalLines<'a> {
         self.finish_line();
+        let (debug_ranges, debug_text_ranges) = debug_expression_ranges(&self.tokens);
 
         LogicalLines {
             tokens: self.tokens,
             lines: self.lines,
+            debug_ranges,
+            debug_text_ranges,
             locator,
         }
     }
+}
+
+fn debug_expression_ranges(tokens: &[LogicalLineToken]) -> (Vec<TextRange>, Vec<TextRange>) {
+    let mut fstrings = Vec::new();
+    let mut debug_ranges = Vec::new();
+    let mut debug_text_ranges = Vec::new();
+
+    for token in tokens {
+        match token.kind() {
+            TokenKind::FStringStart | TokenKind::TStringStart => {
+                fstrings.push(None);
+            }
+            TokenKind::Lbrace => {
+                if let Some(interpolation) = fstrings.last_mut() {
+                    if let Some((_, depth, _)) = interpolation {
+                        *depth += 1;
+                    } else {
+                        *interpolation = Some((token.end(), 1, None));
+                    }
+                }
+            }
+            // A keyword argument's `=` is not a debug marker for the replacement field.
+            TokenKind::Lpar | TokenKind::Lsqb => {
+                if let Some(Some((_, depth, _))) = fstrings.last_mut() {
+                    *depth += 1;
+                }
+            }
+            TokenKind::Rpar | TokenKind::Rsqb => {
+                if let Some(Some((_, depth, _))) = fstrings.last_mut()
+                    && *depth > 1
+                {
+                    *depth -= 1;
+                }
+            }
+            TokenKind::Equal => {
+                if let Some(Some((_, depth, debug_end))) = fstrings.last_mut()
+                    && *depth == 1
+                {
+                    *debug_end = Some(token.end());
+                }
+            }
+            TokenKind::Rbrace => {
+                if let Some(interpolation) = fstrings.last_mut()
+                    && let Some((start, depth, debug_end)) = interpolation
+                {
+                    if *depth > 1 {
+                        *depth -= 1;
+                    } else {
+                        if let Some(end) = *debug_end {
+                            debug_ranges.push(TextRange::new(*start, end));
+                            debug_text_ranges.push(TextRange::new(*start, token.start()));
+                        }
+                        *interpolation = None;
+                    }
+                }
+            }
+            TokenKind::FStringEnd | TokenKind::TStringEnd => {
+                fstrings.pop();
+            }
+            _ => {}
+        }
+    }
+
+    (debug_ranges, debug_text_ranges)
 }
 
 #[derive(Debug, Clone)]
@@ -482,16 +594,33 @@ enum DefinitionState {
 
 impl DefinitionState {
     fn from_tokens<'a>(tokens: impl IntoIterator<Item = &'a LogicalLineToken>) -> Self {
-        let mut token_kinds = tokens.into_iter().map(LogicalLineToken::kind);
-        while let Some(token_kind) = token_kinds.next() {
-            let state = match token_kind {
+        let mut tokens = tokens.into_iter();
+        while let Some(token) = tokens.next() {
+            let state = match token.kind() {
                 TokenKind::Indent | TokenKind::Dedent => continue,
                 TokenKind::Class => Self::InClass(TypeParamsState::default()),
                 TokenKind::Def => Self::InFunction(TypeParamsState::default()),
-                TokenKind::Async if matches!(token_kinds.next(), Some(TokenKind::Def)) => {
+                TokenKind::Async
+                    if matches!(
+                        tokens.next().map(LogicalLineToken::kind),
+                        Some(TokenKind::Def)
+                    ) =>
+                {
                     Self::InFunction(TypeParamsState::default())
                 }
                 TokenKind::Type => Self::InTypeAlias(TypeParamsState::default()),
+                // The `cdef` or `cpdef` that opens a Cython C function definition. It is a soft
+                // keyword that the lexer reads as a name, and only a C function definition has it
+                // marked as C syntax. Any other line that opens with a C type or declarator, such
+                // as a member of a fused `ctypedef` or a `print` statement that the parser keeps
+                // opaque, is marked the same way.
+                //
+                // A C function has no PEP 695 type parameters, so no bracket on such a line opens
+                // them. The brackets belong to a memoryview type, as in `cdef char[:] f()` and
+                // `int[:, ::1]`, or to a subscript.
+                TokenKind::Identifier if token.is_c_syntax() => {
+                    Self::InFunction(TypeParamsState::TypeParamsEnded)
+                }
                 _ => Self::NotInDefinition,
             };
             return state;
@@ -579,8 +708,24 @@ mod tests {
     use ruff_python_parser::parse_module;
 
     use crate::Locator;
+    use crate::registry::Rule;
+    use crate::settings::LinterSettings;
+    use crate::test::test_snippet;
 
     use super::LogicalLines;
+
+    #[test]
+    fn keyword_arguments_are_not_debug_markers() {
+        let settings = LinterSettings::for_rule(Rule::MissingWhitespaceAroundArithmeticOperator);
+        for prefix in ["f", "t"] {
+            for argument in ["1+2", "[1+2]"] {
+                let normal = format!("{prefix}\"{{func({argument}, key=3)}}\"");
+                let debug = format!("{prefix}\"{{func({argument}, key=3)=}}\"");
+                assert_eq!(test_snippet(&normal, &settings).len(), 1, "{normal}");
+                assert!(test_snippet(&debug, &settings).is_empty(), "{debug}");
+            }
+        }
+    }
 
     #[test]
     fn multi_line() {
@@ -663,7 +808,7 @@ if False:
     fn assert_logical_lines(contents: &str, expected: &[&str]) {
         let parsed = parse_module(contents).unwrap();
         let locator = Locator::new(contents);
-        let actual: Vec<String> = LogicalLines::from_tokens(parsed.tokens(), &locator)
+        let actual: Vec<String> = LogicalLines::from_tokens(parsed.tokens(), &locator, None)
             .into_iter()
             .map(|line| line.text_trimmed())
             .map(ToString::to_string)

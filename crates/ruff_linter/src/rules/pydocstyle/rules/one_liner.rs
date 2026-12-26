@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_source_file::NewlineWithTrailingNewline;
 use ruff_text_size::Ranged;
@@ -5,6 +6,7 @@ use ruff_text_size::Ranged;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::docstrings::Docstring;
+use crate::rules::pydocstyle::helpers::starts_with_doctest_prompt;
 use crate::{Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
@@ -42,7 +44,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// [PEP 257]: https://peps.python.org/pep-0257/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.68", category = Category::Formatting)]
+#[violation_metadata(stable_since = "v0.0.68", category = Category::Formatting, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryMultilineDocstring;
 
 impl Violation for UnnecessaryMultilineDocstring {
@@ -81,7 +83,8 @@ pub(crate) fn one_liner(checker: &Checker, docstring: &Docstring) {
         let body = docstring.body();
         let trimmed = body.trim();
         let quote_char = docstring.quote_style().as_char();
-        if trimmed.chars().rev().take_while(|c| *c == '\\').count() % 2 == 0
+        if !starts_with_doctest_prompt(docstring)
+            && trimmed.chars().rev().take_while(|c| *c == '\\').count() % 2 == 0
             && !trimmed.ends_with(quote_char)
             && !trimmed.starts_with(quote_char)
         {

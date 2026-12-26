@@ -1,0 +1,69 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP052 [*] Use `Generator` instead of `Iterator` for a context manager
+  --> UP052.pyx:11:22
+   |
+ 9 | # Python baseline case
+10 | @contextmanager
+11 | def python_func() -> Iterator[int]:  # UP052
+   |                      ^^^^^^^^^^^^^
+12 |     yield 1
+   |
+help: Replace with `Generator`
+   |
+6  | from contextlib import contextmanager
+   - from typing import Iterator
+7  + from typing import Iterator, Generator
+8  |
+9  | # Python baseline case
+10 | @contextmanager
+   - def python_func() -> Iterator[int]:  # UP052
+11 + def python_func() -> Generator[int]:  # UP052
+12 |     yield 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP052 [*] Use `Generator` instead of `Iterator` for a context manager
+  --> UP052.pyx:15:23
+   |
+14 | @contextmanager
+15 | def python_func2() -> abc.Iterator[str]:  # UP052
+   |                       ^^^^^^^^^^^^^^^^^
+16 |     yield "value"
+   |
+help: Replace with `Generator`
+   |
+7  | from typing import Iterator
+8  + from collections.abc import Generator
+9  |
+--------------------------------------------------------------------------------
+15 | @contextmanager
+   - def python_func2() -> abc.Iterator[str]:  # UP052
+16 + def python_func2() -> Generator[str]:  # UP052
+17 |     yield "value"
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP052 [*] Use `Generator` instead of `Iterator` for a context manager
+  --> UP052.pyx:21:33
+   |
+19 | cdef class ContextManager:
+20 |     @contextmanager
+21 |     def context_method(self) -> Iterator[int]:  # UP052
+   |                                 ^^^^^^^^^^^^^
+22 |         yield 1
+   |
+help: Replace with `Generator`
+   |
+6  | from contextlib import contextmanager
+   - from typing import Iterator
+7  + from typing import Iterator, Generator
+8  |
+--------------------------------------------------------------------------------
+20 |     @contextmanager
+   -     def context_method(self) -> Iterator[int]:  # UP052
+21 +     def context_method(self) -> Generator[int]:  # UP052
+22 |         yield 1
+   |
+note: This is an unsafe fix and may change runtime behavior

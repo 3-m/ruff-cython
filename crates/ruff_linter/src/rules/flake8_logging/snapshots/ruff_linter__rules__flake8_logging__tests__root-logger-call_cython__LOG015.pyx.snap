@@ -1,0 +1,49 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging/mod.rs
+---
+LOG015 `info()` call on root logger
+ --> LOG015.pyx:6:1
+  |
+5 | # Python baseline: should fire
+6 | logging.info("Foobar")  # LOG015
+  | ^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # In cdef function
+  |
+help: Use own logger instead
+
+LOG015 `info()` call on root logger
+  --> LOG015.pyx:10:5
+   |
+ 8 | # In cdef function
+ 9 | cdef void log_from_cdef():
+10 |     logging.info("From cdef")  # LOG015
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # Cython cpdef function
+   |
+help: Use own logger instead
+
+LOG015 `info()` call on root logger
+  --> LOG015.pyx:14:5
+   |
+12 | # Cython cpdef function
+13 | cpdef void log_from_cpdef():
+14 |     logging.info("From cpdef")  # LOG015
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # In cdef class method
+   |
+help: Use own logger instead
+
+LOG015 `info()` call on root logger
+  --> LOG015.pyx:19:9
+   |
+17 | cdef class Logger:
+18 |     def log_it(self):
+19 |         logging.info("From cdef class")  # LOG015
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |
+21 | # Negative case: named logger
+   |
+help: Use own logger instead

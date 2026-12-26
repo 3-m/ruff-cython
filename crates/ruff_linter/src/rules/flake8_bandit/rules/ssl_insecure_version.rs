@@ -6,6 +6,7 @@ use ruff_text_size::Ranged;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 
 /// ## What it does
 /// Checks for function calls with parameters that indicate the use of insecure
@@ -37,7 +38,7 @@ use crate::codes::Category;
 /// ssl.wrap_socket(ssl_version=ssl.PROTOCOL_TLSv1_2)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.2.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SslInsecureVersion {
     protocol: String,
 }

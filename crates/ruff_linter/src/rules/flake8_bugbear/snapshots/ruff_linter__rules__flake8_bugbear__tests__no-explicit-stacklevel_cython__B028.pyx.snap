@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B028 [*] No explicit `stacklevel` keyword argument found
+ --> B028.pyx:5:5
+  |
+3 | def func():
+4 |     # Should trigger - missing stacklevel
+5 |     warnings.warn("message")  # B028
+  |     ^^^^^^^^^^^^^
+6 |
+7 | def func2():
+  |
+help: Set `stacklevel=2`
+  |
+4 |     # Should trigger - missing stacklevel
+  -     warnings.warn("message")  # B028
+5 +     warnings.warn("message", stacklevel=2)  # B028
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+B028 [*] No explicit `stacklevel` keyword argument found
+  --> B028.pyx:12:5
+   |
+11 | cdef void cdef_func():
+12 |     warnings.warn("message")  # B028
+   |     ^^^^^^^^^^^^^
+13 |
+14 | cpdef void cpdef_func():
+   |
+help: Set `stacklevel=2`
+   |
+11 | cdef void cdef_func():
+   -     warnings.warn("message")  # B028
+12 +     warnings.warn("message", stacklevel=2)  # B028
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B028 [*] No explicit `stacklevel` keyword argument found
+  --> B028.pyx:15:5
+   |
+14 | cpdef void cpdef_func():
+15 |     warnings.warn("message")  # B028
+   |     ^^^^^^^^^^^^^
+16 |
+17 | cdef class WarningClass:
+   |
+help: Set `stacklevel=2`
+   |
+14 | cpdef void cpdef_func():
+   -     warnings.warn("message")  # B028
+15 +     warnings.warn("message", stacklevel=2)  # B028
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B028 [*] No explicit `stacklevel` keyword argument found
+  --> B028.pyx:19:9
+   |
+17 | cdef class WarningClass:
+18 |     def warn_method(self):
+19 |         warnings.warn("message")  # B028
+   |         ^^^^^^^^^^^^^
+help: Set `stacklevel=2`
+   |
+18 |     def warn_method(self):
+   -         warnings.warn("message")  # B028
+19 +         warnings.warn("message", stacklevel=2)  # B028
+   |
+note: This is an unsafe fix and may change runtime behavior

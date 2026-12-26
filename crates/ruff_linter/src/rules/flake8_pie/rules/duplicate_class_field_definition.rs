@@ -8,7 +8,7 @@ use ruff_text_size::Ranged;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::fix;
-use crate::{AlwaysFixableViolation, Fix};
+use crate::{CythonSupport, Fix, FixAvailability, Violation};
 
 /// ## What it does
 /// Checks for duplicate field definitions in classes.
@@ -33,31 +33,58 @@ use crate::{AlwaysFixableViolation, Fix};
 /// ```
 ///
 /// ## Fix safety
-/// This fix is always marked as unsafe since we cannot know
-/// for certain which assignment was intended.
+/// The fix for a duplicate assignment is always marked as unsafe since we
+/// cannot know for certain which assignment was intended. No fix is offered
+/// for duplicate C attribute declarations.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.208", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.208",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct DuplicateClassFieldDefinition {
     name: String,
+    fixable: bool,
 }
 
-impl AlwaysFixableViolation for DuplicateClassFieldDefinition {
+impl Violation for DuplicateClassFieldDefinition {
+    const FIX_AVAILABILITY: FixAvailability = FixAvailability::Sometimes;
+
     #[derive_message_formats]
     fn message(&self) -> String {
-        let DuplicateClassFieldDefinition { name } = self;
+        let DuplicateClassFieldDefinition { name, .. } = self;
         format!("Class field `{name}` is defined multiple times")
     }
 
-    fn fix_title(&self) -> String {
-        let DuplicateClassFieldDefinition { name } = self;
-        format!("Remove duplicate field definition for `{name}`")
+    fn fix_title(&self) -> Option<String> {
+        let DuplicateClassFieldDefinition { name, fixable } = self;
+        fixable.then(|| format!("Remove duplicate field definition for `{name}`"))
     }
 }
 
 /// PIE794
 pub(crate) fn duplicate_class_field_definition(checker: &Checker, body: &[Stmt]) {
-    let mut seen_targets: FxHashSet<&str> = FxHashSet::default();
+    let mut seen_python_targets: FxHashSet<&str> = FxHashSet::default();
+    let mut seen_c_targets: FxHashSet<&str> = FxHashSet::default();
     for stmt in body {
+        if let Stmt::CDecl(declaration) = stmt {
+            for declarator in &declaration.payload.declarators {
+                let Some(name) = declarator.name() else {
+                    continue;
+                };
+                if !seen_c_targets.insert(name.as_str()) {
+                    checker.report_diagnostic(
+                        DuplicateClassFieldDefinition {
+                            name: name.to_string(),
+                            fixable: false,
+                        },
+                        declarator.range(),
+                    );
+                }
+            }
+            continue;
+        }
+
         // Extract the property name from the assignment statement.
         let (target, value) = match stmt {
             Stmt::Assign(ast::StmtAssign { targets, value, .. }) => {
@@ -86,10 +113,11 @@ pub(crate) fn duplicate_class_field_definition(checker: &Checker, body: &[Stmt])
             continue;
         }
 
-        if !seen_targets.insert(target.id.as_str()) {
+        if !seen_python_targets.insert(target.id.as_str()) {
             let mut diagnostic = checker.report_diagnostic(
                 DuplicateClassFieldDefinition {
                     name: target.id.to_string(),
+                    fixable: true,
                 },
                 stmt.range(),
             );

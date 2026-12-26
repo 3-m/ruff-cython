@@ -1,0 +1,72 @@
+---
+source: crates/ruff_linter/src/rules/flake8_import_conventions/mod.rs
+---
+ICN002 `typing` should not be imported as `t`
+ --> ICN002.pyx:5:1
+  |
+4 | # Python baseline: should fire (typing as t is banned)
+5 | import typing as t  # ICN002
+  | ^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline with allowed alias: should NOT fire
+  |
+
+ICN002 `numpy` should not be imported as `nmp`
+  --> ICN002.pyx:11:1
+   |
+10 | # Banned aliases remain applicable to compile-time imports.
+11 | cimport numpy as nmp  # ICN002
+   | ^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cdef function: should fire for banned alias
+   |
+
+ICN002 `numpy` should not be imported as `nmp`
+  --> ICN002.pyx:15:5
+   |
+13 | # cdef function: should fire for banned alias
+14 | cdef int check_cdef():
+15 |     import numpy as nmp  # ICN002
+   |     ^^^^^^^^^^^^^^^^^^^
+16 |     return 1
+   |
+
+ICN002 `typing` should not be imported as `ty`
+  --> ICN002.pyx:20:5
+   |
+18 | # cpdef function: should fire for banned alias
+19 | cpdef int check_cpdef():
+20 |     import typing as ty  # ICN002
+   |     ^^^^^^^^^^^^^^^^^^^
+21 |     return 1
+   |
+
+ICN002 `numpy` should not be imported as `npy`
+  --> ICN002.pyx:27:9
+   |
+25 |     # cdef method: should fire
+26 |     cdef int method_cdef(self):
+27 |         import numpy as npy  # ICN002
+   |         ^^^^^^^^^^^^^^^^^^^
+28 |         return 1
+   |
+
+ICN002 `typing` should not be imported as `t`
+  --> ICN002.pyx:32:9
+   |
+30 |     # cpdef method: should fire
+31 |     cpdef int method_cpdef(self):
+32 |         import typing as t  # ICN002
+   |         ^^^^^^^^^^^^^^^^^^
+33 |         return 1
+   |
+
+ICN002 `typing` should not be imported as `t`
+  --> ICN002.pyx:37:9
+   |
+35 |     # def method: should fire
+36 |     def method_def(self):
+37 |         import typing as t  # ICN002
+   |         ^^^^^^^^^^^^^^^^^^
+38 |         return 1
+   |

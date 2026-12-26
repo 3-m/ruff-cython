@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Expr;
 use ruff_python_ast::helpers::map_callable;
 
@@ -54,7 +55,11 @@ use crate::codes::Category;
 ///         logger.error("Oops")
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.236", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "v0.0.236",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RaiseExceptionOrBaseException;
 
 impl Violation for RaiseExceptionOrBaseException {

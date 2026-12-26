@@ -1,0 +1,111 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+assertion_line: 164
+---
+UP032 [*] Use f-string instead of `format` call
+ --> UP032.pyx:6:5
+  |
+4 | # Python baseline: should fire
+5 | x = 1
+6 | y = "{}".format(x)  # UP032
+  |     ^^^^^^^^^^^^^^
+7 |
+8 | # Python baseline: should NOT fire
+  |
+help: Convert to f-string
+  |
+5 | x = 1
+  - y = "{}".format(x)  # UP032
+6 + y = f"{x}"  # UP032
+7 |
+  |
+
+UP032 [*] Use f-string instead of `format` call
+  --> UP032.pyx:14:9
+   |
+12 | cdef void check_cdef():
+13 |     a = 2
+14 |     b = "{}".format(a)  # UP032
+   |         ^^^^^^^^^^^^^^
+15 |
+16 | # cpdef function: should fire
+   |
+help: Convert to f-string
+   |
+13 |     a = 2
+   -     b = "{}".format(a)  # UP032
+14 +     b = f"{a}"  # UP032
+15 |
+   |
+
+UP032 [*] Use f-string instead of `format` call
+  --> UP032.pyx:19:9
+   |
+17 | cpdef void check_cpdef():
+18 |     c = 3
+19 |     d = "{} {}".format(c, c)  # UP032
+   |         ^^^^^^^^^^^^^^^^^^^^
+20 |
+21 | # cdef class with methods
+   |
+help: Convert to f-string
+   |
+18 |     c = 3
+   -     d = "{} {}".format(c, c)  # UP032
+19 +     d = f"{c} {c}"  # UP032
+20 |
+   |
+
+UP032 [*] Use f-string instead of `format` call
+  --> UP032.pyx:26:13
+   |
+24 |     cdef void method_cdef(self):
+25 |         e = 4
+26 |         f = "{}".format(e)  # UP032
+   |             ^^^^^^^^^^^^^^
+27 |     
+28 |     # cpdef method: should fire
+   |
+help: Convert to f-string
+   |
+25 |         e = 4
+   -         f = "{}".format(e)  # UP032
+26 +         f = f"{e}"  # UP032
+27 |     
+   |
+
+UP032 [*] Use f-string instead of `format` call
+  --> UP032.pyx:31:13
+   |
+29 |     cpdef void method_cpdef(self):
+30 |         g = 5
+31 |         h = "{}".format(g)  # UP032
+   |             ^^^^^^^^^^^^^^
+32 |     
+33 |     # def method: should fire
+   |
+help: Convert to f-string
+   |
+30 |         g = 5
+   -         h = "{}".format(g)  # UP032
+31 +         h = f"{g}"  # UP032
+32 |     
+   |
+
+UP032 [*] Use f-string instead of `format` call
+  --> UP032.pyx:36:13
+   |
+34 |     def method_def(self):
+35 |         i = 6
+36 |         j = "{}".format(i)  # UP032
+   |             ^^^^^^^^^^^^^^
+37 |
+38 | # Negative case: f-string
+   |
+help: Convert to f-string
+   |
+35 |         i = 6
+   -         j = "{}".format(i)  # UP032
+36 +         j = f"{i}"  # UP032
+37 |
+   |

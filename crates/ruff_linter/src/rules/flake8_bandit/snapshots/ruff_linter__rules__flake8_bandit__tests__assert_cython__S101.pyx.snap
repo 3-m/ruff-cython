@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S101 Use of `assert` detected
+ --> S101.pyx:5:5
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     assert True  # S101
+  |     ^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S101 Use of `assert` detected
+  --> S101.pyx:9:5
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     assert True  # S101
+   |     ^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S101 Use of `assert` detected
+  --> S101.pyx:13:5
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     assert True  # S101
+   |     ^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S101 Use of `assert` detected
+  --> S101.pyx:18:9
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         assert True  # S101
+   |         ^^^^^^
+19 |
+20 | # Negative
+   |

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S321 FTP-related functions are being called. FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.
+ --> S321.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     ftplib.FTP("localhost")  # S321
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S321 FTP-related functions are being called. FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.
+  --> S321.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     ftplib.FTP("localhost")  # S321
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S321 FTP-related functions are being called. FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.
+  --> S321.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     ftplib.FTP("localhost")  # S321
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S321 FTP-related functions are being called. FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.
+  --> S321.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         ftplib.FTP("localhost")  # S321
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

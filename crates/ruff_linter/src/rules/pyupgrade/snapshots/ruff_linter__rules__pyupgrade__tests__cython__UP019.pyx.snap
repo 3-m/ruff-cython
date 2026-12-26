@@ -1,0 +1,119 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP019 [*] `typing.Text` is deprecated, use `str`
+ --> UP019.pyx:4:4
+  |
+3 | # Python baseline: typing.Text should be replaced with str
+4 | x: Text = "hello"  # UP019
+  |    ^^^^
+5 | def func(msg: Text) -> Text:  # UP019, UP019
+6 |     return msg
+  |
+help: Replace with `str`
+  |
+3 | # Python baseline: typing.Text should be replaced with str
+  - x: Text = "hello"  # UP019
+4 + x: str = "hello"  # UP019
+5 | def func(msg: Text) -> Text:  # UP019, UP019
+  |
+
+UP019 [*] `typing.Text` is deprecated, use `str`
+ --> UP019.pyx:5:15
+  |
+3 | # Python baseline: typing.Text should be replaced with str
+4 | x: Text = "hello"  # UP019
+5 | def func(msg: Text) -> Text:  # UP019, UP019
+  |               ^^^^
+6 |     return msg
+  |
+help: Replace with `str`
+  |
+4 | x: Text = "hello"  # UP019
+  - def func(msg: Text) -> Text:  # UP019, UP019
+5 + def func(msg: str) -> Text:  # UP019, UP019
+6 |     return msg
+  |
+
+UP019 [*] `typing.Text` is deprecated, use `str`
+ --> UP019.pyx:5:24
+  |
+3 | # Python baseline: typing.Text should be replaced with str
+4 | x: Text = "hello"  # UP019
+5 | def func(msg: Text) -> Text:  # UP019, UP019
+  |                        ^^^^
+6 |     return msg
+  |
+help: Replace with `str`
+  |
+4 | x: Text = "hello"  # UP019
+  - def func(msg: Text) -> Text:  # UP019, UP019
+5 + def func(msg: Text) -> str:  # UP019, UP019
+6 |     return msg
+  |
+
+UP019 [*] `typing.Text` is deprecated, use `str`
+  --> UP019.pyx:9:28
+   |
+ 8 | # Cython: cdef function with Text type annotation
+ 9 | cdef str cdef_process(msg: Text):  # UP019
+   |                            ^^^^
+10 |     return msg.upper()
+   |
+help: Replace with `str`
+   |
+8  | # Cython: cdef function with Text type annotation
+   - cdef str cdef_process(msg: Text):  # UP019
+9  + cdef str cdef_process(msg: str):  # UP019
+10 |     return msg.upper()
+   |
+
+UP019 [*] `typing.Text` is deprecated, use `str`
+  --> UP019.pyx:13:30
+   |
+12 | # Cython: cpdef function with Text type annotation
+13 | cpdef str cpdef_process(msg: Text):  # UP019
+   |                              ^^^^
+14 |     return msg.upper()
+   |
+help: Replace with `str`
+   |
+12 | # Cython: cpdef function with Text type annotation
+   - cpdef str cpdef_process(msg: Text):  # UP019
+13 + cpdef str cpdef_process(msg: str):  # UP019
+14 |     return msg.upper()
+   |
+
+UP019 [*] `typing.Text` is deprecated, use `str`
+  --> UP019.pyx:18:28
+   |
+16 | # Cython: cdef class method with Text
+17 | cdef class TextProcessor:
+18 |     def process(self, msg: Text) -> Text:  # UP019, UP019
+   |                            ^^^^
+19 |         return msg.lower()
+   |
+help: Replace with `str`
+   |
+17 | cdef class TextProcessor:
+   -     def process(self, msg: Text) -> Text:  # UP019, UP019
+18 +     def process(self, msg: str) -> Text:  # UP019, UP019
+19 |         return msg.lower()
+   |
+
+UP019 [*] `typing.Text` is deprecated, use `str`
+  --> UP019.pyx:18:37
+   |
+16 | # Cython: cdef class method with Text
+17 | cdef class TextProcessor:
+18 |     def process(self, msg: Text) -> Text:  # UP019, UP019
+   |                                     ^^^^
+19 |         return msg.lower()
+   |
+help: Replace with `str`
+   |
+17 | cdef class TextProcessor:
+   -     def process(self, msg: Text) -> Text:  # UP019, UP019
+18 +     def process(self, msg: Text) -> str:  # UP019, UP019
+19 |         return msg.lower()
+   |

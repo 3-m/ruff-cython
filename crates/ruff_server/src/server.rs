@@ -20,6 +20,7 @@ use types::TextDocumentSyncKind;
 use types::TextDocumentSyncOptions;
 use types::WorkDoneProgressOptions;
 use types::WorkspaceFoldersServerCapabilities;
+use types::{Save, SaveOptions};
 
 pub use self::connection::ConnectionInitializer;
 pub(crate) use self::connection::ConnectionSender;
@@ -218,8 +219,7 @@ impl Server {
             diagnostic_provider: Some(
                 DiagnosticOptions {
                     identifier: Some(crate::DIAGNOSTIC_NAME.into()),
-                    // multi-file analysis could change this
-                    inter_file_dependencies: false,
+                    inter_file_dependencies: true,
                     workspace_diagnostics: false,
                     work_done_progress_options: WorkDoneProgressOptions {
                         work_done_progress: Some(true),
@@ -257,7 +257,9 @@ impl Server {
                     change: Some(TextDocumentSyncKind::Incremental),
                     will_save: Some(false),
                     will_save_wait_until: Some(false),
-                    save: None,
+                    save: Some(Save::SaveOptions(SaveOptions {
+                        include_text: Some(false),
+                    })),
                 }
                 .into(),
             ),

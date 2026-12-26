@@ -1,0 +1,26 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE0307 `__str__` does not return `str`
+ --> invalid_return_type_str.pyx:6:16
+  |
+4 | class PyClass:
+5 |     def __str__(self):
+6 |         return True  # PLE0307
+  |                ^^^^
+
+PLE0307 `__str__` does not return `str`
+  --> invalid_return_type_str.pyx:13:20
+   |
+11 |     class DefClass:
+12 |         def __str__(self):
+13 |             return True  # PLE0307
+   |                    ^^^^
+
+PLE0307 `__str__` does not return `str`
+  --> invalid_return_type_str.pyx:23:16
+   |
+21 | cdef class CythonClass:
+22 |     def __str__(self):
+23 |         return 42  # PLE0307
+   |                ^^

@@ -1,0 +1,118 @@
+---
+source: crates/ruff_linter/src/rules/flake8_return/mod.rs
+---
+RET504 [*] Unnecessary assignment to `x` before `return` statement
+ --> RET504.pyx:6:12
+  |
+4 | def error_unnecessary_assign():
+5 |     x = 1
+6 |     return x  # RET504
+  |            ^
+7 |
+8 | # OK: assign and use before return
+  |
+help: Remove unnecessary assignment
+  |
+4 | def error_unnecessary_assign():
+  -     x = 1
+  -     return x  # RET504
+5 +     return 1
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RET504 [*] Unnecessary assignment to `result` before `return` statement
+  --> RET504.pyx:17:12
+   |
+15 | cdef object cdef_error():
+16 |     cdef object result = 4
+17 |     return result  # RET504
+   |            ^^^^^^
+18 |
+19 | # cpdef function - object return required
+   |
+help: Remove unnecessary assignment
+   |
+15 | cdef object cdef_error():
+   -     cdef object result = 4
+   -     return result  # RET504
+16 +     return 4
+17 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET504 [*] Unnecessary assignment to `result` before `return` statement
+  --> RET504.pyx:22:12
+   |
+20 | cpdef object cpdef_error():
+21 |     result = 6
+22 |     return result  # RET504
+   |            ^^^^^^
+23 |
+24 | # Typed C declaration converts on return.
+   |
+help: Remove unnecessary assignment
+   |
+20 | cpdef object cpdef_error():
+   -     result = 6
+   -     return result  # RET504
+21 +     return 6
+22 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET504 [*] Unnecessary assignment to `x` before `return` statement
+  --> RET504.pyx:45:12
+   |
+43 |     cdef object x
+44 |     x = v
+45 |     return x  # RET504
+   |            ^
+46 |
+47 | # A parameter with a C type converts the value assigned to it, too.
+   |
+help: Remove unnecessary assignment
+   |
+43 |     cdef object x
+   -     x = v
+   -     return x  # RET504
+44 +     return v
+45 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET504 [*] Unnecessary assignment to `x` before `return` statement
+  --> RET504.pyx:79:12
+   |
+77 | cdef untyped_cdef(v):
+78 |     x = v
+79 |     return x  # RET504
+   |            ^
+80 |
+81 | # cdef class method
+   |
+help: Remove unnecessary assignment
+   |
+77 | cdef untyped_cdef(v):
+   -     x = v
+   -     return x  # RET504
+78 +     return v
+79 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET504 [*] Unnecessary assignment to `result` before `return` statement
+  --> RET504.pyx:85:16
+   |
+83 |     def method(self):
+84 |         result = 4
+85 |         return result  # RET504
+   |                ^^^^^^
+help: Remove unnecessary assignment
+   |
+83 |     def method(self):
+   -         result = 4
+   -         return result  # RET504
+84 +         return 4
+   |
+note: This is an unsafe fix and may change runtime behavior

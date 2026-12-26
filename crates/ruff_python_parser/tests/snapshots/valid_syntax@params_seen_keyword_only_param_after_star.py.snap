@@ -37,6 +37,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                             Parameter {
                                 range: 14..22,
@@ -49,6 +50,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },
@@ -103,9 +105,11 @@ Module(
                                             value: Int(
                                                 10,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 ),
+                                cython: None,
                             },
                             Parameter {
                                 range: 46..54,
@@ -118,6 +122,7 @@ Module(
                                 },
                                 annotation: None,
                                 default: None,
+                                cython: None,
                             },
                         ],
                     },

@@ -55,36 +55,36 @@ help: Remove leading `#`
    |
 
 E266 [*] Too many leading `#` before block comment
-  --> E26.py:69:1
+  --> E26.py:77:1
    |
-68 | #: E265:5:1
-69 | ### Means test is not done yet
+76 | #: E265:5:1
+77 | ### Means test is not done yet
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-70 | # E   Means test is giving error (E)
-71 | # F   Means test is failing (F)
+78 | # E   Means test is giving error (E)
+79 | # F   Means test is failing (F)
    |
 help: Remove leading `#`
    |
-68 | #: E265:5:1
+76 | #: E265:5:1
    - ### Means test is not done yet
-69 + # Means test is not done yet
-70 | # E   Means test is giving error (E)
+77 + # Means test is not done yet
+78 | # E   Means test is giving error (E)
    |
 
 E266 [*] Too many leading `#` before block comment
-  --> E26.py:82:1
+  --> E26.py:90:1
    |
-80 | # We should strip the space, but preserve the hashes.
-81 | #: E266:1:3
-82 | ##  Foo
+88 | # We should strip the space, but preserve the hashes.
+89 | #: E266:1:3
+90 | ##  Foo
    | ^^^^^^^
-83 |
-84 | a = 1  ## Foo
+91 |
+92 | a = 1  ## Foo
    |
 help: Remove leading `#`
    |
-81 | #: E266:1:3
+89 | #: E266:1:3
    - ##  Foo
-82 + # Foo
-83 |
+90 + # Foo
+91 |
    |

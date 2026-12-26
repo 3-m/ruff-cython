@@ -1,0 +1,95 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F901 [*] `raise NotImplemented` should be `raise NotImplementedError`
+ --> F901.pyx:4:11
+  |
+2 | # Python baseline: bad
+3 | def f():
+4 |     raise NotImplemented  # F901
+  |           ^^^^^^^^^^^^^^
+help: Use `raise NotImplementedError`
+  |
+3 | def f():
+  -     raise NotImplemented  # F901
+4 +     raise NotImplementedError  # F901
+5 |
+  |
+
+F901 [*] `raise NotImplemented` should be `raise NotImplementedError`
+  --> F901.pyx:19:11
+   |
+17 | # cdef function: raise NotImplemented
+18 | cdef cdef_f():
+19 |     raise NotImplemented  # F901
+   |           ^^^^^^^^^^^^^^
+help: Use `raise NotImplementedError`
+   |
+18 | cdef cdef_f():
+   -     raise NotImplemented  # F901
+19 +     raise NotImplementedError  # F901
+20 |
+   |
+
+F901 [*] `raise NotImplemented` should be `raise NotImplementedError`
+  --> F901.pyx:24:11
+   |
+22 | # cpdef function: raise NotImplemented
+23 | cpdef cpdef_f():
+24 |     raise NotImplemented  # F901
+   |           ^^^^^^^^^^^^^^
+help: Use `raise NotImplementedError`
+   |
+23 | cpdef cpdef_f():
+   -     raise NotImplemented  # F901
+24 +     raise NotImplementedError  # F901
+25 |
+   |
+
+F901 [*] `raise NotImplemented` should be `raise NotImplementedError`
+  --> F901.pyx:30:15
+   |
+28 | cdef class MyClass:
+29 |     def method_def(self):
+30 |         raise NotImplemented  # F901
+   |               ^^^^^^^^^^^^^^
+31 |
+32 |     cdef cdef_method(self):
+   |
+help: Use `raise NotImplementedError`
+   |
+29 |     def method_def(self):
+   -         raise NotImplemented  # F901
+30 +         raise NotImplementedError  # F901
+31 |
+   |
+
+F901 [*] `raise NotImplemented` should be `raise NotImplementedError`
+  --> F901.pyx:33:15
+   |
+32 |     cdef cdef_method(self):
+33 |         raise NotImplemented  # F901
+   |               ^^^^^^^^^^^^^^
+34 |
+35 |     cpdef cpdef_method(self):
+   |
+help: Use `raise NotImplementedError`
+   |
+32 |     cdef cdef_method(self):
+   -         raise NotImplemented  # F901
+33 +         raise NotImplementedError  # F901
+34 |
+   |
+
+F901 [*] `raise NotImplemented` should be `raise NotImplementedError`
+  --> F901.pyx:36:15
+   |
+35 |     cpdef cpdef_method(self):
+36 |         raise NotImplemented  # F901
+   |               ^^^^^^^^^^^^^^
+help: Use `raise NotImplementedError`
+   |
+35 |     cpdef cpdef_method(self):
+   -         raise NotImplemented  # F901
+36 +         raise NotImplementedError  # F901
+   |

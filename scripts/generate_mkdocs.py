@@ -45,6 +45,7 @@ SECTIONS: list[Section] = [
     Section("Installing Ruff", "installation.md", generated=False),
     Section("The Ruff Linter", "linter.md", generated=False),
     Section("The Ruff Formatter", "formatter.md", generated=False),
+    Section("Cython", "cython.md", generated=False),
     Section(
         "Editors",
         "",

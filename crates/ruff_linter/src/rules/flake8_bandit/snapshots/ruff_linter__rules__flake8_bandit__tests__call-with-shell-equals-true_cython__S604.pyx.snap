@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S604 Function call with `shell=True` parameter identified, security issue
+  --> S604.pyx:8:5
+   |
+ 6 | # Python baseline
+ 7 | def py_fn():
+ 8 |     shell_call(shell=True)  # S604
+   |     ^^^^^^^^^^
+ 9 |
+10 | # cdef function
+   |
+
+S604 Function call with `shell=True` parameter identified, security issue
+  --> S604.pyx:12:5
+   |
+10 | # cdef function
+11 | cdef void c_fn():
+12 |     shell_call(shell=True)  # S604
+   |     ^^^^^^^^^^
+13 |
+14 | # cpdef function
+   |
+
+S604 Function call with `shell=True` parameter identified, security issue
+  --> S604.pyx:16:5
+   |
+14 | # cpdef function
+15 | cpdef void cp_fn():
+16 |     shell_call(shell=True)  # S604
+   |     ^^^^^^^^^^
+17 |
+18 | # cdef class with method
+   |
+
+S604 Function call with `shell=True` parameter identified, security issue
+  --> S604.pyx:21:9
+   |
+19 | cdef class MyClass:
+20 |     def method(self):
+21 |         shell_call(shell=True)  # S604
+   |         ^^^^^^^^^^
+22 |
+23 | # Negative
+   |

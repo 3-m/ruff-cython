@@ -1,0 +1,213 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+ --> unnecessary_dict_index_lookup.pyx:7:11
+  |
+6 | for fruit_name, fruit_count in FRUITS.items():
+7 |     print(FRUITS[fruit_name])  # PLR1733
+  |           ^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Cython function context
+  |
+help: Use existing variable
+  |
+6 | for fruit_name, fruit_count in FRUITS.items():
+  -     print(FRUITS[fruit_name])  # PLR1733
+7 +     print(fruit_count)  # PLR1733
+8 |
+  |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+  --> unnecessary_dict_index_lookup.pyx:13:15
+   |
+11 |     data = {"a": 1, "b": 2}
+12 |     for key, val in data.items():
+13 |         print(data[key])  # PLR1733
+   |               ^^^^^^^^^
+14 |
+15 | # Cython cdef context
+   |
+help: Use existing variable
+   |
+12 |     for key, val in data.items():
+   -         print(data[key])  # PLR1733
+13 +         print(val)  # PLR1733
+14 |
+   |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+  --> unnecessary_dict_index_lookup.pyx:19:18
+   |
+17 |     data = {"x": 10, "y": 20}
+18 |     for k, v in data.items():
+19 |         result = data[k]  # PLR1733
+   |                  ^^^^^^^
+20 |         return result
+   |
+help: Use existing variable
+   |
+18 |     for k, v in data.items():
+   -         result = data[k]  # PLR1733
+19 +         result = v  # PLR1733
+20 |         return result
+   |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+  --> unnecessary_dict_index_lookup.pyx:26:18
+   |
+24 |     data = {"p": 1, "q": 2}
+25 |     for k, v in data.items():
+26 |         result = data[k]  # PLR1733
+   |                  ^^^^^^^
+27 |         return result
+   |
+help: Use existing variable
+   |
+25 |     for k, v in data.items():
+   -         result = data[k]  # PLR1733
+26 +         result = v  # PLR1733
+27 |         return result
+   |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+  --> unnecessary_dict_index_lookup.pyx:34:22
+   |
+32 |         data = {"m": 1, "n": 2}
+33 |         for k, v in data.items():
+34 |             result = data[k]  # PLR1733
+   |                      ^^^^^^^
+35 |             return result
+   |
+help: Use existing variable
+   |
+33 |         for k, v in data.items():
+   -             result = data[k]  # PLR1733
+34 +             result = v  # PLR1733
+35 |             return result
+   |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+  --> unnecessary_dict_index_lookup.pyx:41:15
+   |
+39 |     d = {"1": "a", "2": "b"}
+40 |     for key, val in d.items():
+41 |         print(d[key])  # PLR1733
+   |               ^^^^^^
+42 |
+43 | # Cpdef function
+   |
+help: Use existing variable
+   |
+40 |     for key, val in d.items():
+   -         print(d[key])  # PLR1733
+41 +         print(val)  # PLR1733
+42 |
+   |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+  --> unnecessary_dict_index_lookup.pyx:47:15
+   |
+45 |     d = {"3": "c", "4": "d"}
+46 |     for key, val in d.items():
+47 |         print(d[key])  # PLR1733
+   |               ^^^^^^
+48 |
+49 | # Cdef class method
+   |
+help: Use existing variable
+   |
+46 |     for key, val in d.items():
+   -         print(d[key])  # PLR1733
+47 +         print(val)  # PLR1733
+48 |
+   |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+  --> unnecessary_dict_index_lookup.pyx:54:19
+   |
+52 |         d = {"5": "e", "6": "f"}
+53 |         for key, val in d.items():
+54 |             print(d[key])  # PLR1733
+   |                   ^^^^^^
+help: Use existing variable
+   |
+53 |         for key, val in d.items():
+   -             print(d[key])  # PLR1733
+54 +             print(val)  # PLR1733
+55 |
+   |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+   --> unnecessary_dict_index_lookup.pyx:100:15
+    |
+ 98 |     cy.declare(value=cy.int)
+ 99 |     for key, value in d.items():
+100 |         print(d[key])  # PLR1733
+    |               ^^^^^^
+help: Use existing variable
+    |
+99  |     for key, value in d.items():
+    -         print(d[key])  # PLR1733
+100 +         print(value)  # PLR1733
+101 |
+    |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+   --> unnecessary_dict_index_lookup.pyx:111:15
+    |
+109 |     cdef object value
+110 |     for key, value in d.items():
+111 |         print(d[key])  # PLR1733
+    |               ^^^^^^
+help: Use existing variable
+    |
+110 |     for key, value in d.items():
+    -         print(d[key])  # PLR1733
+111 +         print(value)  # PLR1733
+112 |
+    |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+   --> unnecessary_dict_index_lookup.pyx:116:15
+    |
+114 | def list_parameter(dict d, list value):
+115 |     for key, value in d.items():
+116 |         print(d[key])  # PLR1733
+    |               ^^^^^^
+help: Use existing variable
+    |
+115 |     for key, value in d.items():
+    -         print(d[key])  # PLR1733
+116 +         print(value)  # PLR1733
+117 |
+    |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+   --> unnecessary_dict_index_lookup.pyx:122:15
+    |
+120 |     value: cy.object
+121 |     for key, value in d.items():
+122 |         print(d[key])  # PLR1733
+    |               ^^^^^^
+help: Use existing variable
+    |
+121 |     for key, value in d.items():
+    -         print(d[key])  # PLR1733
+122 +         print(value)  # PLR1733
+123 |
+    |
+
+PLR1733 [*] Unnecessary lookup of dictionary value by key
+   --> unnecessary_dict_index_lookup.pyx:127:13
+    |
+125 | def object_comprehension(dict d):
+126 |     cdef object value
+127 |     return [d[key] for key, value in d.items()]  # PLR1733
+    |             ^^^^^^
+help: Use existing variable
+    |
+126 |     cdef object value
+    -     return [d[key] for key, value in d.items()]  # PLR1733
+127 +     return [value for key, value in d.items()]  # PLR1733
+    |

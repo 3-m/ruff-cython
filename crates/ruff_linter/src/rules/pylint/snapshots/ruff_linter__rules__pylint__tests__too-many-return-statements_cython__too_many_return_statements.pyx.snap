@@ -1,0 +1,44 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0911 Too many return statements (9 > 6)
+ --> too_many_return_statements.pyx:3:5
+  |
+1 | # PLR0911: too-many-return-statements
+2 | # Multiple return statements
+3 | def many_returns(x):  # PLR0911
+  |     ^^^^^^^^^^^^
+4 |     if x == 1:
+5 |         return 1
+  |
+
+PLR0911 Too many return statements (9 > 6)
+  --> too_many_return_statements.pyx:23:10
+   |
+22 | # Cython cdef version
+23 | cdef int many_returns_cdef(int x):  # PLR0911
+   |          ^^^^^^^^^^^^^^^^^
+24 |     if x == 1:
+25 |         return 1
+   |
+
+PLR0911 Too many return statements (9 > 6)
+  --> too_many_return_statements.pyx:43:11
+   |
+42 | # Cython cpdef version
+43 | cpdef int many_returns_cpdef(int x):  # PLR0911
+   |           ^^^^^^^^^^^^^^^^^^
+44 |     if x == 1:
+45 |         return 1
+   |
+
+PLR0911 Too many return statements (9 > 6)
+  --> too_many_return_statements.pyx:64:15
+   |
+62 | # Cython: cdef class
+63 | cdef class ReturnCounter:
+64 |     cpdef int count_returns(self, int x):  # PLR0911
+   |               ^^^^^^^^^^^^^
+65 |         if x == 1:
+66 |             return 1
+   |

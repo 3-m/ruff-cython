@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::Parameters;
 
 use itertools::Itertools;
@@ -47,7 +48,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// - [Python documentation: The `Any` type](https://docs.python.org/3/library/typing.html#the-any-type)
 /// - [Mypy documentation: Any vs. object](https://mypy.readthedocs.io/en/latest/dynamic_typing.html#any-vs-object)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct AnyEqNeAnnotation {
     method_name: String,
 }
@@ -80,7 +81,7 @@ pub(crate) fn any_eq_ne_annotation(checker: &Checker, name: &str, parameters: &P
 
     let semantic = checker.semantic();
 
-    if !semantic.current_scope().kind.is_class() {
+    if !semantic.current_scope().kind.is_class_body() {
         return;
     }
 

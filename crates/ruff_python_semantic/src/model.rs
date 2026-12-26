@@ -2,12 +2,14 @@ use std::borrow::Cow;
 use std::path::Path;
 
 use bitflags::bitflags;
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 
 use ruff_python_ast::helpers::{from_relative_import, map_subscript, resolve_imported_module_path};
-use ruff_python_ast::name::{QualifiedName, UnqualifiedName};
+use ruff_python_ast::name::{Name, QualifiedName, UnqualifiedName};
 use ruff_python_ast::{self as ast, Alias, Expr, ExprContext, PySourceType, PythonVersion, Stmt};
-use ruff_python_stdlib::builtins::{is_python_builtin, python_builtins, python_magic_globals};
+use ruff_python_stdlib::builtins::{
+    is_cython_builtin, is_python_builtin, python_builtins, python_magic_globals,
+};
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
 use crate::Imported;
@@ -36,8 +38,17 @@ pub enum Symbol {
     Binding(BindingId),
     /// The symbol resolves to a builtin that has not been materialized yet.
     Builtin,
+    /// An external Cython declaration or unresolved wildcard cimport may provide the symbol.
+    External,
     /// The symbol does not resolve to any binding.
     Unbound,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CythonStarImportStatus {
+    CollisionCandidate,
+    KnownNoCollision,
+    Unknown,
 }
 
 impl Symbol {
@@ -45,29 +56,70 @@ impl Symbol {
     pub const fn binding_id(self) -> Option<BindingId> {
         match self {
             Self::Binding(binding_id) => Some(binding_id),
-            Self::Builtin | Self::Unbound => None,
+            Self::Builtin | Self::External | Self::Unbound => None,
         }
     }
 
-    /// Returns `true` if this symbol resolves to any binding, including a builtin.
+    /// Returns `true` if this symbol is bound, including builtins and external Cython names.
     pub const fn is_bound(self) -> bool {
         !matches!(self, Self::Unbound)
     }
+}
+
+/// The names a Cython source gets from files other than itself.
+///
+/// Cython makes the declarations of a sibling `.pxd` and of every `include`d `.pxi` available with
+/// nothing written in the source to bring them in. Ruff lints one file at a time, so the caller
+/// resolves those files and passes the names they declare here. External names have no binding
+/// or source range in this file, and no known qualified name or builtin identity. Companion
+/// references are tracked separately so imports in this source are not removed or renamed while
+/// they are still consumed by included code or by inline functions in the companion `.pxd`.
+///
+/// A Python, `.pyi` or notebook source always gets [`CythonCompanions::default`], which is empty
+/// and costs nothing.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct CythonCompanions<'a> {
+    /// Every name declared by a companion file, sorted and deduplicated.
+    pub names: &'a [Name],
+    /// Names referenced by the companion `.pxd` and by files included into this source.
+    pub references: &'a [Name],
+    /// This source has a known includer whose module-level references are not fully represented here.
+    pub is_included: bool,
+    /// Extension classes whose bases are declared by a companion `.pxd`.
+    pub vtable_override_classes: &'a [Name],
+    /// Set when a wildcard import exposes names that cannot be enumerated.
+    pub wildcard_imports: bool,
+    /// Set when companion declarations cannot be fully enumerated, such as when a file cannot be
+    /// read or parsed.
+    ///
+    /// Any unresolved name might be one of those declarations, so it cannot safely be called
+    /// undefined.
+    pub unresolved: bool,
 }
 
 /// A semantic model for a Python module, to enable querying the module's semantic information.
 pub struct SemanticModel<'a> {
     typing_modules: &'a [String],
     custom_builtins: &'a [String],
+    cython_companions: CythonCompanions<'a>,
+    cython_companion_bindings: FxHashSet<BindingId>,
+    /// The module-level Cython `annotation_typing` compiler directive, if one was specified.
+    cython_annotation_typing: Option<bool>,
+    /// Set when the module contains a [`StmtCOpaque`](ruff_python_ast::StmtCOpaque), whose
+    /// references to names are invisible here.
+    opaque_cython_references: bool,
+    /// Set when the module contains a [`StmtCOpaque`](ruff_python_ast::StmtCOpaque) that binds a
+    /// name, which is then invisible here.
+    opaque_cython_bindings: bool,
     target_version: PythonVersion,
-    source_type: PySourceType,
+    pub(crate) source_type: PySourceType,
     module: Module<'a>,
 
     /// Stack of all AST nodes in the program.
     nodes: Nodes<'a>,
 
     /// The ID of the current AST node.
-    node_id: Option<NodeId>,
+    pub(crate) node_id: Option<NodeId>,
 
     /// Stack of all branches in the program.
     branches: Branches,
@@ -216,6 +268,11 @@ impl<'a> SemanticModel<'a> {
         let mut semantic = Self {
             typing_modules,
             custom_builtins,
+            cython_companions: CythonCompanions::default(),
+            cython_companion_bindings: FxHashSet::default(),
+            cython_annotation_typing: None,
+            opaque_cython_references: false,
+            opaque_cython_bindings: false,
             target_version,
             source_type,
             module,
@@ -266,6 +323,71 @@ impl<'a> SemanticModel<'a> {
         &self.resolved_references[id]
     }
 
+    /// Set the names this Cython source gets from its companion `.pxd` and `include`d files.
+    pub fn set_cython_companions(&mut self, companions: CythonCompanions<'a>) {
+        self.cython_companions = companions;
+    }
+
+    /// Set the module-level Cython `annotation_typing` compiler directive.
+    pub fn set_cython_annotation_typing(&mut self, annotation_typing: Option<bool>) {
+        self.cython_annotation_typing = annotation_typing;
+    }
+
+    /// Return the module-level Cython `annotation_typing` compiler directive, if one was set.
+    pub const fn cython_annotation_typing(&self) -> Option<bool> {
+        self.cython_annotation_typing
+    }
+
+    /// Returns whether Cython's `annotation_typing` directive is enabled at the current location.
+    pub fn cython_annotation_typing_enabled(&self) -> bool {
+        crate::analyze::cython::annotation_typing_enabled(self, self.cython_annotation_typing)
+    }
+
+    /// Mark bindings referenced by a companion `.pxd` or an included Cython file as used.
+    ///
+    /// Included files are pasted into their includer by Cython, and inline functions in a
+    /// companion `.pxd` are compiled into the `.pyx` module. Their references therefore consume
+    /// bindings in this source, but cannot be represented as references with ranges in this
+    /// source file.
+    pub fn mark_cython_companion_references_used(&mut self) {
+        if self.cython_companions.references.is_empty() {
+            return;
+        }
+        let binding_ids = self
+            .cython_companions
+            .references
+            .iter()
+            .flat_map(|name| self.global_scope().get_all(name.as_str()))
+            .collect::<Vec<_>>();
+        for binding_id in binding_ids {
+            self.cython_companion_bindings.insert(binding_id);
+        }
+    }
+
+    /// Whether another file uses this binding, or may use it through a known include relationship.
+    ///
+    /// Reverse include context does not enumerate uses of module bindings. Function-local
+    /// bindings, however, cannot be consumed by an includer.
+    pub fn is_cython_companion_reference(&self, binding_id: BindingId) -> bool {
+        (self.cython_companions.is_included && self.binding(binding_id).scope == ScopeId::global())
+            || self.cython_companion_bindings.contains(&binding_id)
+    }
+
+    /// Marks an unresolved reference inside a string annotation in a Cython source, like the
+    /// `Undefined` of `def f(x: "Undefined")`. Cython accepts such a name even when nothing
+    /// declares it.
+    fn string_annotation_flag(&self) -> UnresolvedReferenceFlags {
+        if self.source_type.is_cython()
+            && self
+                .flags
+                .intersects(SemanticModelFlags::STRING_TYPE_DEFINITION)
+        {
+            UnresolvedReferenceFlags::STRING_TYPE_DEFINITION
+        } else {
+            UnresolvedReferenceFlags::empty()
+        }
+    }
+
     /// Return `true` if the `Expr` is a reference to `typing.${target}`.
     pub fn match_typing_expr(&self, expr: &Expr, target: &str) -> bool {
         self.seen_typing()
@@ -305,11 +427,114 @@ impl<'a> SemanticModel<'a> {
     /// Returns `true` if `name` is provided by the configured Python runtime.
     ///
     /// This includes version- and source-type-specific builtins, magic globals, and custom
-    /// builtins. It does not account for bindings that shadow the name in a scope.
+    /// builtins. For a Cython source it also includes C type names such as `int` and `Py_ssize_t`,
+    /// unless a companion may shadow them. It does not account for local bindings.
     fn is_builtin_name(&self, name: &str) -> bool {
+        if self.cython_companion_may_define(name) {
+            return false;
+        }
         is_python_builtin(name, self.target_version.minor, self.source_type.is_ipynb())
             || python_magic_globals(self.target_version.minor).any(|builtin| builtin == name)
             || self.custom_builtins.iter().any(|builtin| builtin == name)
+            || (self.source_type.is_cython() && is_cython_builtin(name))
+    }
+
+    /// External declarations have unknown identity, including when their names match builtins.
+    fn cython_companion_may_define(&self, name: &str) -> bool {
+        (self.source_type.is_cython() && self.is_cython_companion_name(name))
+            || self.cython_companion_may_define_any_name()
+    }
+
+    /// Returns `true` if this Cython source has a companion whose declarations cannot be listed,
+    /// such as an `include` that cannot be read or a wildcard `cimport`.
+    ///
+    /// Any name might be declared by such a companion, so no name can be shown to be unused.
+    pub fn cython_companion_may_define_any_name(&self) -> bool {
+        self.source_type.is_cython()
+            && (self.cython_companions.unresolved || self.cython_companions.wildcard_imports)
+    }
+
+    /// Returns `true` if `name` is declared by this Cython source's companion `.pxd` or by a file
+    /// it `include`s.
+    ///
+    /// The model records only the names those files declare, not what kind of declaration each
+    /// one is.
+    pub fn is_cython_companion_name(&self, name: &str) -> bool {
+        self.cython_companions
+            .names
+            .binary_search_by(|companion| companion.as_str().cmp(name))
+            .is_ok()
+    }
+
+    /// Returns `true` if a companion file Cython would have merged into this one could not be read
+    /// or parsed.
+    ///
+    /// A reference that does not resolve might well have been declared in that file, so reporting
+    /// it as undefined would be a false positive. Rules that turn an unresolved reference into a
+    /// diagnostic must stay silent for such a file.
+    pub fn has_unresolved_cython_companion(&self) -> bool {
+        self.cython_companions.unresolved
+    }
+
+    /// Returns `true` if a companion wildcard import or a cimport already visited in an
+    /// enclosing scope may provide an otherwise unresolved name.
+    pub fn cython_wildcard_imports_may_define_names(&self) -> bool {
+        self.cython_companions.wildcard_imports
+            || self.current_scopes().any(Scope::uses_cython_star_imports)
+    }
+
+    /// Record that the module contains an opaque statement whose bindings and references are not
+    /// visible here.
+    ///
+    /// Opaque statements that only contain loads should recover those loads before calling this
+    /// method; this flag is reserved for forms such as Python 2's tuple-argument `def`, which can
+    /// hide both.
+    pub fn flag_opaque_cython_statement(&mut self, binds_names: bool) {
+        self.opaque_cython_references = true;
+        self.opaque_cython_bindings |= binds_names;
+    }
+
+    /// Returns `true` if some name this module declares may be missing from the model.
+    ///
+    /// A companion `.pxd` or `.pxi` that could not be read, or an opaque statement such as
+    /// Python 2's `def f((a, b)):`, can hide a declaration. A name that does not resolve here
+    /// might then well be declared, so a rule that turns an unresolved reference into a
+    /// diagnostic must stay silent.
+    pub fn cython_declarations_may_be_incomplete(&self) -> bool {
+        self.cython_companions.unresolved || self.opaque_cython_bindings
+    }
+
+    /// Returns `true` if some use of a name in this module may be missing from the model.
+    ///
+    /// A companion that could not be read can hide a reference. Opaque statements whose loads
+    /// can be recovered from their source text do not set this flag; forms that hide both loads
+    /// and bindings still do. Uses by a known includer are handled per module binding by
+    /// [`Self::is_cython_companion_reference`], without making function-local uses incomplete.
+    pub fn cython_references_may_be_incomplete(&self) -> bool {
+        self.cython_companions.unresolved || self.opaque_cython_references
+    }
+
+    /// Returns `true` if `name` is declared as a C entity at module scope, even later in the file.
+    ///
+    /// Cython analyses every declaration in a module before it analyses any use of one, so a C
+    /// declaration at module scope is visible to the whole module regardless of where it appears.
+    /// `libcpp/string.pxd` relies on this: it declares `int stoi(const string& s, ...)` forty
+    /// lines above `cdef cppclass string`.
+    ///
+    /// Only C declarations get this treatment. Python-level module code in a `.pyx` still runs
+    /// top to bottom, so a plain assignment used before it runs really is a `NameError`.
+    pub fn cython_declares_at_module_scope(&self, name: &str) -> bool {
+        self.global_scope().get_all(name).any(|binding_id| {
+            matches!(
+                self.bindings[binding_id].kind,
+                BindingKind::CDeclaration
+                    | BindingKind::CFunctionDefinition(_)
+                    | BindingKind::CClassDefinition(_)
+                    | BindingKind::CTypeDefinition
+                    | BindingKind::CEnumMember
+                    | BindingKind::CCompileTimeConstant
+            )
+        })
     }
 
     /// Creates and returns a concrete binding for an unmaterialized builtin.
@@ -391,7 +616,7 @@ impl<'a> SemanticModel<'a> {
         match self.lookup_symbol_in_scope(member, scope, false) {
             Symbol::Binding(binding_id) => self.bindings[binding_id].kind.is_builtin(),
             Symbol::Builtin => true,
-            Symbol::Unbound => false,
+            Symbol::External | Symbol::Unbound => false,
         }
     }
 
@@ -455,6 +680,29 @@ impl<'a> SemanticModel<'a> {
         match self.lookup_symbol_in_scope(member, scope_id, false) {
             Symbol::Binding(binding_id) => self.bindings[binding_id].kind.is_builtin(),
             Symbol::Builtin | Symbol::Unbound => true,
+            Symbol::External => false,
+        }
+    }
+
+    /// A bundled include can prove a collision or its absence; external modules remain unknown.
+    fn cython_star_import_status(&self, symbol: &str, scope_id: ScopeId) -> CythonStarImportStatus {
+        let mut unknown = false;
+        for import in self
+            .scopes
+            .ancestor_ids(scope_id)
+            .flat_map(|id| self.scopes[id].cython_star_imports())
+        {
+            match import.cython_builtin_collision(symbol, self.target_version) {
+                Some(true) => return CythonStarImportStatus::CollisionCandidate,
+                Some(false) => {}
+                None => unknown = true,
+            }
+        }
+
+        if unknown {
+            CythonStarImportStatus::Unknown
+        } else {
+            CythonStarImportStatus::KnownNoCollision
         }
     }
 
@@ -476,53 +724,78 @@ impl<'a> SemanticModel<'a> {
                 range,
                 self.exceptions(),
                 None,
-                UnresolvedReferenceFlags::empty(),
+                self.string_annotation_flag(),
             );
         }
     }
 
     /// Resolve a `load` reference to an [`ast::ExprName`].
     pub fn resolve_load(&mut self, name: &'a ast::ExprName) -> ReadResult {
+        self.resolve_load_impl(name.id.as_str(), name.range, Some(name))
+    }
+
+    /// Resolve a `load` reference to a bare identifier that is not an [`ast::ExprName`].
+    ///
+    /// Cython writes names in places where the Python grammar has no expression at all: the
+    /// `vector` of `cdef vector[int] v` sits inside a [`CType`](ruff_python_ast::CType), which is
+    /// not part of [`Expr`]. Such a reference is recorded against its binding exactly as an
+    /// expression reference would be. The only thing it does not do is populate the
+    /// `ExprName`-to-binding map, because there is no `ExprName` node that anything could use to
+    /// look the result up again.
+    pub fn resolve_cython_load(&mut self, symbol: &'a str, range: TextRange) -> ReadResult {
+        self.resolve_load_impl(symbol, range, None)
+    }
+
+    fn resolve_load_impl(
+        &mut self,
+        symbol: &'a str,
+        range: TextRange,
+        name: Option<&'a ast::ExprName>,
+    ) -> ReadResult {
+        let cython_import_starred = self.source_type.is_cython()
+            && self.current_scopes().any(Scope::uses_cython_star_imports);
+
         // PEP 563 indicates that if a forward reference can be resolved in the module scope, we
         // should prefer it over local resolutions.
-        if self.in_forward_reference() {
-            if let Some(binding_id) = self.scopes.global().get(name.id.as_str()) {
-                if !self.bindings[binding_id].is_unbound() {
-                    // Mark the binding as used.
-                    let reference_id = self.resolved_references.push(
-                        ScopeId::global(),
-                        self.node_id,
-                        ExprContext::Load,
-                        self.flags,
-                        name.range,
-                    );
-                    self.bindings[binding_id].references.push(reference_id);
+        if self.in_forward_reference()
+            && let Some(binding_id) = self.scopes.global().get(symbol)
+            && !(self.bindings[binding_id].is_unbound()
+                || cython_import_starred && self.bindings[binding_id].kind.is_builtin())
+        {
+            // Mark the binding as used.
+            let reference_id = self.resolved_references.push(
+                ScopeId::global(),
+                self.node_id,
+                ExprContext::Load,
+                self.flags,
+                range,
+            );
+            self.bindings[binding_id].references.push(reference_id);
 
-                    // Mark any submodule aliases as used.
-                    if let Some(binding_id) =
-                        self.resolve_submodule(name.id.as_str(), ScopeId::global(), binding_id)
-                    {
-                        let reference_id = self.resolved_references.push(
-                            ScopeId::global(),
-                            self.node_id,
-                            ExprContext::Load,
-                            self.flags,
-                            name.range,
-                        );
-                        self.bindings[binding_id].references.push(reference_id);
-                    }
-
-                    self.resolved_names.insert(name.into(), binding_id);
-                    return ReadResult::Resolved(binding_id);
-                }
+            // Mark any submodule aliases as used.
+            if let Some(binding_id) = self.resolve_submodule(symbol, ScopeId::global(), binding_id)
+            {
+                let reference_id = self.resolved_references.push(
+                    ScopeId::global(),
+                    self.node_id,
+                    ExprContext::Load,
+                    self.flags,
+                    range,
+                );
+                self.bindings[binding_id].references.push(reference_id);
             }
+
+            if let Some(name) = name {
+                self.resolved_names.insert(name.into(), binding_id);
+            }
+            return ReadResult::Resolved(binding_id);
         }
 
         let mut import_starred = false;
         let mut class_variables_visible = true;
         for (index, scope_id) in self.scopes.ancestor_ids(self.scope_id).enumerate() {
             let scope = &self.scopes[scope_id];
-            if scope.kind.is_class() {
+            if scope.kind.is_class_body() {
                 // Do not allow usages of class symbols unless it is the immediate parent
                 // (excluding type scopes), e.g.:
                 //
@@ -553,29 +826,59 @@ impl<'a> SemanticModel<'a> {
                 (ScopeKind::Type, 0) | (ScopeKind::DunderClassCell, 1)
             );
 
-            if let Some(binding_id) = scope.get(name.id.as_str()) {
+            if let Some(binding_id) = scope.get(symbol) {
+                if cython_import_starred && self.bindings[binding_id].kind.is_builtin() {
+                    continue;
+                }
+
                 // Mark the binding as used.
                 let reference_id = self.resolved_references.push(
                     self.scope_id,
                     self.node_id,
                     ExprContext::Load,
                     self.flags,
-                    name.range,
+                    range,
                 );
                 self.bindings[binding_id].references.push(reference_id);
 
                 // Mark any submodule aliases as used.
-                if let Some(binding_id) =
-                    self.resolve_submodule(name.id.as_str(), scope_id, binding_id)
+                if let Some(binding_id) = self.resolve_submodule(symbol, scope_id, binding_id) {
+                    let reference_id = self.resolved_references.push(
+                        self.scope_id,
+                        self.node_id,
+                        ExprContext::Load,
+                        self.flags,
+                        range,
+                    );
+                    self.bindings[binding_id].references.push(reference_id);
+                }
+
+                // A Cython `typeof` or `sizeof` operand is visited after its scope, so the name
+                // may have been deleted, or unbound by the end of an `except ... as name`
+                // handler, since the operand was written. Cython still sees the declaration the
+                // operand refers to, so resolve to the binding that was live there.
+                if self
+                    .flags
+                    .contains(SemanticModelFlags::CYTHON_UNEVALUATED_EXPRESSION)
+                    && matches!(
+                        self.bindings[binding_id].kind,
+                        BindingKind::Deletion | BindingKind::UnboundException(_)
+                    )
+                    && let Some(shadowed_id) =
+                        self.live_shadowed_binding(scope_id, binding_id, range)
                 {
                     let reference_id = self.resolved_references.push(
                         self.scope_id,
                         self.node_id,
                         ExprContext::Load,
                         self.flags,
-                        name.range,
+                        range,
                     );
-                    self.bindings[binding_id].references.push(reference_id);
+                    self.bindings[shadowed_id].references.push(reference_id);
+                    if let Some(name) = name {
+                        self.resolved_names.insert(name.into(), shadowed_id);
+                    }
+                    return ReadResult::Resolved(shadowed_id);
                 }
 
                 match self.bindings[binding_id].kind {
@@ -603,10 +906,10 @@ impl<'a> SemanticModel<'a> {
                             .is_function()
                         {
                             self.unresolved_references.push(
-                                name.range,
+                                range,
                                 self.exceptions(),
                                 Some(binding_id),
-                                UnresolvedReferenceFlags::empty(),
+                                self.string_annotation_flag(),
                             );
                             if index == 0 {
                                 return ReadResult::UnboundLocal(binding_id);
@@ -655,37 +958,39 @@ impl<'a> SemanticModel<'a> {
                                 // should still fire.
                                 let deletion_range = self.bindings[binding_id].range;
                                 if !self.bindings[shadowed_id].is_unbound()
-                                    && name.range.start() < deletion_range.start()
+                                    && range.start() < deletion_range.start()
                                 {
                                     let reference_id = self.resolved_references.push(
                                         self.scope_id,
                                         self.node_id,
                                         ExprContext::Load,
                                         self.flags,
-                                        name.range,
+                                        range,
                                     );
                                     self.bindings[shadowed_id].references.push(reference_id);
-                                    self.resolved_names.insert(name.into(), shadowed_id);
+                                    if let Some(name) = name {
+                                        self.resolved_names.insert(name.into(), shadowed_id);
+                                    }
                                     return ReadResult::Resolved(shadowed_id);
                                 }
                             }
                         }
 
                         self.unresolved_references.push(
-                            name.range,
+                            range,
                             self.exceptions(),
                             None,
-                            UnresolvedReferenceFlags::empty(),
+                            self.string_annotation_flag(),
                         );
                         return ReadResult::UnboundLocal(binding_id);
                     }
 
                     BindingKind::UnboundException(None) => {
                         self.unresolved_references.push(
-                            name.range,
+                            range,
                             self.exceptions(),
                             None,
-                            UnresolvedReferenceFlags::empty(),
+                            self.string_annotation_flag(),
                         );
                         return ReadResult::UnboundLocal(binding_id);
                     }
@@ -712,25 +1017,27 @@ impl<'a> SemanticModel<'a> {
                             self.node_id,
                             ExprContext::Load,
                             self.flags,
-                            name.range,
+                            range,
                         );
                         self.bindings[binding_id].references.push(reference_id);
 
                         // Mark any submodule aliases as used.
                         if let Some(binding_id) =
-                            self.resolve_submodule(name.id.as_str(), scope_id, binding_id)
+                            self.resolve_submodule(symbol, scope_id, binding_id)
                         {
                             let reference_id = self.resolved_references.push(
                                 self.scope_id,
                                 self.node_id,
                                 ExprContext::Load,
                                 self.flags,
-                                name.range,
+                                range,
                             );
                             self.bindings[binding_id].references.push(reference_id);
                         }
 
-                        self.resolved_names.insert(name.into(), binding_id);
+                        if let Some(name) = name {
+                            self.resolved_names.insert(name.into(), binding_id);
+                        }
                         return ReadResult::Resolved(binding_id);
                     }
 
@@ -742,18 +1049,22 @@ impl<'a> SemanticModel<'a> {
                             self.node_id,
                             ExprContext::Load,
                             self.flags,
-                            name.range,
+                            range,
                         );
                         self.bindings[binding_id].references.push(reference_id);
 
                         // Treat it as resolved.
-                        self.resolved_names.insert(name.into(), binding_id);
+                        if let Some(name) = name {
+                            self.resolved_names.insert(name.into(), binding_id);
+                        }
                         return ReadResult::Resolved(binding_id);
                     }
 
                     _ => {
                         // Otherwise, treat it as resolved.
-                        self.resolved_names.insert(name.into(), binding_id);
+                        if let Some(name) = name {
+                            self.resolved_names.insert(name.into(), binding_id);
+                        }
                         return ReadResult::Resolved(binding_id);
                     }
                 }
@@ -774,8 +1085,8 @@ impl<'a> SemanticModel<'a> {
             //     __qualname__ = "Bar"
             //     print(__qualname__)
             // ```
-            if index == 0 && scope.kind.is_class() {
-                if matches!(name.id.as_str(), "__module__" | "__qualname__") {
+            if index == 0 && scope.kind.is_class_body() {
+                if matches!(symbol, "__module__" | "__qualname__") {
                     return ReadResult::ImplicitGlobal;
                 }
             }
@@ -783,33 +1094,59 @@ impl<'a> SemanticModel<'a> {
             import_starred = import_starred || scope.uses_star_imports();
         }
 
-        if let Some(binding_id) = self.materialize_builtin_binding(name.id.as_str()) {
+        if self.cython_companion_may_define(symbol) {
+            // External declarations have no local binding or source range to record a reference to.
+            return ReadResult::External;
+        }
+
+        if cython_import_starred {
+            match self.cython_star_import_status(symbol, self.scope_id) {
+                CythonStarImportStatus::CollisionCandidate => {
+                    self.unresolved_references.push(
+                        range,
+                        self.exceptions(),
+                        None,
+                        UnresolvedReferenceFlags::WILDCARD_IMPORT | self.string_annotation_flag(),
+                    );
+                    return ReadResult::WildcardImport;
+                }
+                CythonStarImportStatus::KnownNoCollision => {}
+                CythonStarImportStatus::Unknown if self.is_builtin_name(symbol) => {
+                    return ReadResult::External;
+                }
+                CythonStarImportStatus::Unknown => {}
+            }
+        }
+
+        if let Some(binding_id) = self.materialize_builtin_binding(symbol) {
             let reference_id = self.resolved_references.push(
                 self.scope_id,
                 self.node_id,
                 ExprContext::Load,
                 self.flags,
-                name.range,
+                range,
             );
             self.bindings[binding_id].references.push(reference_id);
-            self.resolved_names.insert(name.into(), binding_id);
+            if let Some(name) = name {
+                self.resolved_names.insert(name.into(), binding_id);
+            }
             return ReadResult::Resolved(binding_id);
         }
 
         if import_starred {
             self.unresolved_references.push(
-                name.range,
+                range,
                 self.exceptions(),
                 None,
-                UnresolvedReferenceFlags::WILDCARD_IMPORT,
+                UnresolvedReferenceFlags::WILDCARD_IMPORT | self.string_annotation_flag(),
             );
             ReadResult::WildcardImport
         } else {
             self.unresolved_references.push(
-                name.range,
+                range,
                 self.exceptions(),
                 None,
-                UnresolvedReferenceFlags::empty(),
+                self.string_annotation_flag(),
             );
             ReadResult::NotFound
         }
@@ -847,7 +1184,7 @@ impl<'a> SemanticModel<'a> {
         match self.lookup_symbol_in_scope(symbol, scope_id, in_forward_reference) {
             Symbol::Binding(binding_id) => Some(binding_id),
             Symbol::Builtin => self.materialize_builtin_binding(symbol),
-            Symbol::Unbound => None,
+            Symbol::External | Symbol::Unbound => None,
         }
     }
 
@@ -861,18 +1198,23 @@ impl<'a> SemanticModel<'a> {
         scope_id: ScopeId,
         in_forward_reference: bool,
     ) -> Symbol {
-        if in_forward_reference {
-            if let Some(binding_id) = self.scopes.global().get(symbol) {
-                if !self.bindings[binding_id].is_unbound() {
-                    return Symbol::Binding(binding_id);
-                }
-            }
+        let cython_import_starred = self.source_type.is_cython()
+            && self
+                .scopes
+                .ancestor_ids(scope_id)
+                .any(|id| self.scopes[id].uses_cython_star_imports());
+        if in_forward_reference
+            && let Some(binding_id) = self.scopes.global().get(symbol)
+            && !(self.bindings[binding_id].is_unbound()
+                || cython_import_starred && self.bindings[binding_id].kind.is_builtin())
+        {
+            return Symbol::Binding(binding_id);
         }
 
         let mut class_variables_visible = true;
         for (index, scope_id) in self.scopes.ancestor_ids(scope_id).enumerate() {
             let scope = &self.scopes[scope_id];
-            if scope.kind.is_class() {
+            if scope.kind.is_class_body() {
                 if !class_variables_visible {
                     continue;
                 }
@@ -884,6 +1226,10 @@ impl<'a> SemanticModel<'a> {
             );
 
             if let Some(binding_id) = scope.get(symbol) {
+                if cython_import_starred && self.bindings[binding_id].kind.is_builtin() {
+                    continue;
+                }
+
                 match self.bindings[binding_id].kind {
                     BindingKind::Annotation => continue,
                     BindingKind::Deletion | BindingKind::UnboundException(None) => {
@@ -896,10 +1242,25 @@ impl<'a> SemanticModel<'a> {
                 }
             }
 
-            if index == 0 && scope.kind.is_class() {
+            if index == 0 && scope.kind.is_class_body() {
                 if matches!(symbol, "__module__" | "__qualname__") {
                     return Symbol::Unbound;
                 }
+            }
+        }
+
+        if self.cython_companion_may_define(symbol) {
+            return Symbol::External;
+        }
+
+        if cython_import_starred {
+            match self.cython_star_import_status(symbol, scope_id) {
+                CythonStarImportStatus::CollisionCandidate => return Symbol::Unbound,
+                CythonStarImportStatus::KnownNoCollision => {}
+                CythonStarImportStatus::Unknown if self.is_builtin_name(symbol) => {
+                    return Symbol::External;
+                }
+                CythonStarImportStatus::Unknown => {}
             }
         }
 
@@ -979,6 +1340,10 @@ impl<'a> SemanticModel<'a> {
         scope_id: ScopeId,
         typing_only_bindings_status: TypingOnlyBindingsStatus,
     ) -> Option<BindingId> {
+        let cython_import_starred = self
+            .scopes
+            .ancestor_ids(scope_id)
+            .any(|id| self.scopes[id].uses_cython_star_imports());
         let mut seen_function = false;
         let mut class_variables_visible = true;
         let mut source_order_sensitive_lookup = true;
@@ -1001,7 +1366,7 @@ impl<'a> SemanticModel<'a> {
                 source_order_sensitive_lookup = false;
             }
 
-            if scope.kind.is_class() {
+            if scope.kind.is_class_body() {
                 if !class_variables_visible {
                     continue;
                 }
@@ -1011,9 +1376,12 @@ impl<'a> SemanticModel<'a> {
                 (scope.kind, index),
                 (ScopeKind::Type, 0) | (ScopeKind::DunderClassCell, 1)
             );
-            seen_function |= scope.kind.is_function();
+            seen_function |= scope.kind.is_function_body();
 
             if let Some(binding_id) = scope.get(symbol) {
+                if cython_import_starred && self.bindings[binding_id].kind.is_builtin() {
+                    continue;
+                }
                 if source_order_sensitive_lookup {
                     // we need to look through all the shadowed bindings
                     // since we may be shadowing a source-order accurate
@@ -1065,7 +1433,7 @@ impl<'a> SemanticModel<'a> {
                 }
             }
 
-            if index == 0 && scope.kind.is_class() {
+            if index == 0 && scope.kind.is_class_body() {
                 if matches!(symbol, "__module__" | "__qualname__") {
                     return None;
                 }
@@ -1098,7 +1466,9 @@ impl<'a> SemanticModel<'a> {
         let mut tail = attribute;
         while let Some((symbol, rest)) = tail.split_first() {
             // Find the next symbol in the class scope.
-            let BindingKind::ClassDefinition(scope_id) = self.binding(binding_id).kind else {
+            let (BindingKind::ClassDefinition(scope_id) | BindingKind::CClassDefinition(scope_id)) =
+                self.binding(binding_id).kind
+            else {
                 return None;
             };
             binding_id = self.scopes[scope_id].get(symbol)?;
@@ -1106,6 +1476,33 @@ impl<'a> SemanticModel<'a> {
         }
 
         Some(binding_id)
+    }
+
+    /// Returns the binding of the same name in `scope_id` that `binding_id` shadows and that is
+    /// not itself an unbinding, such as a deletion.
+    ///
+    /// Prefers the latest such binding that precedes `range`, falling back to the latest one
+    /// overall, so that a name bound by several handlers or assignments resolves to the one the
+    /// reference was written after.
+    fn live_shadowed_binding(
+        &self,
+        scope_id: ScopeId,
+        binding_id: BindingId,
+        range: TextRange,
+    ) -> Option<BindingId> {
+        let mut fallback = None;
+        let mut shadowed = self.scopes[scope_id].shadowed_binding(binding_id);
+        while let Some(shadowed_id) = shadowed {
+            let shadowed_binding = &self.bindings[shadowed_id];
+            if !shadowed_binding.is_unbound() {
+                if shadowed_binding.range.start() < range.start() {
+                    return Some(shadowed_id);
+                }
+                fallback.get_or_insert(shadowed_id);
+            }
+            shadowed = self.scopes[scope_id].shadowed_binding(shadowed_id);
+        }
+        fallback
     }
 
     /// Given a `BindingId`, return the `BindingId` of the submodule import that it aliases.
@@ -1239,7 +1636,7 @@ impl<'a> SemanticModel<'a> {
 
                 return QualifiedName::builtin(head.id.as_str()).qualify(value);
             }
-            Symbol::Unbound => return None,
+            Symbol::External | Symbol::Unbound => return None,
         };
 
         match &binding.kind {
@@ -1437,7 +1834,41 @@ impl<'a> SemanticModel<'a> {
     /// Push a [`Scope`] with the given [`ScopeKind`] onto the stack.
     pub fn push_scope(&mut self, kind: ScopeKind<'a>) {
         let id = self.scopes.push_scope(kind, self.scope_id);
+        if let ScopeKind::CClass(class_def) = kind
+            && self
+                .cython_companions
+                .vtable_override_classes
+                .binary_search_by(|name| {
+                    name.as_str().cmp(
+                        class_def
+                            .payload
+                            .as_name
+                            .as_ref()
+                            .unwrap_or(&class_def.payload.name)
+                            .as_str(),
+                    )
+                })
+                .is_ok()
+        {
+            self.scopes[id].set_cython_vtable_override_candidate();
+        }
         self.scope_id = id;
+    }
+
+    /// Returns the [`ScopeId`] that the next call to [`SemanticModel::push_scope`] will assign.
+    ///
+    /// Cython declares an extension type, struct or C++ class in the enclosing scope *before* its
+    /// body is analyzed, so that a self-referential member resolves:
+    ///
+    /// ```cython
+    /// cdef class Node:
+    ///     cdef Node next
+    /// ```
+    ///
+    /// Reproducing that ordering means creating the name's binding, which records the id of the
+    /// body's scope, before that scope has been pushed.
+    pub fn next_scope_id(&self) -> ScopeId {
+        self.scopes.next_id()
     }
 
     /// Pop the current [`Scope`] off the stack.
@@ -1820,7 +2251,7 @@ impl<'a> SemanticModel<'a> {
             .skip(1)
             .find_map(|scope_id| {
                 let scope = &self.scopes[scope_id];
-                if scope.kind.is_module() || scope.kind.is_class() {
+                if scope.kind.is_module() || scope.kind.is_class_body() {
                     None
                 } else {
                     scope.get(name).map(|binding_id| (scope_id, binding_id))
@@ -1845,6 +2276,15 @@ impl<'a> SemanticModel<'a> {
             match scope.kind {
                 ScopeKind::Class(_) | ScopeKind::Lambda(_) => return false,
                 ScopeKind::Function(ast::StmtFunctionDef { is_async, .. }) => return *is_async,
+                // Cython has no `async cdef`: a C function is never a coroutine, and the body of
+                // an extension type, aggregate, C++ class, scoped enum or `property` block is as
+                // much of a barrier as a Python class body.
+                ScopeKind::CFunction(_)
+                | ScopeKind::CClass(_)
+                | ScopeKind::CStruct(_)
+                | ScopeKind::CppClass(_)
+                | ScopeKind::CScopedEnum(_)
+                | ScopeKind::CProperty(_) => return false,
                 ScopeKind::Generator { .. }
                 | ScopeKind::Module
                 | ScopeKind::Type
@@ -3098,6 +3538,9 @@ bitflags! {
         /// ```
         const ORELSE = 1 << 31;
 
+        /// The model is visiting the operand of a Cython expression that inspects a compile-time
+        /// type without evaluating the operand.
+        const CYTHON_UNEVALUATED_EXPRESSION = 1 << 31;
 
         /// The context is in any type annotation.
         const ANNOTATION = Self::TYPING_ONLY_ANNOTATION.bits() | Self::RUNTIME_EVALUATED_ANNOTATION.bits() | Self::RUNTIME_REQUIRED_ANNOTATION.bits() | Self::RUNTIME_AMBIGUOUS_ANNOTATION.bits();
@@ -3165,6 +3608,9 @@ pub enum ReadResult {
     ///
     /// The `__qualname__` in `print(__qualname__)` is resolved to the implicit global `__qualname__`.
     ImplicitGlobal,
+
+    /// A companion may provide the name, but its declaration has no binding in this file.
+    External,
 
     /// The read reference is unresolved, but at least one of the containing scopes contains a
     /// wildcard import.

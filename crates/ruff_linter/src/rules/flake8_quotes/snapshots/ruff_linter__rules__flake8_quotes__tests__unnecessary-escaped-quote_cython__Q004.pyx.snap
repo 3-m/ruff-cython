@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/flake8_quotes/mod.rs
+---
+Q004 [*] Unnecessary escape on inner quote character
+ --> Q004.pyx:5:5
+  |
+4 | # Python baseline
+5 | x = "bar\'s"  # Q004
+  |     ^^^^^^^^
+6 | y = "bar's"   # Correct - no escape needed
+  |
+help: Remove backslash
+  |
+4 | # Python baseline
+  - x = "bar\'s"  # Q004
+5 + x = "bar's"  # Q004
+6 | y = "bar's"   # Correct - no escape needed
+  |
+
+Q004 [*] Unnecessary escape on inner quote character
+  --> Q004.pyx:10:12
+   |
+ 8 | # cdef function
+ 9 | cdef void test_cdef():
+10 |     msg1 = "test\'s"  # Q004
+   |            ^^^^^^^^^
+11 |     msg2 = "test's"   # Correct
+   |
+help: Remove backslash
+   |
+9  | cdef void test_cdef():
+   -     msg1 = "test\'s"  # Q004
+10 +     msg1 = "test's"  # Q004
+11 |     msg2 = "test's"   # Correct
+   |
+
+Q004 [*] Unnecessary escape on inner quote character
+  --> Q004.pyx:15:12
+   |
+13 | # cpdef function
+14 | cpdef void test_cpdef():
+15 |     msg1 = "cpdef\'s"  # Q004
+   |            ^^^^^^^^^^
+16 |     msg2 = "cpdef's"   # Correct
+   |
+help: Remove backslash
+   |
+14 | cpdef void test_cpdef():
+   -     msg1 = "cpdef\'s"  # Q004
+15 +     msg1 = "cpdef's"  # Q004
+16 |     msg2 = "cpdef's"   # Correct
+   |
+
+Q004 [*] Unnecessary escape on inner quote character
+  --> Q004.pyx:21:16
+   |
+19 | cdef class TestClass:
+20 |     def method(self):
+21 |         text = "quote\'s"  # Q004
+   |                ^^^^^^^^^^
+22 |         other = "quote's"  # Correct
+   |
+help: Remove backslash
+   |
+20 |     def method(self):
+   -         text = "quote\'s"  # Q004
+21 +         text = "quote's"  # Q004
+22 |         other = "quote's"  # Correct
+   |
+
+Q004 [*] Unnecessary escape on inner quote character
+  --> Q004.pyx:25:16
+   |
+24 |     cdef void c_method(self):
+25 |         text = "cdef\'s"  # Q004
+   |                ^^^^^^^^^
+26 |         other = "cdef's"  # Correct
+   |
+help: Remove backslash
+   |
+24 |     cdef void c_method(self):
+   -         text = "cdef\'s"  # Q004
+25 +         text = "cdef's"  # Q004
+26 |         other = "cdef's"  # Correct
+   |

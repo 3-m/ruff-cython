@@ -1,0 +1,141 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB161 [*] Use of `bin(123).count('1')`
+ --> FURB161.pyx:5:5
+  |
+4 | # Python baseline - should fire
+5 | x = bin(123).count("1")  # FURB161
+  |     ^^^^^^^^^^^^^^^^^^^
+6 | y = bin(0b1111011).count("1")  # FURB161
+  |
+help: Replace with `(123).bit_count()`
+  |
+4 | # Python baseline - should fire
+  - x = bin(123).count("1")  # FURB161
+5 + x = (123).bit_count()  # FURB161
+6 | y = bin(0b1111011).count("1")  # FURB161
+  |
+
+FURB161 [*] Use of `bin(0b1111011).count('1')`
+ --> FURB161.pyx:6:5
+  |
+4 | # Python baseline - should fire
+5 | x = bin(123).count("1")  # FURB161
+6 | y = bin(0b1111011).count("1")  # FURB161
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # cdef function
+  |
+help: Replace with `0b1111011.bit_count()`
+  |
+5 | x = bin(123).count("1")  # FURB161
+  - y = bin(0b1111011).count("1")  # FURB161
+6 + y = 0b1111011.bit_count()  # FURB161
+7 |
+  |
+
+FURB161 [*] Use of `bin(255).count('1')`
+  --> FURB161.pyx:10:9
+   |
+ 8 | # cdef function
+ 9 | cdef void cdef_count():
+10 |     a = bin(255).count("1")  # FURB161
+   |         ^^^^^^^^^^^^^^^^^^^
+11 |     b = bin(42).count("1")  # FURB161
+   |
+help: Replace with `(255).bit_count()`
+   |
+9  | cdef void cdef_count():
+   -     a = bin(255).count("1")  # FURB161
+10 +     a = (255).bit_count()  # FURB161
+11 |     b = bin(42).count("1")  # FURB161
+   |
+
+FURB161 [*] Use of `bin(42).count('1')`
+  --> FURB161.pyx:11:9
+   |
+ 9 | cdef void cdef_count():
+10 |     a = bin(255).count("1")  # FURB161
+11 |     b = bin(42).count("1")  # FURB161
+   |         ^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+help: Replace with `(42).bit_count()`
+   |
+10 |     a = bin(255).count("1")  # FURB161
+   -     b = bin(42).count("1")  # FURB161
+11 +     b = (42).bit_count()  # FURB161
+12 |
+   |
+
+FURB161 [*] Use of `bin(100).count('1')`
+  --> FURB161.pyx:15:12
+   |
+13 | # cpdef function
+14 | cpdef int cpdef_count():
+15 |     return bin(100).count("1")  # FURB161
+   |            ^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with methods
+   |
+help: Replace with `(100).bit_count()`
+   |
+14 | cpdef int cpdef_count():
+   -     return bin(100).count("1")  # FURB161
+15 +     return (100).bit_count()  # FURB161
+16 |
+   |
+
+FURB161 [*] Use of `bin(200).count('1')`
+  --> FURB161.pyx:20:16
+   |
+18 | cdef class BitCounter:
+19 |     def def_method(self):
+20 |         return bin(200).count("1")  # FURB161
+   |                ^^^^^^^^^^^^^^^^^^^
+21 |     
+22 |     cdef int cdef_method(self):
+   |
+help: Replace with `(200).bit_count()`
+   |
+19 |     def def_method(self):
+   -         return bin(200).count("1")  # FURB161
+20 +         return (200).bit_count()  # FURB161
+21 |     
+   |
+
+FURB161 [*] Use of `bin(300).count('1')`
+  --> FURB161.pyx:23:16
+   |
+22 |     cdef int cdef_method(self):
+23 |         return bin(300).count("1")  # FURB161
+   |                ^^^^^^^^^^^^^^^^^^^
+24 |     
+25 |     cpdef int cpdef_method(self):
+   |
+help: Replace with `(300).bit_count()`
+   |
+22 |     cdef int cdef_method(self):
+   -         return bin(300).count("1")  # FURB161
+23 +         return (300).bit_count()  # FURB161
+24 |     
+   |
+
+FURB161 [*] Use of `bin(999).count('1')`
+  --> FURB161.pyx:26:16
+   |
+25 |     cpdef int cpdef_method(self):
+26 |         return bin(999).count("1")  # FURB161
+   |                ^^^^^^^^^^^^^^^^^^^
+27 |
+28 | # Negative case - should not fire
+   |
+help: Replace with `(999).bit_count()`
+   |
+25 |     cpdef int cpdef_method(self):
+   -         return bin(999).count("1")  # FURB161
+26 +         return (999).bit_count()  # FURB161
+27 |
+   |

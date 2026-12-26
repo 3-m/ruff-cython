@@ -1,0 +1,203 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT009 [*] Use a regular `assert` instead of unittest-style `assertTrue`
+ --> PT009.pyx:7:9
+  |
+5 |     def test_method(self):
+6 |         # Error: unittest assertion
+7 |         self.assertTrue(True)  # PT009
+  |         ^^^^^^^^^^^^^^^
+8 |         self.assertFalse(False)  # PT009
+9 |         self.assertEqual(1, 1)  # PT009
+  |
+help: Replace `assertTrue(...)` with `assert ...`
+  |
+6 |         # Error: unittest assertion
+  -         self.assertTrue(True)  # PT009
+7 +         assert True  # PT009
+8 |         self.assertFalse(False)  # PT009
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertFalse`
+ --> PT009.pyx:8:9
+  |
+6 |         # Error: unittest assertion
+7 |         self.assertTrue(True)  # PT009
+8 |         self.assertFalse(False)  # PT009
+  |         ^^^^^^^^^^^^^^^^
+9 |         self.assertEqual(1, 1)  # PT009
+  |
+help: Replace `assertFalse(...)` with `assert ...`
+  |
+7 |         self.assertTrue(True)  # PT009
+  -         self.assertFalse(False)  # PT009
+8 +         assert not False  # PT009
+9 |         self.assertEqual(1, 1)  # PT009
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertEqual`
+  --> PT009.pyx:9:9
+   |
+ 7 |         self.assertTrue(True)  # PT009
+ 8 |         self.assertFalse(False)  # PT009
+ 9 |         self.assertEqual(1, 1)  # PT009
+   |         ^^^^^^^^^^^^^^^^
+10 |         
+11 |         # OK: pytest assertion
+   |
+help: Replace `assertEqual(...)` with `assert ...`
+   |
+8  |         self.assertFalse(False)  # PT009
+   -         self.assertEqual(1, 1)  # PT009
+9  +         assert 1 == 1  # PT009
+10 |         
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertTrue`
+  --> PT009.pyx:18:9
+   |
+16 |     def test_method(self):
+17 |         # Error: unittest assertion (can call from Cython method)
+18 |         self.assertTrue(True)  # PT009
+   |         ^^^^^^^^^^^^^^^
+19 |         self.assertEqual(1, 2)  # PT009
+   |
+help: Replace `assertTrue(...)` with `assert ...`
+   |
+17 |         # Error: unittest assertion (can call from Cython method)
+   -         self.assertTrue(True)  # PT009
+18 +         assert True  # PT009
+19 |         self.assertEqual(1, 2)  # PT009
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertEqual`
+  --> PT009.pyx:19:9
+   |
+17 |         # Error: unittest assertion (can call from Cython method)
+18 |         self.assertTrue(True)  # PT009
+19 |         self.assertEqual(1, 2)  # PT009
+   |         ^^^^^^^^^^^^^^^^
+20 |
+21 | class RegularPythonClass:
+   |
+help: Replace `assertEqual(...)` with `assert ...`
+   |
+18 |         self.assertTrue(True)  # PT009
+   -         self.assertEqual(1, 2)  # PT009
+19 +         assert 1 == 2  # PT009
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertTrue`
+  --> PT009.pyx:24:9
+   |
+22 |     def test_method(self):
+23 |         # Error
+24 |         self.assertTrue(False)  # PT009
+   |         ^^^^^^^^^^^^^^^
+25 |         
+26 |         # OK
+   |
+help: Replace `assertTrue(...)` with `assert ...`
+   |
+23 |         # Error
+   -         self.assertTrue(False)  # PT009
+24 +         assert False  # PT009
+25 |         
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertIsNone`
+  --> PT009.pyx:33:5
+   |
+31 |     test = None
+32 |     # Error
+33 |     test.assertIsNone(None)  # PT009
+   |     ^^^^^^^^^^^^^^^^^
+34 |     test.assertIn(1, [1, 2])  # PT009
+   |
+help: Replace `assertIsNone(...)` with `assert ...`
+   |
+32 |     # Error
+   -     test.assertIsNone(None)  # PT009
+33 +     assert None is None  # PT009
+34 |     test.assertIn(1, [1, 2])  # PT009
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertIn`
+  --> PT009.pyx:34:5
+   |
+32 |     # Error
+33 |     test.assertIsNone(None)  # PT009
+34 |     test.assertIn(1, [1, 2])  # PT009
+   |     ^^^^^^^^^^^^^
+35 |
+36 | # Cython cpdef function that uses unittest
+   |
+help: Replace `assertIn(...)` with `assert ...`
+   |
+33 |     test.assertIsNone(None)  # PT009
+   -     test.assertIn(1, [1, 2])  # PT009
+34 +     assert 1 in [1, 2]  # PT009
+35 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertTrue`
+  --> PT009.pyx:40:5
+   |
+38 |     test = None
+39 |     # Error
+40 |     test.assertTrue(True)  # PT009
+   |     ^^^^^^^^^^^^^^^
+41 |
+42 | def py_test_func():
+   |
+help: Replace `assertTrue(...)` with `assert ...`
+   |
+39 |     # Error
+   -     test.assertTrue(True)  # PT009
+40 +     assert True  # PT009
+41 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertIsNone`
+  --> PT009.pyx:45:5
+   |
+43 |     test = None
+44 |     # Error
+45 |     test.assertIsNone(None)  # PT009
+   |     ^^^^^^^^^^^^^^^^^
+46 |     test.assertIn(1, [1, 2])  # PT009
+   |
+help: Replace `assertIsNone(...)` with `assert ...`
+   |
+44 |     # Error
+   -     test.assertIsNone(None)  # PT009
+45 +     assert None is None  # PT009
+46 |     test.assertIn(1, [1, 2])  # PT009
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PT009 [*] Use a regular `assert` instead of unittest-style `assertIn`
+  --> PT009.pyx:46:5
+   |
+44 |     # Error
+45 |     test.assertIsNone(None)  # PT009
+46 |     test.assertIn(1, [1, 2])  # PT009
+   |     ^^^^^^^^^^^^^
+help: Replace `assertIn(...)` with `assert ...`
+   |
+45 |     test.assertIsNone(None)  # PT009
+   -     test.assertIn(1, [1, 2])  # PT009
+46 +     assert 1 in [1, 2]  # PT009
+   |
+note: This is an unsafe fix and may change runtime behavior

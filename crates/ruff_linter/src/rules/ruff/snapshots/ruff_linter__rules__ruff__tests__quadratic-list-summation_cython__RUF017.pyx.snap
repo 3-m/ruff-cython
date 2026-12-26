@@ -1,0 +1,111 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF017 [*] Avoid quadratic list summation
+ --> RUF017.pyx:6:1
+  |
+4 | x = [1, 2, 3]
+5 | y = [4, 5, 6]
+6 | sum([x, y], [])  # RUF017
+  | ^^^^^^^^^^^^^^^
+7 | sum([x, y], start=[])  # RUF017
+  |
+help: Replace with a starred list comprehension
+  |
+5 | y = [4, 5, 6]
+  - sum([x, y], [])  # RUF017
+6 + [*sublist for sublist in [x, y]]  # RUF017
+7 | sum([x, y], start=[])  # RUF017
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF017 [*] Avoid quadratic list summation
+ --> RUF017.pyx:7:1
+  |
+5 | y = [4, 5, 6]
+6 | sum([x, y], [])  # RUF017
+7 | sum([x, y], start=[])  # RUF017
+  | ^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Python def function
+  |
+help: Replace with a starred list comprehension
+  |
+6 | sum([x, y], [])  # RUF017
+  - sum([x, y], start=[])  # RUF017
+7 + [*sublist for sublist in [x, y]]  # RUF017
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF017 [*] Avoid quadratic list summation
+  --> RUF017.pyx:13:14
+   |
+11 |     a = [1, 2]
+12 |     b = [3, 4]
+13 |     result = sum([a, b], [])  # RUF017
+   |              ^^^^^^^^^^^^^^^
+14 |     return result
+   |
+help: Replace with a starred list comprehension
+   |
+12 |     b = [3, 4]
+   -     result = sum([a, b], [])  # RUF017
+13 +     result = [*sublist for sublist in [a, b]]  # RUF017
+14 |     return result
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF017 [*] Avoid quadratic list summation
+  --> RUF017.pyx:20:14
+   |
+18 |     a = [1, 2]
+19 |     b = [3, 4]
+20 |     result = sum([a, b], [])  # RUF017
+   |              ^^^^^^^^^^^^^^^
+21 |     return result
+   |
+help: Replace with a starred list comprehension
+   |
+19 |     b = [3, 4]
+   -     result = sum([a, b], [])  # RUF017
+20 +     result = [*sublist for sublist in [a, b]]  # RUF017
+21 |     return result
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF017 [*] Avoid quadratic list summation
+  --> RUF017.pyx:27:14
+   |
+25 |     a = [1, 2]
+26 |     b = [3, 4]
+27 |     result = sum([a, b], [])  # RUF017
+   |              ^^^^^^^^^^^^^^^
+28 |     return result
+   |
+help: Replace with a starred list comprehension
+   |
+26 |     b = [3, 4]
+   -     result = sum([a, b], [])  # RUF017
+27 +     result = [*sublist for sublist in [a, b]]  # RUF017
+28 |     return result
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF017 [*] Avoid quadratic list summation
+  --> RUF017.pyx:35:18
+   |
+33 |         a = [1, 2]
+34 |         b = [3, 4]
+35 |         result = sum([a, b], [])  # RUF017
+   |                  ^^^^^^^^^^^^^^^
+36 |         return result
+   |
+help: Replace with a starred list comprehension
+   |
+34 |         b = [3, 4]
+   -         result = sum([a, b], [])  # RUF017
+35 +         result = [*sublist for sublist in [a, b]]  # RUF017
+36 |         return result
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -22,6 +22,7 @@ use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
 use crate::cst::matchers::{match_aliases, match_import_from, match_statement};
+use crate::cython::is_non_executable_declaration;
 use crate::fix;
 use crate::fix::codemods::CodegenStylist;
 
@@ -93,7 +94,38 @@ impl<'a> Importer<'a> {
     /// Add an existing import statement to the start of the file.
     pub(crate) fn add_import_at_start(&self, import: &Stmt) -> Edit {
         let range = TextRange::new(import.start(), self.source.line_end(import.end()));
-        self.add_at_start(self.source[range].trim_whitespace())
+        let text = self.source[range].trim_whitespace();
+
+        // Cython declarations must precede imports that refer to their names. Keep those
+        // declarations in place instead of moving an import above them.
+        if let Some(declaration) = self
+            .python_ast
+            .iter()
+            .take_while(|stmt| Self::is_cython_import_preamble(stmt))
+            .filter(|stmt| is_non_executable_declaration(stmt))
+            .last()
+        {
+            return Insertion::end_of_statement(declaration, self.source, self.stylist)
+                .into_edit(text);
+        }
+
+        self.add_at_start(text)
+    }
+
+    /// Return whether moving a Cython import to the preamble would cross executable code.
+    pub(crate) fn can_hoist_cython_import(&self, import: &Stmt) -> bool {
+        self.python_ast
+            .iter()
+            .take_while(|stmt| stmt.range() != import.range())
+            .all(Self::is_cython_import_preamble)
+    }
+
+    fn is_cython_import_preamble(stmt: &Stmt) -> bool {
+        matches!(
+            stmt,
+            Stmt::Import(_) | Stmt::ImportFrom(_) | Stmt::CImport(_) | Stmt::CImportFrom(_)
+        ) || ast::helpers::is_docstring_stmt(stmt)
+            || is_non_executable_declaration(stmt)
     }
 
     fn add_at_start(&self, text: &str) -> Edit {

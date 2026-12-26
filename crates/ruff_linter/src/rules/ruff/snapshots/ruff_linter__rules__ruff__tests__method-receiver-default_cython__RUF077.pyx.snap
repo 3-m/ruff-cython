@@ -1,0 +1,20 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF077 [*] Receiver parameter should not have a default value
+ --> RUF077.pyx:7:21
+  |
+5 | # Python baseline - method with self default
+6 | class PythonClass:
+7 |     def method(self=None):  # RUF077
+  |                     ^^^^
+8 |         pass
+  |
+help: Remove default value from receiver parameter
+  |
+6 | class PythonClass:
+  -     def method(self=None):  # RUF077
+7 +     def method(self):  # RUF077
+8 |         pass
+  |
+note: This is an unsafe fix and may change runtime behavior

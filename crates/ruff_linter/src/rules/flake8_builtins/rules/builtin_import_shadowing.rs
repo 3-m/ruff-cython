@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::Alias;
 
@@ -42,7 +43,7 @@ use crate::rules::flake8_builtins::helpers::shadows_builtin;
 /// - `lint.flake8-builtins.ignorelist`
 /// - `target-version`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.8.0", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "0.8.0", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct BuiltinImportShadowing {
     name: String,
 }

@@ -1,0 +1,11 @@
+---
+source: crates/ruff_linter/src/rules/flake8_slots/mod.rs
+---
+SLOT001 Subclasses of `tuple` should define `__slots__`
+ --> SLOT001.pyx:6:7
+  |
+5 | # Python baseline: regular class inheriting from tuple without __slots__
+6 | class Bad(tuple):  # SLOT001
+  |       ^^^
+7 |     pass
+  |

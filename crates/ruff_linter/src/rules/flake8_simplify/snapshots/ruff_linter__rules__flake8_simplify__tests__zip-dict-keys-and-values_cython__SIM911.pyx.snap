@@ -1,0 +1,104 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM911 [*] Use `flag_stars.items()` instead of `zip(flag_stars.keys(), flag_stars.values())`
+ --> SIM911.pyx:4:23
+  |
+2 | # Python-level zip(dict.keys(), dict.values()) pattern (should fire)
+3 | flag_stars = {"USA": 50, "Slovenia": 3}
+4 | for country, stars in zip(flag_stars.keys(), flag_stars.values()):  # SIM911
+  |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |     pass
+  |
+help: Replace `zip(flag_stars.keys(), flag_stars.values())` with `flag_stars.items()`
+  |
+3 | flag_stars = {"USA": 50, "Slovenia": 3}
+  - for country, stars in zip(flag_stars.keys(), flag_stars.values()):  # SIM911
+4 + for country, stars in flag_stars.items():  # SIM911
+5 |     pass
+  |
+
+SIM911 [*] Use `d.items()` instead of `zip(d.keys(), d.values())`
+  --> SIM911.pyx:10:17
+   |
+ 8 | cdef void cdef_func():
+ 9 |     cdef dict d = {"a": 1, "b": 2}
+10 |     for k, v in zip(d.keys(), d.values()):  # SIM911
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |         pass
+   |
+help: Replace `zip(d.keys(), d.values())` with `d.items()`
+   |
+9  |     cdef dict d = {"a": 1, "b": 2}
+   -     for k, v in zip(d.keys(), d.values()):  # SIM911
+10 +     for k, v in d.items():  # SIM911
+11 |         pass
+   |
+
+SIM911 [*] Use `d.items()` instead of `zip(d.keys(), d.values())`
+  --> SIM911.pyx:16:17
+   |
+14 | cpdef void cpdef_func():
+15 |     d = {"a": 1, "b": 2}
+16 |     for k, v in zip(d.keys(), d.values()):  # SIM911
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |         pass
+   |
+help: Replace `zip(d.keys(), d.values())` with `d.items()`
+   |
+15 |     d = {"a": 1, "b": 2}
+   -     for k, v in zip(d.keys(), d.values()):  # SIM911
+16 +     for k, v in d.items():  # SIM911
+17 |         pass
+   |
+
+SIM911 [*] Use `my_dict.items()` instead of `zip(my_dict.keys(), my_dict.values())`
+  --> SIM911.pyx:23:25
+   |
+21 |     def def_method(self):
+22 |         my_dict = {"x": 10, "y": 20}
+23 |         for key, val in zip(my_dict.keys(), my_dict.values()):  # SIM911
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |             pass
+   |
+help: Replace `zip(my_dict.keys(), my_dict.values())` with `my_dict.items()`
+   |
+22 |         my_dict = {"x": 10, "y": 20}
+   -         for key, val in zip(my_dict.keys(), my_dict.values()):  # SIM911
+23 +         for key, val in my_dict.items():  # SIM911
+24 |             pass
+   |
+
+SIM911 [*] Use `d.items()` instead of `zip(d.keys(), d.values())`
+  --> SIM911.pyx:28:21
+   |
+26 |     cdef void cdef_method(self):
+27 |         cdef dict d = {"a": 1, "b": 2}
+28 |         for k, v in zip(d.keys(), d.values()):  # SIM911
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |             pass
+   |
+help: Replace `zip(d.keys(), d.values())` with `d.items()`
+   |
+27 |         cdef dict d = {"a": 1, "b": 2}
+   -         for k, v in zip(d.keys(), d.values()):  # SIM911
+28 +         for k, v in d.items():  # SIM911
+29 |             pass
+   |
+
+SIM911 [*] Use `d.items()` instead of `zip(d.keys(), d.values())`
+  --> SIM911.pyx:33:21
+   |
+31 |     cpdef void cpdef_method(self):
+32 |         d = {"a": 1, "b": 2}
+33 |         for k, v in zip(d.keys(), d.values()):  # SIM911
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |             pass
+   |
+help: Replace `zip(d.keys(), d.values())` with `d.items()`
+   |
+32 |         d = {"a": 1, "b": 2}
+   -         for k, v in zip(d.keys(), d.values()):  # SIM911
+33 +         for k, v in d.items():  # SIM911
+34 |             pass
+   |

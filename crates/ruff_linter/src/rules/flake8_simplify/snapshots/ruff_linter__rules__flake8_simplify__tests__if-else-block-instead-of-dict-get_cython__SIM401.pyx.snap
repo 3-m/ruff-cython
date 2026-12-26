@@ -1,0 +1,89 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM401 Use `value = a_dict.get("key", "default")` instead of an `if` block
+ --> SIM401.pyx:4:1
+  |
+2 |   # Python-level dict.get pattern (should fire)
+3 |   a_dict = {}
+4 | / if "key" in a_dict:  # SIM401
+5 | |     value = a_dict["key"]
+6 | | else:
+7 | |     value = "default"
+  | |_____________________^
+8 |
+9 |   # cdef function
+  |
+help: Replace with `value = a_dict.get("key", "default")`
+
+SIM401 Use `value = d.get("key", "default")` instead of an `if` block
+  --> SIM401.pyx:12:5
+   |
+10 |   cdef void cdef_func():
+11 |       cdef dict d = {}
+12 | /     if "key" in d:  # SIM401
+13 | |         value = d["key"]
+14 | |     else:
+15 | |         value = "default"
+   | |_________________________^
+16 |
+17 |   # cpdef function
+   |
+help: Replace with `value = d.get("key", "default")`
+
+SIM401 Use `value = d.get("key", "default")` instead of an `if` block
+  --> SIM401.pyx:20:5
+   |
+18 |   cpdef void cpdef_func():
+19 |       d = {}
+20 | /     if "key" in d:  # SIM401
+21 | |         value = d["key"]
+22 | |     else:
+23 | |         value = "default"
+   | |_________________________^
+24 |
+25 |   # cdef class with methods
+   |
+help: Replace with `value = d.get("key", "default")`
+
+SIM401 Use `var = a_dict.get("bar", 0)` instead of an `if` block
+  --> SIM401.pyx:29:9
+   |
+27 |       def def_method(self):
+28 |           a_dict = {}
+29 | /         if "bar" in a_dict:  # SIM401
+30 | |             var = a_dict["bar"]
+31 | |         else:
+32 | |             var = 0
+   | |___________________^
+33 |       
+34 |       cdef void cdef_method(self):
+   |
+help: Replace with `var = a_dict.get("bar", 0)`
+
+SIM401 Use `value = d.get("key", "default")` instead of an `if` block
+  --> SIM401.pyx:36:9
+   |
+34 |       cdef void cdef_method(self):
+35 |           cdef dict d = {}
+36 | /         if "key" in d:  # SIM401
+37 | |             value = d["key"]
+38 | |         else:
+39 | |             value = "default"
+   | |_____________________________^
+40 |       
+41 |       cpdef void cpdef_method(self):
+   |
+help: Replace with `value = d.get("key", "default")`
+
+SIM401 Use `value = d.get("key", "default")` instead of an `if` block
+  --> SIM401.pyx:43:9
+   |
+41 |       cpdef void cpdef_method(self):
+42 |           d = {}
+43 | /         if "key" in d:  # SIM401
+44 | |             value = d["key"]
+45 | |         else:
+46 | |             value = "default"
+   | |_____________________________^
+help: Replace with `value = d.get("key", "default")`

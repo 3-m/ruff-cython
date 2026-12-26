@@ -1,0 +1,20 @@
+---
+source: crates/ruff_linter/src/rules/flake8_slots/mod.rs
+---
+SLOT002 Subclasses of `collections.namedtuple()` should define `__slots__`
+  --> SLOT002.pyx:9:7
+   |
+ 8 | # Python baseline: regular class inheriting from namedtuple without __slots__
+ 9 | class Bad(namedtuple("Base", ["x"])):  # SLOT002
+   |       ^^^
+10 |     pass
+   |
+
+SLOT002 Subclasses of call-based `typing.NamedTuple()` should define `__slots__`
+  --> SLOT002.pyx:13:7
+   |
+12 | # Also bad: typing.NamedTuple
+13 | class AlsoBad(NamedTuple("Base", [("y", int)])):  # SLOT002
+   |       ^^^^^^^
+14 |     pass
+   |

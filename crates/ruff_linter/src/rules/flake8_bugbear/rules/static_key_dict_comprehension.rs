@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use rustc_hash::FxHashMap;
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -32,7 +33,7 @@ use crate::fix::snippet::SourceCodeSnippet;
 /// {value: value.upper() for value in data}
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "v0.2.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct StaticKeyDictComprehension {
     key: SourceCodeSnippet,
 }

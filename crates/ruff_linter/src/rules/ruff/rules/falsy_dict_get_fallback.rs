@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{Expr, ExprAttribute, helpers::Truthiness};
 use ruff_python_semantic::analyze::typing;
@@ -43,7 +44,7 @@ use crate::{Applicability, Fix, FixAvailability, Violation};
 ///
 /// [documentation]: https://docs.python.org/3/library/stdtypes.html#dict.get
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.8.5", category = Category::Complexity)]
+#[violation_metadata(preview_since = "0.8.5", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct FalsyDictGetFallback;
 
 impl Violation for FalsyDictGetFallback {

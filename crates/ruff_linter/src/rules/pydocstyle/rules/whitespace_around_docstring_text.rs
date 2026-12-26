@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_source_file::NewlineWithTrailingNewline;
 use ruff_text_size::Ranged;
@@ -6,9 +7,8 @@ use ruff_text_size::{TextLen, TextRange};
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::docstrings::Docstring;
+use crate::rules::pydocstyle::helpers::{ends_with_backslash, starts_with_doctest_prompt};
 use crate::{Edit, Fix, FixAvailability, Violation};
-
-use crate::rules::pydocstyle::helpers::ends_with_backslash;
 
 /// ## What it does
 /// Checks for surrounding whitespace in docstrings.
@@ -37,7 +37,11 @@ use crate::rules::pydocstyle::helpers::ends_with_backslash;
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.68", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.68",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct WhitespaceAroundDocstringText;
 
 impl Violation for WhitespaceAroundDocstringText {
@@ -73,7 +77,11 @@ pub(crate) fn whitespace_around_docstring_text(checker: &Checker, docstring: &Do
     let quote = docstring.quote_style().as_char();
     // If removing whitespace would lead to an invalid string of quote
     // characters, avoid applying the fix.
-    if !trimmed.ends_with(quote) && !trimmed.starts_with(quote) && !ends_with_backslash(trimmed) {
+    if !starts_with_doctest_prompt(docstring)
+        && !trimmed.ends_with(quote)
+        && !trimmed.starts_with(quote)
+        && !ends_with_backslash(trimmed)
+    {
         diagnostic.set_fix(Fix::safe_edit(Edit::range_replacement(
             trimmed.to_string(),
             TextRange::at(body.start(), line.text_len()),

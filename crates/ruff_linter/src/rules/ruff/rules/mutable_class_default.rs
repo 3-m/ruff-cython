@@ -5,6 +5,7 @@ use ruff_python_ast::{self as ast, Stmt};
 use ruff_python_semantic::analyze::typing::{is_immutable_annotation, is_mutable_expr};
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -86,7 +87,11 @@ use crate::rules::ruff::helpers::{
 ///
 /// [ClassVar]: https://docs.python.org/3/library/typing.html#typing.ClassVar
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.273", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.273",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MutableClassDefault;
 
 impl Violation for MutableClassDefault {
@@ -102,10 +107,41 @@ impl Violation for MutableClassDefault {
 
 /// RUF012
 pub(crate) fn mutable_class_default(checker: &Checker, class_def: &ast::StmtClassDef) {
+    mutable_class_default_in(
+        checker,
+        Some(class_def),
+        &class_def.decorator_list,
+        &class_def.body,
+    );
+}
+
+/// RUF012, for a Cython `cdef class`.
+///
+/// Only assignments are checked. Cython reads `cdef list items` and an annotation without a
+/// value, as in `items: list`, as C attribute declarations that give each instance its own
+/// field, so neither of them shares state. An assignment such as `items = []` or
+/// `items: list = []` is stored in the type's `__dict__`, and is shared by all instances.
+pub(crate) fn mutable_class_default_c_class(checker: &Checker, class_def: &ast::StmtCClassDef) {
+    mutable_class_default_in(
+        checker,
+        None,
+        &class_def.payload.decorator_list,
+        &class_def.body,
+    );
+}
+
+/// `class_def` is `None` for a `cdef class`. The Pydantic, `msgspec` and `ctypes` base-class
+/// exemptions don't apply there, since an extension type's bases are C types.
+fn mutable_class_default_in(
+    checker: &Checker,
+    class_def: Option<&ast::StmtClassDef>,
+    decorator_list: &[ast::Decorator],
+    body: &[Stmt],
+) {
     // Collect any `ClassVar`s we find in case they get reassigned later.
     let mut class_var_targets = FxHashSet::default();
 
-    for statement in &class_def.body {
+    for statement in body {
         match statement {
             Stmt::AnnAssign(ast::StmtAnnAssign {
                 annotation,
@@ -125,12 +161,14 @@ pub(crate) fn mutable_class_default(checker: &Checker, class_def: &ast::StmtClas
                     && !is_final_annotation(annotation, checker.semantic())
                     && !is_immutable_annotation(annotation, checker.semantic(), &[])
                 {
-                    if dataclass_kind(class_def, checker.semantic()).is_some() {
+                    if dataclass_kind(decorator_list, checker.semantic()).is_some() {
                         continue;
                     }
 
                     // Avoid, e.g., Pydantic and msgspec models, which end up copying defaults on instance creation.
-                    if has_default_copy_semantics(class_def, checker.semantic()) {
+                    if class_def.is_some_and(|class_def| {
+                        has_default_copy_semantics(class_def, checker.semantic())
+                    }) {
                         return;
                     }
 
@@ -149,12 +187,10 @@ pub(crate) fn mutable_class_default(checker: &Checker, class_def: &ast::StmtClas
                 // immutability enforced  by the base class itself which will throw an error if
                 // it's set a second time
                 // See: https://docs.python.org/3/library/ctypes.html#ctypes.Structure._fields_
-                if is_ctypes_structure_fields(class_def, checker.semantic(), targets) {
-                    return;
-                }
-
-                // Avoid, e.g., Pydantic and msgspec models, which end up copying defaults on instance creation.
-                if has_default_copy_semantics(class_def, checker.semantic()) {
+                if class_def.is_some_and(|class_def| {
+                    is_ctypes_structure_fields(class_def, checker.semantic(), targets)
+                        || has_default_copy_semantics(class_def, checker.semantic())
+                }) {
                     return;
                 }
 

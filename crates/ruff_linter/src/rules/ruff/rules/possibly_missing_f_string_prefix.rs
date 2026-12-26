@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use memchr::memchr2_iter;
 use rustc_hash::FxHashSet;
 
@@ -67,7 +68,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// [gettext]: https://docs.python.org/3/library/gettext.html
 /// [FastAPI path]: https://fastapi.tiangolo.com/tutorial/path-params/
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.2.1", category = Category::Suspicious)]
+#[violation_metadata(
+    preview_since = "v0.2.1",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PossiblyMissingFStringPrefix;
 
 impl AlwaysFixableViolation for PossiblyMissingFStringPrefix {

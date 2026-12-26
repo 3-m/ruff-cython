@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S508 The use of SNMPv1 and SNMPv2 is insecure. Use SNMPv3 if able.
+ --> S508.pyx:7:29
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     CommunityData("public", mpModel=0)  # S508
+  |                             ^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S508 The use of SNMPv1 and SNMPv2 is insecure. Use SNMPv3 if able.
+  --> S508.pyx:11:29
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     CommunityData("public", mpModel=0)  # S508
+   |                             ^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S508 The use of SNMPv1 and SNMPv2 is insecure. Use SNMPv3 if able.
+  --> S508.pyx:15:29
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     CommunityData("public", mpModel=0)  # S508
+   |                             ^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S508 The use of SNMPv1 and SNMPv2 is insecure. Use SNMPv3 if able.
+  --> S508.pyx:20:33
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         CommunityData("public", mpModel=0)  # S508
+   |                                 ^^^^^^^^^
+21 |
+22 | # Negative
+   |

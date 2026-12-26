@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S701 Using jinja2 templates with `autoescape=False` is dangerous and can lead to XSS. Ensure `autoescape=True` or use the `select_autoescape` function.
+ --> S701.pyx:7:24
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     jinja2.Environment(autoescape=False)  # S701
+  |                        ^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S701 Using jinja2 templates with `autoescape=False` is dangerous and can lead to XSS. Ensure `autoescape=True` or use the `select_autoescape` function.
+  --> S701.pyx:11:24
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     jinja2.Environment(autoescape=False)  # S701
+   |                        ^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S701 Using jinja2 templates with `autoescape=False` is dangerous and can lead to XSS. Ensure `autoescape=True` or use the `select_autoescape` function.
+  --> S701.pyx:15:24
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     jinja2.Environment(autoescape=False)  # S701
+   |                        ^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S701 Using jinja2 templates with `autoescape=False` is dangerous and can lead to XSS. Ensure `autoescape=True` or use the `select_autoescape` function.
+  --> S701.pyx:20:28
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         jinja2.Environment(autoescape=False)  # S701
+   |                            ^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

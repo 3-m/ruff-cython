@@ -1,0 +1,672 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E712 [*] Avoid equality comparisons to `True`; use `x:` for truth checks
+ --> E712.pyx:6:4
+  |
+5 | x = True
+6 | if x == True:  # E712
+  |    ^^^^^^^^^
+7 |     pass
+8 | if x:
+  |
+help: Replace with `x`
+  |
+5 | x = True
+  - if x == True:  # E712
+6 + if x:  # E712
+7 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `a:` for truth checks
+  --> E712.pyx:14:8
+   |
+12 | # cdef version
+13 | cdef int cdef_f(object a):
+14 |     if a == True:  # E712
+   |        ^^^^^^^^^
+15 |         return 1
+16 |     if a == False:  # E712
+   |
+help: Replace with `a`
+   |
+13 | cdef int cdef_f(object a):
+   -     if a == True:  # E712
+14 +     if a:  # E712
+15 |         return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `False`; use `not a:` for false checks
+  --> E712.pyx:16:8
+   |
+14 |     if a == True:  # E712
+15 |         return 1
+16 |     if a == False:  # E712
+   |        ^^^^^^^^^^
+17 |         return 0
+18 |     return -1
+   |
+help: Replace with `not a`
+   |
+15 |         return 1
+   -     if a == False:  # E712
+16 +     if not a:  # E712
+17 |         return 0
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `b:` for truth checks
+  --> E712.pyx:23:8
+   |
+21 | # cpdef version
+22 | cpdef int cpdef_f(object b):
+23 |     if b == True:  # E712
+   |        ^^^^^^^^^
+24 |         return 1
+25 |     if b == False:  # E712
+   |
+help: Replace with `b`
+   |
+22 | cpdef int cpdef_f(object b):
+   -     if b == True:  # E712
+23 +     if b:  # E712
+24 |         return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `False`; use `not b:` for false checks
+  --> E712.pyx:25:8
+   |
+23 |     if b == True:  # E712
+24 |         return 1
+25 |     if b == False:  # E712
+   |        ^^^^^^^^^^
+26 |         return 0
+27 |     return -1
+   |
+help: Replace with `not b`
+   |
+24 |         return 1
+   -     if b == False:  # E712
+25 +     if not b:  # E712
+26 |         return 0
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `c:` for truth checks
+  --> E712.pyx:45:12
+   |
+43 | cdef class MyClass:
+44 |     def method(self, object c):
+45 |         if c == True:  # E712
+   |            ^^^^^^^^^
+46 |             return 1
+47 |         if c == False:  # E712
+   |
+help: Replace with `c`
+   |
+44 |     def method(self, object c):
+   -         if c == True:  # E712
+45 +         if c:  # E712
+46 |             return 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `False`; use `not c:` for false checks
+  --> E712.pyx:47:12
+   |
+45 |         if c == True:  # E712
+46 |             return 1
+47 |         if c == False:  # E712
+   |            ^^^^^^^^^^
+48 |             return 0
+49 |         return -1
+   |
+help: Replace with `not c`
+   |
+46 |             return 1
+   -         if c == False:  # E712
+47 +         if not c:  # E712
+48 |             return 0
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `c_bint:` for truth checks
+  --> E712.pyx:85:4
+   |
+84 | # bint comparisons are equivalent to truthiness checks.
+85 | if c_bint == True:  # E712
+   |    ^^^^^^^^^^^^^^
+86 |     pass
+87 | if c_bint != False:  # E712
+   |
+help: Replace with `c_bint`
+   |
+84 | # bint comparisons are equivalent to truthiness checks.
+   - if c_bint == True:  # E712
+85 + if c_bint:  # E712
+86 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid inequality comparisons to `False`; use `c_bint:` for truth checks
+  --> E712.pyx:87:4
+   |
+85 | if c_bint == True:  # E712
+86 |     pass
+87 | if c_bint != False:  # E712
+   |    ^^^^^^^^^^^^^^^
+88 |     pass
+89 | if c_const_bint == True:  # E712
+   |
+help: Replace with `c_bint`
+   |
+86 |     pass
+   - if c_bint != False:  # E712
+87 + if c_bint:  # E712
+88 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `c_const_bint:` for truth checks
+  --> E712.pyx:89:4
+   |
+87 | if c_bint != False:  # E712
+88 |     pass
+89 | if c_const_bint == True:  # E712
+   |    ^^^^^^^^^^^^^^^^^^^^
+90 |     pass
+91 | if c_typedef_bint != False:  # E712
+   |
+help: Replace with `c_const_bint`
+   |
+88 |     pass
+   - if c_const_bint == True:  # E712
+89 + if c_const_bint:  # E712
+90 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid inequality comparisons to `False`; use `c_typedef_bint:` for truth checks
+  --> E712.pyx:91:4
+   |
+89 | if c_const_bint == True:  # E712
+90 |     pass
+91 | if c_typedef_bint != False:  # E712
+   |    ^^^^^^^^^^^^^^^^^^^^^^^
+92 |     pass
+93 | if c_chained_typedef_bint == True:  # E712
+   |
+help: Replace with `c_typedef_bint`
+   |
+90 |     pass
+   - if c_typedef_bint != False:  # E712
+91 + if c_typedef_bint:  # E712
+92 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `c_chained_typedef_bint:` for truth checks
+  --> E712.pyx:93:4
+   |
+91 | if c_typedef_bint != False:  # E712
+92 |     pass
+93 | if c_chained_typedef_bint == True:  # E712
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+94 |     pass
+95 | if c_typedef_int != True:
+   |
+help: Replace with `c_chained_typedef_bint`
+   |
+92 |     pass
+   - if c_chained_typedef_bint == True:  # E712
+93 + if c_chained_typedef_bint:  # E712
+94 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `False`; use `not flag:` for false checks
+   --> E712.pyx:104:8
+    |
+102 |     if value == True:
+103 |         pass
+104 |     if flag == False:  # E712
+    |        ^^^^^^^^^^^^^
+105 |         pass
+106 |     if obj != True:  # E712
+    |
+help: Replace with `not flag`
+    |
+103 |         pass
+    -     if flag == False:  # E712
+104 +     if not flag:  # E712
+105 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid inequality comparisons to `True`; use `not obj:` for false checks
+   --> E712.pyx:106:8
+    |
+104 |     if flag == False:  # E712
+105 |         pass
+106 |     if obj != True:  # E712
+    |        ^^^^^^^^^^^
+107 |         pass
+    |
+help: Replace with `not obj`
+    |
+105 |         pass
+    -     if obj != True:  # E712
+106 +     if not obj:  # E712
+107 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `untyped:` for truth checks
+   --> E712.pyx:111:4
+    |
+110 | untyped = 2
+111 | if untyped == True:  # E712
+    |    ^^^^^^^^^^^^^^^
+112 |     pass
+    |
+help: Replace with `untyped`
+    |
+110 | untyped = 2
+    - if untyped == True:  # E712
+111 + if untyped:  # E712
+112 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `holder.b_value:` for truth checks
+   --> E712.pyx:132:4
+    |
+130 | if holder.c_value == True:
+131 |     pass
+132 | if holder.b_value == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+133 |     pass
+134 | if holder.o_value == True:  # E712
+    |
+help: Replace with `holder.b_value`
+    |
+131 |     pass
+    - if holder.b_value == True:  # E712
+132 + if holder.b_value:  # E712
+133 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `holder.o_value:` for truth checks
+   --> E712.pyx:134:4
+    |
+132 | if holder.b_value == True:  # E712
+133 |     pass
+134 | if holder.o_value == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+135 |     pass
+136 | cdef object c_object
+    |
+help: Replace with `holder.o_value`
+    |
+133 |     pass
+    - if holder.o_value == True:  # E712
+134 + if holder.o_value:  # E712
+135 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `c_object.value:` for truth checks
+   --> E712.pyx:137:4
+    |
+135 |     pass
+136 | cdef object c_object
+137 | if c_object.value == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+138 |     pass
+139 | py_holder = object()
+    |
+help: Replace with `c_object.value`
+    |
+136 | cdef object c_object
+    - if c_object.value == True:  # E712
+137 + if c_object.value:  # E712
+138 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `py_holder.value:` for truth checks
+   --> E712.pyx:140:4
+    |
+138 |     pass
+139 | py_holder = object()
+140 | if py_holder.value == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+141 |     pass
+    |
+help: Replace with `py_holder.value`
+    |
+139 | py_holder = object()
+    - if py_holder.value == True:  # E712
+140 + if py_holder.value:  # E712
+141 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `values["value"]:` for truth checks
+   --> E712.pyx:144:4
+    |
+143 | values = {}
+144 | if values["value"] == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+145 |     pass
+    |
+help: Replace with `values["value"]`
+    |
+143 | values = {}
+    - if values["value"] == True:  # E712
+144 + if values["value"]:  # E712
+145 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `python_function():` for truth checks
+   --> E712.pyx:152:4
+    |
+152 | if python_function() == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+153 |     pass
+    |
+help: Replace with `python_function()`
+    |
+151 |
+    - if python_function() == True:  # E712
+152 + if python_function():  # E712
+153 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `get_object():` for truth checks
+   --> E712.pyx:160:4
+    |
+160 | if get_object() == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^^^
+161 |     pass
+    |
+help: Replace with `get_object()`
+    |
+159 |
+    - if get_object() == True:  # E712
+160 + if get_object():  # E712
+161 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `get_bint():` for truth checks
+   --> E712.pyx:168:4
+    |
+168 | if get_bint() == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^
+169 |     pass
+    |
+help: Replace with `get_bint()`
+    |
+167 |
+    - if get_bint() == True:  # E712
+168 + if get_bint():  # E712
+169 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `object_alias:` for truth checks
+   --> E712.pyx:174:4
+    |
+172 | ctypedef object object_t
+173 | cdef object_t object_alias
+174 | if object_alias == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^^^
+175 |     pass
+    |
+help: Replace with `object_alias`
+    |
+173 | cdef object_t object_alias
+    - if object_alias == True:  # E712
+174 + if object_alias:  # E712
+175 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `strlen(&c):` for truth checks
+   --> E712.pyx:179:4
+    |
+178 | cdef char c
+179 | if strlen(&c) == True:  # E712
+    |    ^^^^^^^^^^^^^^^^^^
+180 |     pass
+    |
+help: Replace with `strlen(&c)`
+    |
+178 | cdef char c
+    - if strlen(&c) == True:  # E712
+179 + if strlen(&c):  # E712
+180 |     pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `companion_value:` for truth checks
+   --> E712.pyx:205:8
+    |
+203 | def shadow_module_companion_value():
+204 |     companion_value = 0
+205 |     if companion_value == True:  # E712
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+206 |         pass
+    |
+help: Replace with `companion_value`
+    |
+204 |     companion_value = 0
+    -     if companion_value == True:  # E712
+205 +     if companion_value:  # E712
+206 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `companion_value:` for truth checks
+   --> E712.pyx:213:12
+    |
+212 |     def read_local_value():
+213 |         if companion_value == True:  # E712
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+214 |             pass
+    |
+help: Replace with `companion_value`
+    |
+212 |     def read_local_value():
+    -         if companion_value == True:  # E712
+213 +         if companion_value:  # E712
+214 |             pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `object_value:` for truth checks
+   --> E712.pyx:232:8
+    |
+230 | @cython.locals(object_value=cython.object)
+231 | def cython_locals_object():
+232 |     if object_value == True:  # E712
+    |        ^^^^^^^^^^^^^^^^^^^^
+233 |         pass
+    |
+help: Replace with `object_value`
+    |
+231 | def cython_locals_object():
+    -     if object_value == True:  # E712
+232 +     if object_value:  # E712
+233 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `flag:` for truth checks
+   --> E712.pyx:238:8
+    |
+236 | @cython.locals(flag=cython.bint)
+237 | def cython_locals_bint():
+238 |     if flag == True:  # E712
+    |        ^^^^^^^^^^^^
+239 |         pass
+    |
+help: Replace with `flag`
+    |
+237 | def cython_locals_bint():
+    -     if flag == True:  # E712
+238 +     if flag:  # E712
+239 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `flag:` for truth checks
+   --> E712.pyx:244:8
+    |
+242 | def cython_declare_bint():
+243 |     cython.declare(flag=cython.bint)
+244 |     if flag == True:  # E712
+    |        ^^^^^^^^^^^^
+245 |         pass
+    |
+help: Replace with `flag`
+    |
+243 |     cython.declare(flag=cython.bint)
+    -     if flag == True:  # E712
+244 +     if flag:  # E712
+245 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `cdef_flag:` for truth checks
+   --> E712.pyx:249:8
+    |
+248 | def cython_forward_bint():
+249 |     if cdef_flag == True:  # E712
+    |        ^^^^^^^^^^^^^^^^^
+250 |         pass
+251 |     if annotated_flag == False:  # E712
+    |
+help: Replace with `cdef_flag`
+    |
+248 | def cython_forward_bint():
+    -     if cdef_flag == True:  # E712
+249 +     if cdef_flag:  # E712
+250 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `False`; use `not annotated_flag:` for false checks
+   --> E712.pyx:251:8
+    |
+249 |     if cdef_flag == True:  # E712
+250 |         pass
+251 |     if annotated_flag == False:  # E712
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+252 |         pass
+253 |     if declared_flag == True:  # E712
+    |
+help: Replace with `not annotated_flag`
+    |
+250 |         pass
+    -     if annotated_flag == False:  # E712
+251 +     if not annotated_flag:  # E712
+252 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `declared_flag:` for truth checks
+   --> E712.pyx:253:8
+    |
+251 |     if annotated_flag == False:  # E712
+252 |         pass
+253 |     if declared_flag == True:  # E712
+    |        ^^^^^^^^^^^^^^^^^^^^^
+254 |         pass
+255 |     cdef bint cdef_flag = True
+    |
+help: Replace with `declared_flag`
+    |
+252 |         pass
+    -     if declared_flag == True:  # E712
+253 +     if declared_flag:  # E712
+254 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `flag:` for truth checks
+   --> E712.pyx:261:40
+    |
+260 | def cython_comprehension_bint(bint flag):
+261 |     return [item for item in (1, 2) if flag == True]  # E712
+    |                                        ^^^^^^^^^^^^
+help: Replace with `flag`
+    |
+260 | def cython_comprehension_bint(bint flag):
+    -     return [item for item in (1, 2) if flag == True]  # E712
+261 +     return [item for item in (1, 2) if flag]  # E712
+262 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `value:` for truth checks
+   --> E712.pyx:267:8
+    |
+265 | def annotation_typing_decorator_disabled(value: cython.int):
+266 |     local_value: cython.int = 1
+267 |     if value == True:  # E712
+    |        ^^^^^^^^^^^^^
+268 |         pass
+269 |     if local_value == False:  # E712
+    |
+help: Replace with `value`
+    |
+266 |     local_value: cython.int = 1
+    -     if value == True:  # E712
+267 +     if value:  # E712
+268 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `False`; use `not local_value:` for false checks
+   --> E712.pyx:269:8
+    |
+267 |     if value == True:  # E712
+268 |         pass
+269 |     if local_value == False:  # E712
+    |        ^^^^^^^^^^^^^^^^^^^^
+270 |         pass
+    |
+help: Replace with `not local_value`
+    |
+268 |         pass
+    -     if local_value == False:  # E712
+269 +     if not local_value:  # E712
+270 |         pass
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E712 [*] Avoid equality comparisons to `True`; use `value:` for truth checks
+   --> E712.pyx:275:12
+    |
+273 | with cython.annotation_typing(False):
+274 |     def annotation_typing_context_disabled(value: cython.int):
+275 |         if value == True:  # E712
+    |            ^^^^^^^^^^^^^
+276 |             pass
+    |
+help: Replace with `value`
+    |
+274 |     def annotation_typing_context_disabled(value: cython.int):
+    -         if value == True:  # E712
+275 +         if value:  # E712
+276 |             pass
+    |
+note: This is an unsafe fix and may change runtime behavior

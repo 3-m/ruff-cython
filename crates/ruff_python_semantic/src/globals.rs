@@ -83,7 +83,11 @@ impl<'a> StatementVisitor<'a> for GlobalsVisitor<'a> {
                     self.0.insert(name.as_str(), name.range());
                 }
             }
-            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {
+            Stmt::FunctionDef(_)
+            | Stmt::ClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_) => {
                 // Don't recurse.
             }
             _ => walk_stmt(self, stmt),

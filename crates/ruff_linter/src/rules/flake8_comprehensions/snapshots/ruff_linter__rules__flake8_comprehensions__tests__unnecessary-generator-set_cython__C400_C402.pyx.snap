@@ -1,0 +1,56 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C401 [*] Unnecessary generator (rewrite using `set()`)
+ --> C400_C402.pyx:8:1
+  |
+6 | # Python baseline case - should report all three
+7 | list(x for x in range(3))  # C400
+8 | set(x for x in range(3))  # C401
+  | ^^^^^^^^^^^^^^^^^^^^^^^^
+9 | dict((x, x) for x in range(3))  # C402
+  |
+help: Rewrite using `set()`
+  |
+7 | list(x for x in range(3))  # C400
+  - set(x for x in range(3))  # C401
+8 + set(range(3))  # C401
+9 | dict((x, x) for x in range(3))  # C402
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C401 [*] Unnecessary generator (rewrite using `set()`)
+  --> C400_C402.pyx:23:15
+   |
+21 | cdef void test_cdef():
+22 |     result1 = list(x for x in [1, 2, 3])  # C400
+23 |     result2 = set(x for x in [1, 2, 3])  # C401
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     result3 = dict((x, x) for x in [1, 2, 3])  # C402
+   |
+help: Rewrite using `set()`
+   |
+22 |     result1 = list(x for x in [1, 2, 3])  # C400
+   -     result2 = set(x for x in [1, 2, 3])  # C401
+23 +     result2 = set([1, 2, 3])  # C401
+24 |     result3 = dict((x, x) for x in [1, 2, 3])  # C402
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C401 [*] Unnecessary generator (rewrite using `set()`)
+  --> C400_C402.pyx:37:16
+   |
+36 |     def make_set(self):
+37 |         return set(x for x in self.values)  # C401
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |
+39 |     def make_dict(self):
+   |
+help: Rewrite using `set()`
+   |
+36 |     def make_set(self):
+   -         return set(x for x in self.values)  # C401
+37 +         return set(self.values)  # C401
+38 |
+   |
+note: This is an unsafe fix and may change runtime behavior

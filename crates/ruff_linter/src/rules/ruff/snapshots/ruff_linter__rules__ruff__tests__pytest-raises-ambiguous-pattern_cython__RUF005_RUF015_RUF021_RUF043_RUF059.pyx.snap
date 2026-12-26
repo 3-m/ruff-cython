@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF043 Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:85:42
+   |
+83 | # Python baseline
+84 | def python_raises():
+85 |     with pytest.raises(ValueError, match="invalid."):  # RUF043
+   |                                          ^^^^^^^^^^
+86 |         pass
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+RUF043 Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:90:42
+   |
+88 | # cdef function
+89 | cdef void cdef_raises():
+90 |     with pytest.raises(ValueError, match="invalid."):  # RUF043
+   |                                          ^^^^^^^^^^
+91 |         pass
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+RUF043 Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:95:42
+   |
+93 | # cpdef function
+94 | cpdef void cpdef_raises():
+95 |     with pytest.raises(ValueError, match="invalid."):  # RUF043
+   |                                          ^^^^^^^^^^
+96 |         pass
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+RUF043 Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> RUF005_RUF015_RUF021_RUF043_RUF059.pyx:101:46
+    |
+ 99 | cdef class RUF043Class:
+100 |     def method(self):
+101 |         with pytest.raises(ValueError, match="invalid."):  # RUF043
+    |                                              ^^^^^^^^^^
+102 |             pass
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit

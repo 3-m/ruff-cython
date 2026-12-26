@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_ast::name::QualifiedName;
@@ -55,7 +56,7 @@ use crate::{Fix, FixAvailability, Violation};
 /// This rule's fix is marked as unsafe, as it will remove `print` statements
 /// that are used beyond debugging purposes.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.57", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.57", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct Print;
 
 impl Violation for Print {
@@ -105,7 +106,11 @@ impl Violation for Print {
 /// This rule's fix is marked as unsafe, as it will remove `pprint` statements
 /// that are used beyond debugging purposes.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.57", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.57",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct Pprint;
 
 impl Violation for Pprint {

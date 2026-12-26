@@ -1,0 +1,97 @@
+---
+source: crates/ruff_linter/src/rules/flake8_type_checking/mod.rs
+---
+TC001 [*] Move application import `.TYP001` into a type-checking block
+ --> TC001.pyx:6:19
+  |
+5 | def f():
+6 |     from . import TYP001  # TC001
+  |                   ^^^^^^
+7 |
+8 |     x: TYP001
+  |
+help: Move into type-checking block
+   |
+4  |
+5  + from typing import TYPE_CHECKING
+6  +
+7  + if TYPE_CHECKING:
+8  +     from . import TYP001
+9  | def f():
+   -     from . import TYP001  # TC001
+10 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TC001 [*] Move application import `.TYP001` into a type-checking block
+  --> TC001.pyx:18:19
+   |
+16 | # Cython cdef function - gap: rule does not report inside cdef
+17 | cdef void cdef_func():
+18 |     from . import TYP001  # TC001
+   |                   ^^^^^^
+19 |     x: TYP001
+   |
+help: Move into type-checking block
+   |
+4  |
+5  + from typing import TYPE_CHECKING
+6  +
+7  + if TYPE_CHECKING:
+8  +     from . import TYP001
+9  | def f():
+--------------------------------------------------------------------------------
+21 | cdef void cdef_func():
+   -     from . import TYP001  # TC001
+22 |     x: TYP001
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TC001 [*] Move application import `.TYP001` into a type-checking block
+  --> TC001.pyx:23:19
+   |
+21 | # Cython cpdef function - gap: rule does not report inside cpdef
+22 | cpdef void cpdef_func():
+23 |     from . import TYP001  # TC001
+   |                   ^^^^^^
+24 |     y: TYP001
+   |
+help: Move into type-checking block
+   |
+4  |
+5  + from typing import TYPE_CHECKING
+6  +
+7  + if TYPE_CHECKING:
+8  +     from . import TYP001
+9  | def f():
+--------------------------------------------------------------------------------
+26 | cpdef void cpdef_func():
+   -     from . import TYP001  # TC001
+27 |     y: TYP001
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+TC001 [*] Move application import `.TYP001` into a type-checking block
+  --> TC001.pyx:29:23
+   |
+27 | cdef class Example:
+28 |     def method(self):
+29 |         from . import TYP001  # TC001
+   |                       ^^^^^^
+30 |
+31 |         z: TYP001
+   |
+help: Move into type-checking block
+   |
+4  |
+5  + from typing import TYPE_CHECKING
+6  +
+7  + if TYPE_CHECKING:
+8  +     from . import TYP001
+9  | def f():
+--------------------------------------------------------------------------------
+32 |     def method(self):
+   -         from . import TYP001  # TC001
+33 |
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -1,0 +1,141 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM118 [*] Use `key in dict` instead of `key in dict.keys()`
+ --> SIM118.pyx:7:8
+  |
+5 |     foo = {}
+6 |     key = "x"
+7 |     if key in foo.keys():  # SIM118
+  |        ^^^^^^^^^^^^^^^^^
+8 |         pass
+  |
+help: Remove `.keys()`
+  |
+6 |     key = "x"
+  -     if key in foo.keys():  # SIM118
+7 +     if key in foo:  # SIM118
+8 |         pass
+  |
+
+SIM118 [*] Use `key in dict` instead of `key in dict.keys()`
+  --> SIM118.pyx:20:8
+   |
+18 | def check_dict():
+19 |     d = {}
+20 |     if "x" in d.keys():  # SIM118
+   |        ^^^^^^^^^^^^^^^
+21 |         pass
+   |
+help: Remove `.keys()`
+   |
+19 |     d = {}
+   -     if "x" in d.keys():  # SIM118
+20 +     if "x" in d:  # SIM118
+21 |         pass
+   |
+
+SIM118 [*] Use `key in dict` instead of `key in dict.keys()`
+  --> SIM118.pyx:26:8
+   |
+24 | # this fix must remain unsafe.
+25 | def check_nullable_dict(dict d):
+26 |     if "x" in d.keys():  # SIM118
+   |        ^^^^^^^^^^^^^^^
+27 |         pass
+   |
+help: Remove `.keys()`
+   |
+25 | def check_nullable_dict(dict d):
+   -     if "x" in d.keys():  # SIM118
+26 +     if "x" in d:  # SIM118
+27 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM118 [*] Use `key in dict` instead of `key in dict.keys()`
+  --> SIM118.pyx:30:8
+   |
+29 | def check_non_nullable_dict(dict d not None):
+30 |     if "x" in d.keys():  # SIM118
+   |        ^^^^^^^^^^^^^^^
+31 |         pass
+   |
+help: Remove `.keys()`
+   |
+29 | def check_non_nullable_dict(dict d not None):
+   -     if "x" in d.keys():  # SIM118
+30 +     if "x" in d:  # SIM118
+31 |         pass
+   |
+
+SIM118 [*] Use `key in dict` instead of `key in dict.keys()`
+  --> SIM118.pyx:36:8
+   |
+34 | cdef check_dict_cdef():
+35 |     cdef dict d = {}
+36 |     if "x" in d.keys():  # SIM118
+   |        ^^^^^^^^^^^^^^^
+37 |         pass
+   |
+help: Remove `.keys()`
+   |
+35 |     cdef dict d = {}
+   -     if "x" in d.keys():  # SIM118
+36 +     if "x" in d:  # SIM118
+37 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM118 [*] Use `key in dict` instead of `key in dict.keys()`
+  --> SIM118.pyx:42:8
+   |
+40 | cpdef check_dict_cpdef():
+41 |     cdef dict d = {}
+42 |     if "x" in d.keys():  # SIM118
+   |        ^^^^^^^^^^^^^^^
+43 |         pass
+   |
+help: Remove `.keys()`
+   |
+41 |     cdef dict d = {}
+   -     if "x" in d.keys():  # SIM118
+42 +     if "x" in d:  # SIM118
+43 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM118 [*] Use `key in dict` instead of `key in dict.keys()`
+  --> SIM118.pyx:49:12
+   |
+47 |     def check(self):
+48 |         d = {}
+49 |         if "x" in d.keys():  # SIM118
+   |            ^^^^^^^^^^^^^^^
+50 |             pass
+   |
+help: Remove `.keys()`
+   |
+48 |         d = {}
+   -         if "x" in d.keys():  # SIM118
+49 +         if "x" in d:  # SIM118
+50 |             pass
+   |
+
+SIM118 [*] Use `key in dict` instead of `key in dict.keys()`
+  --> SIM118.pyx:54:12
+   |
+52 |     cdef check_cdef(self):
+53 |         cdef dict d = {}
+54 |         if "x" in d.keys():  # SIM118
+   |            ^^^^^^^^^^^^^^^
+55 |             pass
+   |
+help: Remove `.keys()`
+   |
+53 |         cdef dict d = {}
+   -         if "x" in d.keys():  # SIM118
+54 +         if "x" in d:  # SIM118
+55 |             pass
+   |
+note: This is an unsafe fix and may change runtime behavior

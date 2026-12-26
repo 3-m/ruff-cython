@@ -14,6 +14,14 @@ mod tests {
 
     #[test_case(Rule::UnnecessaryPlaceholder, Path::new("PIE790.py"))]
     #[test_case(Rule::UnnecessarySpread, Path::new("PIE800.py"))]
+    #[test_case(Rule::DuplicateClassFieldDefinition, Path::new("cython/PIE794.pyx"))]
+    #[test_case(Rule::UnnecessaryDictKwargs, Path::new("cython/PIE804.pyx"))]
+    #[test_case(Rule::MultipleStartsEndsWith, Path::new("cython/PIE810.pyx"))]
+    #[test_case(Rule::UnnecessaryRangeStart, Path::new("cython/PIE808.pyx"))]
+    #[test_case(Rule::UnnecessaryPlaceholder, Path::new("cython/PIE790.pyx"))]
+    #[test_case(Rule::UnnecessarySpread, Path::new("cython/PIE800.pyx"))]
+    #[test_case(Rule::ReimplementedContainerBuiltin, Path::new("cython/PIE807.pyx"))]
+    #[test_case(Rule::NonUniqueEnums, Path::new("cython/PIE796.pyx"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(

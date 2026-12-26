@@ -630,3 +630,11 @@ def another_valid_google_style_docstring(a: str) -> str:
 
     """
     return a
+
+
+def doctest_output_is_not_a_section():
+    """Summary.
+
+    >>> print("return")
+    return
+    """

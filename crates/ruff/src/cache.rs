@@ -76,6 +76,16 @@ pub(crate) struct FileCacheKey {
     file_permissions_mode: u32,
     /// Files with nested configurations can share a package cache with a different preview mode.
     script_mode: ScriptCacheMode,
+    /// Other files whose contents the cached result depends on, such as the companion `.pxd` of
+    /// a Cython `.pyx`. Empty for every other kind of file.
+    dependencies: Vec<DependencyCacheKey>,
+}
+
+#[derive(CacheKey)]
+struct DependencyCacheKey {
+    path: PathBuf,
+    /// Timestamp when the file was last modified, or `None` if it does not exist.
+    file_last_modified: Option<SystemTime>,
 }
 
 impl FileCacheKey {
@@ -95,7 +105,24 @@ impl FileCacheKey {
             file_last_modified: metadata.modified()?,
             file_permissions_mode: permissions,
             script_mode,
+            dependencies: Vec::new(),
         })
+    }
+
+    /// Makes the key depend on the current state of `paths` as well.
+    #[must_use]
+    pub(crate) fn with_dependencies(mut self, paths: Vec<PathBuf>) -> FileCacheKey {
+        self.dependencies = paths
+            .into_iter()
+            .map(|path| DependencyCacheKey {
+                file_last_modified: path
+                    .metadata()
+                    .and_then(|metadata| metadata.modified())
+                    .ok(),
+                path,
+            })
+            .collect();
+        self
     }
 }
 
@@ -558,6 +585,7 @@ mod tests {
 
     use ruff_cache::CACHE_DIR_NAME;
     use ruff_linter::UnresolvedRuleSelector;
+    use ruff_linter::cython_companion::DISK_COMPANION_SOURCE;
     use ruff_linter::package::PackageRoot;
     use ruff_linter::settings::flags;
     use ruff_linter::settings::types::{PreviewMode, UnsafeFixes};
@@ -571,7 +599,7 @@ mod tests {
     use crate::cache::{self, ChangeData, FileCache, FileCacheData, FileCacheKey};
     use crate::cache::{Cache, RelativePathBuf, ScriptCacheMode};
     use crate::commands::format::{FormatCommandError, FormatMode, FormatResult, format_path};
-    use crate::diagnostics::{Diagnostics, lint_path};
+    use crate::diagnostics::{Diagnostics, lint_path_with_source};
 
     fn test_project(root: &Path, cache_dir: PathBuf, rule: &str) -> Project {
         let mut configuration = Configuration {
@@ -625,7 +653,7 @@ mod tests {
                     continue;
                 }
 
-                let mut diagnostics = lint_path(
+                let mut diagnostics = lint_path_with_source(
                     &path,
                     Some(PackageRoot::root(&package_root)),
                     &FxHashMap::default(),
@@ -635,6 +663,7 @@ mod tests {
                     flags::Noqa::Enabled,
                     flags::FixMode::Generate,
                     UnsafeFixes::Enabled,
+                    &DISK_COMPANION_SOURCE,
                 )
                 .unwrap();
                 if diagnostics.inner.is_empty() {
@@ -676,7 +705,7 @@ mod tests {
 
         let mut got_diagnostics = Diagnostics::default();
         for path in paths {
-            got_diagnostics += lint_path(
+            got_diagnostics += lint_path_with_source(
                 &path,
                 Some(PackageRoot::root(&package_root)),
                 &FxHashMap::default(),
@@ -686,6 +715,7 @@ mod tests {
                 flags::Noqa::Enabled,
                 flags::FixMode::Generate,
                 UnsafeFixes::Enabled,
+                &DISK_COMPANION_SOURCE,
             )
             .unwrap();
         }
@@ -1168,7 +1198,7 @@ mod tests {
             path: &str,
             cache: &Cache,
         ) -> Result<Diagnostics, anyhow::Error> {
-            lint_path(
+            lint_path_with_source(
                 &self.package_root.join(path),
                 Some(PackageRoot::root(&self.package_root)),
                 &FxHashMap::default(),
@@ -1178,6 +1208,7 @@ mod tests {
                 flags::Noqa::Enabled,
                 flags::FixMode::Generate,
                 UnsafeFixes::Enabled,
+                &DISK_COMPANION_SOURCE,
             )
         }
 

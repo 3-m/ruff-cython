@@ -1,0 +1,12 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB118 Use `operator.mul` instead of defining a function
+  --> FURB118_annotation_typing_false.pyx:17:5
+   |
+16 | # Module-level opt-out leaves this annotation as a Python hint.
+17 | def module_disabled(a: cython.int, b):  # FURB118
+   |     ^^^^^^^^^^^^^^^
+18 |     return a * b
+   |
+help: Replace with `operator.mul`

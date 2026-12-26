@@ -32,6 +32,7 @@ pub(crate) fn check_noqa(
     comment_ranges: &CommentRanges,
     noqa_line_for: &NoqaMapping,
     analyze_directives: bool,
+    is_cython: bool,
     settings: &LinterSettings,
     suppressions: &Suppressions,
 ) -> Vec<usize> {
@@ -203,6 +204,11 @@ pub(crate) fn check_noqa(
                             } else if let Ok(rule) = Rule::from_code(code) {
                                 if context.is_rule_enabled(rule) {
                                     unmatched_codes.push(original_code);
+                                } else if is_cython
+                                    && settings.rules.enabled(rule)
+                                    && !rule.cython_support().is_enabled()
+                                {
+                                    valid_codes.push(original_code);
                                 } else {
                                     disabled_codes.push(original_code);
                                 }

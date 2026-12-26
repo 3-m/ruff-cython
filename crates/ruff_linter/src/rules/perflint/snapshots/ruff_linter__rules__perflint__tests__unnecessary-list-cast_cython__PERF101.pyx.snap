@@ -1,0 +1,87 @@
+---
+source: crates/ruff_linter/src/rules/perflint/mod.rs
+---
+PERF101 [*] Do not cast an iterable to `list` before iterating over it
+ --> PERF101.pyx:6:10
+  |
+4 | # Python baseline
+5 | items = (1, 2, 3)
+6 | for i in list(items):  # PERF101
+  |          ^^^^^^^^^^^
+7 |     pass
+  |
+help: Remove `list()` cast
+  |
+5 | items = (1, 2, 3)
+  - for i in list(items):  # PERF101
+6 + for i in items:  # PERF101
+7 |     pass
+  |
+
+PERF101 [*] Do not cast an iterable to `list` before iterating over it
+  --> PERF101.pyx:18:14
+   |
+16 |     cdef int i
+17 |     items = (1, 2, 3)
+18 |     for i in list(items):  # PERF101
+   |              ^^^^^^^^^^^
+19 |         pass
+   |
+help: Remove `list()` cast
+   |
+17 |     items = (1, 2, 3)
+   -     for i in list(items):  # PERF101
+18 +     for i in items:  # PERF101
+19 |         pass
+   |
+
+PERF101 [*] Do not cast an iterable to `list` before iterating over it
+  --> PERF101.pyx:25:14
+   |
+23 |     cdef int i
+24 |     items = (1, 2, 3)
+25 |     for i in list(items):  # PERF101
+   |              ^^^^^^^^^^^
+26 |         pass
+   |
+help: Remove `list()` cast
+   |
+24 |     items = (1, 2, 3)
+   -     for i in list(items):  # PERF101
+25 +     for i in items:  # PERF101
+26 |         pass
+   |
+
+PERF101 [*] Do not cast an iterable to `list` before iterating over it
+  --> PERF101.pyx:32:18
+   |
+30 |     def py_method(self):
+31 |         items = (1, 2, 3)
+32 |         for i in list(items):  # PERF101
+   |                  ^^^^^^^^^^^
+33 |             pass
+   |
+help: Remove `list()` cast
+   |
+31 |         items = (1, 2, 3)
+   -         for i in list(items):  # PERF101
+32 +         for i in items:  # PERF101
+33 |             pass
+   |
+
+PERF101 [*] Do not cast an iterable to `list` before iterating over it
+  --> PERF101.pyx:38:18
+   |
+36 |         cdef int i
+37 |         items = (1, 2, 3)
+38 |         for i in list(items):  # PERF101
+   |                  ^^^^^^^^^^^
+39 |             pass
+   |
+help: Remove `list()` cast
+   |
+37 |         items = (1, 2, 3)
+   -         for i in list(items):  # PERF101
+38 +         for i in items:  # PERF101
+39 |             pass
+   |

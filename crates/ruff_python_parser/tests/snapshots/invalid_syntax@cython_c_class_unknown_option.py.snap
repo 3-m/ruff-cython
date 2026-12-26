@@ -1,0 +1,70 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/err/cython_c_class_unknown_option.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..90,
+        body: [
+            CClassDef(
+                StmtCClassDef {
+                    node_index: NodeIndex(None),
+                    range: 36..89,
+                    payload: CClassDefPayload {
+                        module_path: [],
+                        name: Identifier {
+                            id: Name("Foo"),
+                            range: 47..50,
+                            node_index: NodeIndex(None),
+                        },
+                        as_name: None,
+                        bases: [],
+                        options: Some(
+                            CClassOptions {
+                                range: 51..79,
+                                node_index: NodeIndex(None),
+                                objstruct_name: Some(
+                                    Identifier {
+                                        id: Name("FooObject"),
+                                        range: 59..68,
+                                        node_index: NodeIndex(None),
+                                    },
+                                ),
+                                typeobj_name: None,
+                                check_size: None,
+                            },
+                        ),
+                        decorator_list: [],
+                        visibility: Private,
+                        api: false,
+                        is_ctypedef: false,
+                        has_body: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 85..89,
+                            },
+                        ),
+                    ],
+                },
+            ),
+        ],
+    },
+)
+```
+## Errors
+
+  |
+2 | cdef class Foo [object FooObject, size Bar]:
+  |                                   ^^^^ Syntax Error: Expected `object`, `type` or `check_size`
+
+
+  |
+2 | cdef class Foo [object FooObject, size Bar]:
+  |                                        ^^^ Syntax Error: Expected `,`, found identifier

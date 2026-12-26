@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use rustc_hash::{FxBuildHasher, FxHashMap};
 
 use ruff_diagnostics::{Applicability, Edit, Fix};
@@ -49,7 +50,7 @@ use crate::{FixAvailability, Violation};
 /// ]
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.16.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.16.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct DuplicateEntryInDunderAll;
 
 impl Violation for DuplicateEntryInDunderAll {

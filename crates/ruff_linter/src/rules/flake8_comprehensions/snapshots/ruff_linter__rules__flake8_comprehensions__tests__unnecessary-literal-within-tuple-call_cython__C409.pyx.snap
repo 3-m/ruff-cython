@@ -1,0 +1,113 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C409 [*] Unnecessary list literal passed to `tuple()` (rewrite as a tuple literal)
+ --> C409.pyx:4:10
+  |
+3 | # Python baseline
+4 | result = tuple([1, 2, 3])  # C409
+  |          ^^^^^^^^^^^^^^^^
+5 |
+6 | # cdef function
+  |
+help: Rewrite as a tuple literal
+  |
+3 | # Python baseline
+  - result = tuple([1, 2, 3])  # C409
+4 + result = (1, 2, 3)  # C409
+5 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C409 [*] Unnecessary list literal passed to `tuple()` (rewrite as a tuple literal)
+  --> C409.pyx:8:14
+   |
+ 6 | # cdef function
+ 7 | cdef void cdef_c409():
+ 8 |     result = tuple([1, 2, 3])  # C409
+   |              ^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+help: Rewrite as a tuple literal
+  |
+7 | cdef void cdef_c409():
+  -     result = tuple([1, 2, 3])  # C409
+8 +     result = (1, 2, 3)  # C409
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C409 [*] Unnecessary list literal passed to `tuple()` (rewrite as a tuple literal)
+  --> C409.pyx:12:14
+   |
+10 | # cpdef function
+11 | cpdef void cpdef_c409():
+12 |     result = tuple([1, 2, 3])  # C409
+   |              ^^^^^^^^^^^^^^^^
+13 |
+14 | # cdef class
+   |
+help: Rewrite as a tuple literal
+   |
+11 | cpdef void cpdef_c409():
+   -     result = tuple([1, 2, 3])  # C409
+12 +     result = (1, 2, 3)  # C409
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C409 [*] Unnecessary list literal passed to `tuple()` (rewrite as a tuple literal)
+  --> C409.pyx:17:16
+   |
+15 | cdef class C409Class:
+16 |     def py_method(self):
+17 |         return tuple([1, 2, 3])  # C409
+   |                ^^^^^^^^^^^^^^^^
+18 |     
+19 |     cdef cdef_method(self):
+   |
+help: Rewrite as a tuple literal
+   |
+16 |     def py_method(self):
+   -         return tuple([1, 2, 3])  # C409
+17 +         return (1, 2, 3)  # C409
+18 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C409 [*] Unnecessary list literal passed to `tuple()` (rewrite as a tuple literal)
+  --> C409.pyx:20:16
+   |
+19 |     cdef cdef_method(self):
+20 |         return tuple([1, 2, 3])  # C409
+   |                ^^^^^^^^^^^^^^^^
+21 |     
+22 |     cpdef cpdef_method(self):
+   |
+help: Rewrite as a tuple literal
+   |
+19 |     cdef cdef_method(self):
+   -         return tuple([1, 2, 3])  # C409
+20 +         return (1, 2, 3)  # C409
+21 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C409 [*] Unnecessary list literal passed to `tuple()` (rewrite as a tuple literal)
+  --> C409.pyx:23:16
+   |
+22 |     cpdef cpdef_method(self):
+23 |         return tuple([1, 2, 3])  # C409
+   |                ^^^^^^^^^^^^^^^^
+24 |
+25 | # Negative case - should not report
+   |
+help: Rewrite as a tuple literal
+   |
+22 |     cpdef cpdef_method(self):
+   -         return tuple([1, 2, 3])  # C409
+23 +         return (1, 2, 3)  # C409
+24 |
+   |
+note: This is an unsafe fix and may change runtime behavior

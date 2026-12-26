@@ -154,6 +154,13 @@ Category: [{category}](../rules.md?category={category}) ·
             output.push('\n');
         }
 
+        let cython_support = rule.cython_support();
+        if cython_support.is_enabled() {
+            output.push_str(&cython_support.to_string());
+            output.push('\n');
+            output.push('\n');
+        }
+
         if rule.is_preview() {
             output.push_str(
                 r"This rule is unstable and in [preview](../preview.md). The `--preview` flag is required for use.",

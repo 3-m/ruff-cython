@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/pep8_naming/mod.rs
+---
+N807 Function name should not start and end with `__`
+ --> N807.pyx:4:5
+  |
+3 | # Python case: undocumented dunder at module level (should fire)
+4 | def __my_function__():  # N807
+  |     ^^^^^^^^^^^^^^^
+5 |     pass
+  |
+
+N807 Function name should not start and end with `__`
+  --> N807.pyx:20:11
+   |
+19 | # cdef function at module level with dunder
+20 | cdef void __bad_dunder__():  # N807
+   |           ^^^^^^^^^^^^^^
+21 |     pass
+   |
+
+N807 Function name should not start and end with `__`
+  --> N807.pyx:30:11
+   |
+29 | # cpdef function at module level with dunder
+30 | cpdef int __bad_cpdef__():  # N807
+   |           ^^^^^^^^^^^^^
+31 |     return 0
+   |
+
+N807 Function name should not start and end with `__`
+  --> N807.pyx:42:13
+   |
+41 |     def method(self):
+42 |         def __nested__():  # N807
+   |             ^^^^^^^^^^
+43 |             pass
+44 |         return 1
+   |
+
+N807 Function name should not start and end with `__`
+  --> N807.pyx:72:13
+   |
+71 |     def method(self):
+72 |         def __nested__():  # N807
+   |             ^^^^^^^^^^
+73 |             pass
+   |
+
+N807 Function name should not start and end with `__`
+  --> N807.pyx:97:11
+   |
+96 | # A C++ class does not exempt functions defined after it.
+97 | cdef void __after_cppclass__():  # N807
+   |           ^^^^^^^^^^^^^^^^^^
+98 |     pass
+   |

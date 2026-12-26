@@ -446,6 +446,7 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
         (Pylint, "R6301") => rules::pylint::rules::UnusedSelf,
         #[cfg(any(feature = "test-rules", test))]
         (Pylint, "W0101") => rules::pylint::rules::UnreachableCode,
+        (Pylint, "W0105") => rules::pylint::rules::PointlessStringStatement,
         (Pylint, "W0108") => rules::pylint::rules::UnnecessaryLambda,
         (Pylint, "W0177") => rules::pylint::rules::NanComparison,
         (Pylint, "W0120") => rules::pylint::rules::UselessElseOnLoop,
@@ -461,6 +462,7 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
         (Pylint, "W0602") => rules::pylint::rules::GlobalVariableNotAssigned,
         (Pylint, "W0603") => rules::pylint::rules::GlobalStatement,
         (Pylint, "W0604") => rules::pylint::rules::GlobalAtModuleLevel,
+        (Pylint, "W0621") => rules::pylint::rules::RedefinedOuterName,
         (Pylint, "W0642") => rules::pylint::rules::SelfOrClsAssignment,
         (Pylint, "W0711") => rules::pylint::rules::BinaryOpException,
         (Pylint, "W0717") => rules::pylint::rules::TooManyStatementsInTryClause,

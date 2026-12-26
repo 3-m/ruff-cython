@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0127 Self-assignment of variable `x`
+ --> self_assigning_variable.pyx:5:1
+  |
+3 | # Plain Python: variable assigned to itself
+4 | x = 5
+5 | x = x  # PLW0127
+  | ^
+6 |
+7 | # Cython: in cdef function
+  |
+
+PLW0127 Self-assignment of variable `a`
+  --> self_assigning_variable.pyx:10:5
+   |
+ 8 | cdef check_self_assign():
+ 9 |     cdef int a = 10
+10 |     a = a  # PLW0127
+   |     ^
+11 |     return a
+   |
+
+PLW0127 Self-assignment of variable `b`
+  --> self_assigning_variable.pyx:16:5
+   |
+14 | cpdef check_self_cpdef():
+15 |     b = 20
+16 |     b = b  # PLW0127
+   |     ^
+17 |     return b
+   |
+
+PLW0127 Self-assignment of variable `val`
+  --> self_assigning_variable.pyx:23:9
+   |
+21 |     def reset(self):
+22 |         val = 5
+23 |         val = val  # PLW0127
+   |         ^^^
+24 |         return val
+   |

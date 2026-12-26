@@ -1,0 +1,62 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0711 Exception to catch is the result of a binary `or` operation
+ --> binary_op_exception.pyx:6:8
+  |
+4 | try:
+5 |     pass
+6 | except ValueError or TypeError:  # PLW0711
+  |        ^^^^^^^^^^^^^^^^^^^^^^^
+7 |     pass
+  |
+
+PLW0711 Exception to catch is the result of a binary `and` operation
+  --> binary_op_exception.pyx:12:8
+   |
+10 | try:
+11 |     pass
+12 | except IOError and RuntimeError:  # PLW0711
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^
+13 |     pass
+   |
+
+PLW0711 Exception to catch is the result of a binary `or` operation
+  --> binary_op_exception.pyx:25:12
+   |
+23 |     try:
+24 |         pass
+25 |     except ValueError or RuntimeError:  # PLW0711
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         pass
+   |
+
+PLW0711 Exception to catch is the result of a binary `and` operation
+  --> binary_op_exception.pyx:32:12
+   |
+30 |     try:
+31 |         pass
+32 |     except IOError and RuntimeError:  # PLW0711
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^
+33 |         pass
+   |
+
+PLW0711 Exception to catch is the result of a binary `or` operation
+  --> binary_op_exception.pyx:40:16
+   |
+38 |         try:
+39 |             pass
+40 |         except ValueError or TypeError:  # PLW0711
+   |                ^^^^^^^^^^^^^^^^^^^^^^^
+41 |             pass
+   |
+
+PLW0711 Exception to catch is the result of a binary `and` operation
+  --> binary_op_exception.pyx:46:16
+   |
+44 |         try:
+45 |             pass
+46 |         except IOError and RuntimeError:  # PLW0711
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^
+47 |             pass
+   |

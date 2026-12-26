@@ -1,7 +1,7 @@
 use std::fmt;
 
 use ruff_python_ast::helpers::{is_const_true, map_callable};
-use ruff_python_ast::{self as ast, Decorator, Expr, Keyword, Stmt, StmtFunctionDef};
+use ruff_python_ast::{self as ast, Decorator, Expr, Keyword, Stmt};
 use ruff_python_semantic::analyze::visibility;
 use ruff_python_semantic::{ScopeKind, SemanticModel};
 use ruff_python_trivia::PythonWhitespace;
@@ -69,7 +69,7 @@ pub(crate) fn is_pytest_hookimpl_wrapper(decorator: &Decorator, semantic: &Seman
     wrapper.or(hookwrapper).is_some_and(is_const_true)
 }
 
-/// Whether the currently checked `func` is likely to be a Pytest test.
+/// Whether the currently checked function named `name` is likely to be a Pytest test.
 ///
 /// A normal Pytest test function is one whose name starts with `test` and is either:
 ///
@@ -82,10 +82,10 @@ pub(crate) fn is_pytest_hookimpl_wrapper(decorator: &Decorator, semantic: &Seman
 /// References:
 /// - [`pytest` documentation: Conventions for Python test discovery](https://docs.pytest.org/en/stable/explanation/goodpractices.html#conventions-for-python-test-discovery)
 /// - [`pytest` documentation: Changing naming conventions](https://docs.pytest.org/en/stable/example/pythoncollection.html#changing-naming-conventions)
-pub(crate) fn is_likely_pytest_test(func: &StmtFunctionDef, checker: &Checker) -> bool {
+pub(crate) fn is_likely_pytest_test(name: &str, checker: &Checker) -> bool {
     let semantic = checker.semantic();
 
-    if !func.name.starts_with("test") {
+    if !name.starts_with("test") {
         return false;
     }
 
@@ -93,6 +93,8 @@ pub(crate) fn is_likely_pytest_test(func: &StmtFunctionDef, checker: &Checker) -
         return true;
     }
 
+    // A `cdef class` is never collected: extension types define a custom `__new__`, which Pytest's
+    // `hasnew()` check rejects.
     let ScopeKind::Class(class) = semantic.current_scope().kind else {
         return false;
     };

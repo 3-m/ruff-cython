@@ -1,0 +1,87 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI066 Put branches for newer Python versions first when branching on `sys.version_info` comparisons
+ --> PYI066.pyx:7:8
+  |
+5 | # Python baseline - reported
+6 | def py_func():
+7 |     if sys.version_info < (3, 10):  # PYI066
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |         pass
+9 |     else:
+  |
+
+PYI066 Put branches for newer Python versions first when branching on `sys.version_info` comparisons
+  --> PYI066.pyx:20:8
+   |
+18 | # Cdef function - reported
+19 | cdef void cdef_func():
+20 |     if sys.version_info < (3, 10):  # PYI066
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |         pass
+22 |     else:
+   |
+
+PYI066 Put branches for newer Python versions first when branching on `sys.version_info` comparisons
+  --> PYI066.pyx:27:8
+   |
+25 | # Cpdef function - reported
+26 | cpdef void cpdef_func():
+27 |     if sys.version_info < (3, 10):  # PYI066
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |         pass
+29 |     elif sys.version_info < (3, 11):  # PYI066
+   |
+
+PYI066 Put branches for newer Python versions first when branching on `sys.version_info` comparisons
+  --> PYI066.pyx:29:10
+   |
+27 |     if sys.version_info < (3, 10):  # PYI066
+28 |         pass
+29 |     elif sys.version_info < (3, 11):  # PYI066
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |         pass
+31 |     else:
+   |
+
+PYI066 Put branches for newer Python versions first when branching on `sys.version_info` comparisons
+  --> PYI066.pyx:36:8
+   |
+34 | # Cdef class - reported in the class body and in a method
+35 | cdef class Holder:
+36 |     if sys.version_info < (3, 10):  # PYI066
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+37 |         pass
+38 |     else:
+   |
+
+PYI066 Put branches for newer Python versions first when branching on `sys.version_info` comparisons
+  --> PYI066.pyx:42:12
+   |
+41 |     def method(self):
+42 |         if sys.version_info < (3, 10):  # PYI066
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+43 |             pass
+44 |         else:
+   |
+
+PYI066 Put branches for newer Python versions first when branching on `sys.version_info` comparisons
+  --> PYI066.pyx:48:12
+   |
+47 |     cdef void c_method(self):
+48 |         if sys.version_info < (3, 10):  # PYI066
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+49 |             pass
+50 |         else:
+   |
+
+PYI066 Put branches for newer Python versions first when branching on `sys.version_info` comparisons
+  --> PYI066.pyx:54:4
+   |
+53 | # Module-level - reported
+54 | if sys.version_info < (3, 10):  # PYI066
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+55 |     pass
+56 | else:
+   |

@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F622 Two starred expressions in assignment
+ --> F622.pyx:5:1
+  |
+4 | # Baseline Python case: multiple starred expressions
+5 | *a, *b, c = (1, 2, 3)  # F622
+  | ^^^^^^^^^
+6 |
+7 | # Negative case: unpacking with single starred expression
+  |
+
+F622 Two starred expressions in assignment
+  --> F622.pyx:12:5
+   |
+10 | # cdef function case: multiple starred expressions
+11 | cdef void test_cdef():
+12 |     *a, *b, c = (1, 2, 3)  # F622
+   |     ^^^^^^^^^
+13 |
+14 | # cpdef function case: multiple starred expressions
+   |
+
+F622 Two starred expressions in assignment
+  --> F622.pyx:16:5
+   |
+14 | # cpdef function case: multiple starred expressions
+15 | cpdef void test_cpdef():
+16 |     *a, *b, c = (1, 2, 3)  # F622
+   |     ^^^^^^^^^
+17 |
+18 | # cdef class case: multiple starred expressions
+   |
+
+F622 Two starred expressions in assignment
+  --> F622.pyx:21:9
+   |
+19 | cdef class MyClass:
+20 |     def test_method(self):
+21 |         *a, *b, c = (1, 2, 3)  # F622
+   |         ^^^^^^^^^

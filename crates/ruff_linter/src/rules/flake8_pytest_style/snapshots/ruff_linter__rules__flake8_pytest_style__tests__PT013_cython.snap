@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT013 Incorrect import of `pytest`; use `import pytest` instead
+  --> PT013.pyx:9:1
+   |
+ 8 | # Error: alias that hides pytest
+ 9 | import pytest as other_name  # PT013
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |
+11 | # Error: alias on fixture import
+   |
+
+PT013 Incorrect import of `pytest`; use `import pytest` instead
+  --> PT013.pyx:12:1
+   |
+11 | # Error: alias on fixture import
+12 | from pytest import fixture as other_name  # PT013
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # In Cython: import still works at module level and inside cdef functions
+   |
+
+PT013 Incorrect import of `pytest`; use `import pytest` instead
+  --> PT013.pyx:16:5
+   |
+14 | # In Cython: import still works at module level and inside cdef functions
+15 | cdef void cdef_function():
+16 |     from pytest import fixture as f  # PT013
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |     pass
+   |
+
+PT013 Incorrect import of `pytest`; use `import pytest` instead
+  --> PT013.pyx:21:5
+   |
+19 | # In Cython: import inside cpdef
+20 | cpdef void cpdef_function():
+21 |     from pytest import fixture as f  # PT013
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |     pass
+   |
+
+PT013 Incorrect import of `pytest`; use `import pytest` instead
+  --> PT013.pyx:28:9
+   |
+26 |     def method(self):
+27 |         # Error: import alias inside cdef class method
+28 |         from pytest import fixture as f  # PT013
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |         return f
+   |
+
+PT013 Incorrect import of `pytest`; use `import pytest` instead
+  --> PT013.pyx:33:5
+   |
+31 | # Cython function can import
+32 | def py_function():
+33 |     from pytest import fixture  # PT013
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |     # Error: alias
+35 |     from pytest import fixture as f  # PT013
+   |
+
+PT013 Incorrect import of `pytest`; use `import pytest` instead
+  --> PT013.pyx:35:5
+   |
+33 |     from pytest import fixture  # PT013
+34 |     # Error: alias
+35 |     from pytest import fixture as f  # PT013
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+36 |     return fixture
+   |

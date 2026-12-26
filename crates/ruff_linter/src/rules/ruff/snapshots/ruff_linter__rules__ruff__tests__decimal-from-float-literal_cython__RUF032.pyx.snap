@@ -1,0 +1,168 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF032 [*] `Decimal()` called with float literal argument
+ --> RUF032.pyx:5:15
+  |
+4 | # Python case - should fire
+5 | val = Decimal(0.0)  # RUF032
+  |               ^^^
+6 | val = Decimal(10.0)  # RUF032
+7 | val = Decimal(-10.0)  # RUF032
+  |
+help: Replace with string literal
+  |
+4 | # Python case - should fire
+  - val = Decimal(0.0)  # RUF032
+5 + val = Decimal("0.0")  # RUF032
+6 | val = Decimal(10.0)  # RUF032
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF032 [*] `Decimal()` called with float literal argument
+ --> RUF032.pyx:6:15
+  |
+4 | # Python case - should fire
+5 | val = Decimal(0.0)  # RUF032
+6 | val = Decimal(10.0)  # RUF032
+  |               ^^^^
+7 | val = Decimal(-10.0)  # RUF032
+  |
+help: Replace with string literal
+  |
+5 | val = Decimal(0.0)  # RUF032
+  - val = Decimal(10.0)  # RUF032
+6 + val = Decimal("10.0")  # RUF032
+7 | val = Decimal(-10.0)  # RUF032
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF032 [*] `Decimal()` called with float literal argument
+ --> RUF032.pyx:7:15
+  |
+5 | val = Decimal(0.0)  # RUF032
+6 | val = Decimal(10.0)  # RUF032
+7 | val = Decimal(-10.0)  # RUF032
+  |               ^^^^^
+8 |
+9 | # Cython cdef function - should fire
+  |
+help: Replace with string literal
+  |
+6 | val = Decimal(10.0)  # RUF032
+  - val = Decimal(-10.0)  # RUF032
+7 + val = Decimal("-10.0")  # RUF032
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF032 [*] `Decimal()` called with float literal argument
+  --> RUF032.pyx:11:19
+   |
+ 9 | # Cython cdef function - should fire
+10 | cdef void cdef_decimal():
+11 |     val = Decimal(0.0)  # RUF032
+   |                   ^^^
+12 |     val = Decimal(10.0)  # RUF032
+   |
+help: Replace with string literal
+   |
+10 | cdef void cdef_decimal():
+   -     val = Decimal(0.0)  # RUF032
+11 +     val = Decimal("0.0")  # RUF032
+12 |     val = Decimal(10.0)  # RUF032
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF032 [*] `Decimal()` called with float literal argument
+  --> RUF032.pyx:12:19
+   |
+10 | cdef void cdef_decimal():
+11 |     val = Decimal(0.0)  # RUF032
+12 |     val = Decimal(10.0)  # RUF032
+   |                   ^^^^
+13 |
+14 | # Cython cpdef function - should fire
+   |
+help: Replace with string literal
+   |
+11 |     val = Decimal(0.0)  # RUF032
+   -     val = Decimal(10.0)  # RUF032
+12 +     val = Decimal("10.0")  # RUF032
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF032 [*] `Decimal()` called with float literal argument
+  --> RUF032.pyx:16:19
+   |
+14 | # Cython cpdef function - should fire
+15 | cpdef void cpdef_decimal():
+16 |     val = Decimal(0.0)  # RUF032
+   |                   ^^^
+17 |     val = Decimal(10.0)  # RUF032
+   |
+help: Replace with string literal
+   |
+15 | cpdef void cpdef_decimal():
+   -     val = Decimal(0.0)  # RUF032
+16 +     val = Decimal("0.0")  # RUF032
+17 |     val = Decimal(10.0)  # RUF032
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF032 [*] `Decimal()` called with float literal argument
+  --> RUF032.pyx:17:19
+   |
+15 | cpdef void cpdef_decimal():
+16 |     val = Decimal(0.0)  # RUF032
+17 |     val = Decimal(10.0)  # RUF032
+   |                   ^^^^
+18 |
+19 | # Cython class method - should fire
+   |
+help: Replace with string literal
+   |
+16 |     val = Decimal(0.0)  # RUF032
+   -     val = Decimal(10.0)  # RUF032
+17 +     val = Decimal("10.0")  # RUF032
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF032 [*] `Decimal()` called with float literal argument
+  --> RUF032.pyx:22:23
+   |
+20 | cdef class CythonClass:
+21 |     def method(self):
+22 |         val = Decimal(0.0)  # RUF032
+   |                       ^^^
+23 |         val = Decimal(10.0)  # RUF032
+   |
+help: Replace with string literal
+   |
+21 |     def method(self):
+   -         val = Decimal(0.0)  # RUF032
+22 +         val = Decimal("0.0")  # RUF032
+23 |         val = Decimal(10.0)  # RUF032
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF032 [*] `Decimal()` called with float literal argument
+  --> RUF032.pyx:23:23
+   |
+21 |     def method(self):
+22 |         val = Decimal(0.0)  # RUF032
+23 |         val = Decimal(10.0)  # RUF032
+   |                       ^^^^
+24 |
+25 | # Okay - should not fire
+   |
+help: Replace with string literal
+   |
+22 |         val = Decimal(0.0)  # RUF032
+   -         val = Decimal(10.0)  # RUF032
+23 +         val = Decimal("10.0")  # RUF032
+24 |
+   |
+note: This is an unsafe fix and may change runtime behavior

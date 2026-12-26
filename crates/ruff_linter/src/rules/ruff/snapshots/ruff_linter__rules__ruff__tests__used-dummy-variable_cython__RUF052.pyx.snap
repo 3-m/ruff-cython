@@ -1,0 +1,82 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF052 [*] Local dummy variable `_item` is accessed
+ --> RUF052.pyx:4:9
+  |
+2 | def test_python():
+3 |     my_list = [1, 2, 3]
+4 |     for _item in my_list:  # RUF052
+  |         ^^^^^
+5 |         print(_item)
+  |
+help: Remove leading underscores
+  |
+3 |     my_list = [1, 2, 3]
+  -     for _item in my_list:  # RUF052
+  -         print(_item)
+4 +     for item in my_list:  # RUF052
+5 +         print(item)
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF052 [*] Local dummy variable `_val` is accessed
+  --> RUF052.pyx:10:9
+   |
+ 8 | cdef void cdef_check():
+ 9 |     cdef list items = [1, 2, 3]
+10 |     for _val in items:  # RUF052
+   |         ^^^^
+11 |         print(_val)
+   |
+help: Remove leading underscores
+   |
+9  |     cdef list items = [1, 2, 3]
+   -     for _val in items:  # RUF052
+   -         print(_val)
+10 +     for val in items:  # RUF052
+11 +         print(val)
+12 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF052 [*] Local dummy variable `_index` is accessed
+  --> RUF052.pyx:16:9
+   |
+14 | cpdef void cpdef_check():
+15 |     data = [4, 5, 6]
+16 |     for _index in data:  # RUF052
+   |         ^^^^^^
+17 |         print(_index)
+   |
+help: Remove leading underscores
+   |
+15 |     data = [4, 5, 6]
+   -     for _index in data:  # RUF052
+   -         print(_index)
+16 +     for index in data:  # RUF052
+17 +         print(index)
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF052 [*] Local dummy variable `_num` is accessed
+  --> RUF052.pyx:23:13
+   |
+21 |     def process(self):
+22 |         values = [7, 8, 9]
+23 |         for _num in values:  # RUF052
+   |             ^^^^
+24 |             print(_num)
+   |
+help: Remove leading underscores
+   |
+22 |         values = [7, 8, 9]
+   -         for _num in values:  # RUF052
+   -             print(_num)
+23 +         for num in values:  # RUF052
+24 +             print(num)
+25 |
+   |
+note: This is an unsafe fix and may change runtime behavior

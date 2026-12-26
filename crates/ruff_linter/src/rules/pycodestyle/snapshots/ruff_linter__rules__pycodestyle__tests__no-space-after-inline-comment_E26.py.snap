@@ -56,69 +56,69 @@ help: Format space
   |
 
 E262 [*] Inline comment should start with `# `
-  --> E26.py:63:9
+  --> E26.py:71:9
    |
-61 | # -*- coding: utf8 -*-
-62 | #  (One space one NBSP) Ok for block comment
-63 | a = 42  #  (One space one NBSP)
+69 | # -*- coding: utf8 -*-
+70 | #  (One space one NBSP) Ok for block comment
+71 | a = 42  #  (One space one NBSP)
    |         ^^^^^^^^^^^^^^^^^^^^^^^
-64 | #: E262:2:9
-65 | #  (Two spaces) Ok for block comment
+72 | #: E262:2:9
+73 | #  (Two spaces) Ok for block comment
    |
 help: Format space
    |
-62 | #  (One space one NBSP) Ok for block comment
+70 | #  (One space one NBSP) Ok for block comment
    - a = 42  #  (One space one NBSP)
-63 + a = 42  # (One space one NBSP)
-64 | #: E262:2:9
+71 + a = 42  # (One space one NBSP)
+72 | #: E262:2:9
    |
 
 E262 [*] Inline comment should start with `# `
-  --> E26.py:66:9
+  --> E26.py:74:9
    |
-64 | #: E262:2:9
-65 | #  (Two spaces) Ok for block comment
-66 | a = 42  #  (Two spaces)
+72 | #: E262:2:9
+73 | #  (Two spaces) Ok for block comment
+74 | a = 42  #  (Two spaces)
    |         ^^^^^^^^^^^^^^^
-67 |
-68 | #: E265:5:1
+75 |
+76 | #: E265:5:1
    |
 help: Format space
    |
-65 | #  (Two spaces) Ok for block comment
+73 | #  (Two spaces) Ok for block comment
    - a = 42  #  (Two spaces)
-66 + a = 42  # (Two spaces)
-67 |
+74 + a = 42  # (Two spaces)
+75 |
    |
 
 E262 [*] Inline comment should start with `# `
-  --> E26.py:84:8
+  --> E26.py:92:8
    |
-82 | ##  Foo
-83 |
-84 | a = 1  ## Foo
+90 | ##  Foo
+91 |
+92 | a = 1  ## Foo
    |        ^^^^^^
-85 |
-86 | a = 1  #:Foo
+93 |
+94 | a = 1  #:Foo
    |
 help: Format space
    |
-83 |
+91 |
    - a = 1  ## Foo
-84 + a = 1  # Foo
-85 |
+92 + a = 1  # Foo
+93 |
    |
 
 E262 [*] Inline comment should start with `# `
-  --> E26.py:86:8
+  --> E26.py:94:8
    |
-84 | a = 1  ## Foo
-85 |
-86 | a = 1  #:Foo
+92 | a = 1  ## Foo
+93 |
+94 | a = 1  #:Foo
    |        ^^^^^
 help: Format space
    |
-85 |
+93 |
    - a = 1  #:Foo
-86 + a = 1  #: Foo
+94 + a = 1  #: Foo
    |

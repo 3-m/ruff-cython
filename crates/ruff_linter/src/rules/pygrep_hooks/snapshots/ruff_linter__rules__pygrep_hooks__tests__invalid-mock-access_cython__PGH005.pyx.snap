@@ -1,0 +1,184 @@
+---
+source: crates/ruff_linter/src/rules/pygrep_hooks/mod.rs
+---
+PGH005 Non-existent mock method: `not_called`
+ --> PGH005.pyx:6:12
+  |
+4 | # Python baseline
+5 | def python_baseline(my_mock):
+6 |     assert my_mock.not_called()  # PGH005
+  |            ^^^^^^^^^^^^^^^^^^^^
+7 |     assert my_mock.called_once_with  # PGH005
+8 |     my_mock.assert_called  # PGH005
+  |
+
+PGH005 Non-existent mock method: `called_once_with`
+ --> PGH005.pyx:7:12
+  |
+5 | def python_baseline(my_mock):
+6 |     assert my_mock.not_called()  # PGH005
+7 |     assert my_mock.called_once_with  # PGH005
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+8 |     my_mock.assert_called  # PGH005
+9 |     my_mock.assert_called_once_with  # PGH005
+  |
+
+PGH005 Mock method should be called: `assert_called`
+ --> PGH005.pyx:8:5
+  |
+6 |     assert my_mock.not_called()  # PGH005
+7 |     assert my_mock.called_once_with  # PGH005
+8 |     my_mock.assert_called  # PGH005
+  |     ^^^^^^^^^^^^^^^^^^^^^
+9 |     my_mock.assert_called_once_with  # PGH005
+  |
+
+PGH005 Mock method should be called: `assert_called_once_with`
+ --> PGH005.pyx:9:5
+  |
+7 |     assert my_mock.called_once_with  # PGH005
+8 |     my_mock.assert_called  # PGH005
+9 |     my_mock.assert_called_once_with  # PGH005
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+PGH005 Non-existent mock method: `called_with`
+  --> PGH005.pyx:24:12
+   |
+22 | def typed_local(object my_mock, int count):
+23 |     cdef int expected = 1
+24 |     assert my_mock.called_with  # PGH005
+   |            ^^^^^^^^^^^^^^^^^^^
+25 |     my_mock.assert_not_called  # PGH005
+26 |     assert my_mock.call_count == expected
+   |
+
+PGH005 Mock method should be called: `assert_not_called`
+  --> PGH005.pyx:25:5
+   |
+23 |     cdef int expected = 1
+24 |     assert my_mock.called_with  # PGH005
+25 |     my_mock.assert_not_called  # PGH005
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     assert my_mock.call_count == expected
+   |
+
+PGH005 Non-existent mock method: `awaited_once_with`
+  --> PGH005.pyx:31:12
+   |
+29 | # The async mock assertions
+30 | async def async_mock(my_mock):
+31 |     assert my_mock.awaited_once_with()  # PGH005
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 |     my_mock.assert_awaited  # PGH005
+33 |     my_mock.assert_awaited_once()
+   |
+
+PGH005 Mock method should be called: `assert_awaited`
+  --> PGH005.pyx:32:5
+   |
+30 | async def async_mock(my_mock):
+31 |     assert my_mock.awaited_once_with()  # PGH005
+32 |     my_mock.assert_awaited  # PGH005
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+33 |     my_mock.assert_awaited_once()
+   |
+
+PGH005 Non-existent mock method: `not_called`
+  --> PGH005.pyx:37:12
+   |
+36 | cdef void cdef_function(my_mock):
+37 |     assert my_mock.not_called()  # PGH005
+   |            ^^^^^^^^^^^^^^^^^^^^
+38 |     my_mock.assert_called_once_with  # PGH005
+39 |     my_mock.assert_called_once_with(1)
+   |
+
+PGH005 Mock method should be called: `assert_called_once_with`
+  --> PGH005.pyx:38:5
+   |
+36 | cdef void cdef_function(my_mock):
+37 |     assert my_mock.not_called()  # PGH005
+38 |     my_mock.assert_called_once_with  # PGH005
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+39 |     my_mock.assert_called_once_with(1)
+   |
+
+PGH005 Non-existent mock method: `not_called`
+  --> PGH005.pyx:43:12
+   |
+42 | cpdef void cpdef_function(my_mock):
+43 |     assert my_mock.not_called  # PGH005
+   |            ^^^^^^^^^^^^^^^^^^
+44 |     my_mock.assert_not_called  # PGH005
+45 |     my_mock.assert_not_called()
+   |
+
+PGH005 Mock method should be called: `assert_not_called`
+  --> PGH005.pyx:44:5
+   |
+42 | cpdef void cpdef_function(my_mock):
+43 |     assert my_mock.not_called  # PGH005
+44 |     my_mock.assert_not_called  # PGH005
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+45 |     my_mock.assert_not_called()
+   |
+
+PGH005 Non-existent mock method: `called_once_with`
+  --> PGH005.pyx:52:16
+   |
+51 |     def method(self):
+52 |         assert self.mock.called_once_with()  # PGH005
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+53 |         self.mock.assert_has_calls  # PGH005
+54 |         assert self.mock.called
+   |
+
+PGH005 Mock method should be called: `assert_has_calls`
+  --> PGH005.pyx:53:9
+   |
+51 |     def method(self):
+52 |         assert self.mock.called_once_with()  # PGH005
+53 |         self.mock.assert_has_calls  # PGH005
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+54 |         assert self.mock.called
+   |
+
+PGH005 Non-existent mock method: `has_calls`
+  --> PGH005.pyx:57:16
+   |
+56 |     cdef void cdef_method(self):
+57 |         assert self.mock.has_calls()  # PGH005
+   |                ^^^^^^^^^^^^^^^^^^^^^
+58 |         self.mock.assert_any_call  # PGH005
+   |
+
+PGH005 Mock method should be called: `assert_any_call`
+  --> PGH005.pyx:58:9
+   |
+56 |     cdef void cdef_method(self):
+57 |         assert self.mock.has_calls()  # PGH005
+58 |         self.mock.assert_any_call  # PGH005
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+59 |
+60 |     cpdef void cpdef_method(self):
+   |
+
+PGH005 Non-existent mock method: `called_once`
+  --> PGH005.pyx:61:16
+   |
+60 |     cpdef void cpdef_method(self):
+61 |         assert self.mock.called_once  # PGH005
+   |                ^^^^^^^^^^^^^^^^^^^^^
+62 |         self.mock.assert_called  # PGH005
+63 |         self.mock.assert_called()
+   |
+
+PGH005 Mock method should be called: `assert_called`
+  --> PGH005.pyx:62:9
+   |
+60 |     cpdef void cpdef_method(self):
+61 |         assert self.mock.called_once  # PGH005
+62 |         self.mock.assert_called  # PGH005
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+63 |         self.mock.assert_called()
+   |

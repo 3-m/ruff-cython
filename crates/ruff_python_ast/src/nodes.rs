@@ -1,6 +1,7 @@
 #![allow(clippy::derive_partial_eq_without_eq)]
 
 use crate::AtomicNodeIndex;
+use crate::cython::CParameterType;
 use crate::generated::{
     ExprBytesLiteral, ExprCall, ExprCompare, ExprDict, ExprFString, ExprList, ExprName, ExprSet,
     ExprStringLiteral, ExprTString, ExprTuple, PatternMatchAs, PatternMatchOr, StmtClassDef,
@@ -1720,21 +1721,22 @@ bitflags! {
 
         /// The string has a `u` or `U` prefix, e.g. `u"foo"`.
         /// While this prefix is a no-op at runtime,
-        /// strings with this prefix can have no other prefixes set;
-        /// it is therefore invalid for this flag to be set
-        /// if `R_PREFIX` is also set.
+        /// in Python a string with this prefix can have no other prefixes set.
+        /// Cython additionally accepts an `r`/`R` alongside it, as in `ru"foo"`,
+        /// so `R_PREFIX_LOWER` or `R_PREFIX_UPPER` may be set as well in source parsed as Cython.
         const U_PREFIX = 1 << 2;
 
         /// The string has an `r` prefix, meaning it is a raw string
         /// with a lowercase 'r' (e.g. `r"foo\."`).
-        /// It is invalid to set this flag if `U_PREFIX` is also set.
+        /// Also applies to `ru"foo"` and `ur"foo"` in Cython source.
         const R_PREFIX_LOWER = 1 << 3;
 
         /// The string has an `R` prefix, meaning it is a raw string
         /// with an uppercase 'R' (e.g. `R'foo\d'`).
         /// See https://black.readthedocs.io/en/stable/the_black_code_style/current_style.html#r-strings-and-r-strings
         /// for why we track the casing of the `r` prefix,
-        /// but not for any other prefix
+        /// but not for any other prefix.
+        /// Also applies to `Ru"foo"` and `uR"foo"` in Cython source.
         const R_PREFIX_UPPER = 1 << 4;
 
         /// The string was deemed invalid by the parser.
@@ -1742,6 +1744,11 @@ bitflags! {
 
         /// The string literal misses the matching closing quote(s).
         const UNCLOSED = 1 << 6;
+
+        /// The `u`/`U` prefix is written before the `r`/`R` prefix, as in `ur"foo"` rather than
+        /// `ru"foo"`. Only meaningful when `U_PREFIX` and one of the `R_PREFIX_*` flags are both
+        /// set, which Cython allows and Python does not.
+        const U_PREFIX_BEFORE_R = 1 << 7;
     }
 }
 
@@ -1802,29 +1809,32 @@ impl StringLiteralFlags {
 
     #[must_use]
     pub fn with_prefix(self, prefix: StringLiteralPrefix) -> Self {
+        const PREFIX_FLAGS: StringLiteralFlagsInner = StringLiteralFlagsInner::R_PREFIX_LOWER
+            .union(StringLiteralFlagsInner::R_PREFIX_UPPER)
+            .union(StringLiteralFlagsInner::U_PREFIX)
+            .union(StringLiteralFlagsInner::U_PREFIX_BEFORE_R);
+
         let StringLiteralFlags(flags) = self;
+        let flags = flags - PREFIX_FLAGS;
         match prefix {
-            StringLiteralPrefix::Empty => Self(
-                flags
-                    - StringLiteralFlagsInner::R_PREFIX_LOWER
-                    - StringLiteralFlagsInner::R_PREFIX_UPPER
-                    - StringLiteralFlagsInner::U_PREFIX,
-            ),
-            StringLiteralPrefix::Raw { uppercase: false } => Self(
-                (flags | StringLiteralFlagsInner::R_PREFIX_LOWER)
-                    - StringLiteralFlagsInner::R_PREFIX_UPPER
-                    - StringLiteralFlagsInner::U_PREFIX,
-            ),
-            StringLiteralPrefix::Raw { uppercase: true } => Self(
-                (flags | StringLiteralFlagsInner::R_PREFIX_UPPER)
-                    - StringLiteralFlagsInner::R_PREFIX_LOWER
-                    - StringLiteralFlagsInner::U_PREFIX,
-            ),
-            StringLiteralPrefix::Unicode => Self(
-                (flags | StringLiteralFlagsInner::U_PREFIX)
-                    - StringLiteralFlagsInner::R_PREFIX_LOWER
-                    - StringLiteralFlagsInner::R_PREFIX_UPPER,
-            ),
+            StringLiteralPrefix::Empty => Self(flags),
+            StringLiteralPrefix::Raw { uppercase: false } => {
+                Self(flags | StringLiteralFlagsInner::R_PREFIX_LOWER)
+            }
+            StringLiteralPrefix::Raw { uppercase: true } => {
+                Self(flags | StringLiteralFlagsInner::R_PREFIX_UPPER)
+            }
+            StringLiteralPrefix::Unicode => Self(flags | StringLiteralFlagsInner::U_PREFIX),
+            StringLiteralPrefix::RawUnicode {
+                uppercase_r,
+                unicode_first,
+            } => {
+                let mut flags = flags | StringLiteralFlagsInner::U_PREFIX;
+                flags.set(StringLiteralFlagsInner::R_PREFIX_UPPER, uppercase_r);
+                flags.set(StringLiteralFlagsInner::R_PREFIX_LOWER, !uppercase_r);
+                flags.set(StringLiteralFlagsInner::U_PREFIX_BEFORE_R, unicode_first);
+                Self(flags)
+            }
         }
     }
 
@@ -1840,19 +1850,22 @@ impl StringLiteralFlags {
     }
 
     pub const fn prefix(self) -> StringLiteralPrefix {
+        let uppercase_r = self.0.contains(StringLiteralFlagsInner::R_PREFIX_UPPER);
+        let raw = uppercase_r || self.0.contains(StringLiteralFlagsInner::R_PREFIX_LOWER);
+
         if self.0.contains(StringLiteralFlagsInner::U_PREFIX) {
-            debug_assert!(
-                !self.0.intersects(
-                    StringLiteralFlagsInner::R_PREFIX_LOWER
-                        .union(StringLiteralFlagsInner::R_PREFIX_UPPER)
-                )
-            );
-            StringLiteralPrefix::Unicode
-        } else if self.0.contains(StringLiteralFlagsInner::R_PREFIX_LOWER) {
-            debug_assert!(!self.0.contains(StringLiteralFlagsInner::R_PREFIX_UPPER));
-            StringLiteralPrefix::Raw { uppercase: false }
-        } else if self.0.contains(StringLiteralFlagsInner::R_PREFIX_UPPER) {
-            StringLiteralPrefix::Raw { uppercase: true }
+            if raw {
+                StringLiteralPrefix::RawUnicode {
+                    uppercase_r,
+                    unicode_first: self.0.contains(StringLiteralFlagsInner::U_PREFIX_BEFORE_R),
+                }
+            } else {
+                StringLiteralPrefix::Unicode
+            }
+        } else if raw {
+            StringLiteralPrefix::Raw {
+                uppercase: uppercase_r,
+            }
         } else {
             StringLiteralPrefix::Empty
         }
@@ -2433,6 +2446,11 @@ bitflags! {
 
         /// String without matching closing quote(s).
         const UNCLOSED = 1 << 8;
+
+        /// The `u`/`U` prefix is written before the `r`/`R` prefix, as in `ur"foo"` rather than
+        /// `ru"foo"`. Only meaningful when `U_PREFIX` and one of the `R_PREFIX_*` flags are both
+        /// set, which Cython allows and Python does not.
+        const U_PREFIX_BEFORE_R = 1 << 9;
     }
 }
 
@@ -2451,6 +2469,16 @@ impl AnyStringFlags {
             }
             AnyStringPrefix::Regular(StringLiteralPrefix::Raw { uppercase: true }) => {
                 AnyStringFlagsInner::R_PREFIX_UPPER
+            }
+            AnyStringPrefix::Regular(StringLiteralPrefix::RawUnicode {
+                uppercase_r,
+                unicode_first,
+            }) => {
+                let mut flags = AnyStringFlagsInner::U_PREFIX;
+                flags.set(AnyStringFlagsInner::R_PREFIX_UPPER, uppercase_r);
+                flags.set(AnyStringFlagsInner::R_PREFIX_LOWER, !uppercase_r);
+                flags.set(AnyStringFlagsInner::U_PREFIX_BEFORE_R, unicode_first);
+                flags
             }
 
             // bytestrings
@@ -2591,14 +2619,21 @@ impl StringFlags for AnyStringFlags {
         }
 
         // all other strings
-        if flags.contains(AnyStringFlagsInner::R_PREFIX_LOWER) {
-            return AnyStringPrefix::Regular(StringLiteralPrefix::Raw { uppercase: false });
-        }
-        if flags.contains(AnyStringFlagsInner::R_PREFIX_UPPER) {
-            return AnyStringPrefix::Regular(StringLiteralPrefix::Raw { uppercase: true });
-        }
+        let uppercase_r = flags.contains(AnyStringFlagsInner::R_PREFIX_UPPER);
+        let raw = uppercase_r || flags.contains(AnyStringFlagsInner::R_PREFIX_LOWER);
         if flags.contains(AnyStringFlagsInner::U_PREFIX) {
+            if raw {
+                return AnyStringPrefix::Regular(StringLiteralPrefix::RawUnicode {
+                    uppercase_r,
+                    unicode_first: flags.contains(AnyStringFlagsInner::U_PREFIX_BEFORE_R),
+                });
+            }
             return AnyStringPrefix::Regular(StringLiteralPrefix::Unicode);
+        }
+        if raw {
+            return AnyStringPrefix::Regular(StringLiteralPrefix::Raw {
+                uppercase: uppercase_r,
+            });
         }
         AnyStringPrefix::Regular(StringLiteralPrefix::Empty)
     }
@@ -3015,7 +3050,7 @@ pub struct Comprehension {
 }
 
 /// See also [ExceptHandler](https://docs.python.org/3/library/ast.html#ast.ExceptHandler)
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, PartialEq)]
 #[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
 pub struct ExceptHandler {
     /// Whether this clause uses `except*`.
@@ -3027,7 +3062,49 @@ pub struct ExceptHandler {
     pub node_index: AtomicNodeIndex,
     pub type_: Option<Box<Expr>>,
     pub name: Option<Identifier>,
+    /// Whether the bound target follows a comma rather than `as`, as in Cython's
+    /// `except ValueError, error:`. Unlike `as`, the comma leaves the target bound after the
+    /// handler.
+    pub name_after_comma: bool,
+    /// The assignment target of Cython's legacy `except ValueError, target:` form when the target
+    /// is not a plain name, as in `except ValueError, self.error:` or `except KeyError, c[0]:`.
+    /// The target has a store context.
+    ///
+    /// A plain-name target is stored in `name` instead, so at most one of `name` and
+    /// `cython_target` is set, and `name_after_comma` is `true` whenever `cython_target` is set.
+    /// Always `None` in Python source.
+    pub cython_target: Option<Box<Expr>>,
     pub body: Suite,
+}
+
+/// Omits the Cython-only `cython_target` field when it is unset, so that the debug output of a
+/// Python handler, such as the parser's AST snapshots, does not depend on Cython support.
+impl Debug for ExceptHandler {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let Self {
+            is_star,
+            range,
+            node_index,
+            type_,
+            name,
+            name_after_comma,
+            cython_target,
+            body,
+        } = self;
+
+        let mut debug = f.debug_struct("ExceptHandler");
+        debug
+            .field("is_star", is_star)
+            .field("range", range)
+            .field("node_index", node_index)
+            .field("type_", type_)
+            .field("name", name)
+            .field("name_after_comma", name_after_comma);
+        if cython_target.is_some() {
+            debug.field("cython_target", cython_target);
+        }
+        debug.field("body", body).finish()
+    }
 }
 
 /// The kind of a function or lambda parameter.
@@ -3065,6 +3142,11 @@ pub struct Parameter {
     pub annotation: Option<Box<Expr>>,
     /// Variadic parameters can have a default only in invalid syntax.
     pub default: Option<Box<Expr>>,
+    /// The Cython C type written in front of the name, as in `def f(char *s)`.
+    ///
+    /// Always `None` in Python source. It is boxed so that a Python-only parameter costs one null
+    /// pointer and no allocation.
+    pub cython: Option<Box<CParameterType>>,
 }
 
 impl Parameter {
@@ -4239,8 +4321,10 @@ mod tests {
 
     use crate::generated::*;
     use crate::{
-        Arguments, AtomicNodeIndex, FString, FStringFlags, FStringPart, FStringPartMut,
-        FStringValue, Mod, Parameters, StringLiteral, StringLiteralFlags,
+        Arguments, AtomicNodeIndex, CClassOptions, CEnumItem, CExceptionSpec, CParameter,
+        CParameterType, CTemplateParam, CTypeId, CTypeKeyword, ExceptHandler, FString,
+        FStringFlags, FStringPart, FStringPartMut, FStringValue, Mod, Parameter, Parameters,
+        StringLiteral, StringLiteralFlags,
     };
 
     #[test]
@@ -4310,6 +4394,7 @@ mod tests {
         assert_eq!(std::mem::size_of::<StmtFunctionDef>(), 88);
         assert_eq!(std::mem::size_of::<StmtClassDef>(), 80);
         assert_eq!(std::mem::size_of::<StmtTry>(), 64);
+        assert_eq!(std::mem::size_of::<ExceptHandler>(), 72);
         assert_eq!(std::mem::size_of::<Mod>(), 32);
         assert_eq!(std::mem::size_of::<Pattern>(), 64);
         assert_eq!(std::mem::size_of::<Parameters>(), 40);
@@ -4348,5 +4433,63 @@ mod tests {
         assert_eq!(std::mem::size_of::<ExprUnaryOp>(), 24);
         assert_eq!(std::mem::size_of::<ExprYield>(), 24);
         assert_eq!(std::mem::size_of::<ExprYieldFrom>(), 24);
+    }
+
+    /// Cython nodes are only reachable from Cython sources, but they share the `Stmt` and `Expr`
+    /// enums with Python nodes. These assertions keep that sharing honest: no Cython payload may
+    /// grow those enums, which would make every Python AST larger.
+    #[test]
+    fn cython_size() {
+        assert_eq!(std::mem::size_of::<CType>(), 64);
+        assert_eq!(std::mem::size_of::<CDeclarator>(), 64);
+        assert_eq!(std::mem::size_of::<Parameter>(), 72);
+        assert_eq!(std::mem::size_of::<StmtCDecl>(), 24);
+        assert_eq!(std::mem::size_of::<StmtCFunctionDef>(), 32);
+        assert_eq!(std::mem::size_of::<StmtCDefBlock>(), 32);
+        assert_eq!(std::mem::size_of::<StmtCExtern>(), 32);
+        assert_eq!(std::mem::size_of::<StmtCTypedef>(), 40);
+        assert_eq!(std::mem::size_of::<StmtCStruct>(), 32);
+        assert_eq!(std::mem::size_of::<StmtCEnum>(), 24);
+        assert_eq!(std::mem::size_of::<StmtCFused>(), 56);
+        assert_eq!(std::mem::size_of::<StmtCppClass>(), 32);
+        assert_eq!(std::mem::size_of::<StmtCClassDef>(), 32);
+        assert_eq!(std::mem::size_of::<StmtCProperty>(), 56);
+        assert_eq!(std::mem::size_of::<StmtCInclude>(), 24);
+        assert_eq!(std::mem::size_of::<StmtCompileTimeDef>(), 56);
+        assert_eq!(std::mem::size_of::<StmtCompileTimeIf>(), 40);
+        assert_eq!(std::mem::size_of::<StmtCForFrom>(), 40);
+        assert_eq!(std::mem::size_of::<StmtCWithTemplate>(), 32);
+        assert_eq!(std::mem::size_of::<ExprCCast>(), 40);
+        assert_eq!(std::mem::size_of::<ExprCSizeof>(), 24);
+        assert_eq!(std::mem::size_of::<ExprCAddressOf>(), 24);
+        assert_eq!(std::mem::size_of::<ExprCNew>(), 32);
+        assert_eq!(std::mem::size_of::<ExprCNull>(), 12);
+        assert_eq!(std::mem::size_of::<ExprCGil>(), 24);
+        assert_eq!(std::mem::size_of::<ExprCCharLiteral>(), 32);
+        assert_eq!(std::mem::size_of::<ExprCForFromBounds>(), 24);
+        assert_eq!(std::mem::size_of::<crate::CForFromBounds>(), 64);
+        assert_eq!(std::mem::size_of::<CTypeName>(), 64);
+        assert_eq!(std::mem::size_of::<CTypeQualified>(), 24);
+        assert_eq!(std::mem::size_of::<CTypeGrouped>(), 32);
+        assert_eq!(std::mem::size_of::<CTypeTuple>(), 32);
+        assert_eq!(std::mem::size_of::<CTypeTemplated>(), 56);
+        assert_eq!(std::mem::size_of::<CTypeMemoryView>(), 40);
+        assert_eq!(std::mem::size_of::<CTypeNested>(), 56);
+        assert_eq!(std::mem::size_of::<CDeclaratorName>(), 64);
+        assert_eq!(std::mem::size_of::<CDeclaratorOperator>(), 32);
+        assert_eq!(std::mem::size_of::<CDeclaratorPointer>(), 24);
+        assert_eq!(std::mem::size_of::<CDeclaratorQualified>(), 24);
+        assert_eq!(std::mem::size_of::<CDeclaratorReference>(), 24);
+        assert_eq!(std::mem::size_of::<CDeclaratorArray>(), 32);
+        assert_eq!(std::mem::size_of::<CDeclaratorFunction>(), 48);
+        assert_eq!(std::mem::size_of::<CDeclaratorGrouped>(), 24);
+        assert_eq!(std::mem::size_of::<CTypeId>(), 88);
+        assert_eq!(std::mem::size_of::<CTypeKeyword>(), 64);
+        assert_eq!(std::mem::size_of::<CParameter>(), 48);
+        assert_eq!(std::mem::size_of::<CParameterType>(), 32);
+        assert_eq!(std::mem::size_of::<CExceptionSpec>(), 48);
+        assert_eq!(std::mem::size_of::<CEnumItem>(), 112);
+        assert_eq!(std::mem::size_of::<CTemplateParam>(), 48);
+        assert_eq!(std::mem::size_of::<CClassOptions>(), 112);
     }
 }

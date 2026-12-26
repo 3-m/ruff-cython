@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S108 Probable insecure usage of temporary file or directory: "/tmp/unsafe"
+ --> S108.pyx:5:10
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     open("/tmp/unsafe", "w")  # S108
+  |          ^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+
+S108 Probable insecure usage of temporary file or directory: "/tmp/unsafe"
+  --> S108.pyx:9:10
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     open("/tmp/unsafe", "w")  # S108
+   |          ^^^^^^^^^^^^^
+10 |
+11 | # cpdef function
+   |
+
+S108 Probable insecure usage of temporary file or directory: "/tmp/unsafe"
+  --> S108.pyx:13:10
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     open("/tmp/unsafe", "w")  # S108
+   |          ^^^^^^^^^^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S108 Probable insecure usage of temporary file or directory: "/tmp/unsafe"
+  --> S108.pyx:18:14
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         open("/tmp/unsafe", "w")  # S108
+   |              ^^^^^^^^^^^^^
+19 |
+20 | # Negative
+   |

@@ -1,0 +1,56 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT001 [*] Use `@pytest.fixture` over `@pytest.fixture()`
+  --> PT001.pyx:12:1
+   |
+10 |     return 42
+11 |
+12 | @fixture()  # PT001
+   | ^^^^^^^^^^
+13 | def imported_with_parentheses():
+14 |     return 42
+   |
+help: Remove parentheses
+   |
+11 |
+   - @fixture()  # PT001
+12 + @fixture  # PT001
+13 | def imported_with_parentheses():
+   |
+
+PT001 [*] Use `@pytest.fixture` over `@pytest.fixture()`
+  --> PT001.pyx:29:5
+   |
+27 |         return 42
+28 |
+29 |     @pytest.fixture()  # PT001
+   |     ^^^^^^^^^^^^^^^^^
+30 |     def with_parentheses_method(self):
+31 |         return 42
+   |
+help: Remove parentheses
+   |
+28 |
+   -     @pytest.fixture()  # PT001
+29 +     @pytest.fixture  # PT001
+30 |     def with_parentheses_method(self):
+   |
+
+PT001 [*] Use `@pytest.fixture` over `@pytest.fixture()`
+  --> PT001.pyx:39:5
+   |
+37 |         return 1
+38 |
+39 |     @pytest.fixture()  # PT001
+   |     ^^^^^^^^^^^^^^^^^
+40 |     def with_paren_method(self):
+41 |         return 2
+   |
+help: Remove parentheses
+   |
+38 |
+   -     @pytest.fixture()  # PT001
+39 +     @pytest.fixture  # PT001
+40 |     def with_paren_method(self):
+   |

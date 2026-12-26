@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLC0207 [*] String is split more times than necessary
+ --> missing_maxsplit_arg.pyx:5:10
+  |
+3 | # Positive example from docs (should fire)
+4 | url = "www.example.com"
+5 | prefix = url.split(".")[0]  # PLC0207
+  |          ^^^^^^^^^^^^^^^^^
+6 |
+7 | # cdef function
+  |
+help: Pass `maxsplit=1` into `str.split()`
+  |
+4 | url = "www.example.com"
+  - prefix = url.split(".")[0]  # PLC0207
+5 + prefix = url.split(".", maxsplit=1)[0]  # PLC0207
+6 |
+  |
+
+PLC0207 [*] String is split more times than necessary
+  --> missing_maxsplit_arg.pyx:10:23
+   |
+ 8 | cdef void test_in_cdef():
+ 9 |     cdef str url = "www.example.com"
+10 |     cdef str prefix = url.split(".")[0]  # PLC0207
+   |                       ^^^^^^^^^^^^^^^^^
+11 |     cdef tuple result = url.rsplit(".", 1)  # PLC0207 on rsplit
+   |
+help: Pass `maxsplit=1` into `str.split()`
+   |
+9  |     cdef str url = "www.example.com"
+   -     cdef str prefix = url.split(".")[0]  # PLC0207
+10 +     cdef str prefix = url.split(".", maxsplit=1)[0]  # PLC0207
+11 |     cdef tuple result = url.rsplit(".", 1)  # PLC0207 on rsplit
+   |
+
+PLC0207 [*] String is split more times than necessary
+  --> missing_maxsplit_arg.pyx:16:13
+   |
+14 | cpdef test_in_cpdef():
+15 |     s = "a.b.c"
+16 |     first = s.split(".")[0]  # PLC0207
+   |             ^^^^^^^^^^^^^^^
+17 |
+18 | # cdef class method
+   |
+help: Pass `maxsplit=1` into `str.split()`
+   |
+15 |     s = "a.b.c"
+   -     first = s.split(".")[0]  # PLC0207
+16 +     first = s.split(".", maxsplit=1)[0]  # PLC0207
+17 |
+   |
+
+PLC0207 [*] String is split more times than necessary
+  --> missing_maxsplit_arg.pyx:22:17
+   |
+20 |     def test_in_method(self):
+21 |         url = "example.com"
+22 |         first = url.split(".")[0]  # PLC0207
+   |                 ^^^^^^^^^^^^^^^^^
+23 |
+24 | # No fire: accessing middle element
+   |
+help: Pass `maxsplit=1` into `str.split()`
+   |
+21 |         url = "example.com"
+   -         first = url.split(".")[0]  # PLC0207
+22 +         first = url.split(".", maxsplit=1)[0]  # PLC0207
+23 |
+   |

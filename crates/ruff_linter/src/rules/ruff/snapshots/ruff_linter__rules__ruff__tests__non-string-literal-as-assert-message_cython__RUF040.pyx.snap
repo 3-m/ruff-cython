@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF040 Non-string literal used as assert message
+ --> RUF040.pyx:1:14
+  |
+1 | assert True, 1  # RUF040
+  |              ^
+2 | assert True, 3.14  # RUF040
+3 | assert True, True  # RUF040
+  |
+
+RUF040 Non-string literal used as assert message
+ --> RUF040.pyx:2:14
+  |
+1 | assert True, 1  # RUF040
+2 | assert True, 3.14  # RUF040
+  |              ^^^^
+3 | assert True, True  # RUF040
+  |
+
+RUF040 Non-string literal used as assert message
+ --> RUF040.pyx:3:14
+  |
+1 | assert True, 1  # RUF040
+2 | assert True, 3.14  # RUF040
+3 | assert True, True  # RUF040
+  |              ^^^^
+4 |
+5 | assert True, "message"
+  |
+
+RUF040 Non-string literal used as assert message
+  --> RUF040.pyx:10:14
+   |
+ 9 | # Python line 10
+10 | assert True, 1  # RUF040
+   |              ^
+11 |
+12 | # cdef function
+   |
+
+RUF040 Non-string literal used as assert message
+  --> RUF040.pyx:14:18
+   |
+12 | # cdef function
+13 | cdef void cdef_check():
+14 |     assert True, 1  # RUF040
+   |                  ^
+15 |     pass
+   |
+
+RUF040 Non-string literal used as assert message
+  --> RUF040.pyx:19:18
+   |
+17 | # cpdef function
+18 | cpdef void cpdef_check():
+19 |     assert True, 1  # RUF040
+   |                  ^
+20 |     pass
+   |
+
+RUF040 Non-string literal used as assert message
+  --> RUF040.pyx:25:22
+   |
+23 | cdef class AssertClass:
+24 |     def check(self):
+25 |         assert True, 1  # RUF040
+   |                      ^
+26 |         pass
+   |

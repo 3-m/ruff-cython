@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::Truthiness;
 use ruff_python_ast::{self as ast, Expr, ExprCall};
@@ -36,7 +37,11 @@ use crate::codes::Category;
 ///
 /// - `lint.logger-objects`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.2.0", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.2.0",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LoggingExceptionWithFalsyExcInfo;
 
 impl Violation for LoggingExceptionWithFalsyExcInfo {

@@ -1,0 +1,105 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH201 [*] Do not pass the current directory explicitly to `Path`
+ --> PTH201.pyx:4:6
+  |
+2 | from pathlib import Path
+3 |
+4 | Path(".")  # PTH201
+  |      ^^^
+5 | Path("")  # PTH201
+  |
+help: Remove the current directory argument
+  |
+3 |
+  - Path(".")  # PTH201
+4 + Path()  # PTH201
+5 | Path("")  # PTH201
+  |
+
+PTH201 [*] Do not pass the current directory explicitly to `Path`
+ --> PTH201.pyx:5:6
+  |
+4 | Path(".")  # PTH201
+5 | Path("")  # PTH201
+  |      ^^
+6 |
+7 | cdef void test_path_current():
+  |
+help: Remove the current directory argument
+  |
+4 | Path(".")  # PTH201
+  - Path("")  # PTH201
+5 + Path()  # PTH201
+6 |
+  |
+
+PTH201 [*] Do not pass the current directory explicitly to `Path`
+ --> PTH201.pyx:8:10
+  |
+7 | cdef void test_path_current():
+8 |     Path(".")  # PTH201
+  |          ^^^
+9 |     Path("")  # PTH201
+  |
+help: Remove the current directory argument
+  |
+7 | cdef void test_path_current():
+  -     Path(".")  # PTH201
+8 +     Path()  # PTH201
+9 |     Path("")  # PTH201
+  |
+
+PTH201 [*] Do not pass the current directory explicitly to `Path`
+  --> PTH201.pyx:9:10
+   |
+ 7 | cdef void test_path_current():
+ 8 |     Path(".")  # PTH201
+ 9 |     Path("")  # PTH201
+   |          ^^
+10 |
+11 | cpdef object test_path_current_cpdef():
+   |
+help: Remove the current directory argument
+   |
+8  |     Path(".")  # PTH201
+   -     Path("")  # PTH201
+9  +     Path()  # PTH201
+10 |
+   |
+
+PTH201 [*] Do not pass the current directory explicitly to `Path`
+  --> PTH201.pyx:12:17
+   |
+11 | cpdef object test_path_current_cpdef():
+12 |     return Path(".")  # PTH201
+   |                 ^^^
+13 |
+14 | # Cython pattern in cdef class
+   |
+help: Remove the current directory argument
+   |
+11 | cpdef object test_path_current_cpdef():
+   -     return Path(".")  # PTH201
+12 +     return Path()  # PTH201
+13 |
+   |
+
+PTH201 [*] Do not pass the current directory explicitly to `Path`
+  --> PTH201.pyx:17:21
+   |
+15 | cdef class PathFactory:
+16 |     def create_current(self):
+17 |         return Path(".")  # PTH201
+   |                     ^^^
+18 |
+19 | # Negative case: using Path with an explicit directory
+   |
+help: Remove the current directory argument
+   |
+16 |     def create_current(self):
+   -         return Path(".")  # PTH201
+17 +         return Path()  # PTH201
+18 |
+   |

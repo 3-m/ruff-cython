@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr};
 use ruff_python_semantic::SemanticModel;
@@ -47,7 +48,7 @@ use crate::rules::refurb::helpers::generate_method_call;
 /// - [Python documentation: Mutable Sequence Types](https://docs.python.org/3/library/stdtypes.html#typesseq-mutable)
 /// - [Python documentation: `list.clear()`](https://docs.python.org/3/library/stdtypes.html#sequence.clear)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.287", category = Category::Complexity)]
+#[violation_metadata(preview_since = "v0.0.287", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct DeleteFullSlice;
 
 impl Violation for DeleteFullSlice {

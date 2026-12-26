@@ -5,12 +5,12 @@ use anyhow::{Context, Result};
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use ruff_python_ast::name::Name;
-use ruff_python_ast::{self as ast, Expr, Operator, Parameters};
+use ruff_python_ast::{self as ast, CParameter, Expr, Operator, Parameters};
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::{Edit, Fix, FixAvailability, Violation};
+use crate::{CythonSupport, Edit, Fix, FixAvailability, Violation};
 
 use ruff_python_ast::PythonVersion;
 
@@ -90,7 +90,11 @@ use crate::rules::ruff::typing::type_hint_explicitly_allows_none;
 ///
 /// [PEP 484]: https://peps.python.org/pep-0484/#union-types
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.273", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.273",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ImplicitOptional {
     conversion_type: ConversionType,
 }
@@ -187,51 +191,68 @@ fn generate_fix(checker: &Checker, conversion_type: ConversionType, expr: &Expr)
 /// RUF013
 pub(crate) fn implicit_optional(checker: &Checker, parameters: &Parameters) {
     for parameter in parameters {
-        let Some(Expr::NoneLiteral(_)) = parameter.default() else {
+        check_parameter(checker, parameter.annotation(), parameter.default());
+    }
+}
+
+pub(crate) fn implicit_optional_c_parameters(checker: &Checker, parameters: &[CParameter]) {
+    for parameter in parameters {
+        if parameter.base_type.is_some() && parameter.implicit_name().is_none() {
             continue;
-        };
-        let Some(annotation) = parameter.annotation() else {
-            continue;
-        };
+        }
+        check_parameter(
+            checker,
+            parameter.annotation.as_deref(),
+            parameter.default.as_deref(),
+        );
+    }
+}
 
-        if let Expr::StringLiteral(string_expr) = annotation {
-            // Quoted annotation.
-            if let Ok(parsed_annotation) = checker.parse_type_annotation(string_expr) {
-                let Some(expr) = type_hint_explicitly_allows_none(
-                    parsed_annotation.expression(),
-                    checker,
-                    checker.target_version(),
-                ) else {
-                    continue;
-                };
+fn check_parameter(checker: &Checker, annotation: Option<&Expr>, default: Option<&Expr>) {
+    let Some(Expr::NoneLiteral(_)) = default else {
+        return;
+    };
+    let Some(annotation) = annotation else {
+        return;
+    };
 
-                let conversion_type = checker.target_version().into();
-
-                let mut diagnostic =
-                    checker.report_diagnostic(ImplicitOptional { conversion_type }, expr.range());
-                if parsed_annotation.kind().is_simple() {
-                    diagnostic.try_set_fix(|| generate_fix(checker, conversion_type, expr));
-                }
-            }
-        } else {
-            // Unquoted annotation.
-            let Some(expr) =
-                type_hint_explicitly_allows_none(annotation, checker, checker.target_version())
-            else {
-                continue;
+    if let Expr::StringLiteral(string_expr) = annotation {
+        // Quoted annotation.
+        if let Ok(parsed_annotation) = checker.parse_type_annotation(string_expr) {
+            let Some(expr) = type_hint_explicitly_allows_none(
+                parsed_annotation.expression(),
+                checker,
+                checker.target_version(),
+            ) else {
+                return;
             };
 
-            let conversion_type = if checker.target_version() >= PythonVersion::PY310
-                || checker.settings().future_annotations
-            {
-                ConversionType::BinOpOr
-            } else {
-                ConversionType::Optional
-            };
+            let conversion_type = checker.target_version().into();
 
             let mut diagnostic =
                 checker.report_diagnostic(ImplicitOptional { conversion_type }, expr.range());
-            diagnostic.try_set_fix(|| generate_fix(checker, conversion_type, expr));
+            if parsed_annotation.kind().is_simple() {
+                diagnostic.try_set_fix(|| generate_fix(checker, conversion_type, expr));
+            }
         }
+    } else {
+        // Unquoted annotation.
+        let Some(expr) =
+            type_hint_explicitly_allows_none(annotation, checker, checker.target_version())
+        else {
+            return;
+        };
+
+        let conversion_type = if checker.target_version() >= PythonVersion::PY310
+            || checker.settings().future_annotations
+        {
+            ConversionType::BinOpOr
+        } else {
+            ConversionType::Optional
+        };
+
+        let mut diagnostic =
+            checker.report_diagnostic(ImplicitOptional { conversion_type }, expr.range());
+        diagnostic.try_set_fix(|| generate_fix(checker, conversion_type, expr));
     }
 }

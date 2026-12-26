@@ -1,0 +1,84 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> aliases.pyx:1:1
+  |
+1 | / import numpy as np  # I001
+2 | | import alpha as a
+  | |_________________^
+3 |   cimport beta as b  # I001
+4 |   from gamma cimport LongName as L, Short
+  |
+help: Organize imports
+  |
+1 + import alpha as a
+2 | import numpy as np  # I001
+  - import alpha as a
+3 +
+4 | cimport beta as b  # I001
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> aliases.pyx:3:1
+  |
+1 |   import numpy as np  # I001
+2 |   import alpha as a
+3 | / cimport beta as b  # I001
+4 | | from gamma cimport LongName as L, Short
+  | |_______________________________________^
+help: Organize imports
+  |
+3 | cimport beta as b  # I001
+  - from gamma cimport LongName as L, Short
+4 + from gamma cimport LongName as L
+5 + from gamma cimport Short
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> aliases.pyx:8:5
+  |
+7 |   cdef void cdef_f():
+8 | /     import numpy as np  # I001
+9 | |     import alpha as a
+  | |_____________________^
+help: Organize imports
+   |
+7  | cdef void cdef_f():
+8  +     import alpha as a
+9  |     import numpy as np  # I001
+   -     import alpha as a
+10 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> aliases.pyx:13:5
+   |
+12 | cpdef void cpdef_f():
+13 |     from gamma import LongName as L, Short  # I001
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Organize imports
+   |
+12 | cpdef void cpdef_f():
+   -     from gamma import LongName as L, Short  # I001
+13 +     from gamma import LongName as L  # I001
+14 +     from gamma import Short
+15 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> aliases.pyx:18:9
+   |
+16 |   cdef class Aliases:
+17 |       cdef void cdef_method(self):
+18 | /         import numpy as np  # I001
+19 | |         import alpha as a
+   | |_________________________^
+help: Organize imports
+   |
+17 |     cdef void cdef_method(self):
+18 +         import alpha as a
+19 |         import numpy as np  # I001
+   -         import alpha as a
+   |

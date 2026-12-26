@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, Expr};
 use ruff_python_semantic::{SemanticModel, analyze};
@@ -35,7 +36,7 @@ use crate::codes::Category;
 ///         contents = await f.read()
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.5.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.5.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct BlockingOpenCallInAsyncFunction;
 
 impl Violation for BlockingOpenCallInAsyncFunction {

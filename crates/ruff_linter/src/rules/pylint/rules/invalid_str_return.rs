@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::ReturnStatementVisitor;
 use ruff_python_ast::identifier::Identifier;
@@ -36,7 +37,7 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: The `__str__` method](https://docs.python.org/3/reference/datamodel.html#object.__str__)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.271", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "v0.0.271", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidStrReturnType;
 
 impl Violation for InvalidStrReturnType {
@@ -52,7 +53,7 @@ pub(crate) fn invalid_str_return(checker: &Checker, function_def: &ast::StmtFunc
         return;
     }
 
-    if !checker.semantic().current_scope().kind.is_class() {
+    if !checker.semantic().current_scope().kind.is_class_body() {
         return;
     }
 

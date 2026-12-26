@@ -6,14 +6,14 @@ mod tests {
     use std::path::Path;
 
     use anyhow::Result;
-    use ruff_python_ast::PythonVersion;
+    use ruff_python_ast::{PySourceType, PythonVersion};
     use test_case::test_case;
 
     use crate::registry::Rule;
     use crate::rules::pep8_naming;
     use crate::source_kind::SourceKind;
     use crate::test::{test_contents, test_path};
-    use crate::{assert_diagnostics, settings};
+    use crate::{assert_diagnostics, assert_diagnostics_diff, settings};
     #[test_case(
         Rule::ComplexDefaultForUnannotatedParameterInStub,
         Path::new("PYI014.py")
@@ -53,6 +53,44 @@ mod tests {
     #[test_case(Rule::UnusedPrivateTypedDict, Path::new("PYI049.py"))]
     #[test_case(Rule::RedundantNoneLiteral, Path::new("PYI061.py"))]
     #[test_case(Rule::RedundantNoneLiteral, Path::new("PYI061.pyi"))]
+    #[test_case(Rule::AnyEqNeAnnotation, Path::new("cython/PYI032.pyx"))]
+    #[test_case(Rule::BadExitAnnotation, Path::new("cython/PYI036.pyx"))]
+    #[test_case(Rule::DeprecatedByteStringType, Path::new("cython/PYI057.pyx"))]
+    #[test_case(Rule::DuplicateLiteralMember, Path::new("cython/PYI062.pyx"))]
+    #[test_case(
+        Rule::IterMethodWithGeneratorReturnAnnotation,
+        Path::new("cython/PYI058.pyx")
+    )]
+    #[test_case(Rule::GenericNotLastBaseClass, Path::new("cython/PYI059.pyx"))]
+    #[test_case(Rule::IterMethodReturnIterable, Path::new("cython/PYI045.pyx"))]
+    #[test_case(Rule::NonSelfReturnType, Path::new("cython/PYI034.pyx"))]
+    #[test_case(
+        Rule::Pep484StylePositionalOnlyParameter,
+        Path::new("cython/PYI063.pyx")
+    )]
+    #[test_case(Rule::RedundantFinalLiteral, Path::new("cython/PYI064.pyx"))]
+    #[test_case(Rule::RedundantNumericUnion, Path::new("cython/PYI041.pyx"))]
+    #[test_case(Rule::SnakeCaseTypeAlias, Path::new("cython/PYI042.pyx"))]
+    #[test_case(Rule::TSuffixedTypeAlias, Path::new("cython/PYI043.pyx"))]
+    #[test_case(Rule::UnnecessaryLiteralUnion, Path::new("cython/PYI030.pyx"))]
+    #[test_case(Rule::UnusedPrivateProtocol, Path::new("cython/PYI046.pyx"))]
+    #[test_case(Rule::UnusedPrivateTypeAlias, Path::new("cython/PYI047.pyx"))]
+    #[test_case(Rule::UnusedPrivateTypedDict, Path::new("cython/PYI049.pyx"))]
+    #[test_case(Rule::RedundantNoneLiteral, Path::new("cython/PYI061.pyx"))]
+    #[test_case(Rule::BadVersionInfoComparison, Path::new("cython/PYI006.pyx"))]
+    #[test_case(Rule::CollectionsNamedTuple, Path::new("cython/PYI024.pyx"))]
+    #[test_case(Rule::DuplicateUnionMember, Path::new("cython/PYI016.pyx"))]
+    #[test_case(Rule::EllipsisInNonEmptyClassBody, Path::new("cython/PYI013.pyx"))]
+    #[test_case(Rule::ParameterAnnotatedWithNoReturn, Path::new("cython/PYI050.pyx"))]
+    #[test_case(Rule::LiteralUnionWithSupertype, Path::new("cython/PYI051.pyx"))]
+    #[test_case(Rule::UnaliasedCollectionsAbcSetImport, Path::new("cython/PYI025.pyx"))]
+    #[test_case(Rule::UnnecessaryTypeUnion, Path::new("cython/PYI055.pyx"))]
+    #[test_case(Rule::UnsupportedMethodCallOnAll, Path::new("cython/PYI056.pyx"))]
+    #[test_case(Rule::UnusedPrivateTypeVar, Path::new("cython/PYI018.pyx"))]
+    #[test_case(
+        Rule::RedundantNumericUnion,
+        Path::new("cython/PYI041_annotation_typing_false.pyx")
+    )]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -64,6 +102,7 @@ mod tests {
     }
 
     #[test_case(Rule::CustomTypeVarForSelf, Path::new("PYI019_0.py"))]
+    #[test_case(Rule::CustomTypeVarForSelf, Path::new("cython/PYI019.pyx"))]
     fn custom_classmethod_rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -102,7 +141,7 @@ mod tests {
                 code: "from typing import Literal\n\
 value: Literal[f\"\"\"{(\r\n1\r\n)=}\"\"\"] | Literal[f\"\"\"{(\n1\n)=}\"\"\"]\n"
                     .to_string(),
-                is_stub: true,
+                source_type: PySourceType::Stub,
             },
             path,
             &settings::LinterSettings::for_rule(Rule::DuplicateUnionMember),
@@ -110,5 +149,29 @@ value: Literal[f\"\"\"{(\r\n1\r\n)=}\"\"\"] | Literal[f\"\"\"{(\n1\n)=}\"\"\"]\n
         .0;
 
         assert_eq!(diagnostics.len(), 1);
+    }
+
+    #[test_case(Rule::LegacyTypeComment, Path::new("cython/PYI033.pyx"))]
+    fn preview_rules(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("preview_{}_{}", rule_code.name(), path.to_string_lossy());
+        assert_diagnostics_diff!(
+            snapshot,
+            Path::new("flake8_pyi").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule_code),
+            &settings::LinterSettings::for_rule(rule_code).with_preview_mode(),
+        );
+        Ok(())
+    }
+
+    /// `BadVersionInfoOrder` only applies to a non-stub file in preview.
+    #[test_case(Rule::BadVersionInfoOrder, Path::new("cython/PYI066.pyx"))]
+    fn preview_cython_rules(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("preview_{}_{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("flake8_pyi").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule_code).with_preview_mode(),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
     }
 }

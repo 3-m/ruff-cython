@@ -1,0 +1,59 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0120 [*] `else` clause on loop without a `break` statement; remove the `else` and dedent its contents
+  --> useless_else_on_loop.pyx:14:5
+   |
+12 |     for i in range(10):
+13 |         pass
+14 |     else:  # PLW0120
+   |     ^^^^
+15 |         print("Done")
+   |
+help: Remove `else`
+   |
+13 |         pass
+   -     else:  # PLW0120
+   -         print("Done")
+14 +     print("Done")
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW0120 [*] `else` clause on loop without a `break` statement; remove the `else` and dedent its contents
+  --> useless_else_on_loop.pyx:21:5
+   |
+19 |     for item in [1, 2, 3]:
+20 |         continue
+21 |     else:  # PLW0120
+   |     ^^^^
+22 |         x = 1
+   |
+help: Remove `else`
+   |
+20 |         continue
+   -     else:  # PLW0120
+   -         x = 1
+21 +     x = 1
+22 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW0120 [*] `else` clause on loop without a `break` statement; remove the `else` and dedent its contents
+  --> useless_else_on_loop.pyx:29:9
+   |
+27 |         for x in range(5):
+28 |             pass  # No break
+29 |         else:  # PLW0120
+   |         ^^^^
+30 |             pass
+   |
+help: Remove `else`
+   |
+28 |             pass  # No break
+   -         else:  # PLW0120
+   -             pass
+29 +         pass
+30 |
+   |
+note: This is an unsafe fix and may change runtime behavior

@@ -1,0 +1,51 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB113 Use `nums.extend((1, 2))` instead of repeatedly calling `nums.append()`
+ --> FURB113.pyx:6:5
+  |
+4 |   def append_demo():
+5 |       nums = []
+6 | /     nums.append(1)  # FURB113
+7 | |     nums.append(2)
+  | |__________________^
+8 |
+9 |   # Cython cdef case
+  |
+help: Replace with `nums.extend((1, 2))`
+
+FURB113 Use `items.extend((1, 2))` instead of repeatedly calling `items.append()`
+  --> FURB113.pyx:12:5
+   |
+10 |   cdef append_cdef():
+11 |       cdef list items = []
+12 | /     items.append(1)  # FURB113
+13 | |     items.append(2)
+   | |___________________^
+14 |       return items
+   |
+help: Replace with `items.extend((1, 2))`
+
+FURB113 Use `items.extend((1, 2))` instead of repeatedly calling `items.append()`
+  --> FURB113.pyx:19:5
+   |
+17 |   cpdef append_twice():
+18 |       items = []
+19 | /     items.append(1)  # FURB113
+20 | |     items.append(2)
+   | |___________________^
+21 |       return items
+   |
+help: Replace with `items.extend((1, 2))`
+
+FURB113 Use `items.extend((1, 2))` instead of repeatedly calling `items.append()`
+  --> FURB113.pyx:27:9
+   |
+25 |       def append_items(self):
+26 |           items = []
+27 | /         items.append(1)  # FURB113
+28 | |         items.append(2)
+   | |_______________________^
+29 |           return items
+   |
+help: Replace with `items.extend((1, 2))`

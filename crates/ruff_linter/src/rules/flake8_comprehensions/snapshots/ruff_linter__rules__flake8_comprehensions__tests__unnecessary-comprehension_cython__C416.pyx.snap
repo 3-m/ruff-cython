@@ -1,0 +1,152 @@
+---
+source: crates/ruff_linter/src/rules/flake8_comprehensions/mod.rs
+---
+C416 [*] Unnecessary list comprehension (rewrite using `list()`)
+ --> C416.pyx:5:11
+  |
+3 | # Python baseline
+4 | x = [1, 2, 3]
+5 | result1 = [i for i in x]  # C416
+  |           ^^^^^^^^^^^^^^
+6 | result2 = {i for i in x}  # C416
+  |
+help: Rewrite using `list()`
+  |
+4 | x = [1, 2, 3]
+  - result1 = [i for i in x]  # C416
+5 + result1 = list(x)  # C416
+6 | result2 = {i for i in x}  # C416
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C416 [*] Unnecessary set comprehension (rewrite using `set()`)
+ --> C416.pyx:6:11
+  |
+4 | x = [1, 2, 3]
+5 | result1 = [i for i in x]  # C416
+6 | result2 = {i for i in x}  # C416
+  |           ^^^^^^^^^^^^^^
+7 |
+8 | # cdef function
+  |
+help: Rewrite using `set()`
+  |
+5 | result1 = [i for i in x]  # C416
+  - result2 = {i for i in x}  # C416
+6 + result2 = set(x)  # C416
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+C416 [*] Unnecessary list comprehension (rewrite using `list()`)
+  --> C416.pyx:11:15
+   |
+ 9 | cdef void cdef_c416():
+10 |     cdef list x = [1, 2, 3]
+11 |     result1 = [i for i in x]  # C416
+   |               ^^^^^^^^^^^^^^
+12 |     result2 = {i for i in x}  # C416
+   |
+help: Rewrite using `list()`
+   |
+10 |     cdef list x = [1, 2, 3]
+   -     result1 = [i for i in x]  # C416
+11 +     result1 = list(x)  # C416
+12 |     result2 = {i for i in x}  # C416
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C416 [*] Unnecessary set comprehension (rewrite using `set()`)
+  --> C416.pyx:12:15
+   |
+10 |     cdef list x = [1, 2, 3]
+11 |     result1 = [i for i in x]  # C416
+12 |     result2 = {i for i in x}  # C416
+   |               ^^^^^^^^^^^^^^
+13 |
+14 | # cpdef function
+   |
+help: Rewrite using `set()`
+   |
+11 |     result1 = [i for i in x]  # C416
+   -     result2 = {i for i in x}  # C416
+12 +     result2 = set(x)  # C416
+13 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C416 [*] Unnecessary list comprehension (rewrite using `list()`)
+  --> C416.pyx:17:14
+   |
+15 | cpdef void cpdef_c416():
+16 |     x = [1, 2, 3]
+17 |     result = [i for i in x]  # C416
+   |              ^^^^^^^^^^^^^^
+18 |
+19 | # cdef class
+   |
+help: Rewrite using `list()`
+   |
+16 |     x = [1, 2, 3]
+   -     result = [i for i in x]  # C416
+17 +     result = list(x)  # C416
+18 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C416 [*] Unnecessary list comprehension (rewrite using `list()`)
+  --> C416.pyx:23:16
+   |
+21 |     def py_method(self):
+22 |         x = [1, 2, 3]
+23 |         return [i for i in x]  # C416
+   |                ^^^^^^^^^^^^^^
+24 |     
+25 |     cdef cdef_method(self):
+   |
+help: Rewrite using `list()`
+   |
+22 |         x = [1, 2, 3]
+   -         return [i for i in x]  # C416
+23 +         return list(x)  # C416
+24 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C416 [*] Unnecessary set comprehension (rewrite using `set()`)
+  --> C416.pyx:27:16
+   |
+25 |     cdef cdef_method(self):
+26 |         x = [1, 2, 3]
+27 |         return {i for i in x}  # C416
+   |                ^^^^^^^^^^^^^^
+28 |     
+29 |     cpdef cpdef_method(self):
+   |
+help: Rewrite using `set()`
+   |
+26 |         x = [1, 2, 3]
+   -         return {i for i in x}  # C416
+27 +         return set(x)  # C416
+28 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C416 [*] Unnecessary list comprehension (rewrite using `list()`)
+  --> C416.pyx:31:16
+   |
+29 |     cpdef cpdef_method(self):
+30 |         x = [1, 2, 3]
+31 |         return [i for i in x]  # C416
+   |                ^^^^^^^^^^^^^^
+32 |
+33 | # Negative case - should not report
+   |
+help: Rewrite using `list()`
+   |
+30 |         x = [1, 2, 3]
+   -         return [i for i in x]  # C416
+31 +         return list(x)  # C416
+32 |
+   |
+note: This is an unsafe fix and may change runtime behavior

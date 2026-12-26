@@ -1,0 +1,107 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F541 [*] f-string without any placeholders
+ --> F541.pyx:6:5
+  |
+5 | # Python baseline
+6 | _ = f"hello"  # F541
+  |     ^^^^^^^^
+7 |
+8 | # cdef function
+  |
+help: Remove extraneous `f` prefix
+  |
+5 | # Python baseline
+  - _ = f"hello"  # F541
+6 + _ = "hello"  # F541
+7 |
+  |
+
+F541 [*] f-string without any placeholders
+  --> F541.pyx:10:9
+   |
+ 8 | # cdef function
+ 9 | cdef cdef_f541():
+10 |     _ = f"hello"  # F541
+   |         ^^^^^^^^
+11 |
+12 | # cpdef function
+   |
+help: Remove extraneous `f` prefix
+   |
+9  | cdef cdef_f541():
+   -     _ = f"hello"  # F541
+10 +     _ = "hello"  # F541
+11 |
+   |
+
+F541 [*] f-string without any placeholders
+  --> F541.pyx:14:9
+   |
+12 | # cpdef function
+13 | cpdef cpdef_f541():
+14 |     _ = f"hello"  # F541
+   |         ^^^^^^^^
+15 |
+16 | # cdef class
+   |
+help: Remove extraneous `f` prefix
+   |
+13 | cpdef cpdef_f541():
+   -     _ = f"hello"  # F541
+14 +     _ = "hello"  # F541
+15 |
+   |
+
+F541 [*] f-string without any placeholders
+  --> F541.pyx:19:13
+   |
+17 | cdef class F541Class:
+18 |     def py_method(self):
+19 |         _ = f"hello"  # F541
+   |             ^^^^^^^^
+20 |
+21 |     cdef cdef_method(self):
+   |
+help: Remove extraneous `f` prefix
+   |
+18 |     def py_method(self):
+   -         _ = f"hello"  # F541
+19 +         _ = "hello"  # F541
+20 |
+   |
+
+F541 [*] f-string without any placeholders
+  --> F541.pyx:22:13
+   |
+21 |     cdef cdef_method(self):
+22 |         _ = f"hello"  # F541
+   |             ^^^^^^^^
+23 |
+24 |     cpdef cpdef_method(self):
+   |
+help: Remove extraneous `f` prefix
+   |
+21 |     cdef cdef_method(self):
+   -         _ = f"hello"  # F541
+22 +         _ = "hello"  # F541
+23 |
+   |
+
+F541 [*] f-string without any placeholders
+  --> F541.pyx:25:13
+   |
+24 |     cpdef cpdef_method(self):
+25 |         _ = f"hello"  # F541
+   |             ^^^^^^^^
+26 |
+27 | # Negative case - should not report
+   |
+help: Remove extraneous `f` prefix
+   |
+24 |     cpdef cpdef_method(self):
+   -         _ = f"hello"  # F541
+25 +         _ = "hello"  # F541
+26 |
+   |

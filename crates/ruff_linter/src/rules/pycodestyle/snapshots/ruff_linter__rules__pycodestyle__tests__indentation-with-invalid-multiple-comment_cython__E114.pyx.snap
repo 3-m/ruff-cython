@@ -1,0 +1,54 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E114 Indentation is not a multiple of 4 (comment)
+ --> E114.pyx:6:1
+  |
+4 | if True:
+5 |     x = 1
+6 |    # E114
+  | ^^^
+7 |
+8 | # cdef function
+  |
+
+E114 Indentation is not a multiple of 4 (comment)
+  --> E114.pyx:12:1
+   |
+10 |     if True:
+11 |         y = 1
+12 |        # E114
+   | ^^^^^^^
+13 |     return 0
+   |
+
+E114 Indentation is not a multiple of 4 (comment)
+  --> E114.pyx:19:1
+   |
+17 |     if True:
+18 |         z = 1
+19 |        # E114
+   | ^^^^^^^
+20 |     return 0
+   |
+
+E114 Indentation is not a multiple of 4 (comment)
+  --> E114.pyx:27:1
+   |
+25 |         if True:
+26 |             a = 1
+27 |            # E114
+   | ^^^^^^^^^^^
+28 |     cdef int cdef_method(self):
+29 |         if True:
+   |
+
+E114 Indentation is not a multiple of 4 (comment)
+  --> E114.pyx:31:1
+   |
+29 |         if True:
+30 |             b = 1
+31 |            # E114
+   | ^^^^^^^^^^^
+32 |         return 0
+   |

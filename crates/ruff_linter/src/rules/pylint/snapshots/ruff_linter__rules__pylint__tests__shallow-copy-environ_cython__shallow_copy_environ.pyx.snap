@@ -1,0 +1,111 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW1507 [*] Shallow copy of `os.environ` via `copy.copy(os.environ)`
+ --> shallow_copy_environ.pyx:7:7
+  |
+6 | # Should fire: shallow copy of os.environ
+7 | env = copy.copy(os.environ)  # PLW1507
+  |       ^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # Valid: using os.environ.copy()
+  |
+help: Replace with `os.environ.copy()`
+  |
+6 | # Should fire: shallow copy of os.environ
+  - env = copy.copy(os.environ)  # PLW1507
+7 + env = os.environ.copy()  # PLW1507
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1507 [*] Shallow copy of `os.environ` via `copy.copy(os.environ)`
+  --> shallow_copy_environ.pyx:16:11
+   |
+14 |     # Should fire: shallow copy in function
+15 |     import copy, os
+16 |     env = copy.copy(os.environ)  # PLW1507
+   |           ^^^^^^^^^^^^^^^^^^^^^
+17 |     
+18 |     # Valid: correct method
+   |
+help: Replace with `os.environ.copy()`
+   |
+15 |     import copy, os
+   -     env = copy.copy(os.environ)  # PLW1507
+16 +     env = os.environ.copy()  # PLW1507
+17 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1507 [*] Shallow copy of `os.environ` via `copy.copy(os.environ)`
+  --> shallow_copy_environ.pyx:25:11
+   |
+23 |     # Should fire: shallow copy in cdef function
+24 |     cdef object env
+25 |     env = copy.copy(os.environ)  # PLW1507
+   |           ^^^^^^^^^^^^^^^^^^^^^
+26 |
+27 | # Cython case: cpdef function
+   |
+help: Replace with `os.environ.copy()`
+   |
+24 |     cdef object env
+   -     env = copy.copy(os.environ)  # PLW1507
+25 +     env = os.environ.copy()  # PLW1507
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1507 [*] Shallow copy of `os.environ` via `copy.copy(os.environ)`
+  --> shallow_copy_environ.pyx:31:11
+   |
+29 |     # Should fire: shallow copy in cpdef function
+30 |     cdef object env
+31 |     env = copy.copy(os.environ)  # PLW1507
+   |           ^^^^^^^^^^^^^^^^^^^^^
+32 |
+33 | # Cython case: cdef class method
+   |
+help: Replace with `os.environ.copy()`
+   |
+30 |     cdef object env
+   -     env = copy.copy(os.environ)  # PLW1507
+31 +     env = os.environ.copy()  # PLW1507
+32 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1507 [*] Shallow copy of `os.environ` via `copy.copy(os.environ)`
+  --> shallow_copy_environ.pyx:37:15
+   |
+35 |     def copy_env_def(self):
+36 |         import copy, os
+37 |         env = copy.copy(os.environ)  # PLW1507
+   |               ^^^^^^^^^^^^^^^^^^^^^
+38 |     
+39 |     cpdef void copy_env_cpdef(self):
+   |
+help: Replace with `os.environ.copy()`
+   |
+36 |         import copy, os
+   -         env = copy.copy(os.environ)  # PLW1507
+37 +         env = os.environ.copy()  # PLW1507
+38 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1507 [*] Shallow copy of `os.environ` via `copy.copy(os.environ)`
+  --> shallow_copy_environ.pyx:41:15
+   |
+39 |     cpdef void copy_env_cpdef(self):
+40 |         import copy, os
+41 |         env = copy.copy(os.environ)  # PLW1507
+   |               ^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `os.environ.copy()`
+   |
+40 |         import copy, os
+   -         env = copy.copy(os.environ)  # PLW1507
+41 +         env = os.environ.copy()  # PLW1507
+   |
+note: This is an unsafe fix and may change runtime behavior

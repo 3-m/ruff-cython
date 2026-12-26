@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S612 Use of insecure `logging.config.listen` detected
+  --> S612.pyx:10:5
+   |
+ 8 | # Python baseline
+ 9 | def py_fn():
+10 |     logging.config.listen(9999)  # S612
+   |     ^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # cdef function
+   |
+
+S612 Use of insecure `logging.config.listen` detected
+  --> S612.pyx:14:5
+   |
+12 | # cdef function
+13 | cdef void c_fn():
+14 |     logging.config.listen(9999)  # S612
+   |     ^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # cpdef function
+   |
+
+S612 Use of insecure `logging.config.listen` detected
+  --> S612.pyx:18:5
+   |
+16 | # cpdef function
+17 | cpdef void cp_fn():
+18 |     logging.config.listen(9999)  # S612
+   |     ^^^^^^^^^^^^^^^^^^^^^
+19 |
+20 | # cdef class with method
+   |
+
+S612 Use of insecure `logging.config.listen` detected
+  --> S612.pyx:23:9
+   |
+21 | cdef class MyClass:
+22 |     def method(self):
+23 |         logging.config.listen(9999)  # S612
+   |         ^^^^^^^^^^^^^^^^^^^^^
+24 |
+25 | # Negative
+   |

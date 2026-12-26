@@ -1,0 +1,34 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP039 [*] Unnecessary parentheses after class definition
+ --> UP039.pyx:5:8
+  |
+4 | # Python baseline case
+5 | class A():  # UP039
+  |        ^^
+6 |     pass
+  |
+help: Remove parentheses
+  |
+4 | # Python baseline case
+  - class A():  # UP039
+5 + class A:  # UP039
+6 |     pass
+  |
+
+UP039 [*] Unnecessary parentheses after class definition
+  --> UP039.pyx:17:19
+   |
+16 | # Cython context: cdef class with unnecessary parentheses
+17 | cdef class CythonA():  # UP039
+   |                   ^^
+18 |     pass
+   |
+help: Remove parentheses
+   |
+16 | # Cython context: cdef class with unnecessary parentheses
+   - cdef class CythonA():  # UP039
+17 + cdef class CythonA:  # UP039
+18 |     pass
+   |

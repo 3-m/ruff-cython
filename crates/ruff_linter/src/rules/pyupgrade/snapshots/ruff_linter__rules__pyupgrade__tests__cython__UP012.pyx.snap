@@ -1,0 +1,85 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP012 [*] Unnecessary call to `encode` as UTF-8
+ --> UP012.pyx:3:5
+  |
+1 | # UP012: unnecessary-encode-utf8
+2 | # Python baseline
+3 | _ = "foo".encode("utf-8")  # UP012
+  |     ^^^^^^^^^^^^^^^^^^^^^
+4 | _ = "foo".encode("latin-1")
+  |
+help: Rewrite as bytes literal
+  |
+2 | # Python baseline
+  - _ = "foo".encode("utf-8")  # UP012
+3 + _ = b"foo"  # UP012
+4 | _ = "foo".encode("latin-1")
+  |
+
+UP012 [*] Unnecessary call to `encode` as UTF-8
+  --> UP012.pyx:8:12
+   |
+ 6 | # cdef function
+ 7 | cdef object cdef_encode():
+ 8 |     return "bar".encode("utf-8")  # UP012
+   |            ^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # cpdef function
+   |
+help: Rewrite as bytes literal
+  |
+7 | cdef object cdef_encode():
+  -     return "bar".encode("utf-8")  # UP012
+8 +     return b"bar"  # UP012
+9 |
+  |
+
+UP012 [*] Unnecessary call to `encode` as UTF-8
+  --> UP012.pyx:12:12
+   |
+10 | # cpdef function
+11 | cpdef object cpdef_encode():
+12 |     return "baz".encode("utf-8")  # UP012
+   |            ^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # In cdef class
+   |
+help: Rewrite as bytes literal
+   |
+11 | cpdef object cpdef_encode():
+   -     return "baz".encode("utf-8")  # UP012
+12 +     return b"baz"  # UP012
+13 |
+   |
+
+UP012 [*] Unnecessary call to `encode` as UTF-8
+  --> UP012.pyx:17:13
+   |
+15 | cdef class EncodeClass:
+16 |     cdef method(self):
+17 |         _ = "test".encode("utf-8")  # UP012
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+18 |         return None
+   |
+help: Rewrite as bytes literal
+   |
+16 |     cdef method(self):
+   -         _ = "test".encode("utf-8")  # UP012
+17 +         _ = b"test"  # UP012
+18 |         return None
+   |
+
+UP012 [*] Unnecessary call to `encode` as UTF-8
+  --> UP012.pyx:21:16
+   |
+20 |     cpdef method2(self):
+21 |         return "method2".encode("utf-8")  # UP012
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Rewrite as bytes literal
+   |
+20 |     cpdef method2(self):
+   -         return "method2".encode("utf-8")  # UP012
+21 +         return b"method2"  # UP012
+   |

@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S506 Probable use of unsafe `yaml.load`. Allows instantiation of arbitrary objects. Consider `yaml.safe_load`.
+ --> S506.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     yaml.load("{}")  # S506
+  |     ^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S506 Probable use of unsafe `yaml.load`. Allows instantiation of arbitrary objects. Consider `yaml.safe_load`.
+  --> S506.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     yaml.load("{}")  # S506
+   |     ^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S506 Probable use of unsafe `yaml.load`. Allows instantiation of arbitrary objects. Consider `yaml.safe_load`.
+  --> S506.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     yaml.load("{}")  # S506
+   |     ^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S506 Probable use of unsafe `yaml.load`. Allows instantiation of arbitrary objects. Consider `yaml.safe_load`.
+  --> S506.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         yaml.load("{}")  # S506
+   |         ^^^^^^^^^
+21 |
+22 | # Negative
+   |

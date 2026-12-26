@@ -1,0 +1,45 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+E701 Multiple statements on one line (colon)
+ --> E701.pyx:2:8
+  |
+1 | # E701: multiple-statements-on-one-line-colon
+2 | if True: x = 1  # E701
+  |        ^
+3 | if True:
+4 |     y = 1
+  |
+
+E701 Multiple statements on one line (colon)
+  --> E701.pyx:9:12
+   |
+ 7 | # cdef version
+ 8 | cdef int cdef_f():
+ 9 |     if True: z = 2  # E701
+   |            ^
+10 |     if True:
+11 |         w = 3
+   |
+
+E701 Multiple statements on one line (colon)
+  --> E701.pyx:17:12
+   |
+15 | # cpdef version
+16 | cpdef int cpdef_f():
+17 |     if True: v = 4  # E701
+   |            ^
+18 |     if True:
+19 |         u = 5
+   |
+
+E701 Multiple statements on one line (colon)
+  --> E701.pyx:26:16
+   |
+24 | cdef class MyClass:
+25 |     def method(self):
+26 |         if True: t = 6  # E701
+   |                ^
+27 |         if True:
+28 |             s = 7
+   |

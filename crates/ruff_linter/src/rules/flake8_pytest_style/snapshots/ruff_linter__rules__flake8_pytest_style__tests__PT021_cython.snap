@@ -1,0 +1,32 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT021 Use `yield` instead of `request.addfinalizer`
+  --> PT021.pyx:22:5
+   |
+20 | def error_addfinalizer_return(request):
+21 |     resource = None
+22 |     request.addfinalizer(lambda: None)  # PT021
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     return resource
+   |
+
+PT021 Use `yield` instead of `request.addfinalizer`
+  --> PT021.pyx:29:5
+   |
+27 | def error_addfinalizer_yield(request):
+28 |     resource = None
+29 |     request.addfinalizer(lambda: None)  # PT021
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |     yield resource
+   |
+
+PT021 Use `yield` instead of `request.addfinalizer`
+  --> PT021.pyx:40:9
+   |
+38 |     @pytest.fixture
+39 |     def error_method_addfinalizer(self, request):
+40 |         request.addfinalizer(lambda: None)  # PT021
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+41 |         return 1
+   |

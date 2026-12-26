@@ -1,0 +1,23 @@
+# E224: tab-after-operator
+
+# Python baseline
+x =	1  # E224
+y = 1
+
+# cdef function
+cdef int f(int a):
+    z =	2  # E224
+    return a
+
+# cpdef function
+cpdef int g(int a):
+    z =	3  # E224
+    return a
+
+# cdef class
+cdef class C:
+    cdef int x
+    
+    def method(self):
+        z =	4  # E224
+        return z

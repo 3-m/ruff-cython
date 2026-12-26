@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -43,7 +44,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.70",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BlankLineBeforeFunctionDocstring {
     num_lines: usize,
 }
@@ -94,7 +99,11 @@ impl Violation for BlankLineBeforeFunctionDocstring {
 /// - [NumPy Style Guide](https://numpydoc.readthedocs.io/en/latest/format.html)
 /// - [Google Python Style Guide - Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.70", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.70",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BlankLineAfterFunctionDocstring {
     num_lines: usize,
 }
@@ -118,16 +127,20 @@ static INNER_FUNCTION_OR_CLASS_REGEX: LazyLock<Regex> =
 
 /// D201, D202
 pub(crate) fn blank_before_after_function(checker: &Checker, docstring: &Docstring) {
-    let Some(function) = docstring.definition.as_function_def() else {
+    let function_range = if let Some(function) = docstring.definition.as_function_def() {
+        function.range()
+    } else if let Some(function) = docstring.definition.as_c_function_def() {
+        function.range()
+    } else {
         return;
     };
 
     if checker.is_rule_enabled(Rule::BlankLineBeforeFunctionDocstring) {
         let before = checker
             .locator()
-            .slice(TextRange::new(function.start(), docstring.start()));
+            .slice(TextRange::new(function_range.start(), docstring.start()));
 
-        let mut lines = UniversalNewlineIterator::with_offset(before, function.start()).rev();
+        let mut lines = UniversalNewlineIterator::with_offset(before, function_range.start()).rev();
         let mut blank_lines_before = 0usize;
         let mut blank_lines_start = lines.next().map_or_default(|l| l.end());
         let mut start_is_line_continuation = false;
@@ -163,7 +176,7 @@ pub(crate) fn blank_before_after_function(checker: &Checker, docstring: &Docstri
     if checker.is_rule_enabled(Rule::BlankLineAfterFunctionDocstring) {
         let after = checker
             .locator()
-            .slice(TextRange::new(docstring.end(), function.end()));
+            .slice(TextRange::new(docstring.end(), function_range.end()));
 
         // If the docstring is only followed by blank and commented lines, abort.
         let all_blank_after = after.universal_newlines().skip(1).all(|line| {

@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::is_dunder;
 use ruff_python_semantic::{Binding, BindingId, BindingKind, ScopeKind};
@@ -69,7 +70,7 @@ use crate::{
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.8.2", category = Category::Pedantic)]
+#[violation_metadata(preview_since = "0.8.2", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct UsedDummyVariable {
     name: String,
     shadowed_kind: Option<ShadowedKind>,
@@ -150,7 +151,14 @@ pub(crate) fn used_dummy_variable(checker: &Checker, binding: &Binding, binding_
         | BindingKind::FromImport(_)
         | BindingKind::SubmoduleImport(_)
         | BindingKind::Deletion
-        | BindingKind::DunderClassCell => return,
+        | BindingKind::DunderClassCell
+        // RUF052 renames a dummy variable; a C declaration, type or enum member is not one.
+        | BindingKind::CDeclaration
+        | BindingKind::CFunctionDefinition(_)
+        | BindingKind::CClassDefinition(_)
+        | BindingKind::CTypeDefinition
+        | BindingKind::CEnumMember
+        | BindingKind::CCompileTimeConstant => return,
     }
 
     // This excludes `global` and `nonlocal` variables.
@@ -164,7 +172,7 @@ pub(crate) fn used_dummy_variable(checker: &Checker, binding: &Binding, binding_
     let scope = &semantic.scopes[binding.scope];
     if !matches!(
         scope.kind,
-        ScopeKind::Function(_) | ScopeKind::Generator { .. }
+        ScopeKind::Function(_) | ScopeKind::Generator { .. } | ScopeKind::CFunction(_)
     ) {
         return;
     }

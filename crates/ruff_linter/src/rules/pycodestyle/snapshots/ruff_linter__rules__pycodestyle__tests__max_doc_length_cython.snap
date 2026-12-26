@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/pycodestyle/mod.rs
+---
+W505 Doc line too long (81 > 50)
+ --> W505_doc_lines.pyx:1:51
+  |
+1 | """This module docstring is deliberately longer than fifty characters."""  # W505
+  |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 |
+3 | cimport cython
+  |
+
+W505 Doc line too long (64 > 50)
+ --> W505_doc_lines.pyx:5:51
+  |
+3 | cimport cython
+4 |
+5 | # This comment is deliberately longer than fifty characters too.
+  |                                                   ^^^^^^^^^^^^^^
+6 | # ^ W505
+  |
+
+W505 Doc line too long (87 > 50)
+  --> W505_doc_lines.pyx:9:51
+   |
+ 8 | def documented():
+ 9 |     """This function docstring is deliberately longer than fifty characters."""  # W505
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |     return 1
+   |
+
+W505 Doc line too long (84 > 50)
+  --> W505_doc_lines.pyx:14:51
+   |
+13 | class Documented:
+14 |     """This class docstring is deliberately longer than fifty characters."""  # W505
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 |     def method(self):
+   |
+
+W505 Doc line too long (84 > 50)
+  --> W505_doc_lines.pyx:17:51
+   |
+16 |     def method(self):
+17 |         """This method docstring is deliberately longer than fifty chars."""  # W505
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |         return 1
+   |
+
+W505 Doc line too long (94 > 50)
+  --> W505_doc_lines.pyx:22:51
+   |
+21 | cdef int c_documented():
+22 |     """This Cython function docstring is deliberately longer than fifty characters."""  # W505
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     return 1
+   |
+
+W505 Doc line too long (84 > 50)
+  --> W505_doc_lines.pyx:27:51
+   |
+26 | cpdef int cp_documented():
+27 |     """This cpdef docstring is deliberately longer than fifty characters."""  # W505
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |     return 1
+   |
+
+W505 Doc line too long (91 > 50)
+  --> W505_doc_lines.pyx:32:51
+   |
+31 | cdef class CDocumented:
+32 |     """This Cython class docstring is deliberately longer than fifty characters."""  # W505
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 |
+34 |     def method(self):
+   |
+
+W505 Doc line too long (96 > 50)
+  --> W505_doc_lines.pyx:35:51
+   |
+34 |     def method(self):
+35 |         """This nested method docstring is deliberately longer than fifty characters."""  # W505
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+36 |         return 1
+   |

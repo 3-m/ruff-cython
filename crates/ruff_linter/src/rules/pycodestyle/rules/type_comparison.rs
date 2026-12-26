@@ -4,6 +4,7 @@ use ruff_python_ast::{self as ast, CmpOp, Expr};
 use ruff_python_semantic::SemanticModel;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -49,7 +50,11 @@ use crate::codes::Category;
 ///     pass
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.39", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.39",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TypeComparison;
 
 impl Violation for TypeComparison {

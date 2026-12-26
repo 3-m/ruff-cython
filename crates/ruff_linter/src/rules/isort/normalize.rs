@@ -24,6 +24,7 @@ pub(crate) fn normalize_imports<'a>(
                             name: name.name,
                             asname: name.asname,
                             is_lazy: name.is_lazy,
+                            is_cimport: name.is_cimport,
                         })
                         .or_default();
                     comment_set.first_index.get_or_insert(index);
@@ -43,6 +44,7 @@ pub(crate) fn normalize_imports<'a>(
                             name: name.name,
                             asname: name.asname,
                             is_lazy: name.is_lazy,
+                            is_cimport: name.is_cimport,
                         })
                         .or_default()
                         .first_index
@@ -54,6 +56,7 @@ pub(crate) fn normalize_imports<'a>(
                 names,
                 level,
                 is_lazy,
+                is_cimport,
                 atop,
                 inline,
                 trailing,
@@ -76,11 +79,13 @@ pub(crate) fn normalize_imports<'a>(
                                     module,
                                     level,
                                     is_lazy,
+                                    is_cimport,
                                 },
                                 AliasData {
                                     name: alias.name,
                                     asname: alias.asname,
                                     is_lazy: false,
+                                    is_cimport: false,
                                 },
                             ))
                             .or_default();
@@ -111,6 +116,7 @@ pub(crate) fn normalize_imports<'a>(
                                     module,
                                     level,
                                     is_lazy,
+                                    is_cimport,
                                 })
                                 .or_default()
                         } else if alias.asname.is_none() || settings.combine_as_imports {
@@ -120,6 +126,7 @@ pub(crate) fn normalize_imports<'a>(
                                     module,
                                     level,
                                     is_lazy,
+                                    is_cimport,
                                 })
                                 .or_default()
                         } else {
@@ -130,11 +137,13 @@ pub(crate) fn normalize_imports<'a>(
                                         module,
                                         level,
                                         is_lazy,
+                                        is_cimport,
                                     },
                                     AliasData {
                                         name: alias.name,
                                         asname: alias.asname,
                                         is_lazy: false,
+                                        is_cimport: false,
                                     },
                                 ))
                                 .or_default()
@@ -179,6 +188,7 @@ pub(crate) fn normalize_imports<'a>(
                                 module,
                                 level,
                                 is_lazy,
+                                is_cimport,
                             })
                             .or_default()
                     } else if !isolate_aliases
@@ -190,6 +200,7 @@ pub(crate) fn normalize_imports<'a>(
                                 module,
                                 level,
                                 is_lazy,
+                                is_cimport,
                             })
                             .or_default()
                     } else {
@@ -200,11 +211,13 @@ pub(crate) fn normalize_imports<'a>(
                                     module,
                                     level,
                                     is_lazy,
+                                    is_cimport,
                                 },
                                 AliasData {
                                     name: alias.name,
                                     asname: alias.asname,
                                     is_lazy: false,
+                                    is_cimport: false,
                                 },
                             ))
                             .or_default()
@@ -217,6 +230,7 @@ pub(crate) fn normalize_imports<'a>(
                             name: alias.name,
                             asname: alias.asname,
                             is_lazy: false,
+                            is_cimport: false,
                         })
                         .or_default();
 

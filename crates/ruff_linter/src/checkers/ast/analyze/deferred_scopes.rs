@@ -1,5 +1,5 @@
-use ruff_python_ast::PythonVersion;
-use ruff_python_semantic::{Binding, ScopeKind};
+use ruff_python_ast::{PySourceType, PythonVersion};
+use ruff_python_semantic::{Binding, ScopeId, ScopeKind, Scopes};
 
 use crate::checkers::ast::Checker;
 use crate::codes::Rule;
@@ -22,6 +22,10 @@ pub(crate) fn deferred_scopes(checker: &Checker) {
         Rule::InstanceMethodReceiverNotNamedSelf,
         Rule::MethodReceiverDefault,
         Rule::MutableClassDefault,
+        Rule::MutableDataclassFieldDefault,
+        Rule::UnusedSelf,
+        Rule::RedefinedParameterFromLocal,
+        Rule::RedefinedOuterName,
         Rule::MutableDataclassFieldDefault,
         Rule::MethodWithoutParameters,
         Rule::UnusedSelf,
@@ -109,12 +113,17 @@ pub(crate) fn deferred_scopes(checker: &Checker) {
             pyflakes::rules::import_shadowed_by_loop_var(checker, scope_id, scope);
         }
 
-        if checker.is_rule_enabled(Rule::RedefinedWhileUnused) {
+        if checker.is_rule_enabled(Rule::RedefinedWhileUnused)
+            && !checker.cython_references_may_be_incomplete()
+        {
             pyflakes::rules::redefined_while_unused(checker, scope_id, scope);
         }
 
         if checker.source_type.is_stub()
-            || matches!(scope.kind, ScopeKind::Module | ScopeKind::Function(_))
+            || matches!(
+                scope.kind,
+                ScopeKind::Module | ScopeKind::Function(_) | ScopeKind::CFunction(_)
+            )
         {
             if checker.is_rule_enabled(Rule::UnusedPrivateTypeVar) {
                 flake8_pyi::rules::unused_private_type_var(checker, scope);
@@ -134,12 +143,23 @@ pub(crate) fn deferred_scopes(checker: &Checker) {
             ruff::rules::asyncio_dangling_binding(scope, checker);
         }
 
-        if let Some(class_def) = scope.kind.as_class() {
-            if checker.is_rule_enabled(Rule::BuiltinAttributeShadowing) {
+        if checker.is_rule_enabled(Rule::BuiltinAttributeShadowing) {
+            let decorator_list = match scope.kind {
+                ScopeKind::Class(class_def) => Some(&class_def.decorator_list[..]),
+                ScopeKind::CClass(class_def) => Some(&class_def.payload.decorator_list[..]),
+                _ => None,
+            };
+            if let Some(decorator_list) = decorator_list {
                 flake8_builtins::rules::builtin_attribute_shadowing(
-                    checker, scope_id, scope, class_def,
+                    checker,
+                    scope_id,
+                    scope,
+                    decorator_list,
                 );
             }
+        }
+
+        if let Some(class_def) = scope.kind.as_class() {
             if checker.is_rule_enabled(Rule::FunctionCallInDataclassFieldDefault) {
                 ruff::rules::function_call_in_dataclass_field_default(checker, class_def, scope_id);
             }
@@ -151,21 +171,51 @@ pub(crate) fn deferred_scopes(checker: &Checker) {
             }
         }
 
-        if matches!(scope.kind, ScopeKind::Function(_) | ScopeKind::Lambda(_)) {
+        if let ScopeKind::CClass(class_def) = scope.kind {
+            if checker.is_rule_enabled(Rule::FunctionCallInDataclassFieldDefault) {
+                ruff::rules::function_call_in_dataclass_default_c_class(
+                    checker, class_def, scope_id,
+                );
+            }
+            if checker.is_rule_enabled(Rule::MutableDataclassFieldDefault) {
+                ruff::rules::mutable_dataclass_field_default_c_class(checker, class_def);
+            }
+            if checker.is_rule_enabled(Rule::MutableClassDefault) {
+                ruff::rules::mutable_class_default_c_class(checker, class_def);
+            }
+        }
+
+        if scope.kind.is_function_body() && checker.is_rule_enabled(Rule::RedefinedOuterName) {
+            pylint::rules::redefined_outer_name(checker, scope);
+        }
+
+        if scope.kind.is_function_body() || scope.kind.is_lambda() {
             if checker.any_rule_enabled(&[Rule::UnusedVariable, Rule::UnusedUnpackedVariable])
-                && !(scope.uses_locals() && scope.kind.is_function())
+                && !(scope.uses_locals() && scope.kind.is_function_body())
+                && !checker.cython_references_may_be_incomplete()
             {
                 let unused_bindings = scope
                     .bindings()
                     .map(|(name, binding_id)| (name, checker.semantic().binding(binding_id)))
                     .filter_map(|(name, binding)| {
+                        // A Cython local declaration such as `cdef int count = 0` is a variable
+                        // like any other. `bindings()` yields only the latest binding for each
+                        // name, so a declaration that a later assignment shadows is not reported
+                        // twice.
                         if (binding.kind.is_assignment()
                             || binding.kind.is_named_expr_assignment()
-                            || binding.kind.is_with_item_var())
+                            || binding.kind.is_with_item_var()
+                            || binding.kind.is_c_declaration())
                             && binding.is_unused()
                             && !binding.is_nonlocal()
                             && !binding.is_global()
                             && !checker.settings().dummy_variable_rgx.is_match(name)
+                            && !(binding.kind.is_c_declaration()
+                                && types_comprehension_variable(
+                                    &checker.semantic.scopes,
+                                    scope_id,
+                                    name,
+                                ))
                             // semi-standard names read from frame locals at runtime by some tools
                             && !matches!(
                                 name,
@@ -193,11 +243,20 @@ pub(crate) fn deferred_scopes(checker: &Checker) {
                 }
             }
 
-            if checker.is_rule_enabled(Rule::UnusedAnnotation) {
+            if checker.is_rule_enabled(Rule::UnusedAnnotation)
+                && !checker.cython_references_may_be_incomplete()
+            {
                 pyflakes::rules::unused_annotation(checker, scope);
             }
 
-            if !checker.source_type.is_stub() {
+            // The argument checks run on function and lambda scopes, including Cython `cdef` and
+            // `cpdef` functions.
+            if !checker.source_type.is_stub()
+                && matches!(
+                    scope.kind,
+                    ScopeKind::Function(_) | ScopeKind::CFunction(_) | ScopeKind::Lambda(_)
+                )
+            {
                 if checker.any_rule_enabled(&[
                     Rule::UnusedClassMethodParameter,
                     Rule::UnusedFunctionParameter,
@@ -210,7 +269,10 @@ pub(crate) fn deferred_scopes(checker: &Checker) {
             }
         }
 
-        if matches!(scope.kind, ScopeKind::Function(_) | ScopeKind::Module) {
+        if matches!(
+            scope.kind,
+            ScopeKind::Function(_) | ScopeKind::CFunction(_) | ScopeKind::Module
+        ) {
             if !checker.source_type.is_stub()
                 && checker.is_rule_enabled(Rule::RuntimeImportInTypeCheckingBlock)
             {
@@ -232,7 +294,20 @@ pub(crate) fn deferred_scopes(checker: &Checker) {
                 );
             }
 
-            if checker.is_rule_enabled(Rule::UnusedImport) {
+            // A `.pxd` is a header: Cython re-exports whatever it cimports at module level, so a
+            // name it never uses itself is still part of its interface. `libcpp/pair.pxd` exists
+            // only to make `from libcpp.pair cimport pair` work, its single `cimport` being its
+            // whole content. A `.pxi` is pasted into whichever file includes it, so its top-level
+            // imports are used there. An import inside a function body (such as an inline
+            // function in a `.pxd`) is local to that function either way, so it is still checked.
+            if checker.is_rule_enabled(Rule::UnusedImport)
+                && !(scope.kind.is_module()
+                    && matches!(
+                        checker.source_type,
+                        PySourceType::CythonDefinition | PySourceType::CythonInclude
+                    ))
+                && !checker.cython_references_may_be_incomplete()
+            {
                 pyflakes::rules::unused_import(checker, scope);
             }
             if checker.is_rule_enabled(Rule::UnnecessaryFutureImport) {
@@ -271,16 +346,47 @@ pub(crate) fn deferred_scopes(checker: &Checker) {
                 pylint::rules::bad_staticmethod_parameter(checker, scope);
             }
 
-            if checker.any_rule_enabled(&[
-                Rule::ClassMethodReceiverNotNamedCls,
-                Rule::InstanceMethodReceiverNotNamedSelf,
-            ]) {
-                pep8_naming::rules::method_receiver_name(checker, scope);
-            }
-
             if checker.is_rule_enabled(Rule::MethodReceiverDefault) {
                 ruff::rules::method_receiver_default(checker, scope);
             }
         }
+
+        if matches!(scope.kind, ScopeKind::CFunction(_)) {
+            if checker.is_rule_enabled(Rule::UnusedSelf) {
+                pylint::rules::unused_self(checker, scope_id, scope);
+            }
+
+            if checker.is_rule_enabled(Rule::TooManyLocals) {
+                pylint::rules::too_many_locals(checker, scope);
+            }
+        }
+
+        if scope.kind.is_function_body()
+            && checker.any_rule_enabled(&[
+                Rule::ClassMethodReceiverNotNamedCls,
+                Rule::InstanceMethodReceiverNotNamedSelf,
+            ])
+        {
+            pep8_naming::rules::method_receiver_name(checker, scope);
+        }
     }
+}
+
+/// Returns `true` if a comprehension in the function body `scope_id` binds `name`.
+///
+/// Cython gives a comprehension variable the C type that its enclosing function declares for the
+/// same name, so the declaration is in use even when the function body never reads it:
+/// ```cython
+/// cdef int i
+/// return [values[i] for i in range(n)]
+/// ```
+fn types_comprehension_variable(scopes: &Scopes, scope_id: ScopeId, name: &str) -> bool {
+    scopes.iter_enumerated().any(|(id, scope)| {
+        scope.kind.is_generator()
+            && scope.has(name)
+            && scopes
+                .ancestor_ids(id)
+                .find(|&ancestor| !scopes[ancestor].kind.is_generator())
+                == Some(scope_id)
+    })
 }

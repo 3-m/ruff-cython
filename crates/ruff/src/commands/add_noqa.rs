@@ -33,8 +33,11 @@ pub(crate) fn add_noqa(
     // Filter out paths for file types not supported for linting
     paths.retain(|path| {
         if let Ok(ResolvedFile::Root(path) | ResolvedFile::Nested(path)) = path {
+            let linter = &resolver.resolve(path).linter;
             matches!(
-                SourceType::from(path),
+                linter
+                    .extension
+                    .get_source_type_for_preview(path, linter.preview.is_enabled()),
                 SourceType::Python(PySourceType::Python | PySourceType::Stub)
             )
         } else {
@@ -61,15 +64,18 @@ pub(crate) fn add_noqa(
         .par_iter()
         .flatten()
         .map(|resolved_file| -> Result<usize> {
-            let source_type = SourceType::from(resolved_file.path());
             let path = resolved_file.path();
+            let project = resolver.resolve_with_path(path);
+            let settings = &project.settings;
+            let source_type = settings
+                .linter
+                .extension
+                .get_source_type_for_preview(path, settings.linter.preview.is_enabled());
             let package = resolved_file
                 .path()
                 .parent()
                 .and_then(|parent| package_roots.get(parent))
                 .and_then(|package| *package);
-            let project = resolver.resolve_with_path(path);
-            let settings = &project.settings;
             if (settings.file_resolver.force_exclude || !resolved_file.is_root())
                 && match_exclusion(
                     resolved_file.path(),

@@ -1,0 +1,107 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pyi/mod.rs
+---
+PYI061 [*] Use `None` rather than `Literal[None]`
+ --> PYI061.pyx:7:24
+  |
+6 | # Python baseline: redundant None literal (bad)
+7 | def func1() -> Literal[None]:  # PYI061
+  |                        ^^^^
+8 |     pass
+  |
+help: Replace with `None`
+  |
+6 | # Python baseline: redundant None literal (bad)
+  - def func1() -> Literal[None]:  # PYI061
+7 + def func1() -> None:  # PYI061
+8 |     pass
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI061 [*] Use `None` rather than `Literal[None]`
+  --> PYI061.pyx:19:27
+   |
+18 | # cdef function with parameter annotation
+19 | cdef cdef_func(x: Literal[None]):  # PYI061
+   |                           ^^^^
+20 |     pass
+   |
+help: Replace with `None`
+   |
+18 | # cdef function with parameter annotation
+   - cdef cdef_func(x: Literal[None]):  # PYI061
+19 + cdef cdef_func(x: None):  # PYI061
+20 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI061 [*] Use `None` rather than `Literal[None]`
+  --> PYI061.pyx:23:29
+   |
+22 | # cpdef function with parameter annotation
+23 | cpdef cpdef_func(x: Literal[None]):  # PYI061
+   |                             ^^^^
+24 |     pass
+   |
+help: Replace with `None`
+   |
+22 | # cpdef function with parameter annotation
+   - cpdef cpdef_func(x: Literal[None]):  # PYI061
+23 + cpdef cpdef_func(x: None):  # PYI061
+24 |     pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI061 [*] Use `None` rather than `Literal[None]`
+  --> PYI061.pyx:28:37
+   |
+26 | # cdef class with Literal[None] in method
+27 | cdef class MyClass:
+28 |     def method_def(self) -> Literal[None]:  # PYI061
+   |                                     ^^^^
+29 |         pass
+   |
+help: Replace with `None`
+   |
+27 | cdef class MyClass:
+   -     def method_def(self) -> Literal[None]:  # PYI061
+28 +     def method_def(self) -> None:  # PYI061
+29 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI061 [*] Use `None` rather than `Literal[None]`
+  --> PYI061.pyx:31:39
+   |
+29 |         pass
+30 |
+31 |     cdef cdef_method(self, x: Literal[None]):  # PYI061
+   |                                       ^^^^
+32 |         pass
+   |
+help: Replace with `None`
+   |
+30 |
+   -     cdef cdef_method(self, x: Literal[None]):  # PYI061
+31 +     cdef cdef_method(self, x: None):  # PYI061
+32 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI061 [*] Use `None` rather than `Literal[None]`
+  --> PYI061.pyx:34:41
+   |
+32 |         pass
+33 |
+34 |     cpdef cpdef_method(self, x: Literal[None]):  # PYI061
+   |                                         ^^^^
+35 |         pass
+   |
+help: Replace with `None`
+   |
+33 |
+   -     cpdef cpdef_method(self, x: Literal[None]):  # PYI061
+34 +     cpdef cpdef_method(self, x: None):  # PYI061
+35 |         pass
+   |
+note: This is an unsafe fix and may change runtime behavior

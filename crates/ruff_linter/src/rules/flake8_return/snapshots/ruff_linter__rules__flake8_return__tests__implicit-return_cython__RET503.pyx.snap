@@ -1,0 +1,404 @@
+---
+source: crates/ruff_linter/src/rules/flake8_return/mod.rs
+---
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+ --> RET503.pyx:4:1
+  |
+3 |   # Python baseline
+4 | / def error_implicit():  # RET503
+5 | |     x = 1
+6 | |     if x:
+7 | |         return 1
+  | |________________^
+8 |
+9 |   # cdef function - object return required
+  |
+help: Add explicit `return` statement
+  |
+7 |         return 1
+8 +     return None
+9 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+  --> RET503.pyx:10:1
+   |
+ 9 |   # cdef function - object return required
+10 | / cdef object cdef_error():  # RET503
+11 | |     cdef int x = 1
+12 | |     if x:
+13 | |         return 2
+   | |________________^
+14 |
+15 |   # cpdef function - object return required
+   |
+help: Add explicit `return` statement
+   |
+13 |         return 2
+14 +     return None
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+  --> RET503.pyx:16:1
+   |
+15 |   # cpdef function - object return required
+16 | / cpdef object cpdef_error():  # RET503
+17 | |     cdef int x = 1
+18 | |     if x:
+19 | |         return 2
+   | |________________^
+20 |
+21 |   ctypedef int myint
+   |
+help: Add explicit `return` statement
+   |
+19 |         return 2
+20 +     return None
+21 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+  --> RET503.pyx:29:5
+   |
+27 |   # cdef class method
+28 |   cdef class CythonClass:
+29 | /     def method(self):  # RET503
+30 | |         x = 1
+31 | |         if x:
+32 | |             return 1
+   | |____________________^
+33 |
+34 |   # OK: explicit return
+   |
+help: Add explicit `return` statement
+   |
+32 |             return 1
+33 +         return None
+34 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+  --> RET503.pyx:41:1
+   |
+40 |   # An untyped `cdef` function returns a Python object, so a missing `return` is implicit.
+41 | / cdef untyped_error(bint flag):  # RET503
+42 | |     if flag:
+43 | |         return 1
+   | |________________^
+44 |
+45 |   # A function returning a C value or `void` implicitly returns a zero value or nothing, and
+   |
+help: Add explicit `return` statement
+   |
+43 |         return 1
+44 +     return None
+45 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+  --> RET503.pyx:60:1
+   |
+59 |   # A function returning an extension type returns a Python object, so `return None` is valid.
+60 | / cdef CythonClass extension_type_error(bint flag):  # RET503
+61 | |     if flag:
+62 | |         return CythonClass()
+   | |____________________________^
+help: Add explicit `return` statement
+   |
+62 |         return CythonClass()
+63 +     return None
+64 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+  --> RET503.pyx:92:1
+   |
+92 | / @cython.ccall
+93 | | def annotated_object_return(flag) -> cython.object:  # RET503
+94 | |     if flag:
+95 | |         return 1
+   | |________________^
+help: Add explicit `return` statement
+   |
+95 |         return 1
+96 +     return None
+97 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:98:1
+    |
+ 98 | / def annotated_union_return(flag) -> Optional[float]:  # RET503
+ 99 | |     if flag:
+100 | |         return 1.0
+    | |__________________^
+help: Add explicit `return` statement
+    |
+100 |         return 1.0
+101 +     return None
+102 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:103:1
+    |
+103 | / @cython.annotation_typing(False)
+104 | | def disabled_annotation_typing(flag) -> cython.int:  # RET503
+105 | |     if flag:
+106 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+106 |         return 1
+107 +     return None
+108 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:116:1
+    |
+116 | / def python_bool_return(flag) -> bool:  # RET503
+117 | |     if flag:
+118 | |         return True
+    | |___________________^
+help: Add explicit `return` statement
+    |
+118 |         return True
+119 +     return None
+120 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:121:1
+    |
+121 | / def python_float_return(flag) -> float:  # RET503
+122 | |     if flag:
+123 | |         return 1.0
+    | |__________________^
+help: Add explicit `return` statement
+    |
+123 |         return 1.0
+124 +     return None
+125 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:138:1
+    |
+138 | / @cython.ccall
+139 | | def object_alias_return(flag) -> ObjectAlias:  # RET503
+140 | |     if flag:
+141 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+141 |         return 1
+142 +     return None
+143 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:144:1
+    |
+144 | / @cython.cfunc
+145 | | def nested_object_alias_return(flag) -> NestedObjectAlias:  # RET503
+146 | |     if flag:
+147 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+147 |         return 1
+148 +     return None
+149 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:150:1
+    |
+150 | / @cython.ccall
+151 | | def extension_alias_return(flag) -> ExtensionAlias:  # RET503
+152 | |     if flag:
+153 | |         return CythonClass()
+    | |____________________________^
+help: Add explicit `return` statement
+    |
+153 |         return CythonClass()
+154 +     return None
+155 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:169:1
+    |
+169 | / @cython.ccall
+170 | | def pure_object_alias_return(flag) -> PureObject:  # RET503
+171 | |     if flag:
+172 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+172 |         return 1
+173 +     return None
+174 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:175:1
+    |
+175 | / @cython.ccall
+176 | | def pure_extension_alias_return(flag) -> PureExtension:  # RET503
+177 | |     if flag:
+178 | |         return CythonClass()
+    | |____________________________^
+help: Add explicit `return` statement
+    |
+178 |         return CythonClass()
+179 +     return None
+180 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:182:1
+    |
+181 |   # Unresolved module types are not evidence that the return type holds a C value.
+182 | / @cython.ccall
+183 | | def imported_alias_return(flag) -> external_types.ObjectAlias:  # RET503
+184 | |     if flag:
+185 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+185 |         return 1
+186 +     return None
+187 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:202:1
+    |
+201 |   # Explicit unions are Python object types, even when an arm is imported with cimport.
+202 | / @cython.ccall
+203 | | def optional_cimported_return(flag) -> Optional[ImportedType]:  # RET503
+204 | |     if flag:
+205 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+205 |         return 1
+206 +     return None
+207 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:208:1
+    |
+208 | / @cython.ccall
+209 | | def union_cimported_return(flag) -> Union[ImportedType, None]:  # RET503
+210 | |     if flag:
+211 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+211 |         return 1
+212 +     return None
+213 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:214:1
+    |
+214 | / @cython.ccall
+215 | | def pipe_cimported_return(flag) -> c_types.ImportedType | None:  # RET503
+216 | |     if flag:
+217 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+217 |         return 1
+218 +     return None
+219 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:220:1
+    |
+220 | / @cython.annotation_typing(False)
+221 | | @cython.ccall
+222 | | def disabled_cimported_return(flag) -> ImportedType:  # RET503
+223 | |     if flag:
+224 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+224 |         return 1
+225 +     return None
+226 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:227:1
+    |
+227 | / def python_cimported_return(flag) -> ImportedType:  # RET503
+228 | |     if flag:
+229 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+229 |         return 1
+230 +     return None
+231 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:239:1
+    |
+239 | / @cython.ccall
+240 | | def cimported_cython_object_return(flag) -> c_cython.object:  # RET503
+241 | |     if flag:
+242 | |         return 1
+    | |________________^
+help: Add explicit `return` statement
+    |
+242 |         return 1
+243 +     return None
+244 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RET503 [*] Missing explicit `return` at the end of function able to return non-`None` value
+   --> RET503.pyx:245:1
+    |
+245 | / @cython.ccall
+246 | | def cimported_cython_list_return(flag) -> c_cython.list:  # RET503
+247 | |     if flag:
+248 | |         return []
+    | |_________________^
+help: Add explicit `return` statement
+    |
+248 |         return []
+249 +     return None
+    |
+note: This is an unsafe fix and may change runtime behavior

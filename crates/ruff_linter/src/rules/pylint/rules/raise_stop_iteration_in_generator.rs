@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{
     self as ast,
@@ -39,7 +40,11 @@ use crate::codes::Category;
 /// - [PEP 479](https://peps.python.org/pep-0479/)
 /// - [Python documentation](https://docs.python.org/3/library/exceptions.html#StopIteration)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.16.0", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "0.16.0",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct RaiseStopIterationInGenerator;
 
 impl Violation for RaiseStopIterationInGenerator {

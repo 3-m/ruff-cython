@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S102 Use of `exec` detected
+ --> S102.pyx:5:5
+  |
+3 | # Python baseline
+4 | def py_fn():
+5 |     exec("x = 1")  # S102
+  |     ^^^^
+6 |
+7 | # cdef function
+  |
+
+S102 Use of `exec` detected
+  --> S102.pyx:9:5
+   |
+ 7 | # cdef function
+ 8 | cdef void c_fn():
+ 9 |     exec("y = 2")  # S102
+   |     ^^^^
+10 |
+11 | # cpdef function
+   |
+
+S102 Use of `exec` detected
+  --> S102.pyx:13:5
+   |
+11 | # cpdef function
+12 | cpdef void cp_fn():
+13 |     exec("w = 99")  # S102
+   |     ^^^^
+14 |
+15 | # cdef class with method
+   |
+
+S102 Use of `exec` detected
+  --> S102.pyx:18:9
+   |
+16 | cdef class MyClass:
+17 |     def method(self):
+18 |         exec("z = 3")  # S102
+   |         ^^^^
+19 |
+20 | # Negative: no exec
+   |

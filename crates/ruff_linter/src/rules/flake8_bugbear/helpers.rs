@@ -9,7 +9,7 @@ use ruff_python_ast::{self as ast, Arguments, Expr};
 /// Return `true` if the statement containing the current expression is the last
 /// top-level expression in the cell. This assumes that the source is a Jupyter
 /// Notebook.
-pub(super) fn at_last_top_level_expression_in_cell(
+pub(crate) fn at_last_top_level_expression_in_cell(
     semantic: &SemanticModel,
     locator: &Locator,
     cell_offsets: Option<&CellOffsets>,

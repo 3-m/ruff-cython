@@ -13,6 +13,8 @@ pub(crate) fn except_handler(except_handler: &ExceptHandler, checker: &Checker) 
         is_star,
         type_,
         name,
+        name_after_comma: _,
+        cython_target: _,
         body,
         range: _,
         node_index: _,

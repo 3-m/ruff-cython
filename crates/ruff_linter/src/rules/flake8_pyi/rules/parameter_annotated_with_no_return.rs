@@ -4,9 +4,9 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_text_size::Ranged;
 
-use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 use ruff_python_ast::PythonVersion;
 
 /// ## What it does
@@ -42,7 +42,11 @@ use ruff_python_ast::PythonVersion;
 ///
 /// [bottom type]: https://en.wikipedia.org/wiki/Bottom_type
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.272", category = Category::Style)]
+#[violation_metadata(
+    stable_since = "v0.0.272",
+    category = Category::Style,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ParameterAnnotatedWithNoReturn {
     module: TypingModule,
 }
@@ -63,18 +67,40 @@ pub(crate) fn parameter_annotated_with_no_return(checker: &Checker, parameters: 
     // Ex) def func(*args: NoReturn): ...
     // Ex) def func(**kwargs: NoReturn): ...
     for annotation in parameters.iter_annotations() {
-        if is_no_return(annotation, checker) {
-            checker.report_diagnostic(
-                ParameterAnnotatedWithNoReturn {
-                    module: if checker.target_version() >= PythonVersion::PY311 {
-                        TypingModule::Typing
-                    } else {
-                        TypingModule::TypingExtensions
-                    },
+        check_annotation(checker, annotation);
+    }
+}
+
+/// PYI050, for the parameters of a `cdef` or `cpdef` function.
+///
+/// Ex) `cdef void func(arg: NoReturn)`
+pub(crate) fn parameter_annotated_with_no_return_c_function(
+    checker: &Checker,
+    c_function_def: &ast::StmtCFunctionDef,
+) {
+    let Some(parameters) = c_function_def.payload.declarator.parameters() else {
+        return;
+    };
+    for annotation in parameters
+        .iter()
+        .filter_map(|parameter| parameter.annotation.as_deref())
+    {
+        check_annotation(checker, annotation);
+    }
+}
+
+fn check_annotation(checker: &Checker, annotation: &ast::Expr) {
+    if is_no_return(annotation, checker) {
+        checker.report_diagnostic(
+            ParameterAnnotatedWithNoReturn {
+                module: if checker.target_version() >= PythonVersion::PY311 {
+                    TypingModule::Typing
+                } else {
+                    TypingModule::TypingExtensions
                 },
-                annotation.range(),
-            );
-        }
+            },
+            annotation.range(),
+        );
     }
 }
 

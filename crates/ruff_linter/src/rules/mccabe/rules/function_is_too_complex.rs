@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::identifier::Identifier;
 use ruff_python_ast::{self as ast, Stmt};
@@ -57,7 +58,7 @@ use crate::checkers::ast::Checker;
 /// ## Options
 /// - `lint.mccabe.max-complexity`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.127", category = Category::Restriction)]
+#[violation_metadata(stable_since = "v0.0.127", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct ComplexStructure {
     name: String,
     complexity: usize,
@@ -94,7 +95,26 @@ fn get_complexity_number(stmts: &[Stmt]) -> usize {
                     complexity += get_complexity_number(&clause.body);
                 }
             }
+            Stmt::CompileTimeIf(ast::StmtCompileTimeIf {
+                body,
+                elif_else_clauses,
+                ..
+            }) => {
+                complexity += 1;
+                complexity += get_complexity_number(body);
+                for clause in elif_else_clauses {
+                    if clause.test.is_some() {
+                        complexity += 1;
+                    }
+                    complexity += get_complexity_number(&clause.body);
+                }
+            }
             Stmt::For(ast::StmtFor { body, orelse, .. }) => {
+                complexity += 1;
+                complexity += get_complexity_number(body);
+                complexity += get_complexity_number(orelse);
+            }
+            Stmt::CForFrom(ast::StmtCForFrom { body, orelse, .. }) => {
                 complexity += 1;
                 complexity += get_complexity_number(body);
                 complexity += get_complexity_number(orelse);
@@ -187,7 +207,7 @@ mod tests {
     use anyhow::Result;
 
     use ruff_python_ast::Suite;
-    use ruff_python_parser::parse_module;
+    use ruff_python_parser::{Mode, ParseOptions, parse, parse_module};
 
     use super::get_complexity_number;
 
@@ -260,6 +280,24 @@ def nested_ifs():
 "#;
         let stmts = parse_suite(source)?;
         assert_eq!(get_complexity_number(&stmts), 3);
+        Ok(())
+    }
+
+    #[test]
+    fn cython_compile_time_if() -> Result<()> {
+        let source = r"
+IF HAVE_FIRST:
+    if condition:
+        pass
+ELIF HAVE_SECOND:
+    pass
+ELSE:
+    pass
+";
+        let parsed = parse(source, ParseOptions::from(Mode::Cython))?
+            .try_into_module()
+            .ok_or_else(|| anyhow::anyhow!("expected Cython module"))?;
+        assert_eq!(get_complexity_number(parsed.suite()), 3);
         Ok(())
     }
 

@@ -1,0 +1,191 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_null.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..100,
+        body: [
+            CDecl(
+                StmtCDecl {
+                    node_index: NodeIndex(None),
+                    range: 36..55,
+                    payload: CDeclPayload {
+                        base_type: Some(
+                            Name(
+                                CTypeName {
+                                    node_index: NodeIndex(None),
+                                    range: 41..45,
+                                    path: [],
+                                    name: Some(
+                                        Identifier {
+                                            id: Name("void"),
+                                            range: 41..45,
+                                            node_index: NodeIndex(None),
+                                        },
+                                    ),
+                                    signedness: Unspecified,
+                                    longness: Unspecified,
+                                    is_complex: false,
+                                    is_basic: true,
+                                },
+                            ),
+                        ),
+                        declarators: [
+                            Pointer(
+                                CDeclaratorPointer {
+                                    node_index: NodeIndex(None),
+                                    range: 46..55,
+                                    base: Name(
+                                        CDeclaratorName {
+                                            node_index: NodeIndex(None),
+                                            range: 47..55,
+                                            name: Some(
+                                                Identifier {
+                                                    id: Name("p"),
+                                                    range: 47..48,
+                                                    node_index: NodeIndex(None),
+                                                },
+                                            ),
+                                            cname: None,
+                                            default: Some(
+                                                CNull(
+                                                    ExprCNull {
+                                                        node_index: NodeIndex(None),
+                                                        range: 51..55,
+                                                    },
+                                                ),
+                                            ),
+                                            calling_convention: Unspecified,
+                                        },
+                                    ),
+                                    written_as_double: false,
+                                    calling_convention: Unspecified,
+                                },
+                            ),
+                        ],
+                        decorator_list: [],
+                        kind: Cdef,
+                        visibility: Private,
+                        api: false,
+                        inline_count: 0,
+                    },
+                },
+            ),
+            If(
+                StmtIf {
+                    node_index: NodeIndex(None),
+                    range: 56..78,
+                    test: Compare(
+                        ExprCompare {
+                            node_index: NodeIndex(None),
+                            range: 59..68,
+                            ops: [
+                                Is,
+                            ],
+                            operands: [
+                                Name(
+                                    ExprName {
+                                        node_index: NodeIndex(None),
+                                        range: 59..60,
+                                        id: Name("p"),
+                                        ctx: Load,
+                                    },
+                                ),
+                                CNull(
+                                    ExprCNull {
+                                        node_index: NodeIndex(None),
+                                        range: 64..68,
+                                    },
+                                ),
+                            ],
+                        },
+                    ),
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 74..78,
+                            },
+                        ),
+                    ],
+                    elif_else_clauses: [],
+                },
+            ),
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 79..86,
+                    value: Call(
+                        ExprCall {
+                            node_index: NodeIndex(None),
+                            range: 79..86,
+                            func: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 79..80,
+                                    id: Name("f"),
+                                    ctx: Load,
+                                },
+                            ),
+                            arguments: Arguments {
+                                range: 80..86,
+                                node_index: NodeIndex(None),
+                                args: [
+                                    CNull(
+                                        ExprCNull {
+                                            node_index: NodeIndex(None),
+                                            range: 81..85,
+                                        },
+                                    ),
+                                ],
+                                keywords: [],
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 87..99,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 87..88,
+                                id: Name("x"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: Attribute(
+                        ExprAttribute {
+                            node_index: NodeIndex(None),
+                            range: 91..99,
+                            value: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 91..94,
+                                    id: Name("obj"),
+                                    ctx: Load,
+                                },
+                            ),
+                            attr: Identifier {
+                                id: Name("NULL"),
+                                range: 95..99,
+                                node_index: NodeIndex(None),
+                            },
+                            ctx: Load,
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```

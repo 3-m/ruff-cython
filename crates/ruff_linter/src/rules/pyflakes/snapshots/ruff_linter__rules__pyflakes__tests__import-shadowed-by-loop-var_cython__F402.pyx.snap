@@ -1,0 +1,43 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F402 Import `os` from line 3 shadowed by loop variable
+ --> F402.pyx:6:5
+  |
+4 | import sys
+5 |
+6 | for os in range(3):  # F402
+  |     ^^
+7 |     pass
+  |
+
+F402 Import `os` from line 11 shadowed by loop variable
+  --> F402.pyx:12:9
+   |
+10 | cdef void cdef_shadowed():
+11 |     import os
+12 |     for os in range(3):  # F402
+   |         ^^
+13 |         pass
+   |
+
+F402 Import `sys` from line 17 shadowed by loop variable
+  --> F402.pyx:18:9
+   |
+16 | cpdef object cpdef_shadowed():
+17 |     import sys
+18 |     for sys in range(3):  # F402
+   |         ^^^
+19 |         pass
+20 |     return sys
+   |
+
+F402 Import `os` from line 25 shadowed by loop variable
+  --> F402.pyx:26:13
+   |
+24 |     def method(self):
+25 |         import os
+26 |         for os in range(3):  # F402
+   |             ^^
+27 |             pass
+   |

@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::fmt::{Display, Formatter};
 use std::hash::{Hash, Hasher};
 use std::ops::Deref;
@@ -426,6 +427,7 @@ impl FromStr for PatternPrefixPair {
 pub enum Language {
     #[default]
     Python,
+    Cython,
     Pyi,
     Ipynb,
     Markdown,
@@ -437,11 +439,14 @@ impl FromStr for Language {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_ascii_lowercase().as_str() {
             "python" => Ok(Self::Python),
+            "cython" => Ok(Self::Cython),
             "pyi" => Ok(Self::Pyi),
             "ipynb" => Ok(Self::Ipynb),
             "md" => Ok(Self::Markdown),
             _ => {
-                bail!("Unrecognized language: `{s}`. Expected one of `python`, `pyi`, or `ipynb`.")
+                bail!(
+                    "Unrecognized language: `{s}`. Expected one of `python`, `cython`, `pyi`, `ipynb`, or `md`."
+                )
             }
         }
     }
@@ -451,6 +456,7 @@ impl From<Language> for SourceType {
     fn from(value: Language) -> Self {
         match value {
             Language::Python => Self::Python(PySourceType::Python),
+            Language::Cython => Self::Python(PySourceType::Cython),
             Language::Ipynb => Self::Python(PySourceType::Ipynb),
             Language::Pyi => Self::Python(PySourceType::Stub),
             Language::Markdown => Self::Markdown,
@@ -518,7 +524,23 @@ impl ExtensionMapping {
     pub fn get_source_type(&self, path: &Path) -> SourceType {
         match self.get(path) {
             None => SourceType::from(path),
-            Some(language) => SourceType::from(language),
+            Some(language) => {
+                let ext = path.extension().and_then(OsStr::to_str).unwrap_or_default();
+                mapped_source_type(language, ext)
+            }
+        }
+    }
+
+    /// Like [`Self::get_source_type`], but Cython source types are only returned in preview.
+    ///
+    /// Outside preview, a Cython file (a `.pyx`, `.pxd` or `.pxi` file, or a file mapped to
+    /// `cython`) is treated as a plain Python file, as it was before Cython support existed.
+    pub fn get_source_type_for_preview(&self, path: &Path, preview: bool) -> SourceType {
+        match self.get_source_type(path) {
+            SourceType::Python(source_type) if source_type.is_cython() && !preview => {
+                SourceType::Python(PySourceType::Python)
+            }
+            source_type => source_type,
         }
     }
 
@@ -526,8 +548,18 @@ impl ExtensionMapping {
     pub fn get_source_type_by_extension(&self, ext: &str) -> SourceType {
         match self.get_extension(ext) {
             None => SourceType::from_extension(ext),
-            Some(language) => SourceType::from(language),
+            Some(language) => mapped_source_type(language, ext),
         }
+    }
+}
+
+/// Returns the [`SourceType`] of a file with extension `ext` that is mapped to `language`.
+fn mapped_source_type(language: Language, ext: &str) -> SourceType {
+    // Cython compiles every `.py` file in pure Python mode.
+    if language == Language::Cython && ext == "py" {
+        SourceType::Python(PySourceType::CythonPure)
+    } else {
+        SourceType::from(language)
     }
 }
 
@@ -1004,7 +1036,12 @@ impl Display for CompiledPerFileTargetVersionList {
 
 #[cfg(test)]
 mod tests {
-    use super::IdentifierPattern;
+    use std::path::Path;
+    use std::str::FromStr;
+
+    use ruff_python_ast::{PySourceType, SourceType};
+
+    use super::{ExtensionMapping, ExtensionPair, IdentifierPattern, Language};
 
     #[test]
     fn default_python_version_works() {
@@ -1031,5 +1068,63 @@ mod tests {
     #[test]
     fn identifier_pattern_rejects_invalid_globs() {
         assert!(IdentifierPattern::new("package[").is_err());
+    }
+
+    #[test]
+    fn cython_extension_mapping() {
+        let pair = ExtensionPair::from_str("foo:cython").unwrap();
+        assert_eq!(pair.language, Language::Cython);
+
+        let mapping = ExtensionMapping::from_iter([pair]);
+        assert_eq!(
+            mapping.get_source_type(Path::new("module.foo")),
+            SourceType::Python(PySourceType::Cython)
+        );
+    }
+
+    #[test]
+    fn cython_pure_python_mode_mapping() {
+        let mapping = ExtensionMapping::from_iter([ExtensionPair::from_str("py:cython").unwrap()]);
+        assert_eq!(
+            mapping.get_source_type(Path::new("module.py")),
+            SourceType::Python(PySourceType::CythonPure)
+        );
+        assert_eq!(
+            mapping.get_source_type_by_extension("py"),
+            SourceType::Python(PySourceType::CythonPure)
+        );
+    }
+
+    #[test]
+    fn cython_source_types_require_preview() {
+        let mapping = ExtensionMapping::from_iter([
+            ExtensionPair::from_str("foo:cython").unwrap(),
+            ExtensionPair::from_str("py:cython").unwrap(),
+            ExtensionPair::from_str("pyx:pyi").unwrap(),
+        ]);
+        let python = SourceType::Python(PySourceType::Python);
+        let default = ExtensionMapping::default();
+
+        for path in ["a.pyx", "a.pxd", "a.pxi"] {
+            let path = Path::new(path);
+            assert_eq!(default.get_source_type_for_preview(path, false), python);
+            assert!(default.get_source_type_for_preview(path, true).is_cython());
+        }
+
+        for path in ["a.foo", "a.py"] {
+            let path = Path::new(path);
+            assert_eq!(mapping.get_source_type_for_preview(path, false), python);
+            assert!(mapping.get_source_type_for_preview(path, true).is_cython());
+        }
+
+        // Explicit non-Cython mappings are preserved.
+        assert_eq!(
+            mapping.get_source_type_for_preview(Path::new("a.pyx"), false),
+            SourceType::Python(PySourceType::Stub)
+        );
+        assert_eq!(
+            default.get_source_type_for_preview(Path::new("a.pyi"), false),
+            SourceType::Python(PySourceType::Stub)
+        );
     }
 }

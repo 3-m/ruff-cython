@@ -1,0 +1,57 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR6301 Method `static_method` could be a function, class method, or static method
+ --> no_self_use.pyx:3:9
+  |
+1 | # Method doesn't use self
+2 | class Example:
+3 |     def static_method(self):  # PLR6301
+  |         ^^^^^^^^^^^^^
+4 |         return 42
+  |
+help: Consider adding `@typing.override` if this method overrides a method from a superclass
+
+PLR6301 Method `unused_cdef_method` could be a function, class method, or static method
+  --> no_self_use.pyx:11:10
+   |
+ 9 | # Cdef class with cdef method not using self
+10 | cdef class CythonExample1:
+11 |     cdef unused_cdef_method(self):  # PLR6301
+   |          ^^^^^^^^^^^^^^^^^^
+12 |         return 42
+   |
+help: Consider adding `@typing.override` if this method overrides a method from a superclass
+
+PLR6301 Method `unused_cpdef_method` could be a function, class method, or static method
+  --> no_self_use.pyx:19:11
+   |
+17 | # Cdef class with cpdef method not using self
+18 | cdef class CythonExample2:
+19 |     cpdef unused_cpdef_method(self):  # PLR6301
+   |           ^^^^^^^^^^^^^^^^^^^
+20 |         return 42
+   |
+help: Consider adding `@typing.override` if this method overrides a method from a superclass
+
+PLR6301 Method `static_method` could be a function, class method, or static method
+  --> no_self_use.pyx:27:9
+   |
+25 | # Cdef class with regular method not using self
+26 | cdef class CythonExample3:
+27 |     def static_method(self):  # PLR6301
+   |         ^^^^^^^^^^^^^
+28 |         return 42
+   |
+help: Consider adding `@typing.override` if this method overrides a method from a superclass
+
+PLR6301 Method `value` could be a function, class method, or static method
+  --> no_self_use.pyx:36:14
+   |
+34 | # class's vtable, which `@typing.override` can't mark, so only the base class is reported.
+35 | cdef class CythonBase:
+36 |     cdef int value(self):  # PLR6301
+   |              ^^^^^
+37 |         return 0
+   |
+help: Consider adding `@typing.override` if this method overrides a method from a superclass

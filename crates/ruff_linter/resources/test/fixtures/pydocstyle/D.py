@@ -729,3 +729,54 @@ def line_continuation_chars():\
     """No fix should be offered for D201/D202 because of the line continuation chars."""\
 
     ...
+
+
+def doctest_as_first_content_line():
+    """
+    >>> 1 + 1
+    2
+    """
+    return 1
+
+
+def normal_summary_still_uses_summary_fix():
+    """
+    Return a value.
+
+    >>> normal_summary_still_uses_summary_fix()
+    1
+    """
+    return 1
+
+
+def doctest_prompt_like_text():
+    """
+    >>>and
+    """
+
+
+def doctest_with_underindented_description():
+    """
+    Summary.
+
+Description outside the doctest.
+
+    >>> 1 + 1
+        2
+    """
+
+
+def doctest_with_overindented_description():
+    """Summary.
+
+       Description outside the doctest.
+
+    >>> 1 + 1
+        2
+    """
+
+
+def doctest_prompt_on_opening_line():
+    """>>> 1 + 1
+    2
+    """

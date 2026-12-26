@@ -1,0 +1,110 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D405 [*] Section name should be properly capitalized ("args")
+ --> D405.pyx:6:5
+  |
+4 |     """Summary.
+5 |
+6 |     args:
+  |     ^^^^
+7 |         x: value.
+8 |     """  # ^2 D405
+  |
+help: Capitalize "args"
+  |
+5 |
+  -     args:
+6 +     Args:
+7 |         x: value.
+  |
+
+D405 [*] Section name should be properly capitalized ("args")
+  --> D405.pyx:14:5
+   |
+12 |     """Summary.
+13 |
+14 |     args:
+   |     ^^^^
+15 |         x: value.
+16 |     """  # ^2 D405
+   |
+help: Capitalize "args"
+   |
+13 |
+   -     args:
+14 +     Args:
+15 |         x: value.
+   |
+
+D405 [*] Section name should be properly capitalized ("args")
+  --> D405.pyx:23:5
+   |
+21 |     """Summary.
+22 |
+23 |     args:
+   |     ^^^^
+24 |         x: value.
+25 |     """  # ^2 D405
+   |
+help: Capitalize "args"
+   |
+22 |
+   -     args:
+23 +     Args:
+24 |         x: value.
+   |
+
+D405 [*] Section name should be properly capitalized ("args")
+  --> D405.pyx:33:9
+   |
+31 |         """Summary.
+32 |
+33 |         args:
+   |         ^^^^
+34 |             x: value.
+35 |         """  # ^2 D405
+   |
+help: Capitalize "args"
+   |
+32 |
+   -         args:
+33 +         Args:
+34 |             x: value.
+   |
+
+D405 [*] Section name should be properly capitalized ("args")
+  --> D405.pyx:41:9
+   |
+39 |         """Summary.
+40 |
+41 |         args:
+   |         ^^^^
+42 |             x: value.
+43 |         """  # ^2 D405
+   |
+help: Capitalize "args"
+   |
+40 |
+   -         args:
+41 +         Args:
+42 |             x: value.
+   |
+
+D405 [*] Section name should be properly capitalized ("args")
+  --> D405.pyx:49:9
+   |
+47 |         """Summary.
+48 |
+49 |         args:
+   |         ^^^^
+50 |             x: value.
+51 |         """  # ^2 D405
+   |
+help: Capitalize "args"
+   |
+48 |
+   -         args:
+49 +         Args:
+50 |             x: value.
+   |

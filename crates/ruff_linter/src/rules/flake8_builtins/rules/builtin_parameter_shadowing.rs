@@ -1,7 +1,8 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::{Expr, Parameter};
+use ruff_python_ast::{Decorator, Expr, Parameter};
 use ruff_python_semantic::analyze::visibility::{is_overload, is_override};
-use ruff_text_size::Ranged;
+use ruff_text_size::{Ranged, TextRange};
 
 use crate::Violation;
 use crate::checkers::ast::Checker;
@@ -55,7 +56,11 @@ use crate::rules::flake8_builtins::helpers::shadows_builtin;
 /// [override]: https://docs.python.org/3/library/typing.html#typing.override
 /// [overload]: https://docs.python.org/3/library/typing.html#typing.overload
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.48", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.48",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BuiltinParameterShadowing {
     name: String,
 }
@@ -70,8 +75,29 @@ impl Violation for BuiltinParameterShadowing {
 
 /// A002
 pub(crate) fn builtin_parameter_shadowing(checker: &Checker, parameter: &Parameter) {
-    if shadows_builtin(
+    let decorator_list = checker
+        .semantic()
+        .current_statement()
+        .as_function_def_stmt()
+        .map_or(&[][..], |function_def| {
+            function_def.decorator_list.as_slice()
+        });
+    builtin_parameter_shadowing_name(
+        checker,
         parameter.name(),
+        parameter.name.range(),
+        decorator_list,
+    );
+}
+
+pub(crate) fn builtin_parameter_shadowing_name(
+    checker: &Checker,
+    name: &str,
+    range: TextRange,
+    decorator_list: &[Decorator],
+) {
+    if shadows_builtin(
+        name,
         checker.source_type,
         &checker.settings().flake8_builtins.ignorelist,
         checker.target_version(),
@@ -86,23 +112,17 @@ pub(crate) fn builtin_parameter_shadowing(checker: &Checker, parameter: &Paramet
             return;
         }
         // Ignore `@override` and `@overload` decorated functions.
-        if checker
-            .semantic()
-            .current_statement()
-            .as_function_def_stmt()
-            .is_some_and(|function_def| {
-                is_override(&function_def.decorator_list, checker.semantic())
-                    || is_overload(&function_def.decorator_list, checker.semantic())
-            })
+        if is_override(decorator_list, checker.semantic())
+            || is_overload(decorator_list, checker.semantic())
         {
             return;
         }
 
         checker.report_diagnostic(
             BuiltinParameterShadowing {
-                name: parameter.name.to_string(),
+                name: name.to_string(),
             },
-            parameter.name.range(),
+            range,
         );
     }
 }

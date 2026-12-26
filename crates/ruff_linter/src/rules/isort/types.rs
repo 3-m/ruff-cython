@@ -16,6 +16,7 @@ pub(crate) struct ImportFromData<'a> {
     pub(crate) module: Option<&'a str>,
     pub(crate) level: u32,
     pub(crate) is_lazy: bool,
+    pub(crate) is_cimport: bool,
 }
 
 #[derive(Debug, Hash, Ord, PartialOrd, Eq, PartialEq)]
@@ -23,6 +24,7 @@ pub(crate) struct AliasData<'a> {
     pub(crate) name: &'a str,
     pub(crate) asname: Option<&'a str>,
     pub(crate) is_lazy: bool,
+    pub(crate) is_cimport: bool,
 }
 
 #[derive(Debug, Default, Clone)]

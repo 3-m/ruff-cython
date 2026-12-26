@@ -1,0 +1,117 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+assertion_line: 164
+---
+UP031 [*] Use format specifiers instead of percent format
+ --> UP031.pyx:6:5
+  |
+4 | # Python baseline: should fire
+5 | x = 1
+6 | y = "%s" % (x,)  # UP031
+  |     ^^^^^^^^^^^
+7 |
+8 | # Python baseline: should NOT fire
+  |
+help: Replace with format specifiers
+  |
+5 | x = 1
+  - y = "%s" % (x,)  # UP031
+6 + y = "{}".format(x)  # UP031
+7 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 [*] Use format specifiers instead of percent format
+  --> UP031.pyx:14:9
+   |
+12 | cdef void check_cdef():
+13 |     a = 2
+14 |     b = "%s" % (a,)  # UP031
+   |         ^^^^^^^^^^^
+15 |
+16 | # cpdef function: should fire
+   |
+help: Replace with format specifiers
+   |
+13 |     a = 2
+   -     b = "%s" % (a,)  # UP031
+14 +     b = "{}".format(a)  # UP031
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 [*] Use format specifiers instead of percent format
+  --> UP031.pyx:19:9
+   |
+17 | cpdef void check_cpdef():
+18 |     c = 3
+19 |     d = "%s %s" % (c, c)  # UP031
+   |         ^^^^^^^^^^^^^^^^
+20 |
+21 | # cdef class with methods
+   |
+help: Replace with format specifiers
+   |
+18 |     c = 3
+   -     d = "%s %s" % (c, c)  # UP031
+19 +     d = "{} {}".format(c, c)  # UP031
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 [*] Use format specifiers instead of percent format
+  --> UP031.pyx:26:13
+   |
+24 |     cdef void method_cdef(self):
+25 |         e = 4
+26 |         f = "%s" % (e,)  # UP031
+   |             ^^^^^^^^^^^
+27 |     
+28 |     # cpdef method: should fire
+   |
+help: Replace with format specifiers
+   |
+25 |         e = 4
+   -         f = "%s" % (e,)  # UP031
+26 +         f = "{}".format(e)  # UP031
+27 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 [*] Use format specifiers instead of percent format
+  --> UP031.pyx:31:13
+   |
+29 |     cpdef void method_cpdef(self):
+30 |         g = 5
+31 |         h = "%s" % (g,)  # UP031
+   |             ^^^^^^^^^^^
+32 |     
+33 |     # def method: should fire
+   |
+help: Replace with format specifiers
+   |
+30 |         g = 5
+   -         h = "%s" % (g,)  # UP031
+31 +         h = "{}".format(g)  # UP031
+32 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 [*] Use format specifiers instead of percent format
+  --> UP031.pyx:36:13
+   |
+34 |     def method_def(self):
+35 |         i = 6
+36 |         j = "%s" % (i,)  # UP031
+   |             ^^^^^^^^^^^
+37 |
+38 | # Negative case: modern formatting
+   |
+help: Replace with format specifiers
+   |
+35 |         i = 6
+   -         j = "%s" % (i,)  # UP031
+36 +         j = "{}".format(i)  # UP031
+37 |
+   |
+note: This is an unsafe fix and may change runtime behavior

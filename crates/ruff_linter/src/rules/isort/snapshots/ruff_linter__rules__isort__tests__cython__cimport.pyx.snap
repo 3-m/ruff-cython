@@ -1,0 +1,67 @@
+---
+source: crates/ruff_linter/src/rules/isort/mod.rs
+---
+I001 [*] Import block is un-sorted or un-formatted
+ --> cimport.pyx:1:1
+  |
+1 | / cimport zeta  # I001
+2 | | cimport alpha
+3 | | cimport beta
+  | |____________^
+help: Organize imports
+  |
+  - cimport zeta  # I001
+1 | cimport alpha
+2 | cimport beta
+3 + cimport zeta  # I001
+4 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> cimport.pyx:8:5
+  |
+6 |   # `cimport` is only allowed at module level, so the nested cases use `import`.
+7 |   cdef void cdef_f():
+8 | /     import zeta  # I001
+9 | |     import alpha
+  | |________________^
+help: Organize imports
+   |
+7  | cdef void cdef_f():
+8  +     import alpha
+9  |     import zeta  # I001
+   -     import alpha
+10 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> cimport.pyx:13:5
+   |
+12 |   cpdef void cpdef_f():
+13 | /     import zeta  # I001
+14 | |     import alpha
+   | |________________^
+help: Organize imports
+   |
+12 | cpdef void cpdef_f():
+13 +     import alpha
+14 |     import zeta  # I001
+   -     import alpha
+15 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> cimport.pyx:19:9
+   |
+17 |   cdef class Imports:
+18 |       cdef void cdef_method(self):
+19 | /         import zeta  # I001
+20 | |         import alpha
+   | |____________________^
+help: Organize imports
+   |
+18 |     cdef void cdef_method(self):
+19 +         import alpha
+20 |         import zeta  # I001
+   -         import alpha
+   |

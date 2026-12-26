@@ -2,6 +2,7 @@ use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_semantic::Scope;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -28,7 +29,11 @@ use crate::codes::Category;
 /// ## References
 /// - [PEP 484 – Type Hints](https://peps.python.org/pep-0484/)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.172", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.172",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnusedAnnotation {
     name: String,
 }

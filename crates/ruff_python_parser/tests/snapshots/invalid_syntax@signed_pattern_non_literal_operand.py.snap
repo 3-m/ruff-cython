@@ -46,6 +46,7 @@ Module(
                                                             value: Int(
                                                                 1,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     op: Pow,
@@ -56,6 +57,7 @@ Module(
                                                             value: Int(
                                                                 2,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                 },
@@ -103,6 +105,7 @@ Module(
                                                             value: Int(
                                                                 1,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     attr: Identifier {
@@ -156,6 +159,7 @@ Module(
                                                             value: Int(
                                                                 1,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     slice: NumberLiteral(
@@ -165,6 +169,7 @@ Module(
                                                             value: Int(
                                                                 0,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     ctx: Load,
@@ -213,6 +218,7 @@ Module(
                                                             value: Int(
                                                                 1,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     arguments: Arguments {
@@ -268,6 +274,7 @@ Module(
                                                                     value: Int(
                                                                         1,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                             op: Pow,
@@ -278,6 +285,7 @@ Module(
                                                                     value: Int(
                                                                         2,
                                                                     ),
+                                                                    suffix: None,
                                                                 },
                                                             ),
                                                         },

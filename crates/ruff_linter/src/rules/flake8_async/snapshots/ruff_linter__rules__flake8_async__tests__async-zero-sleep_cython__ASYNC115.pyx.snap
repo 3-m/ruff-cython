@@ -1,0 +1,60 @@
+---
+source: crates/ruff_linter/src/rules/flake8_async/mod.rs
+---
+ASYNC115 [*] Use `trio.lowlevel.checkpoint()` instead of `trio.sleep(0)`
+  --> ASYNC115.pyx:9:11
+   |
+ 7 | # Python baseline
+ 8 | async def func():
+ 9 |     await trio.sleep(0)  # ASYNC115
+   |           ^^^^^^^^^^^^^
+10 |     await anyio.sleep(0)  # ASYNC115
+   |
+help: Replace with `trio.lowlevel.checkpoint()`
+   |
+2  | import anyio
+3  + import trio.lowlevel
+4  |
+--------------------------------------------------------------------------------
+9  | async def func():
+   -     await trio.sleep(0)  # ASYNC115
+10 +     await trio.lowlevel.checkpoint()  # ASYNC115
+11 |     await anyio.sleep(0)  # ASYNC115
+   |
+
+ASYNC115 [*] Use `anyio.lowlevel.checkpoint()` instead of `anyio.sleep(0)`
+  --> ASYNC115.pyx:10:11
+   |
+ 8 | async def func():
+ 9 |     await trio.sleep(0)  # ASYNC115
+10 |     await anyio.sleep(0)  # ASYNC115
+   |           ^^^^^^^^^^^^^^
+help: Replace with `anyio.lowlevel.checkpoint()`
+   |
+2  | import anyio
+3  + import anyio.lowlevel
+4  |
+--------------------------------------------------------------------------------
+10 |     await trio.sleep(0)  # ASYNC115
+   -     await anyio.sleep(0)  # ASYNC115
+11 +     await anyio.lowlevel.checkpoint()  # ASYNC115
+12 |
+   |
+
+ASYNC115 [*] Use `trio.lowlevel.checkpoint()` instead of `trio.sleep(0)`
+  --> ASYNC115.pyx:22:15
+   |
+20 | cdef class SleepClass:
+21 |     async def async_method(self):
+22 |         await trio.sleep(0)  # ASYNC115
+   |               ^^^^^^^^^^^^^
+help: Replace with `trio.lowlevel.checkpoint()`
+   |
+2  | import anyio
+3  + import trio.lowlevel
+4  |
+--------------------------------------------------------------------------------
+22 |     async def async_method(self):
+   -         await trio.sleep(0)  # ASYNC115
+23 +         await trio.lowlevel.checkpoint()  # ASYNC115
+   |

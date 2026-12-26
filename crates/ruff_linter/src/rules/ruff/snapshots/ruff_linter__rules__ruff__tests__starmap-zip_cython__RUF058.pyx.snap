@@ -1,0 +1,86 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF058 [*] `itertools.starmap` called on `zip` iterable
+ --> RUF058.pyx:5:1
+  |
+3 |     return x + y
+4 |
+5 | starmap(dummy_func, zip([1], [2]))  # RUF058
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | starmap(dummy_func, zip([1], [2], strict=True))  # RUF058
+  |
+help: Use `map` instead
+  |
+4 |
+  - starmap(dummy_func, zip([1], [2]))  # RUF058
+5 + map(dummy_func, [1], [2])  # RUF058
+6 | starmap(dummy_func, zip([1], [2], strict=True))  # RUF058
+  |
+
+RUF058 [*] `itertools.starmap` called on `zip` iterable
+ --> RUF058.pyx:6:1
+  |
+5 | starmap(dummy_func, zip([1], [2]))  # RUF058
+6 | starmap(dummy_func, zip([1], [2], strict=True))  # RUF058
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | # cdef function
+  |
+help: Use `map` instead
+  |
+5 | starmap(dummy_func, zip([1], [2]))  # RUF058
+  - starmap(dummy_func, zip([1], [2], strict=True))  # RUF058
+6 + map(dummy_func, [1], [2], strict=True)  # RUF058
+7 |
+  |
+
+RUF058 [*] `itertools.starmap` called on `zip` iterable
+  --> RUF058.pyx:10:5
+   |
+ 8 | # cdef function
+ 9 | cdef void cdef_starmap():
+10 |     starmap(dummy_func, zip([1, 2], [3, 4]))  # RUF058
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # cpdef function
+   |
+help: Use `map` instead
+   |
+9  | cdef void cdef_starmap():
+   -     starmap(dummy_func, zip([1, 2], [3, 4]))  # RUF058
+10 +     map(dummy_func, [1, 2], [3, 4])  # RUF058
+11 |
+   |
+
+RUF058 [*] `itertools.starmap` called on `zip` iterable
+  --> RUF058.pyx:14:5
+   |
+12 | # cpdef function
+13 | cpdef void cpdef_starmap():
+14 |     starmap(dummy_func, zip([1], [2]))  # RUF058
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | # cdef class
+   |
+help: Use `map` instead
+   |
+13 | cpdef void cpdef_starmap():
+   -     starmap(dummy_func, zip([1], [2]))  # RUF058
+14 +     map(dummy_func, [1], [2])  # RUF058
+15 |
+   |
+
+RUF058 [*] `itertools.starmap` called on `zip` iterable
+  --> RUF058.pyx:19:16
+   |
+17 | cdef class StarmapClass:
+18 |     def method(self):
+19 |         return starmap(dummy_func, zip([1], [2]))  # RUF058
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Use `map` instead
+   |
+18 |     def method(self):
+   -         return starmap(dummy_func, zip([1], [2]))  # RUF058
+19 +         return map(dummy_func, [1], [2])  # RUF058
+   |

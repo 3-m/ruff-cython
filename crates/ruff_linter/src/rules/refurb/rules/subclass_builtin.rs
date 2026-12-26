@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{Arguments, StmtClassDef, helpers::map_subscript};
 use ruff_text_size::Ranged;
@@ -61,7 +62,7 @@ use crate::{checkers::ast::Checker, importer::ImportRequest};
 ///
 /// - [Python documentation: `collections`](https://docs.python.org/3/library/collections.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.7.3", category = Category::Suspicious)]
+#[violation_metadata(preview_since = "0.7.3", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct SubclassBuiltin {
     subclass: String,
     replacement: String,

@@ -1,6 +1,12 @@
 pub(crate) mod alias;
 pub(crate) mod arguments;
 pub(crate) mod bytes_literal;
+pub(crate) mod c_class_options;
+pub(crate) mod c_enum_item;
+pub(crate) mod c_exception_spec;
+pub(crate) mod c_parameter;
+pub(crate) mod c_parameter_type;
+pub(crate) mod c_template_param;
 pub(crate) mod commas;
 pub(crate) mod comprehension;
 pub(crate) mod decorator;

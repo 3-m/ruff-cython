@@ -13,6 +13,7 @@ use ruff_python_stdlib::identifiers::is_identifier;
 use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -76,7 +77,11 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#old-string-formatting)
 /// - [Python documentation: `str.format`](https://docs.python.org/3/library/stdtypes.html#str.format)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.229", category = Category::Complexity)]
+#[violation_metadata(
+    stable_since = "v0.0.229",
+    category = Category::Complexity,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PrintfStringFormatting;
 
 impl Violation for PrintfStringFormatting {

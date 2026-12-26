@@ -8,7 +8,7 @@ use itertools::Itertools;
 use ruff_python_ast::token::{Token, Tokens};
 use ruff_python_ast::visitor::Visitor;
 use ruff_python_ast::visitor::source_order::{SourceOrderVisitor, TraversalSignal, walk_module};
-use ruff_python_ast::{self as ast, AnyNodeRef, Mod, PythonVersion};
+use ruff_python_ast::{self as ast, AnyNodeRef, Mod, PySourceType, PythonVersion};
 use ruff_python_parser::semantic_errors::{
     LazyImportContext, SemanticSyntaxChecker, SemanticSyntaxContext, SemanticSyntaxError,
 };
@@ -261,17 +261,21 @@ enum JsonMode {
     Expression,
     ParenthesizedExpression,
     Ipython,
+    Cython,
+    CythonPure,
 }
 
 impl From<JsonParseOptions> for ParseOptions {
     fn from(value: JsonParseOptions) -> Self {
-        let mode = match value.mode {
-            JsonMode::Module => Mode::Module,
-            JsonMode::Expression => Mode::Expression,
-            JsonMode::ParenthesizedExpression => Mode::ParenthesizedExpression,
-            JsonMode::Ipython => Mode::Ipython,
+        let options = match value.mode {
+            JsonMode::Module => Self::from(Mode::Module),
+            JsonMode::Expression => Self::from(Mode::Expression),
+            JsonMode::ParenthesizedExpression => Self::from(Mode::ParenthesizedExpression),
+            JsonMode::Ipython => Self::from(Mode::Ipython),
+            JsonMode::Cython => Self::from(Mode::Cython),
+            JsonMode::CythonPure => Self::from(PySourceType::CythonPure),
         };
-        Self::from(mode).with_target_version(value.target_version)
+        options.with_target_version(value.target_version)
     }
 }
 

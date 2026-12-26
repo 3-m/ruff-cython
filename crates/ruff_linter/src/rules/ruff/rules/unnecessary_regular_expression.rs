@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use itertools::Itertools;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::name::QualifiedName;
@@ -60,7 +61,7 @@ use crate::{Applicability, Edit, Fix, FixAvailability, Violation};
 /// ## References
 /// - [Python Regular Expression HOWTO: Common Problems - Use String Methods](https://docs.python.org/3/howto/regex.html#use-string-methods)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.8.1", category = Category::Complexity)]
+#[violation_metadata(preview_since = "0.8.1", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UnnecessaryRegularExpression {
     replacement: Option<String>,
 }

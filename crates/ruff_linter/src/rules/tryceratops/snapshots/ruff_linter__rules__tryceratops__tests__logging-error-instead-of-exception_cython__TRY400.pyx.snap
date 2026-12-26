@@ -1,0 +1,106 @@
+---
+source: crates/ruff_linter/src/rules/tryceratops/mod.rs
+---
+TRY400 [*] Use `logging.exception` instead of `logging.error`
+  --> TRY400.pyx:12:9
+   |
+10 |         a = 1
+11 |     except Exception:
+12 |         logging.error("Context message here")  # TRY400
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Python baseline: good
+   |
+help: Replace with `exception`
+   |
+11 |     except Exception:
+   -         logging.error("Context message here")  # TRY400
+12 +         logging.exception("Context message here")  # TRY400
+13 |
+   |
+
+TRY400 [*] Use `logging.exception` instead of `logging.error`
+  --> TRY400.pyx:27:9
+   |
+25 |         a = 1
+26 |     except Exception:
+27 |         logging.error("Context message here")  # TRY400
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |
+29 | cpdef void cpdef_bad():
+   |
+help: Replace with `exception`
+   |
+26 |     except Exception:
+   -         logging.error("Context message here")  # TRY400
+27 +         logging.exception("Context message here")  # TRY400
+28 |
+   |
+
+TRY400 [*] Use `logging.exception` instead of `logging.error`
+  --> TRY400.pyx:34:9
+   |
+32 |         a = 1
+33 |     except Exception:
+34 |         logging.error("Context")  # TRY400
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+35 |
+36 | cdef class CythonClass:
+   |
+help: Replace with `exception`
+   |
+33 |     except Exception:
+   -         logging.error("Context")  # TRY400
+34 +         logging.exception("Context")  # TRY400
+35 |
+   |
+
+TRY400 [*] Use `logging.exception` instead of `logging.error`
+  --> TRY400.pyx:41:13
+   |
+39 |             a = 1
+40 |         except Exception:
+41 |             logging.error("msg")  # TRY400
+   |             ^^^^^^^^^^^^^^^^^^^^
+42 |     
+43 |     cdef void c_method(self):
+   |
+help: Replace with `exception`
+   |
+40 |         except Exception:
+   -             logging.error("msg")  # TRY400
+41 +             logging.exception("msg")  # TRY400
+42 |     
+   |
+
+TRY400 [*] Use `logging.exception` instead of `logging.error`
+  --> TRY400.pyx:48:13
+   |
+46 |             a = 1
+47 |         except Exception:
+48 |             logging.error("msg")  # TRY400
+   |             ^^^^^^^^^^^^^^^^^^^^
+49 |     
+50 |     cpdef void cp_method(self):
+   |
+help: Replace with `exception`
+   |
+47 |         except Exception:
+   -             logging.error("msg")  # TRY400
+48 +             logging.exception("msg")  # TRY400
+49 |     
+   |
+
+TRY400 [*] Use `logging.exception` instead of `logging.error`
+  --> TRY400.pyx:54:13
+   |
+52 |             a = 1
+53 |         except Exception:
+54 |             logging.error("msg")  # TRY400
+   |             ^^^^^^^^^^^^^^^^^^^^
+help: Replace with `exception`
+   |
+53 |         except Exception:
+   -             logging.error("msg")  # TRY400
+54 +             logging.exception("msg")  # TRY400
+   |

@@ -17,6 +17,7 @@ use ruff_source_file::{LineRanges, UniversalNewlines};
 use ruff_text_size::TextRange;
 use ruff_text_size::TextSize;
 
+use crate::CythonSupport;
 use crate::checkers::ast::{DiagnosticGuard, LintContext};
 use crate::checkers::logical_lines::expand_indent;
 use crate::codes::Category;
@@ -63,7 +64,11 @@ const BLANK_LINES_NESTED_LEVEL: u32 = 1;
 /// - [Flake 8 rule](https://www.flake8rules.com/rules/E301.html)
 /// - [Typing Style Guide](https://typing.python.org/en/latest/guides/writing_stubs.html#blank-lines)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.2.2", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.2.2",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingBlankLineBeforeMethod;
 
 impl AlwaysFixableViolation for MissingBlankLineBeforeMethod {
@@ -117,7 +122,11 @@ impl AlwaysFixableViolation for MissingBlankLineBeforeMethod {
 /// - [Flake 8 rule](https://www.flake8rules.com/rules/E302.html)
 /// - [Typing Style Guide](https://typing.python.org/en/latest/guides/writing_stubs.html#blank-lines)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.2.2", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.2.2",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingBlankLinesBeforeTopLevelDefinition {
     actual_blank_lines: u32,
     expected_blank_lines: u32,
@@ -185,7 +194,11 @@ impl AlwaysFixableViolation for MissingBlankLinesBeforeTopLevelDefinition {
 /// - [Flake 8 rule](https://www.flake8rules.com/rules/E303.html)
 /// - [Typing Style Guide](https://typing.python.org/en/latest/guides/writing_stubs.html#blank-lines)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.2.2", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.2.2",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TooManyBlankLines {
     actual_blank_lines: u32,
 }
@@ -232,7 +245,11 @@ impl AlwaysFixableViolation for TooManyBlankLines {
 /// - [PEP 8: Blank Lines](https://peps.python.org/pep-0008/#blank-lines)
 /// - [Flake 8 rule](https://www.flake8rules.com/rules/E304.html)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.2.2", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.2.2",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BlankLineAfterDecorator {
     actual_blank_lines: u32,
 }
@@ -284,7 +301,11 @@ impl AlwaysFixableViolation for BlankLineAfterDecorator {
 /// - [Flake 8 rule](https://www.flake8rules.com/rules/E305.html)
 /// - [Typing Style Guide](https://typing.python.org/en/latest/guides/writing_stubs.html#blank-lines)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.2.2", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.2.2",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingBlankLinesAfterTopLevelDefinition {
     actual_blank_lines: u32,
 }
@@ -339,7 +360,11 @@ impl AlwaysFixableViolation for MissingBlankLinesAfterTopLevelDefinition {
 /// - [Flake 8 rule](https://www.flake8rules.com/rules/E306.html)
 /// - [Typing Style Guide](https://typing.python.org/en/latest/guides/writing_stubs.html#blank-lines)
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.2.2", category = Category::Formatting)]
+#[violation_metadata(
+    preview_since = "v0.2.2",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingBlankLineBeforeNestedDefinition;
 
 impl AlwaysFixableViolation for MissingBlankLineBeforeNestedDefinition {
@@ -402,6 +427,10 @@ struct LinePreprocessor<'a> {
     cell_offsets: Option<Peekable<Iter<'a, TextSize>>>,
     /// If running on a notebook, whether the line is the first logical line (or a comment preceding it) of its cell.
     is_beginning_of_cell: bool,
+    /// Whether the source is Cython, where `cdef` and `cpdef` can start a definition.
+    is_cython: bool,
+    /// Whether the previous logical line, ignoring comment-only lines, is a decorator.
+    follows_decorator: bool,
 }
 
 impl<'a> LinePreprocessor<'a> {
@@ -410,6 +439,7 @@ impl<'a> LinePreprocessor<'a> {
         locator: &'a Locator,
         indent_width: IndentWidth,
         cell_offsets: Option<&'a CellOffsets>,
+        source_type: PySourceType,
     ) -> LinePreprocessor<'a> {
         LinePreprocessor {
             tokens: tokens.iter_with_context(),
@@ -420,6 +450,8 @@ impl<'a> LinePreprocessor<'a> {
             is_beginning_of_cell: cell_offsets.is_some(),
             cell_offsets: cell_offsets
                 .map(|cell_offsets| cell_offsets.get(1..).unwrap_or_default().iter().peekable()),
+            is_cython: source_type.is_cython(),
+            follows_decorator: false,
         }
     }
 }
@@ -487,6 +519,12 @@ impl Iterator for LinePreprocessor<'_> {
                         }
                         TokenKind::Import => LogicalLineKind::Import,
                         TokenKind::From => LogicalLineKind::FromImport,
+                        TokenKind::Identifier if self.is_cython => cython_logical_line_kind(
+                            self.locator.slice(range),
+                            self.tokens.clone(),
+                            self.follows_decorator,
+                            self.locator,
+                        ),
                         _ => LogicalLineKind::Other,
                     };
 
@@ -529,6 +567,8 @@ impl Iterator for LinePreprocessor<'_> {
                 // Reset the blank lines after a non-comment only line.
                 if !line_is_comment_only {
                     self.max_preceding_blank_lines = BlankLines::Zero;
+                    self.follows_decorator =
+                        matches!(logical_line_kind, LogicalLineKind::Decorator);
                 }
 
                 // Set the start for the next logical line.
@@ -738,6 +778,7 @@ impl<'a, 'b> BlankLinesChecker<'a, 'b> {
             self.locator,
             self.context.settings().tab_size,
             self.cell_offsets,
+            self.source_type,
         );
 
         for logical_line in line_preprocessor {
@@ -1112,6 +1153,80 @@ enum LogicalLineKind {
     FromImport,
     /// Any other statement or clause header
     Other,
+}
+
+/// Classifies a Cython logical line that starts with the name `first`, given the tokens after it.
+///
+/// `cdef` and `cpdef` are names rather than keywords, so a definition is recognized the way the
+/// parser recognizes it: `cdef class` and `ctypedef class` define an extension type, and a `cdef`
+/// or `cpdef` header with a parameter list and a body defines a function. Declarations such as
+/// `cdef int count = 0`, `cdef struct Point:` and
+/// `cdef extern from "math.h":` are other statements.
+///
+/// Only a function can be decorated, so a decorated declaration without a body, such as a `.pxd`
+/// file's `@cython.locals(n=cython.int)` above `cpdef int f(int n)`, counts as a function too.
+fn cython_logical_line_kind(
+    first: &str,
+    mut tokens: TokenIterWithContext,
+    follows_decorator: bool,
+    locator: &Locator,
+) -> LogicalLineKind {
+    match first {
+        "cimport" => return LogicalLineKind::Import,
+        "cdef" | "cpdef" | "ctypedef" => {}
+        _ => return LogicalLineKind::Other,
+    }
+
+    let mut next = tokens.next();
+    while let Some(token) = next
+        && token.kind() == TokenKind::Identifier
+        && matches!(
+            locator.slice(token),
+            "public" | "readonly" | "extern" | "api" | "inline"
+        )
+    {
+        next = tokens.next();
+    }
+
+    let Some(token) = next else {
+        return LogicalLineKind::Other;
+    };
+    match token.kind() {
+        TokenKind::Class if first != "cpdef" => return LogicalLineKind::Class,
+        TokenKind::Identifier
+            if first != "ctypedef"
+                && !matches!(
+                    locator.slice(token),
+                    "struct" | "union" | "enum" | "cppclass" | "fused" | "packed"
+                ) => {}
+        TokenKind::Lpar if first != "ctypedef" => {}
+        _ => return LogicalLineKind::Other,
+    }
+
+    if follows_decorator {
+        return LogicalLineKind::Function;
+    }
+
+    // A function header has a parameter list before its top-level `:`, whereas a declaration such
+    // as `cdef object f = lambda: 0` reaches an `=` first.
+    let mut has_parameters = token.kind() == TokenKind::Lpar;
+    while let Some(token) = tokens.next() {
+        match token.kind() {
+            TokenKind::Lpar => has_parameters = true,
+            TokenKind::Colon if !tokens.in_parenthesized_context() => {
+                return if has_parameters {
+                    LogicalLineKind::Function
+                } else {
+                    LogicalLineKind::Other
+                };
+            }
+            TokenKind::Equal if !tokens.in_parenthesized_context() => break,
+            TokenKind::Newline => break,
+            _ => {}
+        }
+    }
+
+    LogicalLineKind::Other
 }
 
 impl LogicalLineKind {

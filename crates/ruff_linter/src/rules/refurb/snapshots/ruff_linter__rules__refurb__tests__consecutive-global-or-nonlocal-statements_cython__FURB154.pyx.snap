@@ -1,0 +1,83 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB154 [*] Use of repeated consecutive `global`
+ --> FURB154.pyx:5:5
+  |
+3 |   # Python baseline
+4 |   def python_function():
+5 | /     global first  # FURB154
+6 | |     global second
+  | |_________________^
+7 |       first = second = 1
+  |
+help: Merge `global` statements
+  |
+4 | def python_function():
+  -     global first  # FURB154
+  -     global second
+5 +     global first, second
+6 |     first = second = 1
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB154 [*] Use of repeated consecutive `global`
+  --> FURB154.pyx:11:5
+   |
+ 9 |   # cdef function
+10 |   cdef void c_function():
+11 | /     global first  # FURB154
+12 | |     global second
+   | |_________________^
+13 |       first = second = 3
+   |
+help: Merge `global` statements
+   |
+10 | cdef void c_function():
+   -     global first  # FURB154
+   -     global second
+11 +     global first, second
+12 |     first = second = 3
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB154 [*] Use of repeated consecutive `global`
+  --> FURB154.pyx:17:5
+   |
+15 |   # cpdef function
+16 |   cpdef int cython_function():
+17 | /     global first  # FURB154
+18 | |     global second
+   | |_________________^
+19 |       first = second = 2
+20 |       return first
+   |
+help: Merge `global` statements
+   |
+16 | cpdef int cython_function():
+   -     global first  # FURB154
+   -     global second
+17 +     global first, second
+18 |     first = second = 2
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB154 [*] Use of repeated consecutive `global`
+  --> FURB154.pyx:25:9
+   |
+23 |   cdef class GlobalTest:
+24 |       def method(self):
+25 | /         global first  # FURB154
+26 | |         global second
+   | |_____________________^
+27 |           first = second = 4
+   |
+help: Merge `global` statements
+   |
+24 |     def method(self):
+   -         global first  # FURB154
+   -         global second
+25 +         global first, second
+26 |         first = second = 4
+   |
+note: This is an unsafe fix and may change runtime behavior

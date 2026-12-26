@@ -371,7 +371,7 @@ impl Workspace {
         // TODO(dhruvmanila): Support Jupyter Notebooks
         let source_kind = SourceKind::Python {
             code: contents.to_string(),
-            is_stub: source_type.is_stub(),
+            source_type,
         };
 
         // Use the unresolved version because we don't have a file path.
@@ -423,6 +423,7 @@ impl Workspace {
             &parsed,
             target_version,
             &suppressions,
+            &ruff_linter::cython_companion::DISK_COMPANION_SOURCE,
         );
 
         let source_code = locator.to_source_code();

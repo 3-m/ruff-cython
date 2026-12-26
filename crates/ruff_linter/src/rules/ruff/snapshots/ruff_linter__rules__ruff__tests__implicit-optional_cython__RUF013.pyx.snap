@@ -1,0 +1,103 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF013 [*] PEP 484 prohibits implicit `Optional`
+ --> RUF013.pyx:5:28
+  |
+4 | # Python case - should fire
+5 | def python_implicit(param: int = None):  # RUF013
+  |                            ^^^
+6 |     return param
+  |
+help: Convert to `T | None`
+  |
+4 | # Python case - should fire
+  - def python_implicit(param: int = None):  # RUF013
+5 + def python_implicit(param: int | None = None):  # RUF013
+6 |     return param
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF013 [*] PEP 484 prohibits implicit `Optional`
+  --> RUF013.pyx:10:37
+   |
+ 9 | # Cython cdef function - should fire
+10 | cdef object cdef_implicit(implicit: int = None):  # RUF013
+   |                                     ^^^
+11 |     return implicit
+   |
+help: Convert to `T | None`
+   |
+9  | # Cython cdef function - should fire
+   - cdef object cdef_implicit(implicit: int = None):  # RUF013
+10 + cdef object cdef_implicit(implicit: int | None = None):  # RUF013
+11 |     return implicit
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF013 [*] PEP 484 prohibits implicit `Optional`
+  --> RUF013.pyx:15:39
+   |
+14 | # Cython cpdef function - should fire
+15 | cpdef object cpdef_implicit(implicit: int = None):  # RUF013
+   |                                       ^^^
+16 |     return implicit
+   |
+help: Convert to `T | None`
+   |
+14 | # Cython cpdef function - should fire
+   - cpdef object cpdef_implicit(implicit: int = None):  # RUF013
+15 + cpdef object cpdef_implicit(implicit: int | None = None):  # RUF013
+16 |     return implicit
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF013 [*] PEP 484 prohibits implicit `Optional`
+  --> RUF013.pyx:19:44
+   |
+19 | cpdef object cpdef_with_explicit(implicit: int = None, explicit: Optional[str] = None):  # RUF013
+   |                                            ^^^
+20 |     return implicit
+   |
+help: Convert to `T | None`
+   |
+18 |
+   - cpdef object cpdef_with_explicit(implicit: int = None, explicit: Optional[str] = None):  # RUF013
+19 + cpdef object cpdef_with_explicit(implicit: int | None = None, explicit: Optional[str] = None):  # RUF013
+20 |     return implicit
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF013 [*] PEP 484 prohibits implicit `Optional`
+  --> RUF013.pyx:23:39
+   |
+23 | cdef object cdef_with_optional(first: int = None, second: Optional[str] = None):  # RUF013
+   |                                       ^^^
+24 |     return first
+   |
+help: Convert to `T | None`
+   |
+22 |
+   - cdef object cdef_with_optional(first: int = None, second: Optional[str] = None):  # RUF013
+23 + cdef object cdef_with_optional(first: int | None = None, second: Optional[str] = None):  # RUF013
+24 |     return first
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF013 [*] PEP 484 prohibits implicit `Optional`
+  --> RUF013.pyx:30:32
+   |
+28 |     cdef int value
+29 |     
+30 |     def method(self, implicit: int = None):  # RUF013
+   |                                ^^^
+31 |         return implicit
+   |
+help: Convert to `T | None`
+   |
+29 |     
+   -     def method(self, implicit: int = None):  # RUF013
+30 +     def method(self, implicit: int | None = None):  # RUF013
+31 |         return implicit
+   |
+note: This is an unsafe fix and may change runtime behavior

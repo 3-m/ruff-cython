@@ -239,6 +239,7 @@ impl NeedsParentheses for ExprAttribute {
 fn is_base_ten_number_literal(expr: &Expr, source: &str) -> bool {
     if let Some(ExprNumberLiteral {
         value,
+        suffix: _,
         range,
         node_index: _,
     }) = expr.as_number_literal_expr()

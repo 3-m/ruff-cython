@@ -1,0 +1,88 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB156 [*] Use of hardcoded string charset
+ --> FURB156.pyx:7:15
+  |
+5 | # Python baseline
+6 | def charset_demo():
+7 |     charset = "abcdefghijklmnopqrstuvwxyz"  # FURB156
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |     result = string.ascii_lowercase
+9 |     return charset, result
+  |
+help: Replace hardcoded charset with `string.ascii_lowercase`
+  |
+6 | def charset_demo():
+  -     charset = "abcdefghijklmnopqrstuvwxyz"  # FURB156
+7 +     charset = string.ascii_lowercase  # FURB156
+8 |     result = string.ascii_lowercase
+  |
+
+FURB156 [*] Use of hardcoded string charset
+  --> FURB156.pyx:13:14
+   |
+11 | # Python case 2
+12 | def digits_demo():
+13 |     digits = "0123456789"  # FURB156
+   |              ^^^^^^^^^^^^
+14 |     return digits
+   |
+help: Replace hardcoded charset with `string.digits`
+   |
+12 | def digits_demo():
+   -     digits = "0123456789"  # FURB156
+13 +     digits = string.digits  # FURB156
+14 |     return digits
+   |
+
+FURB156 [*] Use of hardcoded string charset
+  --> FURB156.pyx:18:13
+   |
+16 | # cdef function
+17 | cdef str charset_cdef():
+18 |     chars = "0123456789"  # FURB156
+   |             ^^^^^^^^^^^^
+19 |     return chars
+   |
+help: Replace hardcoded charset with `string.digits`
+   |
+17 | cdef str charset_cdef():
+   -     chars = "0123456789"  # FURB156
+18 +     chars = string.digits  # FURB156
+19 |     return chars
+   |
+
+FURB156 [*] Use of hardcoded string charset
+  --> FURB156.pyx:23:13
+   |
+21 | # cpdef function
+22 | cpdef str charset_cpdef():
+23 |     chars = "abcdefghijklmnopqrstuvwxyz"  # FURB156
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     return chars
+   |
+help: Replace hardcoded charset with `string.ascii_lowercase`
+   |
+22 | cpdef str charset_cpdef():
+   -     chars = "abcdefghijklmnopqrstuvwxyz"  # FURB156
+23 +     chars = string.ascii_lowercase  # FURB156
+24 |     return chars
+   |
+
+FURB156 [*] Use of hardcoded string charset
+  --> FURB156.pyx:29:18
+   |
+27 | cdef class CharsetChecker:
+28 |     def get_digits(self):
+29 |         digits = "0123456789"  # FURB156
+   |                  ^^^^^^^^^^^^
+30 |         return digits
+   |
+help: Replace hardcoded charset with `string.digits`
+   |
+28 |     def get_digits(self):
+   -         digits = "0123456789"  # FURB156
+29 +         digits = string.digits  # FURB156
+30 |         return digits
+   |

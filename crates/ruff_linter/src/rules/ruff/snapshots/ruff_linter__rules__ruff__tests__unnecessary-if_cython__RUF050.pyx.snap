@@ -1,0 +1,82 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF050 [*] Empty `if` statement
+ --> RUF050.pyx:4:5
+  |
+2 |   def python_baseline():
+3 |       # v RUF050
+4 | /     if True:
+5 | |         pass
+  | |____________^
+6 |
+7 |   # cdef function - if with side-effect-free condition
+  |
+help: Remove the `if` statement
+  |
+3 |     # v RUF050
+  -     if True:
+  -         pass
+4 +     pass
+5 |
+  |
+
+RUF050 [*] Empty `if` statement
+  --> RUF050.pyx:10:5
+   |
+ 8 |   cdef void cdef_check():
+ 9 |       # v RUF050
+10 | /     if True:
+11 | |         pass
+   | |____________^
+12 |
+13 |   # cpdef function - if with simple comparison
+   |
+help: Remove the `if` statement
+   |
+9  |     # v RUF050
+   -     if True:
+   -         pass
+10 +     pass
+11 |
+   |
+
+RUF050 [*] Empty `if` statement
+  --> RUF050.pyx:16:5
+   |
+14 |   cpdef void cpdef_check():
+15 |       # v RUF050
+16 | /     if True:
+17 | |         ...
+   | |___________^
+18 |
+19 |   # cdef class with method containing if
+   |
+help: Remove the `if` statement
+   |
+15 |     # v RUF050
+   -     if True:
+   -         ...
+16 +     pass
+17 |
+   |
+
+RUF050 [*] Empty `if` statement
+  --> RUF050.pyx:23:9
+   |
+21 |       def check(self):
+22 |           # v RUF050
+23 | /         if True:
+24 | |             pass
+   | |________________^
+25 |
+26 |   # OK - if with actual statement
+   |
+help: Remove the `if` statement
+   |
+22 |         # v RUF050
+   -         if True:
+   -             pass
+23 +         pass
+24 |
+   |

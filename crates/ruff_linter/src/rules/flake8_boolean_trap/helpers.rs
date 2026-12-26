@@ -51,8 +51,18 @@ fn is_allowed_func_call(name: &str) -> bool {
 }
 
 /// Returns `true` if a call is semantically allowed to use a boolean trap.
-fn is_semantically_allowed_func_call(call: &ast::ExprCall, semantic: &SemanticModel) -> bool {
-    semantic.matches_qualified_name(&call.func, &["multiprocessing", "Value"])
+fn is_semantically_allowed_func_call(
+    call: &ast::ExprCall,
+    semantic: &SemanticModel,
+    is_cython: bool,
+) -> bool {
+    // Cython compiler directives take their setting positionally, as in
+    // `@cython.boundscheck(False)` or `with cython.wraparound(True):`.
+    (is_cython
+        && semantic
+            .resolve_qualified_name(&call.func)
+            .is_some_and(|qualified_name| matches!(qualified_name.segments(), ["cython", ..])))
+        || semantic.matches_qualified_name(&call.func, &["multiprocessing", "Value"])
 }
 
 /// Returns `true` if a call is allowed by the user to use a boolean trap.
@@ -158,7 +168,8 @@ pub(super) fn allow_boolean_trap(call: &ast::ExprCall, checker: &Checker) -> boo
     }
 
     // If the function is explicitly allowed, then the boolean trap is allowed.
-    if is_semantically_allowed_func_call(call, checker.semantic()) {
+    if is_semantically_allowed_func_call(call, checker.semantic(), checker.source_type.is_cython())
+    {
         return true;
     }
 

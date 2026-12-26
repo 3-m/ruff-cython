@@ -1,0 +1,51 @@
+---
+source: crates/ruff_linter/src/rules/flake8_unused_arguments/mod.rs
+---
+ARG001 Unused function parameter: `x`
+ --> ARG001.pyx:2:7
+  |
+1 | # Python function with unused argument - should trigger
+2 | def f(x):  # ARG001
+  |       ^
+3 |     print("Hello, world!")
+  |
+
+ARG001 Unused function parameter: `x`
+  --> ARG001.pyx:10:25
+   |
+ 9 | # Cdef function with unused argument
+10 | cdef void cdef_func(int x):  # ARG001
+   |                         ^
+11 |     print("Hello from C")
+   |
+
+ARG001 Unused function parameter: `x`
+  --> ARG001.pyx:14:27
+   |
+13 | # Cpdef function with unused argument
+14 | cpdef void cpdef_func(int x):  # ARG001
+   |                           ^
+15 |     print("Hello from cpdef")
+   |
+
+ARG001 Unused function parameter: `y`
+  --> ARG001.pyx:28:19
+   |
+26 | cdef class MyClass:
+27 |     def method(self, x):
+28 |         def inner(y):  # ARG001
+   |                   ^
+29 |             print("Hello from inner")
+30 |         inner(x)
+   |
+
+ARG001 Unused function parameter: `unused`
+  --> ARG001.pyx:53:23
+   |
+51 |     property nested:
+52 |         def __get__(self):  # no diagnostic
+53 |             def inner(unused):  # ARG001
+   |                       ^^^^^^
+54 |                 print("inner")
+55 |             return inner
+   |

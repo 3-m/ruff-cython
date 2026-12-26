@@ -112,6 +112,102 @@ mod tests {
     #[test_case(Rule::OverloadWithDocstring, Path::new("D.py"))]
     #[test_case(Rule::EscapeSequenceInDocstring, Path::new("D.py"))]
     #[test_case(Rule::UnconventionalDocstringQuotes, Path::new("D.py"))]
+    #[test_case(
+        Rule::MissingBlankLineAfterLastDocstringSection,
+        Path::new("cython/D413.pyx")
+    )]
+    #[test_case(
+        Rule::MissingBlankLineAfterDocstringSection,
+        Path::new("cython/D410.pyx")
+    )]
+    #[test_case(
+        Rule::IncorrectBlankLineAfterDocstringSummary,
+        Path::new("cython/D205.pyx")
+    )]
+    #[test_case(
+        Rule::MissingBlankLineBeforeDocstringSection,
+        Path::new("cython/D411.pyx")
+    )]
+    #[test_case(
+        Rule::IncorrectlyCapitalizedDocstringSectionName,
+        Path::new("cython/D405.pyx")
+    )]
+    #[test_case(Rule::MissingDocstringSectionUnderline, Path::new("cython/D407.pyx"))]
+    #[test_case(
+        Rule::UndocumentedParameter,
+        Path::new("cython/canonical_google_examples.pyx")
+    )]
+    #[test_case(Rule::DocstringSummaryWithoutPeriod, Path::new("cython/D400.pyx"))]
+    #[test_case(
+        Rule::DocstringSummaryWithoutTerminalPunctuation,
+        Path::new("cython/D415.pyx")
+    )]
+    #[test_case(Rule::DocstringStartsWithLowercaseLetter, Path::new("cython/D403.pyx"))]
+    #[test_case(Rule::UnnecessaryMultilineDocstring, Path::new("cython/D200.pyx"))]
+    #[test_case(Rule::DocstringTabIndentation, Path::new("cython/D206.pyx"))]
+    #[test_case(Rule::UndocumentedMagicMethod, Path::new("cython/D105.pyx"))]
+    #[test_case(
+        Rule::MultilineDocstringSummaryOnSeparateLine,
+        Path::new("cython/D212.pyx")
+    )]
+    #[test_case(
+        Rule::MultilineDocstringSummaryOnFirstLine,
+        Path::new("cython/D213.pyx")
+    )]
+    #[test_case(
+        Rule::MissingNewlineAfterLastDocstringParagraph,
+        Path::new("cython/D209.pyx")
+    )]
+    #[test_case(
+        Rule::MissingNewlineAfterDocstringSectionName,
+        Path::new("cython/D406.pyx")
+    )]
+    #[test_case(Rule::BlankLineAfterFunctionDocstring, Path::new("cython/D202.pyx"))]
+    #[test_case(Rule::BlankLineBeforeClassDocstring, Path::new("cython/D211.pyx"))]
+    #[test_case(Rule::BlankLineBeforeFunctionDocstring, Path::new("cython/D201.pyx"))]
+    #[test_case(
+        Rule::ExtraBlankLineBeforeDocstringSectionContent,
+        Path::new("cython/D412.pyx")
+    )]
+    #[test_case(Rule::OverIndentedDocstringLine, Path::new("cython/D208.pyx"))]
+    #[test_case(Rule::SignatureInDocstring, Path::new("cython/D402.pyx"))]
+    #[test_case(Rule::WhitespaceAroundDocstringText, Path::new("cython/D210.pyx"))]
+    #[test_case(Rule::DocstringStartsWithThis, Path::new("cython/D404.pyx"))]
+    #[test_case(Rule::UnderIndentedDocstringLine, Path::new("cython/D207.pyx"))]
+    #[test_case(Rule::EmptyDocstringSection, Path::new("cython/D414.pyx"))]
+    #[test_case(Rule::NonImperativeDocstringSummary, Path::new("cython/D401.pyx"))]
+    #[test_case(
+        Rule::IncorrectBlankLineAfterClassDocstring,
+        Path::new("cython/D204.pyx")
+    )]
+    #[test_case(
+        Rule::IncorrectBlankLineBeforeClassDocstring,
+        Path::new("cython/D203.pyx")
+    )]
+    #[test_case(Rule::UndocumentedPublicClass, Path::new("cython/D101.pyx"))]
+    #[test_case(Rule::UndocumentedPublicInit, Path::new("cython/D107.pyx"))]
+    #[test_case(Rule::UndocumentedPublicMethod, Path::new("cython/D102.pyx"))]
+    #[test_case(Rule::UndocumentedPublicModule, Path::new("cython/D100.pyx"))]
+    #[test_case(Rule::UndocumentedPublicNestedClass, Path::new("cython/D106.pyx"))]
+    #[test_case(Rule::UndocumentedPublicPackage, Path::new("cython/D104/__init__.pyx"))]
+    #[test_case(Rule::DocstringSectionNameWithoutColon, Path::new("cython/D416.pyx"))]
+    #[test_case(Rule::OverIndentedDocstringSection, Path::new("cython/D214.pyx"))]
+    #[test_case(
+        Rule::OverIndentedDocstringSectionUnderline,
+        Path::new("cython/D215.pyx")
+    )]
+    #[test_case(
+        Rule::BlankLineBeforeDocstringSectionUnderline,
+        Path::new("cython/D408.pyx")
+    )]
+    #[test_case(
+        Rule::IncorrectDocstringSectionUnderlineLength,
+        Path::new("cython/D409.pyx")
+    )]
+    #[test_case(Rule::EscapeSequenceInDocstring, Path::new("cython/D301.pyx"))]
+    #[test_case(Rule::PropertyDocstringStartsWithVerb, Path::new("cython/D421.pyx"))]
+    #[test_case(Rule::UnconventionalDocstringQuotes, Path::new("cython/D300.pyx"))]
+    #[test_case(Rule::OverloadWithDocstring, Path::new("cython/D418.pyx"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -226,6 +322,33 @@ mod tests {
             ]),
         )?;
         assert_diagnostics!(diagnostics);
+        Ok(())
+    }
+
+    #[test]
+    fn empty_docstring_cython() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("pydocstyle/cython/D419.pyx"),
+            &settings::LinterSettings {
+                pydocstyle: Settings {
+                    ignore_decorators: ["functools.wraps".to_string()].into_iter().collect(),
+                    ..Settings::default()
+                },
+                ..settings::LinterSettings::for_rule(Rule::EmptyDocstring)
+            },
+        )?;
+        assert_diagnostics!(diagnostics);
+        Ok(())
+    }
+
+    #[test_case(Rule::IncorrectDocstringSectionOrder, Path::new("D420.pyx"))]
+    fn cython(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_cython__{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("pydocstyle/cython").join(path).as_path(),
+            &settings::LinterSettings::for_rule(rule_code),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
         Ok(())
     }
 }

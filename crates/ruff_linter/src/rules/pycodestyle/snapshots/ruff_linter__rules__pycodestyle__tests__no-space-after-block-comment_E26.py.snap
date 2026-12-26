@@ -73,36 +73,36 @@ help: Format space
    |
 
 E265 [*] Block comment should start with `# `
-  --> E26.py:73:1
+  --> E26.py:81:1
    |
-71 | # F   Means test is failing (F)
-72 | # EF  Means test is giving error and Failing
-73 | #!   Means test is segfaulting
+79 | # F   Means test is failing (F)
+80 | # EF  Means test is giving error and Failing
+81 | #!   Means test is segfaulting
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-74 | # 8   Means test runs forever
+82 | # 8   Means test runs forever
    |
 help: Format space
    |
-72 | # EF  Means test is giving error and Failing
+80 | # EF  Means test is giving error and Failing
    - #!   Means test is segfaulting
-73 + # !   Means test is segfaulting
-74 | # 8   Means test runs forever
+81 + # !   Means test is segfaulting
+82 | # 8   Means test runs forever
    |
 
 E265 [*] Block comment should start with `# `
-  --> E26.py:78:1
+  --> E26.py:86:1
    |
-76 | #: Colon prefix is okay
-77 |
-78 | ###This is a variable ###
+84 | #: Colon prefix is okay
+85 |
+86 | ###This is a variable ###
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
-79 |
-80 | # We should strip the space, but preserve the hashes.
+87 |
+88 | # We should strip the space, but preserve the hashes.
    |
 help: Format space
    |
-77 |
+85 |
    - ###This is a variable ###
-78 + # This is a variable ###
-79 |
+86 + # This is a variable ###
+87 |
    |

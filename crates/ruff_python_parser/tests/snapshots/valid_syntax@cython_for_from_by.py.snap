@@ -1,0 +1,74 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_for_from_by.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..73,
+        body: [
+            CForFrom(
+                StmtCForFrom {
+                    node_index: NodeIndex(None),
+                    range: 36..72,
+                    payload: CForFromPayload {
+                        target: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 40..41,
+                                id: Name("i"),
+                                ctx: Store,
+                            },
+                        ),
+                        bound1: Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 47..48,
+                                id: Name("n"),
+                                ctx: Load,
+                            },
+                        ),
+                        relation1: Gt,
+                        bound2: NumberLiteral(
+                            ExprNumberLiteral {
+                                node_index: NodeIndex(None),
+                                range: 56..57,
+                                value: Int(
+                                    0,
+                                ),
+                                suffix: None,
+                            },
+                        ),
+                        relation2: GtE,
+                        step: Some(
+                            NumberLiteral(
+                                ExprNumberLiteral {
+                                    node_index: NodeIndex(None),
+                                    range: 61..62,
+                                    value: Int(
+                                        2,
+                                    ),
+                                    suffix: None,
+                                },
+                            ),
+                        ),
+                        has_from: true,
+                    },
+                    body: [
+                        Pass(
+                            StmtPass {
+                                node_index: NodeIndex(None),
+                                range: 68..72,
+                            },
+                        ),
+                    ],
+                    orelse: [],
+                },
+            ),
+        ],
+    },
+)
+```

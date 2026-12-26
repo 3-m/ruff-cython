@@ -1,0 +1,56 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0105 String statement has no effect
+  --> pointless_string_statement.py:15:1
+   |
+13 |     """Attribute docstring in a module-level conditional."""
+14 |
+15 | "Pointless string at module level."  # PLW0105
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+PLW0105 String statement has no effect
+  --> pointless_string_statement.py:20:5
+   |
+18 | def function():
+19 |     """Function docstring."""
+20 |     "Pointless string in a function body."  # PLW0105
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     value = 1
+22 |     "Pointless string after an assignment in a function."  # PLW0105
+   |
+
+PLW0105 String statement has no effect
+  --> pointless_string_statement.py:22:5
+   |
+20 |     "Pointless string in a function body."  # PLW0105
+21 |     value = 1
+22 |     "Pointless string after an assignment in a function."  # PLW0105
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     return value
+   |
+
+PLW0105 String statement has no effect
+  --> pointless_string_statement.py:32:5
+   |
+30 |     """Attribute docstring."""
+31 |
+32 |     "Pointless string in a class body."  # PLW0105
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 |
+34 |     def method(self):
+   |
+
+PLW0105 String statement has no effect
+  --> pointless_string_statement.py:37:13
+   |
+35 |         """Method docstring."""
+36 |         if self:
+37 |             "Pointless string in a nested block."  # PLW0105
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+PLW0105 String statement has no effect
+  --> pointless_string_statement.py:48:1
+   |
+48 | "Implicitly " "concatenated."  # PLW0105
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

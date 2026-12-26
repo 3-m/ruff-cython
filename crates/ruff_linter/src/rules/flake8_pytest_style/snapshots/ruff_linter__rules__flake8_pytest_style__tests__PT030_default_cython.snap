@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT030 `pytest.warns(UserWarning)` is too broad, set the `match` parameter or use a more specific warning
+ --> PT030.pyx:7:23
+  |
+5 | # Error: UserWarning is too broad by default
+6 | def test_ok():
+7 |     with pytest.warns(UserWarning):  # PT030
+  |                       ^^^^^^^^^^^
+8 |         warnings.warn("test", UserWarning)
+  |
+
+PT030 `pytest.warns(Warning)` is too broad, set the `match` parameter or use a more specific warning
+  --> PT030.pyx:12:23
+   |
+10 | # Error: too broad (Warning class)
+11 | def test_error():
+12 |     with pytest.warns(Warning):  # PT030
+   |                       ^^^^^^^
+13 |         warnings.warn("test", UserWarning)
+   |
+
+PT030 `pytest.warns(Warning)` is too broad, set the `match` parameter or use a more specific warning
+  --> PT030.pyx:23:23
+   |
+21 | cdef test_cdef_warns():
+22 |     # Error: too broad
+23 |     with pytest.warns(Warning):  # PT030
+   |                       ^^^^^^^
+24 |         warnings.warn("test", UserWarning)
+   |
+
+PT030 `pytest.warns(Warning)` is too broad, set the `match` parameter or use a more specific warning
+  --> PT030.pyx:29:23
+   |
+27 | cpdef test_cpdef_warns():
+28 |     # Error: too broad
+29 |     with pytest.warns(Warning):  # PT030
+   |                       ^^^^^^^
+30 |         warnings.warn("test", UserWarning)
+   |
+
+PT030 `pytest.warns(Warning)` is too broad, set the `match` parameter or use a more specific warning
+  --> PT030.pyx:36:27
+   |
+34 |     def test_method(self):
+35 |         # Error: too broad
+36 |         with pytest.warns(Warning):  # PT030
+   |                           ^^^^^^^
+37 |             warnings.warn("test", UserWarning)
+   |
+
+PT030 `pytest.warns(UserWarning)` is too broad, set the `match` parameter or use a more specific warning
+  --> PT030.pyx:40:27
+   |
+39 |         # Error: UserWarning is too broad by default
+40 |         with pytest.warns(UserWarning):  # PT030
+   |                           ^^^^^^^^^^^
+41 |             warnings.warn("test", UserWarning)
+   |
+
+PT030 `pytest.warns(Warning)` is too broad, set the `match` parameter or use a more specific warning
+  --> PT030.pyx:45:23
+   |
+43 | def py_test():
+44 |     # Error
+45 |     with pytest.warns(Warning):  # PT030
+   |                       ^^^^^^^
+46 |         warnings.warn("test", UserWarning)
+   |

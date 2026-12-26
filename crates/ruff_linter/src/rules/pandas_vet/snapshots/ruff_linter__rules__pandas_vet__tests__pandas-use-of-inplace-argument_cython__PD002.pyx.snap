@@ -1,0 +1,150 @@
+---
+source: crates/ruff_linter/src/rules/pandas_vet/mod.rs
+---
+PD002 [*] `inplace=True` should be avoided; it has inconsistent behavior
+ --> PD002.pyx:6:23
+  |
+4 | # Python baseline: bad
+5 | x = pd.DataFrame()
+6 | x.drop(["a"], axis=1, inplace=True)  # PD002
+  |                       ^^^^^^^^^^^^
+7 | x.sort_values("name", inplace=True)  # PD002
+  |
+help: Assign to variable; remove `inplace` arg
+  |
+5 | x = pd.DataFrame()
+  - x.drop(["a"], axis=1, inplace=True)  # PD002
+6 + x = x.drop(["a"], axis=1)  # PD002
+7 | x.sort_values("name", inplace=True)  # PD002
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PD002 [*] `inplace=True` should be avoided; it has inconsistent behavior
+ --> PD002.pyx:7:23
+  |
+5 | x = pd.DataFrame()
+6 | x.drop(["a"], axis=1, inplace=True)  # PD002
+7 | x.sort_values("name", inplace=True)  # PD002
+  |                       ^^^^^^^^^^^^
+8 |
+9 | # Python baseline: good (inplace=False)
+  |
+help: Assign to variable; remove `inplace` arg
+  |
+6 | x.drop(["a"], axis=1, inplace=True)  # PD002
+  - x.sort_values("name", inplace=True)  # PD002
+7 + x = x.sort_values("name")  # PD002
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PD002 [*] `inplace=True` should be avoided; it has inconsistent behavior
+  --> PD002.pyx:14:28
+   |
+12 | # cdef function: should fire
+13 | cdef void process_dataframe_cdef(object df):
+14 |     df.drop(["a"], axis=1, inplace=True)  # PD002
+   |                            ^^^^^^^^^^^^
+15 |     df.sort_values("name", inplace=True)  # PD002
+   |
+help: Assign to variable; remove `inplace` arg
+   |
+13 | cdef void process_dataframe_cdef(object df):
+   -     df.drop(["a"], axis=1, inplace=True)  # PD002
+14 +     df = df.drop(["a"], axis=1)  # PD002
+15 |     df.sort_values("name", inplace=True)  # PD002
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PD002 [*] `inplace=True` should be avoided; it has inconsistent behavior
+  --> PD002.pyx:15:28
+   |
+13 | cdef void process_dataframe_cdef(object df):
+14 |     df.drop(["a"], axis=1, inplace=True)  # PD002
+15 |     df.sort_values("name", inplace=True)  # PD002
+   |                            ^^^^^^^^^^^^
+16 |
+17 | # cdef function safe variant (should not fire)
+   |
+help: Assign to variable; remove `inplace` arg
+   |
+14 |     df.drop(["a"], axis=1, inplace=True)  # PD002
+   -     df.sort_values("name", inplace=True)  # PD002
+15 +     df = df.sort_values("name")  # PD002
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PD002 [*] `inplace=True` should be avoided; it has inconsistent behavior
+  --> PD002.pyx:23:28
+   |
+21 | # cpdef function: should fire
+22 | cpdef void process_dataframe(object df):
+23 |     df.drop(["a"], axis=1, inplace=True)  # PD002
+   |                            ^^^^^^^^^^^^
+24 |     df.sort_values("name", inplace=True)  # PD002
+   |
+help: Assign to variable; remove `inplace` arg
+   |
+22 | cpdef void process_dataframe(object df):
+   -     df.drop(["a"], axis=1, inplace=True)  # PD002
+23 +     df = df.drop(["a"], axis=1)  # PD002
+24 |     df.sort_values("name", inplace=True)  # PD002
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PD002 [*] `inplace=True` should be avoided; it has inconsistent behavior
+  --> PD002.pyx:24:28
+   |
+22 | cpdef void process_dataframe(object df):
+23 |     df.drop(["a"], axis=1, inplace=True)  # PD002
+24 |     df.sort_values("name", inplace=True)  # PD002
+   |                            ^^^^^^^^^^^^
+25 |
+26 | # cpdef safe variant (should not fire)
+   |
+help: Assign to variable; remove `inplace` arg
+   |
+23 |     df.drop(["a"], axis=1, inplace=True)  # PD002
+   -     df.sort_values("name", inplace=True)  # PD002
+24 +     df = df.sort_values("name")  # PD002
+25 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PD002 [*] `inplace=True` should be avoided; it has inconsistent behavior
+  --> PD002.pyx:33:32
+   |
+31 | cdef class DataFrameProcessor:
+32 |     def process(self, object df):
+33 |         df.drop(["a"], axis=1, inplace=True)  # PD002
+   |                                ^^^^^^^^^^^^
+34 |         df.sort_values("name", inplace=True)  # PD002
+   |
+help: Assign to variable; remove `inplace` arg
+   |
+32 |     def process(self, object df):
+   -         df.drop(["a"], axis=1, inplace=True)  # PD002
+33 +         df = df.drop(["a"], axis=1)  # PD002
+34 |         df.sort_values("name", inplace=True)  # PD002
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PD002 [*] `inplace=True` should be avoided; it has inconsistent behavior
+  --> PD002.pyx:34:32
+   |
+32 |     def process(self, object df):
+33 |         df.drop(["a"], axis=1, inplace=True)  # PD002
+34 |         df.sort_values("name", inplace=True)  # PD002
+   |                                ^^^^^^^^^^^^
+35 |     
+36 |     def process_safe(self, object df):
+   |
+help: Assign to variable; remove `inplace` arg
+   |
+33 |         df.drop(["a"], axis=1, inplace=True)  # PD002
+   -         df.sort_values("name", inplace=True)  # PD002
+34 +         df = df.sort_values("name")  # PD002
+35 |     
+   |
+note: This is an unsafe fix and may change runtime behavior

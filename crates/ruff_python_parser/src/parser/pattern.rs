@@ -1,14 +1,15 @@
 use ruff_python_ast::name::Name;
 use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::{
-    self as ast, AtomicNodeIndex, Expr, ExprContext, Number, Operator, Pattern, Singleton,
+    self as ast, AtomicNodeIndex, CIntSuffix, Expr, ExprContext, Number, Operator, Pattern,
+    Singleton,
 };
 use ruff_text_size::{Ranged, TextSize};
 
 use crate::parser::progress::ParserProgress;
 use crate::parser::{Parser, RecoveryContextKind, SequenceMatchPatternParentheses, recovery};
 use crate::token_set::TokenSet;
-use crate::{ParseErrorType, UnsupportedSyntaxErrorKind};
+use crate::{Mode, ParseErrorType, UnsupportedSyntaxErrorKind};
 
 use super::expression::ExpressionContext;
 
@@ -445,6 +446,7 @@ impl Parser<'_> {
                 Pattern::MatchValue(ast::PatternMatchValue {
                     value: Box::new(Expr::NumberLiteral(ast::ExprNumberLiteral {
                         value: Number::Complex { real, imag },
+                        suffix: CIntSuffix::None,
                         range,
                         node_index: AtomicNodeIndex::NONE,
                     })),
@@ -459,6 +461,7 @@ impl Parser<'_> {
                 Pattern::MatchValue(ast::PatternMatchValue {
                     value: Box::new(Expr::NumberLiteral(ast::ExprNumberLiteral {
                         value: Number::Int(value),
+                        suffix: CIntSuffix::None,
                         range,
                         node_index: AtomicNodeIndex::NONE,
                     })),
@@ -473,6 +476,7 @@ impl Parser<'_> {
                 Pattern::MatchValue(ast::PatternMatchValue {
                     value: Box::new(Expr::NumberLiteral(ast::ExprNumberLiteral {
                         value: Number::Float(value),
+                        suffix: CIntSuffix::None,
                         range,
                         node_index: AtomicNodeIndex::NONE,
                     })),
@@ -538,7 +542,22 @@ impl Parser<'_> {
                     }
                 }
 
-                if self.at_identifier_or_keyword() {
+                // Cython parses `NULL` as a literal pattern before trying a capture pattern
+                // (`Parsing.py:4579`, via `p_atom_ident_constants`), so it never binds a name.
+                if self.allows_c_syntax() && self.at_c_null() && self.peek() != TokenKind::Dot {
+                    // test_ok cython_null_pattern
+                    // # parse_options: {"mode": "cython"}
+                    // match x:
+                    //     case NULL: ...
+                    //     case [NULL, _]: ...
+                    let null = Expr::CNull(self.parse_c_null());
+
+                    Pattern::MatchValue(ast::PatternMatchValue {
+                        value: Box::new(null),
+                        range: self.node_range(start),
+                        node_index: AtomicNodeIndex::NONE,
+                    })
+                } else if self.at_identifier_or_keyword() {
                     if self.peek() == TokenKind::Dot {
                         // test_ok match_attr_pattern_soft_keyword
                         // match foo:
@@ -616,6 +635,20 @@ impl Parser<'_> {
     ) -> ast::PatternMatchValue {
         // The pattern nodes exclude grouping parentheses, which are part of the invalid operand.
         let lhs_range = self.node_range(start);
+
+        // test_ok cython_complex_literal_pattern
+        // # parse_options: {"mode": "cython", "target-version": "3.15"}
+        // match x:
+        //     case 0.25 - +1.75j: pass
+        //     case 0.25 + +1.75j: pass
+        //     case +0.25 - +1.75j: pass
+        //     case 0.25 - 1.75j: pass
+
+        // test_err cython_complex_literal_pattern_bad_sign
+        // # parse_options: {"mode": "cython", "target-version": "3.15"}
+        // match x:
+        //     case 0.25 - -1.75j: pass
+        //     case 0.25 - +1.75: pass
         let operator = if self.eat(TokenKind::Plus) {
             Operator::Add
         } else {
@@ -647,7 +680,7 @@ impl Parser<'_> {
         let rhs_pattern = self.parse_match_pattern_lhs(AllowStarPattern::No);
         let rhs_range = self.node_range(rhs_start);
         let rhs_value = if let Pattern::MatchValue(rhs) = rhs_pattern {
-            if rhs_is_parenthesized || !is_complex_number(&rhs.value) {
+            if rhs_is_parenthesized || !self.is_imaginary_pattern_operand(&rhs.value) {
                 self.add_error(ParseErrorType::ExpectedImaginaryNumber, rhs_range);
             }
             rhs.value
@@ -669,6 +702,25 @@ impl Parser<'_> {
             range,
             node_index: AtomicNodeIndex::NONE,
         }
+    }
+
+    /// Returns `true` if `expr` is a valid right operand of a complex literal pattern.
+    ///
+    /// Python's grammar requires a bare imaginary number here, as in `case 0.25 - 1.75j`. Cython's
+    /// pattern parser skips a single `+` after the operator, so it also accepts
+    /// `case 0.25 - +1.75j`. Neither accepts a `-`, a second `+`, or a non-imaginary number.
+    fn is_imaginary_pattern_operand(&self, expr: &Expr) -> bool {
+        if let Expr::UnaryOp(ast::ExprUnaryOp {
+            op: ast::UnaryOp::UAdd,
+            operand,
+            ..
+        }) = expr
+            && self.options.mode == Mode::Cython
+        {
+            return is_complex_number(operand);
+        }
+
+        is_complex_number(expr)
     }
 
     /// Parses an attribute expression until the current token is not a `.`.

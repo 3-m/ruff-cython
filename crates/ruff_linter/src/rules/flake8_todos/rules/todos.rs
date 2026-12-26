@@ -10,7 +10,7 @@ use crate::Locator;
 use crate::checkers::ast::LintContext;
 use crate::codes::Category;
 use crate::directives::{TodoComment, TodoDirective, TodoDirectiveKind};
-use crate::{AlwaysFixableViolation, Edit, Fix, Violation};
+use crate::{AlwaysFixableViolation, CythonSupport, Edit, Fix, Violation};
 
 /// ## What it does
 /// Checks that a TODO comment is labelled with "TODO".
@@ -32,7 +32,11 @@ use crate::{AlwaysFixableViolation, Edit, Fix, Violation};
 /// # TODO(ruff): this is now fixed!
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.269",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct InvalidTodoTag {
     pub tag: String,
 }
@@ -63,7 +67,11 @@ impl Violation for InvalidTodoTag {
 /// # TODO(charlie): now an author is assigned
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.269",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingTodoAuthor;
 
 impl Violation for MissingTodoAuthor {
@@ -105,7 +113,11 @@ impl Violation for MissingTodoAuthor {
 /// # SIXCHR-003
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.269",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingTodoLink;
 
 impl Violation for MissingTodoLink {
@@ -135,7 +147,11 @@ impl Violation for MissingTodoLink {
 /// # TODO(charlie): colon fixed
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.269",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingTodoColon;
 
 impl Violation for MissingTodoColon {
@@ -163,7 +179,11 @@ impl Violation for MissingTodoColon {
 /// # TODO(charlie): fix some issue
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.269",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingTodoDescription;
 
 impl Violation for MissingTodoDescription {
@@ -191,7 +211,11 @@ impl Violation for MissingTodoDescription {
 /// # TODO(charlie): this is capitalized
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.269",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct InvalidTodoCapitalization {
     tag: String,
 }
@@ -229,7 +253,11 @@ impl AlwaysFixableViolation for InvalidTodoCapitalization {
 /// # TODO(charlie): fix this
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.269", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.269",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct MissingSpaceAfterTodoColon;
 
 impl Violation for MissingSpaceAfterTodoColon {

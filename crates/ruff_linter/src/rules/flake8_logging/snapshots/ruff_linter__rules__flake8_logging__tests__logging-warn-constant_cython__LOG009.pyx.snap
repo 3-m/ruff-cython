@@ -1,0 +1,73 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging/mod.rs
+---
+LOG009 [*] Use of undocumented `logging.WARN` constant
+ --> LOG009.pyx:7:5
+  |
+6 | # Python baseline
+7 | x = logging.WARN  # LOG009
+  |     ^^^^^^^^^^^^
+8 |
+9 | # In cdef function
+  |
+help: Replace `logging.WARN` with `logging.WARNING`
+  |
+6 | # Python baseline
+  - x = logging.WARN  # LOG009
+7 + x = logging.WARNING  # LOG009
+8 |
+  |
+
+LOG009 [*] Use of undocumented `logging.WARN` constant
+  --> LOG009.pyx:11:13
+   |
+ 9 | # In cdef function
+10 | cdef void set_warn_level():
+11 |     level = logging.WARN  # LOG009
+   |             ^^^^^^^^^^^^
+12 |
+13 | # In cpdef function
+   |
+help: Replace `logging.WARN` with `logging.WARNING`
+   |
+10 | cdef void set_warn_level():
+   -     level = logging.WARN  # LOG009
+11 +     level = logging.WARNING  # LOG009
+12 |
+   |
+
+LOG009 [*] Use of undocumented `logging.WARN` constant
+  --> LOG009.pyx:15:13
+   |
+13 | # In cpdef function
+14 | cpdef void set_warn_cpdef():
+15 |     level = logging.WARN  # LOG009
+   |             ^^^^^^^^^^^^
+16 |
+17 | # In cdef class
+   |
+help: Replace `logging.WARN` with `logging.WARNING`
+   |
+14 | cpdef void set_warn_cpdef():
+   -     level = logging.WARN  # LOG009
+15 +     level = logging.WARNING  # LOG009
+16 |
+   |
+
+LOG009 [*] Use of undocumented `logging.WARN` constant
+  --> LOG009.pyx:20:22
+   |
+18 | cdef class LogConfig:
+19 |     def __init__(self):
+20 |         self.level = logging.WARN  # LOG009
+   |                      ^^^^^^^^^^^^
+21 |
+22 | # Negative case: use logging.WARNING instead
+   |
+help: Replace `logging.WARN` with `logging.WARNING`
+   |
+19 |     def __init__(self):
+   -         self.level = logging.WARN  # LOG009
+20 +         self.level = logging.WARNING  # LOG009
+21 |
+   |

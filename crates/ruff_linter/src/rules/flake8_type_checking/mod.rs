@@ -27,6 +27,13 @@ mod tests {
     #[test_case(Rule::TypingOnlyThirdPartyImport, Path::new("TC002.py"))]
     #[test_case(Rule::TypingOnlyThirdPartyImport, Path::new("quote.py"))]
     #[test_case(Rule::TypingOnlyThirdPartyImport, Path::new("strict.py"))]
+    #[test_case(Rule::EmptyTypeCheckingBlock, Path::new("cython/TC005.pyx"))]
+    #[test_case(Rule::CastWithUnquotedType, Path::new("cython/TC006.pyx"))]
+    #[test_case(Rule::RuntimeImportInTypeCheckingBlock, Path::new("cython/TC004.pyx"))]
+    #[test_case(Rule::RuntimeStringUnion, Path::new("cython/TC010.pyx"))]
+    #[test_case(Rule::TypingOnlyFirstPartyImport, Path::new("cython/TC001.pyx"))]
+    #[test_case(Rule::TypingOnlyStandardLibraryImport, Path::new("cython/TC003.pyx"))]
+    #[test_case(Rule::TypingOnlyThirdPartyImport, Path::new("cython/TC002.pyx"))]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -496,5 +503,19 @@ mod tests {
             &settings::LinterSettings::for_rules(Linter::Flake8TypeChecking.rules()),
         );
         assert_diagnostics!(snapshot, diagnostics);
+    }
+
+    #[test_case(Rule::UnquotedTypeAlias, Path::new("cython/TC007.pyx"))]
+    fn type_alias_rules(rule_code: Rule, path: &Path) -> Result<()> {
+        let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
+        let diagnostics = test_path(
+            Path::new("flake8_type_checking").join(path).as_path(),
+            &settings::LinterSettings::for_rules(vec![
+                Rule::UnquotedTypeAlias,
+                Rule::QuotedTypeAlias,
+            ]),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
     }
 }

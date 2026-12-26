@@ -1,7 +1,9 @@
+use crate::CythonSupport;
 use ruff_diagnostics::{Applicability, Edit, Fix};
 use ruff_python_ast::name::Name;
-use ruff_python_ast::{Stmt, traversal};
-use ruff_python_semantic::{BindingId, Scope, ScopeId, SemanticModel};
+use ruff_python_ast::{CDeclarator, CVisibility, Stmt, traversal};
+use ruff_python_semantic::analyze::cython::{is_object_c_type, scope_has_declared_c_type};
+use ruff_python_semantic::{BindingId, BindingKind, Scope, ScopeId, SemanticModel};
 use ruff_text_size::{Ranged, TextRange};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -40,7 +42,7 @@ use crate::codes::Category;
 /// The rule's fix is marked as safe, unless the replacement range contains comments
 /// that would be removed.
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.15.3", category = Category::Complexity)]
+#[violation_metadata(preview_since = "0.15.3", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct SwapWithTemporaryVariable<'a> {
     first: &'a Name,
     second: &'a Name,
@@ -65,7 +67,7 @@ impl Violation for SwapWithTemporaryVariable<'_> {
 
 pub(crate) fn swap_with_temporary_variable(checker: &Checker, scope_id: ScopeId, scope: &Scope) {
     let consecutive_assignments = scope.binding_ids().filter_map(|binding_id| {
-        match_consecutive_assignments(checker.semantic(), scope_id, binding_id)
+        match_consecutive_assignments(checker.semantic(), scope, scope_id, binding_id)
     });
 
     for (stmt_a, stmt_b, stmt_c) in consecutive_assignments {
@@ -77,6 +79,18 @@ pub(crate) fn swap_with_temporary_variable(checker: &Checker, scope_id: ScopeId,
             && stmt_b.value == stmt_c.target
             && stmt_a.target == stmt_c.value
         {
+            // A variable with a C type converts what is assigned to it, so a typed temporary can
+            // change the value it holds (`cdef char t = x` truncates an `int` `x`), which a tuple
+            // swap wouldn't. Only variables that hold Python objects are safe to rewrite.
+            if [stmt_a.target, stmt_b.target, stmt_c.target]
+                .into_iter()
+                .any(|name| {
+                    scope_has_declared_c_type(checker.semantic(), scope_id, scope, name.as_str())
+                })
+            {
+                continue;
+            }
+
             // check whether there is any later read reference to the temporary variable -
             // in this case the automatic hotfix would result in broken code, because
             // this later read would attempt to read from a variable that no longer exists
@@ -112,6 +126,7 @@ pub(crate) fn swap_with_temporary_variable(checker: &Checker, scope_id: ScopeId,
 /// Also see the `repeated_append` rule for a similar use case.
 fn match_consecutive_assignments<'a>(
     semantic: &'a SemanticModel<'a>,
+    scope: &Scope,
     scope_id: ScopeId,
     binding_id: BindingId,
 ) -> Option<(
@@ -121,15 +136,16 @@ fn match_consecutive_assignments<'a>(
 )> {
     let binding = semantic.binding(binding_id);
 
-    // Only consider simple assignments (no imports, function defs, etc.)
-    if !binding.kind.is_assignment() {
+    // Only consider simple assignments (no imports, function defs, etc.), and declarations such as
+    // `cdef object temp = x`.
+    if !(binding.kind.is_assignment() || matches!(binding.kind, BindingKind::CDeclaration)) {
         return None;
     }
 
     let node_id = binding.source?;
 
     let stmt = binding.statement(semantic)?;
-    let stmt_a = VarToVarAssignment::from_stmt(stmt)?;
+    let stmt_a = VarToVarAssignment::from_stmt(stmt, scope)?;
 
     // Find the enclosing suite so we can look at the next siblings.
     // For the global scope, use the module body; otherwise, find the parent statement.
@@ -139,8 +155,8 @@ fn match_consecutive_assignments<'a>(
         traversal::suite(stmt, semantic.parent_statement(node_id)?)
     }?;
 
-    let stmt_b = VarToVarAssignment::from_stmt(suite.next_sibling()?)?;
-    let stmt_c = VarToVarAssignment::from_stmt(suite.next_siblings().get(1)?)?;
+    let stmt_b = VarToVarAssignment::from_stmt(suite.next_sibling()?, scope)?;
+    let stmt_c = VarToVarAssignment::from_stmt(suite.next_siblings().get(1)?, scope)?;
 
     Some((stmt_a, stmt_b, stmt_c))
 }
@@ -159,7 +175,7 @@ impl Ranged for VarToVarAssignment<'_> {
 }
 
 impl<'a> VarToVarAssignment<'a> {
-    fn from_stmt(stmt: &'a Stmt) -> Option<VarToVarAssignment<'a>> {
+    fn from_stmt(stmt: &'a Stmt, scope: &Scope) -> Option<VarToVarAssignment<'a>> {
         let (target, value) = match stmt {
             Stmt::Assign(stmt_assign) => {
                 // only one variable is expected for matching the pattern
@@ -176,6 +192,33 @@ impl<'a> VarToVarAssignment<'a> {
                 };
 
                 (&*stmt_ann_assign.target, value)
+            }
+            // `cdef object temp = x`, which declares the temporary and assigns it in one statement.
+            Stmt::CDecl(c_decl) => {
+                if !scope.kind.is_function_body()
+                    || c_decl.payload.api
+                    || c_decl.payload.visibility != CVisibility::Private
+                {
+                    return None;
+                }
+                let ([CDeclarator::Name(declarator)], Some(base_type)) = (
+                    c_decl.payload.declarators.as_slice(),
+                    c_decl.payload.base_type.as_deref(),
+                ) else {
+                    return None;
+                };
+                let (Some(name), Some(value)) = (&declarator.name, &declarator.default) else {
+                    return None;
+                };
+                let value = value.as_name_expr()?;
+                if !is_object_c_type(base_type) {
+                    return None;
+                }
+                return Some(Self {
+                    target: &name.id,
+                    value: &value.id,
+                    range: stmt.range(),
+                });
             }
             // Stmt::AugAssign is not relevant because it modifies the content
             // of a variable based on its existing value, so it can't swap variables

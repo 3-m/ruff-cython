@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::collections::HashSet;
 
 use rustc_hash::FxHashSet;
@@ -41,7 +42,7 @@ use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
 /// ## References
 /// - [Python documentation: `typing.Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.6.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct DuplicateLiteralMember {
     duplicate_name: String,
 }

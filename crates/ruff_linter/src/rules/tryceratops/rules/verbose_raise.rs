@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, ExceptHandler, Expr, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -37,7 +38,7 @@ use crate::{AlwaysFixableViolation, Edit, Fix};
 /// This rule's fix is marked as unsafe, as it doesn't properly handle bound
 /// exceptions that are shadowed between the `except` and `raise` statements.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.231", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.231", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct VerboseRaise;
 
 impl AlwaysFixableViolation for VerboseRaise {

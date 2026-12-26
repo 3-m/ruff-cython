@@ -99,6 +99,12 @@ impl Index {
             .map(|(uri, _)| uri)
     }
 
+    pub(super) fn text_documents(&self) -> impl Iterator<Item = (&Uri, &Arc<TextDocument>)> + '_ {
+        self.documents
+            .iter()
+            .filter_map(|(uri, document)| Some((uri, document.as_text_arc()?)))
+    }
+
     pub(super) fn notebook_document_uris(&self) -> impl Iterator<Item = &Uri> + '_ {
         self.documents
             .iter()
@@ -197,10 +203,14 @@ impl Index {
             .ok_or_else(|| anyhow!("Tried to remove non-existent workspace URI {workspace_uri}"))?;
 
         // O(n) complexity, which isn't ideal... but this is an uncommon operation.
-        self.documents
-            .retain(|uri, _| !Path::new(uri.path()).starts_with(&workspace_path));
-        self.notebook_cells
-            .retain(|_, uri| !Path::new(uri.path()).starts_with(&workspace_path));
+        self.documents.retain(|uri, _| {
+            !uri.to_file_path()
+                .is_ok_and(|path| path.starts_with(&workspace_path))
+        });
+        self.notebook_cells.retain(|_, uri| {
+            !uri.to_file_path()
+                .is_ok_and(|path| path.starts_with(&workspace_path))
+        });
 
         Ok(())
     }
@@ -538,6 +548,13 @@ impl DocumentController {
         }
     }
 
+    fn as_text_arc(&self) -> Option<&Arc<TextDocument>> {
+        match self {
+            Self::Text(document) => Some(document),
+            Self::Notebook(_) => None,
+        }
+    }
+
     fn as_text_mut(&mut self) -> Option<&mut TextDocument> {
         Some(match self {
             Self::Text(document) => Arc::make_mut(document),
@@ -607,7 +624,7 @@ impl DocumentQuery {
         match self {
             Self::Text { document, .. } => ruff_linter::source_kind::SourceKind::Python {
                 code: document.contents().to_string(),
-                is_stub: source_type.is_stub(),
+                source_type,
             },
             Self::Notebook { notebook, .. } => {
                 ruff_linter::source_kind::SourceKind::ipy_notebook(notebook.make_ruff_notebook())
@@ -626,10 +643,10 @@ impl DocumentQuery {
     /// Get the source type for linter-oriented operations.
     pub(crate) fn source_type_for_lint(&self) -> ruff_python_ast::SourceType {
         match self {
-            Self::Text { settings, .. } => settings
-                .linter
-                .extension
-                .get_source_type(&self.virtual_file_path()),
+            Self::Text { settings, .. } => settings.linter.extension.get_source_type_for_preview(
+                &self.virtual_file_path(),
+                settings.linter.preview.is_enabled(),
+            ),
             Self::Notebook { .. } => {
                 ruff_python_ast::SourceType::Python(ruff_python_ast::PySourceType::Ipynb)
             }
@@ -639,10 +656,12 @@ impl DocumentQuery {
     /// Get the source type for formatter-oriented operations.
     pub(crate) fn source_type_for_format(&self) -> ruff_python_ast::SourceType {
         match self {
-            Self::Text { settings, .. } => settings
-                .formatter
-                .extension
-                .get_source_type(&self.virtual_file_path()),
+            Self::Text { settings, .. } => {
+                settings.formatter.extension.get_source_type_for_preview(
+                    &self.virtual_file_path(),
+                    settings.formatter.preview.is_enabled(),
+                )
+            }
             Self::Notebook { .. } => {
                 ruff_python_ast::SourceType::Python(ruff_python_ast::PySourceType::Ipynb)
             }

@@ -4,6 +4,7 @@ use ruff_python_ast::{Alias, AnyNodeRef, Stmt, StmtImport, StmtImportFrom};
 use ruff_text_size::Ranged;
 use std::borrow::Cow;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -44,7 +45,11 @@ use crate::rules::flake8_tidy_imports::matchers::{MatchName, MatchNameOrParent, 
 /// ## Options
 /// - `lint.flake8-tidy-imports.banned-module-level-imports`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.285", category = Category::Restriction)]
+#[violation_metadata(
+    stable_since = "v0.0.285",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct BannedModuleLevelImports {
     name: String,
 }

@@ -1,0 +1,100 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B015 Pointless comparison. Did you mean to assign a value? Otherwise, prepend `assert` or remove it.
+  --> B007_B008_B015_B020_B023.pyx:80:5
+   |
+78 | def b015_check():
+79 |     x = 5
+80 |     x == x  # B015
+   |     ^^^^^^
+81 |     x is x  # B015
+   |
+
+B015 Pointless comparison at end of function scope. Did you mean to return the expression result?
+  --> B007_B008_B015_B020_B023.pyx:81:5
+   |
+79 |     x = 5
+80 |     x == x  # B015
+81 |     x is x  # B015
+   |     ^^^^^^
+82 |
+83 | def b015_ok():
+   |
+
+B015 Pointless comparison at end of function scope. Did you mean to return the expression result?
+  --> B007_B008_B015_B020_B023.pyx:86:5
+   |
+84 |     x = 5
+85 |     y = 6
+86 |     x == y  # B015
+   |     ^^^^^^
+
+B015 Pointless comparison. Did you mean to assign a value? Otherwise, prepend `assert` or remove it.
+  --> B007_B008_B015_B020_B023.pyx:92:5
+   |
+90 | cdef void b015_cdef():
+91 |     cdef int x = 5
+92 |     x == x  # B015
+   |     ^^^^^^
+93 |     x is x  # B015
+   |
+
+B015 Pointless comparison. Did you mean to assign a value? Otherwise, prepend `assert` or remove it.
+  --> B007_B008_B015_B020_B023.pyx:93:5
+   |
+91 |     cdef int x = 5
+92 |     x == x  # B015
+93 |     x is x  # B015
+   |     ^^^^^^
+94 |
+95 | cdef void b015_cdef_ok():
+   |
+
+B015 Pointless comparison. Did you mean to assign a value? Otherwise, prepend `assert` or remove it.
+  --> B007_B008_B015_B020_B023.pyx:98:5
+   |
+96 |     cdef int x = 5
+97 |     cdef int y = 6
+98 |     x == y  # B015
+   |     ^^^^^^
+
+B015 Pointless comparison. Did you mean to assign a value? Otherwise, prepend `assert` or remove it.
+   --> B007_B008_B015_B020_B023.pyx:104:5
+    |
+102 | cpdef void b015_cpdef():
+103 |     cdef int x = 5
+104 |     x == x  # B015
+    |     ^^^^^^
+105 |     x is x  # B015
+    |
+
+B015 Pointless comparison. Did you mean to assign a value? Otherwise, prepend `assert` or remove it.
+   --> B007_B008_B015_B020_B023.pyx:105:5
+    |
+103 |     cdef int x = 5
+104 |     x == x  # B015
+105 |     x is x  # B015
+    |     ^^^^^^
+106 |
+107 | cpdef void b015_cpdef_ok():
+    |
+
+B015 Pointless comparison. Did you mean to assign a value? Otherwise, prepend `assert` or remove it.
+   --> B007_B008_B015_B020_B023.pyx:110:5
+    |
+108 |     cdef int x = 5
+109 |     cdef int y = 6
+110 |     x == y  # B015
+    |     ^^^^^^
+
+B015 Pointless comparison at end of function scope. Did you mean to return the expression result?
+   --> B007_B008_B015_B020_B023.pyx:234:9
+    |
+232 |     def method_with_b015(self):
+233 |         cdef int x = 5
+234 |         x == x  # B015
+    |         ^^^^^^
+235 |
+236 |     # B020 in cdef class method
+    |

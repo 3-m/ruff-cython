@@ -437,7 +437,10 @@ impl<'src> Lexer<'src> {
                 self.lex_ipython_escape_command()
             }
 
-            '?' if self.mode == Mode::Ipython => TokenKind::Question,
+            // In Cython a `?` appears in `except? -1`, which marks a C function's exception value
+            // as ambiguous, and in the `=?` that stands for an omitted default argument in a
+            // `.pxd` declaration.
+            '?' if matches!(self.mode, Mode::Ipython | Mode::Cython) => TokenKind::Question,
 
             '/' => {
                 if self.cursor.eat_char('=') {
@@ -563,6 +566,13 @@ impl<'src> Lexer<'src> {
                     }
                 } else if self.cursor.eat_char('=') {
                     TokenKind::LessEqual
+                } else if self.mode == Mode::Cython && self.cursor.eat_char('>') {
+                    // test_ok cython_legacy_not_equal
+                    // # parse_options: {"mode": "cython"}
+                    // x <> y
+
+                    // Cython keeps Python 2's `<>` as a spelling of `!=`.
+                    TokenKind::NotEqual
                 } else {
                     TokenKind::Less
                 }
@@ -688,6 +698,25 @@ impl<'src> Lexer<'src> {
     /// Try lexing the double character string prefix, updating the token flags accordingly.
     /// Returns `true` if it matches.
     fn try_double_char_prefix(&mut self, value: [char; 2]) -> bool {
+        // test_ok cython_raw_unicode_string_prefix
+        // # parse_options: {"mode": "cython"}
+        // a = ru'ø\x20\u0020'
+        // b = ur'x'
+        // c = Ru'''x'''
+        // d = uR"x"
+        // e = RU'x'
+        // f = ru'\d'
+
+        // test_err cython_invalid_string_prefix
+        // # parse_options: {"mode": "cython"}
+        // a = ub'x'
+        // b = bu'x'
+        // c = rr'x'
+        // d = urb'x'
+
+        // test_err raw_unicode_string_prefix_is_not_python
+        // a = ru'x'
+        // b = ur'x'
         match value {
             ['r', 'f' | 'F'] | ['f' | 'F', 'r'] => {
                 self.current_flags |= TokenFlags::F_STRING | TokenFlags::RAW_STRING_LOWERCASE;
@@ -706,6 +735,20 @@ impl<'src> Lexer<'src> {
             }
             ['R', 'b' | 'B'] | ['b' | 'B', 'R'] => {
                 self.current_flags |= TokenFlags::BYTE_STRING | TokenFlags::RAW_STRING_UPPERCASE;
+            }
+            // Cython's lexer still accepts Python 2's combined "raw unicode" prefix, in either
+            // order and in any case, as in `ru'ø\x20'`. The `u` is a no-op at `language_level=3`,
+            // exactly as a lone `u` prefix is, but it is part of the source and so is recorded.
+            ['r' | 'R', 'u' | 'U'] | ['u' | 'U', 'r' | 'R'] if self.mode == Mode::Cython => {
+                self.current_flags |= TokenFlags::UNICODE_STRING;
+                self.current_flags |= if matches!(value, ['R', _] | [_, 'R']) {
+                    TokenFlags::RAW_STRING_UPPERCASE
+                } else {
+                    TokenFlags::RAW_STRING_LOWERCASE
+                };
+                if matches!(value, ['u' | 'U', _]) {
+                    self.current_flags |= TokenFlags::UNICODE_BEFORE_RAW_STRING;
+                }
             }
             _ => return false,
         }
@@ -1006,7 +1049,34 @@ impl<'src> Lexer<'src> {
                 self.token_range(),
             ));
         }
+        self.eat_c_int_suffix();
         TokenKind::Int
+    }
+
+    /// Extends an integer token over a Cython C integer suffix, as in `0xFFUL`.
+    ///
+    /// Cython spells the suffix as an optional `U` and up to two `L`s, in either order and in
+    /// either case, so `1u`, `2LL`, `3ul` and `4llu` are each a single integer token. Without this
+    /// the letters would start an identifier token of their own.
+    ///
+    /// None of the suffix letters is a hexadecimal digit, so this never eats into the digits of a
+    /// `0x…` literal. Outside [`Mode::Cython`] it does nothing at all, which keeps Python and
+    /// IPython tokenization unchanged.
+    fn eat_c_int_suffix(&mut self) {
+        if self.mode != Mode::Cython {
+            return;
+        }
+
+        let unsigned_first = self.cursor.eat_if(|c| matches!(c, 'u' | 'U')).is_some();
+
+        let mut longs = 0;
+        while longs < 2 && self.cursor.eat_if(|c| matches!(c, 'l' | 'L')).is_some() {
+            longs += 1;
+        }
+
+        if !unsigned_first {
+            self.cursor.eat_if(|c| matches!(c, 'u' | 'U'));
+        }
     }
 
     /// Lex a decimal literal after consuming its first digit or dot.
@@ -1051,16 +1121,32 @@ impl<'src> Lexer<'src> {
             TokenKind::Float
         } else if first_digit_or_dot == '0' && digits.iter().any(|byte| matches!(byte, b'1'..=b'9'))
         {
-            // Leading zeros in decimal integer literals are not permitted.
-            self.push_error(LexicalError::new(
-                LexicalErrorType::OtherError(
-                    "Invalid decimal integer literal"
-                        .to_string()
-                        .into_boxed_str(),
-                ),
-                self.token_range(),
-            ))
+            let text = &self.source[self.token_range()];
+            let is_legacy_cython_octal = self.mode == Mode::Cython
+                && !text.contains('_')
+                && text
+                    .as_bytes()
+                    .iter()
+                    .skip(1)
+                    .all(|digit| matches!(digit, b'0'..=b'7'));
+
+            if is_legacy_cython_octal {
+                // Cython keeps Python 2's `0123` spelling and interprets it as octal.
+                self.eat_c_int_suffix();
+                TokenKind::Int
+            } else {
+                // Leading zeros in decimal integer literals are not permitted.
+                self.push_error(LexicalError::new(
+                    LexicalErrorType::OtherError(
+                        "Invalid decimal integer literal"
+                            .to_string()
+                            .into_boxed_str(),
+                    ),
+                    self.token_range(),
+                ))
+            }
         } else {
+            self.eat_c_int_suffix();
             TokenKind::Int
         }
     }

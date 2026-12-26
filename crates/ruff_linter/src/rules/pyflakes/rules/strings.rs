@@ -10,6 +10,7 @@ use ruff_python_ast::name::Name;
 use ruff_python_ast::{self as ast, Expr, Keyword};
 use ruff_text_size::{Ranged, TextRange};
 
+use crate::CythonSupport;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
 use crate::{AlwaysFixableViolation, Fix, FixAvailability, Violation};
@@ -41,7 +42,11 @@ use crate::rules::pyflakes::format::FormatSummary;
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatInvalidSyntax {
     pub(crate) message: String,
 }
@@ -81,7 +86,11 @@ impl Violation for PercentFormatInvalidSyntax {
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatExpectedMapping;
 
 impl Violation for PercentFormatExpectedMapping {
@@ -118,7 +127,11 @@ impl Violation for PercentFormatExpectedMapping {
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatExpectedSequence;
 
 impl Violation for PercentFormatExpectedSequence {
@@ -158,7 +171,11 @@ impl Violation for PercentFormatExpectedSequence {
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatUnusedNamedArguments {
     missing: Vec<String>,
 }
@@ -199,7 +216,11 @@ impl AlwaysFixableViolation for PercentFormatUnusedNamedArguments {
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatMissingArgument {
     missing: Vec<String>,
 }
@@ -240,7 +261,11 @@ impl Violation for PercentFormatMissingArgument {
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatMixedPositionalAndNamed;
 
 impl Violation for PercentFormatMixedPositionalAndNamed {
@@ -271,7 +296,11 @@ impl Violation for PercentFormatMixedPositionalAndNamed {
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatPositionalCountMismatch {
     wanted: usize,
     got: usize,
@@ -310,7 +339,11 @@ impl Violation for PercentFormatPositionalCountMismatch {
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatStarRequiresSequence;
 
 impl Violation for PercentFormatStarRequiresSequence {
@@ -341,7 +374,11 @@ impl Violation for PercentFormatStarRequiresSequence {
 /// ## References
 /// - [Python documentation: `printf`-style String Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.142", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.142",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PercentFormatUnsupportedFormatCharacter {
     pub(crate) char: char,
 }
@@ -373,7 +410,11 @@ impl Violation for PercentFormatUnsupportedFormatCharacter {
 /// ## References
 /// - [Python documentation: `str.format`](https://docs.python.org/3/library/stdtypes.html#str.format)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.138", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.138",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StrFormatInvalidSyntax {
     pub(crate) message: String,
 }
@@ -416,7 +457,11 @@ impl Violation for StrFormatInvalidSyntax {
 /// ## References
 /// - [Python documentation: `str.format`](https://docs.python.org/3/library/stdtypes.html#str.format)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.139", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.139",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StrFormatUnusedKeywordArguments {
     missing: Vec<Name>,
 }
@@ -468,7 +513,11 @@ impl Violation for StrFormatUnusedKeywordArguments {
 /// ## References
 /// - [Python documentation: `str.format`](https://docs.python.org/3/library/stdtypes.html#str.format)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.139", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.139",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StrFormatUnusedPositionalArguments {
     missing: Vec<String>,
 }
@@ -512,7 +561,11 @@ impl Violation for StrFormatUnusedPositionalArguments {
 /// ## References
 /// - [Python documentation: `str.format`](https://docs.python.org/3/library/stdtypes.html#str.format)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.139", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.139",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StrFormatMissingArguments {
     missing: Vec<String>,
 }
@@ -551,7 +604,11 @@ impl Violation for StrFormatMissingArguments {
 /// ## References
 /// - [Python documentation: `str.format`](https://docs.python.org/3/library/stdtypes.html#str.format)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.139", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.139",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StrFormatMixedPlaceholderNumbering;
 
 impl Violation for StrFormatMixedPlaceholderNumbering {

@@ -1,0 +1,71 @@
+---
+source: crates/ruff_linter/src/rules/pyflakes/mod.rs
+---
+F601 Dictionary key literal `"a"` repeated
+ --> F601.pyx:4:14
+  |
+3 | # Python baseline
+4 | x = {"a": 1, "a": 2}  # F601
+  |              ^^^
+5 |
+6 | # cdef function
+  |
+help: Remove repeated key literal `"a"`
+
+F601 Dictionary key literal `"a"` repeated
+  --> F601.pyx:8:18
+   |
+ 6 | # cdef function
+ 7 | cdef cdef_f601():
+ 8 |     x = {"a": 1, "a": 2}  # F601
+   |                  ^^^
+ 9 |
+10 | # cpdef function
+   |
+help: Remove repeated key literal `"a"`
+
+F601 Dictionary key literal `"a"` repeated
+  --> F601.pyx:12:18
+   |
+10 | # cpdef function
+11 | cpdef cpdef_f601():
+12 |     x = {"a": 1, "a": 2}  # F601
+   |                  ^^^
+13 |
+14 | # cdef class
+   |
+help: Remove repeated key literal `"a"`
+
+F601 Dictionary key literal `"a"` repeated
+  --> F601.pyx:17:22
+   |
+15 | cdef class F601Class:
+16 |     def py_method(self):
+17 |         x = {"a": 1, "a": 2}  # F601
+   |                      ^^^
+18 |
+19 |     cdef cdef_method(self):
+   |
+help: Remove repeated key literal `"a"`
+
+F601 Dictionary key literal `"a"` repeated
+  --> F601.pyx:20:22
+   |
+19 |     cdef cdef_method(self):
+20 |         x = {"a": 1, "a": 2}  # F601
+   |                      ^^^
+21 |
+22 |     cpdef cpdef_method(self):
+   |
+help: Remove repeated key literal `"a"`
+
+F601 Dictionary key literal `"a"` repeated
+  --> F601.pyx:23:22
+   |
+22 |     cpdef cpdef_method(self):
+23 |         x = {"a": 1, "a": 2}  # F601
+   |                      ^^^
+24 |
+25 | # Negative case - should not report
+   |
+help: Remove repeated key literal `"a"`

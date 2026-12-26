@@ -1,0 +1,54 @@
+---
+source: crates/ruff_linter/src/rules/tryceratops/mod.rs
+---
+TRY401 Redundant exception object included in `logging.exception` call
+  --> TRY401.pyx:15:45
+   |
+13 |         something()
+14 |     except Exception as ex:
+15 |         logger.exception(f"Found an error: {ex}")  # TRY401
+   |                                             ^^
+16 |
+17 | # Python baseline: good
+   |
+
+TRY401 Redundant exception object included in `logging.exception` call
+  --> TRY401.pyx:29:45
+   |
+27 |         something()
+28 |     except Exception as ex:
+29 |         logger.exception(f"Found an error: {ex}")  # TRY401
+   |                                             ^^
+30 |
+31 | cdef class CythonClass:
+   |
+
+TRY401 Redundant exception object included in `logging.exception` call
+  --> TRY401.pyx:37:40
+   |
+35 |             something()
+36 |         except Exception as ex:
+37 |             logger.exception(f"Error: {ex}")  # TRY401
+   |                                        ^^
+38 |     
+39 |     cdef void c_method(self):
+   |
+
+TRY401 Redundant exception object included in `logging.exception` call
+  --> TRY401.pyx:43:38
+   |
+41 |             something()
+42 |         except Exception as ex:
+43 |             logger.exception(f"msg: {ex}")  # TRY401
+   |                                      ^^
+44 |     
+45 |     cpdef void cp_method(self):
+   |
+
+TRY401 Redundant exception object included in `logging.exception` call
+  --> TRY401.pyx:49:49
+   |
+47 |             something()
+48 |         except Exception as ex:
+49 |             logger.exception(f"Found an error: {ex}")  # TRY401
+   |                                                 ^^

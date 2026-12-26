@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::{self as ast, CmpOp, Expr, helpers::is_empty_f_string};
 use ruff_python_semantic::SemanticModel;
@@ -26,7 +27,7 @@ use crate::codes::Category;
 /// print("got it!")
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.15.0", category = Category::Correctness)]
+#[violation_metadata(stable_since = "0.15.0", category = Category::Correctness, cython = CythonSupport::Supported)]
 pub(crate) struct InEmptyCollection;
 
 impl Violation for InEmptyCollection {

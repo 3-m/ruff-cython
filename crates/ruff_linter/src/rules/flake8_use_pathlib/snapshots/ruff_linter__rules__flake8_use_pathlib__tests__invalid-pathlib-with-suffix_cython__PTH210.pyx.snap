@@ -1,0 +1,77 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH210 [*] Dotless suffix passed to `.with_suffix()`
+ --> PTH210.pyx:5:10
+  |
+3 | # Invalid suffix usage (should fire)
+4 | p = Path("file.txt")
+5 | result = p.with_suffix("py")  # PTH210
+  |          ^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # In a cdef function - fires
+  |
+help: Add a leading dot
+  |
+4 | p = Path("file.txt")
+  - result = p.with_suffix("py")  # PTH210
+5 + result = p.with_suffix(".py")  # PTH210
+6 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+PTH210 [*] Dotless suffix passed to `.with_suffix()`
+  --> PTH210.pyx:10:15
+   |
+ 8 | cdef void path_test():
+ 9 |     p = Path("document.pdf")
+10 |     renamed = p.with_suffix("doc")  # PTH210
+   |               ^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | # In a cpdef function
+   |
+help: Add a leading dot
+   |
+9  |     p = Path("document.pdf")
+   -     renamed = p.with_suffix("doc")  # PTH210
+10 +     renamed = p.with_suffix(".doc")  # PTH210
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PTH210 [*] Dotless suffix passed to `.with_suffix()`
+  --> PTH210.pyx:15:12
+   |
+13 | cpdef object test_suffix_cpdef(str name):
+14 |     p = Path(name)
+15 |     return p.with_suffix("txt")  # PTH210
+   |            ^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # In a cdef class - fires
+   |
+help: Add a leading dot
+   |
+14 |     p = Path(name)
+   -     return p.with_suffix("txt")  # PTH210
+15 +     return p.with_suffix(".txt")  # PTH210
+16 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PTH210 [*] Dotless suffix passed to `.with_suffix()`
+  --> PTH210.pyx:21:20
+   |
+19 |     def process(self):
+20 |         p = Path("archive.zip")
+21 |         new_path = p.with_suffix("zip")  # PTH210
+   |                    ^^^^^^^^^^^^^^^^^^^^
+22 |         return new_path
+   |
+help: Add a leading dot
+   |
+20 |         p = Path("archive.zip")
+   -         new_path = p.with_suffix("zip")  # PTH210
+21 +         new_path = p.with_suffix(".zip")  # PTH210
+22 |         return new_path
+   |
+note: This is an unsafe fix and may change runtime behavior

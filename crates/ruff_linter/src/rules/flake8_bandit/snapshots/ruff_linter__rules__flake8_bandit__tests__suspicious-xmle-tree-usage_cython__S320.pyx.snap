@@ -1,0 +1,46 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bandit/mod.rs
+---
+S320 Using `lxml` to parse untrusted data is known to be vulnerable to XML attacks
+ --> S320.pyx:7:5
+  |
+5 | # Python baseline
+6 | def py_fn():
+7 |     etree.parse("data.xml")  # S320
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+8 |
+9 | # cdef function
+  |
+
+S320 Using `lxml` to parse untrusted data is known to be vulnerable to XML attacks
+  --> S320.pyx:11:5
+   |
+ 9 | # cdef function
+10 | cdef void c_fn():
+11 |     etree.parse("data.xml")  # S320
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+12 |
+13 | # cpdef function
+   |
+
+S320 Using `lxml` to parse untrusted data is known to be vulnerable to XML attacks
+  --> S320.pyx:15:5
+   |
+13 | # cpdef function
+14 | cpdef void cp_fn():
+15 |     etree.parse("data.xml")  # S320
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | # cdef class with method
+   |
+
+S320 Using `lxml` to parse untrusted data is known to be vulnerable to XML attacks
+  --> S320.pyx:20:9
+   |
+18 | cdef class MyClass:
+19 |     def method(self):
+20 |         etree.parse("data.xml")  # S320
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative
+   |

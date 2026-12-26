@@ -1,0 +1,42 @@
+---
+source: crates/ruff_linter/src/rules/flake8_pytest_style/mod.rs
+---
+PT023 [*] Use `@pytest.mark.foo` over `@pytest.mark.foo()`
+ --> PT023.pyx:6:1
+  |
+6 | @pytest.mark.foo()  # PT023
+  | ^^^^^^^^^^^^^^^^^^
+7 | def module_function(): ...
+  |
+help: Remove parentheses
+  |
+5 |
+  - @pytest.mark.foo()  # PT023
+6 + @pytest.mark.foo  # PT023
+7 | def module_function(): ...
+  |
+
+PT023 [*] Use `@pytest.mark.foo` over `@pytest.mark.foo()`
+  --> PT023.pyx:11:5
+   |
+10 | class PythonClass:
+11 |     @pytest.mark.foo()  # PT023
+   |     ^^^^^^^^^^^^^^^^^^
+12 |     def method(self): ...
+   |
+help: Remove parentheses
+   |
+10 | class PythonClass:
+   -     @pytest.mark.foo()  # PT023
+11 +     @pytest.mark.foo  # PT023
+12 |     def method(self): ...
+   |
+
+PT023 Use `@pytest.mark.foo` over `@pytest.mark.foo()`
+  --> PT023.pyx:16:5
+   |
+15 | cdef class CythonClass:
+16 |     @pytest.mark.foo()  # PT023
+   |     ^^^^^^^^^^^^^^^^^^
+17 |     def method(self): ...
+   |

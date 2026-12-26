@@ -63,12 +63,14 @@
 //! [parsing]: https://en.wikipedia.org/wiki/Parsing
 //! [lexer]: crate::lexer
 
+pub use crate::cython::{CythonLanguageLevelError, check_language_level};
 pub use crate::error::{
     InterpolatedStringErrorType, LexicalErrorType, ParseError, ParseErrorType,
     UnsupportedSyntaxError, UnsupportedSyntaxErrorKind,
 };
 pub use crate::parser::ParseOptions;
 pub use crate::string::escape_sequence_ranges;
+pub use crate::string::{LiteralCodePoints, string_literal_code_points};
 
 use crate::parser::Parser;
 
@@ -79,6 +81,7 @@ use ruff_python_ast::{
 };
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
 
+mod cython;
 mod error;
 pub mod lexer;
 mod parser;
@@ -627,6 +630,22 @@ pub enum Mode {
     /// The code consists of a sequence of statements.
     Module,
 
+    /// The code consists of a sequence of statements which can include Cython syntax.
+    ///
+    /// ## Supported Cython constructs:
+    ///
+    /// - C declarations and definitions via `cdef`, `cpdef`, `ctypedef`.
+    /// - Module-level imports and includes via `cimport` and `include`.
+    /// - Preprocessor directives via `DEF` and `IF`.
+    /// - C casts via explicit cast syntax.
+    /// - Sizeof operator for C types.
+    /// - Address-of operator `&` for C pointers.
+    ///
+    /// See the [Cython Language Basics] documentation for more information.
+    ///
+    /// [Cython Language Basics]: https://cython.readthedocs.io/en/stable/src/userguide/language_basics.html
+    Cython,
+
     /// The code consists of a single expression.
     Expression,
 
@@ -659,6 +678,7 @@ impl std::str::FromStr for Mode {
     fn from_str(s: &str) -> Result<Self, ModeParseError> {
         match s {
             "exec" | "single" => Ok(Mode::Module),
+            "cython" => Ok(Mode::Cython),
             "eval" => Ok(Mode::Expression),
             "ipython" => Ok(Mode::Ipython),
             _ => Err(ModeParseError),
@@ -675,6 +695,10 @@ impl AsMode for PySourceType {
     fn as_mode(&self) -> Mode {
         match self {
             PySourceType::Python | PySourceType::Stub => Mode::Module,
+            PySourceType::Cython
+            | PySourceType::CythonDefinition
+            | PySourceType::CythonInclude
+            | PySourceType::CythonPure => Mode::Cython,
             PySourceType::Ipynb => Mode::Ipython,
         }
     }
@@ -686,6 +710,9 @@ pub struct ModeParseError;
 
 impl std::fmt::Display for ModeParseError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, r#"mode must be "exec", "eval", "ipython", or "single""#)
+        write!(
+            f,
+            r#"mode must be "exec", "cython", "eval", "ipython", or "single""#
+        )
     }
 }

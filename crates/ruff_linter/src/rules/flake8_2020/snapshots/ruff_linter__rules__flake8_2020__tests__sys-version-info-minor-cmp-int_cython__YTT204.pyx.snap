@@ -1,0 +1,64 @@
+---
+source: crates/ruff_linter/src/rules/flake8_2020/mod.rs
+---
+YTT204 `sys.version_info.minor` compared to integer (python4), compare `sys.version_info` to tuple
+ --> YTT204.pyx:7:4
+  |
+6 | # Python baseline - should be flagged
+7 | if sys.version_info.minor > 8:  # YTT204
+  |    ^^^^^^^^^^^^^^^^^^^^^^
+8 |     pass
+  |
+
+YTT204 `sys.version_info.minor` compared to integer (python4), compare `sys.version_info` to tuple
+  --> YTT204.pyx:16:8
+   |
+14 | # Cython cdef function - should be flagged
+15 | cdef int cdef_check_minor():
+16 |     if sys.version_info.minor > 8:  # YTT204
+   |        ^^^^^^^^^^^^^^^^^^^^^^
+17 |         return 1
+18 |     return 0
+   |
+
+YTT204 `sys.version_info.minor` compared to integer (python4), compare `sys.version_info` to tuple
+  --> YTT204.pyx:22:8
+   |
+20 | # Cython cpdef function - should be flagged
+21 | cpdef int cpdef_check_minor():
+22 |     if sys.version_info.minor > 8:  # YTT204
+   |        ^^^^^^^^^^^^^^^^^^^^^^
+23 |         return 1
+24 |     return 0
+   |
+
+YTT204 `sys.version_info.minor` compared to integer (python4), compare `sys.version_info` to tuple
+  --> YTT204.pyx:29:12
+   |
+27 | cdef class CythonClass:
+28 |     def regular_method(self):
+29 |         if sys.version_info.minor > 8:  # YTT204
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+30 |             return True
+31 |         return False
+   |
+
+YTT204 `sys.version_info.minor` compared to integer (python4), compare `sys.version_info` to tuple
+  --> YTT204.pyx:34:12
+   |
+33 |     cdef cdef_method(self):
+34 |         if sys.version_info.minor > 8:  # YTT204
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+35 |             return True
+36 |         return False
+   |
+
+YTT204 `sys.version_info.minor` compared to integer (python4), compare `sys.version_info` to tuple
+  --> YTT204.pyx:39:12
+   |
+38 |     cpdef cpdef_method(self):
+39 |         if sys.version_info.minor > 8:  # YTT204
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+40 |             return True
+41 |         return False
+   |

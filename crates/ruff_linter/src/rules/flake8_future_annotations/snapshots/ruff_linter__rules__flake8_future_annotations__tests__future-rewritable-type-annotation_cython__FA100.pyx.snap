@@ -1,0 +1,134 @@
+---
+source: crates/ruff_linter/src/rules/flake8_future_annotations/mod.rs
+---
+FA100 [*] Add `from __future__ import annotations` to simplify `typing.List`
+  --> FA100.pyx:9:12
+   |
+ 8 | # Python baseline - should fire: typing.List/Dict without future import
+ 9 | def foo(x: List[int]) -> Dict[str, int]:  # FA100
+   |            ^^^^
+10 |     return {}
+   |
+help: Add `from __future__ import annotations`
+  |
+5 |
+6 + from __future__ import annotations
+7 | from typing import List, Dict
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA100 [*] Add `from __future__ import annotations` to simplify `typing.Dict`
+  --> FA100.pyx:9:26
+   |
+ 8 | # Python baseline - should fire: typing.List/Dict without future import
+ 9 | def foo(x: List[int]) -> Dict[str, int]:  # FA100
+   |                          ^^^^
+10 |     return {}
+   |
+help: Add `from __future__ import annotations`
+  |
+5 |
+6 + from __future__ import annotations
+7 | from typing import List, Dict
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA100 [*] Add `from __future__ import annotations` to simplify `typing.List`
+  --> FA100.pyx:17:21
+   |
+16 | # Cython cpdef function - should fire on parameter and return type
+17 | cpdef cpdef_func(x: List[int]):  # FA100
+   |                     ^^^^
+18 |     return {}
+   |
+help: Add `from __future__ import annotations`
+  |
+5 |
+6 + from __future__ import annotations
+7 | from typing import List, Dict
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA100 [*] Add `from __future__ import annotations` to simplify `typing.List`
+  --> FA100.pyx:21:19
+   |
+20 | # Cython cdef function - should fire on parameter
+21 | cdef cdef_func(x: List[int]):  # FA100
+   |                   ^^^^
+22 |     return {}
+   |
+help: Add `from __future__ import annotations`
+  |
+5 |
+6 + from __future__ import annotations
+7 | from typing import List, Dict
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA100 [*] Add `from __future__ import annotations` to simplify `typing.List`
+  --> FA100.pyx:26:25
+   |
+24 | # Cython cdef class method
+25 | cdef class MyClass:
+26 |     def method(self, x: List[str]) -> Dict[str, int]:  # FA100
+   |                         ^^^^
+27 |         return {}
+   |
+help: Add `from __future__ import annotations`
+  |
+5 |
+6 + from __future__ import annotations
+7 | from typing import List, Dict
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA100 [*] Add `from __future__ import annotations` to simplify `typing.Dict`
+  --> FA100.pyx:26:39
+   |
+24 | # Cython cdef class method
+25 | cdef class MyClass:
+26 |     def method(self, x: List[str]) -> Dict[str, int]:  # FA100
+   |                                       ^^^^
+27 |         return {}
+   |
+help: Add `from __future__ import annotations`
+  |
+5 |
+6 + from __future__ import annotations
+7 | from typing import List, Dict
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA100 [*] Add `from __future__ import annotations` to simplify `typing.List`
+  --> FA100.pyx:29:31
+   |
+27 |         return {}
+28 |     
+29 |     cdef cdef_method(self, x: List[str]):  # FA100
+   |                               ^^^^
+30 |         return {}
+   |
+help: Add `from __future__ import annotations`
+  |
+5 |
+6 + from __future__ import annotations
+7 | from typing import List, Dict
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA100 [*] Add `from __future__ import annotations` to simplify `typing.List`
+  --> FA100.pyx:32:33
+   |
+30 |         return {}
+31 |     
+32 |     cpdef cpdef_method(self, x: List[str]):  # FA100
+   |                                 ^^^^
+33 |         return {}
+   |
+help: Add `from __future__ import annotations`
+  |
+5 |
+6 + from __future__ import annotations
+7 | from typing import List, Dict
+  |
+note: This is an unsafe fix and may change runtime behavior

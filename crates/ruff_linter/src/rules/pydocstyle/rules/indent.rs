@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::docstrings::{clean_space, leading_space};
 use ruff_source_file::{Line, NewlineWithTrailingNewline};
@@ -6,7 +7,7 @@ use ruff_text_size::{TextLen, TextRange};
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::docstrings::Docstring;
+use crate::docstrings::{Docstring, is_doctest_prompt_line};
 use crate::registry::Rule;
 use crate::{AlwaysFixableViolation, Violation};
 use crate::{Edit, Fix};
@@ -57,7 +58,7 @@ use crate::{Edit, Fix};
 /// [PEP 8]: https://peps.python.org/pep-0008/#tabs-or-spaces
 /// [formatter]: https://docs.astral.sh/ruff/formatter
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.75", category = Category::Formatting)]
+#[violation_metadata(stable_since = "v0.0.75", category = Category::Formatting, cython = CythonSupport::Supported)]
 pub(crate) struct DocstringTabIndentation;
 
 impl Violation for DocstringTabIndentation {
@@ -110,7 +111,11 @@ impl Violation for DocstringTabIndentation {
 /// [PEP 257]: https://peps.python.org/pep-0257/
 /// [formatter]: https://docs.astral.sh/ruff/formatter/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.75", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.75",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct UnderIndentedDocstringLine;
 
 impl AlwaysFixableViolation for UnderIndentedDocstringLine {
@@ -167,7 +172,11 @@ impl AlwaysFixableViolation for UnderIndentedDocstringLine {
 /// [PEP 257]: https://peps.python.org/pep-0257/
 /// [formatter]:https://docs.astral.sh/ruff/formatter/
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.75", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.75",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct OverIndentedDocstringLine;
 
 impl AlwaysFixableViolation for OverIndentedDocstringLine {
@@ -205,8 +214,26 @@ pub(crate) fn indent(checker: &Checker, docstring: &Docstring) {
     let mut smallest_over_indent_size = Some(usize::MAX);
     // The last processed line
     let mut last = None;
+    let mut in_doctest = false;
 
     while let Some(line) = current {
+        let is_blank = line.trim().is_empty();
+        if in_doctest {
+            if is_blank {
+                in_doctest = false;
+            } else {
+                last = Some(line);
+                current = lines.next();
+                continue;
+            }
+        }
+        if is_doctest_prompt_line(&line) {
+            in_doctest = true;
+            last = Some(line);
+            current = lines.next();
+            continue;
+        }
+
         // First lines and continuations don't need any indentation.
         if last.is_none()
             || last
@@ -222,7 +249,6 @@ pub(crate) fn indent(checker: &Checker, docstring: &Docstring) {
 
         // Omit empty lines, except for the last line, which is non-empty by way of
         // containing the closing quotation marks.
-        let is_blank = line.trim().is_empty();
         if !is_last && is_blank {
             last = Some(line);
             current = lines.next();

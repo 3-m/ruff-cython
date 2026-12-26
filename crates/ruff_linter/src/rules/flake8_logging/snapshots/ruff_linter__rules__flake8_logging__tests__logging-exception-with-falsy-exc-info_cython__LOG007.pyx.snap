@@ -1,0 +1,45 @@
+---
+source: crates/ruff_linter/src/rules/flake8_logging/mod.rs
+---
+LOG007 Use of `logging.exception` with falsy `exc_info`
+  --> LOG007.pyx:8:1
+   |
+ 7 | # Python baseline: should fire
+ 8 | logger.exception("foo", exc_info=False)  # LOG007
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |
+10 | # Cython cpdef case: should fire
+   |
+
+LOG007 Use of `logging.exception` with falsy `exc_info`
+  --> LOG007.pyx:12:5
+   |
+10 | # Cython cpdef case: should fire
+11 | cpdef void cython_log_exception():
+12 |     logger.exception("foo", exc_info=False)  # LOG007
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Cython cdef case
+   |
+
+LOG007 Use of `logging.exception` with falsy `exc_info`
+  --> LOG007.pyx:16:5
+   |
+14 | # Cython cdef case
+15 | cdef void cython_cdef_log_exception():
+16 |     logger.exception("foo", exc_info=False)  # LOG007
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # In cdef class - no exception method
+   |
+
+LOG007 Use of `logging.exception` with falsy `exc_info`
+  --> LOG007.pyx:21:9
+   |
+19 | cdef class LoggerCls:
+20 |     def log_it(self):
+21 |         logger.exception("msg", exc_info=False)  # LOG007
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |
+23 | # OK: no exc_info argument
+   |

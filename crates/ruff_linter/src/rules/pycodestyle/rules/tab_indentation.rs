@@ -3,6 +3,7 @@ use ruff_python_index::Indexer;
 use ruff_source_file::LineRanges;
 use ruff_text_size::{TextRange, TextSize};
 
+use crate::CythonSupport;
 use crate::Locator;
 use crate::Violation;
 use crate::checkers::ast::LintContext;
@@ -25,7 +26,11 @@ use crate::codes::Category;
 /// [PEP 8]: https://peps.python.org/pep-0008/#tabs-or-spaces
 /// [formatter]: https://docs.astral.sh/ruff/formatter
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.254", category = Category::Formatting)]
+#[violation_metadata(
+    stable_since = "v0.0.254",
+    category = Category::Formatting,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct TabIndentation;
 
 impl Violation for TabIndentation {

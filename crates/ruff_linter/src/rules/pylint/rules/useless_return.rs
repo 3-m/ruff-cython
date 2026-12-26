@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::helpers::ReturnStatementVisitor;
 use ruff_python_ast::statement_visitor::StatementVisitor;
@@ -36,7 +37,7 @@ use crate::{AlwaysFixableViolation, Applicability, Edit, Fix};
 /// The fix is marked as unsafe if it would delete any other comments, such as
 /// comments inside a parenthesized return value.
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.257", category = Category::Complexity)]
+#[violation_metadata(stable_since = "v0.0.257", category = Category::Complexity, cython = CythonSupport::Supported)]
 pub(crate) struct UselessReturn;
 
 impl AlwaysFixableViolation for UselessReturn {
@@ -62,6 +63,60 @@ pub(crate) fn useless_return(
         return;
     }
 
+    useless_trailing_return(checker, stmt, body);
+}
+
+/// PLR1711, for a Cython `cdef` or `cpdef` function.
+pub(crate) fn c_useless_return(
+    checker: &Checker,
+    stmt: &Stmt,
+    function_def: &ast::StmtCFunctionDef,
+) {
+    // A trailing `return` is only redundant if the function implicitly returns `None` or nothing,
+    // as `cdef void f()` and an untyped or `object` return do. Other C return types make a bare
+    // `return` invalid or give it a meaning.
+    if !function_def
+        .payload
+        .return_type
+        .as_deref()
+        .is_none_or(|return_type| {
+            is_void_or_object(return_type) && is_plain_function(&function_def.payload.declarator)
+        })
+    {
+        return;
+    }
+
+    useless_trailing_return(checker, stmt, &function_def.body);
+}
+
+/// Returns `true` if the declarator names a function that returns its base type as is, rather than
+/// a pointer or reference to it (`cdef void *f()`).
+fn is_plain_function(declarator: &ast::CDeclarator) -> bool {
+    matches!(declarator, ast::CDeclarator::Function(function) if matches!(*function.base, ast::CDeclarator::Name(_)))
+}
+
+fn is_void_or_object(c_type: &ast::CType) -> bool {
+    let ast::CType::Name(ast::CTypeName {
+        path,
+        name: Some(name),
+        signedness: ast::CSignedness::Unspecified,
+        longness: ast::CLongness::Unspecified,
+        is_complex: false,
+        is_basic,
+        ..
+    }) = c_type
+    else {
+        return false;
+    };
+    path.is_empty()
+        && match name.as_str() {
+            "void" => *is_basic,
+            "object" => !*is_basic,
+            _ => false,
+        }
+}
+
+fn useless_trailing_return(checker: &Checker, stmt: &Stmt, body: &[Stmt]) {
     // Find the last statement in the function.
     let Some(last_stmt) = body.last() else {
         // Skip empty functions.

@@ -1,0 +1,90 @@
+---
+source: crates/ruff_linter/src/rules/pyupgrade/mod.rs
+---
+UP017 [*] Use `datetime.UTC` alias
+ --> UP017.pyx:5:33
+  |
+4 | # Python baseline: datetime.timezone.utc
+5 | now_utc = datetime.datetime.now(datetime.timezone.utc)  # UP017
+  |                                 ^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Python baseline: imported timezone.utc
+  |
+help: Convert to `datetime.UTC` alias
+  |
+4 | # Python baseline: datetime.timezone.utc
+  - now_utc = datetime.datetime.now(datetime.timezone.utc)  # UP017
+5 + now_utc = datetime.datetime.now(datetime.UTC)  # UP017
+6 |
+  |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> UP017.pyx:8:31
+   |
+ 7 | # Python baseline: imported timezone.utc
+ 8 | dt = datetime.datetime.now(tz=timezone.utc)  # UP017
+   |                               ^^^^^^^^^^^^
+ 9 |
+10 | # Cython: cdef function using timezone.utc
+   |
+help: Convert to `datetime.UTC` alias
+  |
+7 | # Python baseline: imported timezone.utc
+  - dt = datetime.datetime.now(tz=timezone.utc)  # UP017
+8 + dt = datetime.datetime.now(tz=datetime.UTC)  # UP017
+9 |
+  |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> UP017.pyx:12:34
+   |
+10 | # Cython: cdef function using timezone.utc
+11 | cdef get_utc_cdef():
+12 |     return datetime.datetime.now(datetime.timezone.utc)  # UP017
+   |                                  ^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | # Cython: cpdef function using timezone.utc
+   |
+help: Convert to `datetime.UTC` alias
+   |
+11 | cdef get_utc_cdef():
+   -     return datetime.datetime.now(datetime.timezone.utc)  # UP017
+12 +     return datetime.datetime.now(datetime.UTC)  # UP017
+13 |
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> UP017.pyx:16:34
+   |
+14 | # Cython: cpdef function using timezone.utc
+15 | cpdef get_utc_cpdef():
+16 |     return datetime.datetime.now(datetime.timezone.utc)  # UP017
+   |                                  ^^^^^^^^^^^^^^^^^^^^^
+17 |
+18 | # Cython: cdef class using timezone.utc in method
+   |
+help: Convert to `datetime.UTC` alias
+   |
+15 | cpdef get_utc_cpdef():
+   -     return datetime.datetime.now(datetime.timezone.utc)  # UP017
+16 +     return datetime.datetime.now(datetime.UTC)  # UP017
+17 |
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> UP017.pyx:21:41
+   |
+19 | cdef class UtcGetter:
+20 |     def get_utc(self):
+21 |         return datetime.datetime.now(tz=timezone.utc)  # UP017
+   |                                         ^^^^^^^^^^^^
+22 |
+23 | # Should not fire: no timezone specified
+   |
+help: Convert to `datetime.UTC` alias
+   |
+20 |     def get_utc(self):
+   -         return datetime.datetime.now(tz=timezone.utc)  # UP017
+21 +         return datetime.datetime.now(tz=datetime.UTC)  # UP017
+22 |
+   |

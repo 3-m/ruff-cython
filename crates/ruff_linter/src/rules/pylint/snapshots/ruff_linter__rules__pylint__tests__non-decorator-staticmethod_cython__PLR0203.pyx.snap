@@ -1,0 +1,61 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0203 [*] Static method defined without decorator
+ --> PLR0203.pyx:5:5
+  |
+3 | # Python baseline - Missing staticmethod decorator (should fire)
+4 | class PyClass:
+5 |     def method():  # PLR0203
+  |     ^
+6 |         return "static"
+7 |     method = staticmethod(method)
+  |
+help: Add @staticmethod decorator
+  |
+4 | class PyClass:
+5 +     @staticmethod
+6 |     def method():  # PLR0203
+7 |         return "static"
+  -     method = staticmethod(method)
+8 |
+  |
+
+PLR0203 [*] Static method defined without decorator
+  --> PLR0203.pyx:18:9
+   |
+16 | cdef void cdef_with_inner():
+17 |     class InnerClass:
+18 |         def method():  # PLR0203
+   |         ^
+19 |             return "static"
+20 |         method = staticmethod(method)
+   |
+help: Add @staticmethod decorator
+   |
+17 |     class InnerClass:
+18 +         @staticmethod
+19 |         def method():  # PLR0203
+20 |             return "static"
+   -         method = staticmethod(method)
+21 |
+   |
+
+PLR0203 [*] Static method defined without decorator
+  --> PLR0203.pyx:27:5
+   |
+25 | # cdef class - should fire
+26 | cdef class CdefClass:
+27 |     def static_method(self):  # PLR0203
+   |     ^
+28 |         return "static"
+29 |     static_method = staticmethod(static_method)
+   |
+help: Add @staticmethod decorator
+   |
+26 | cdef class CdefClass:
+27 +     @staticmethod
+28 |     def static_method(self):  # PLR0203
+29 |         return "static"
+   -     static_method = staticmethod(static_method)
+   |

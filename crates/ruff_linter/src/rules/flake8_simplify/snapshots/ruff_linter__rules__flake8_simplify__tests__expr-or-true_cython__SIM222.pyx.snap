@@ -1,0 +1,112 @@
+---
+source: crates/ruff_linter/src/rules/flake8_simplify/mod.rs
+---
+SIM222 [*] Use `True` instead of `True or ...`
+ --> SIM222.pyx:7:19
+  |
+5 |     x = False
+6 |     y = False
+7 |     result = x or True or y  # SIM222
+  |                   ^^^^^^^^^
+8 |
+9 | # Python case - correct usage - should not trigger
+  |
+help: Replace with `True`
+  |
+6 |     y = False
+  -     result = x or True or y  # SIM222
+7 +     result = x or True  # SIM222
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM222 [*] Use `True` instead of `True or ...`
+  --> SIM222.pyx:19:19
+   |
+17 |     cdef bint x = False
+18 |     cdef bint y = False
+19 |     result = x or True or y  # SIM222
+   |                   ^^^^^^^^^
+20 |
+21 | # cpdef function
+   |
+help: Replace with `True`
+   |
+18 |     cdef bint y = False
+   -     result = x or True or y  # SIM222
+19 +     result = x or True  # SIM222
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM222 [*] Use `True` instead of `True or ...`
+  --> SIM222.pyx:25:19
+   |
+23 |     x = False
+24 |     y = False
+25 |     result = x or True or y  # SIM222
+   |                   ^^^^^^^^^
+26 |
+27 | # cdef class with methods
+   |
+help: Replace with `True`
+   |
+24 |     y = False
+   -     result = x or True or y  # SIM222
+25 +     result = x or True  # SIM222
+26 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM222 [*] Use `True` instead of `True or ...`
+  --> SIM222.pyx:32:23
+   |
+30 |         x = False
+31 |         y = False
+32 |         result = x or True or y  # SIM222
+   |                       ^^^^^^^^^
+33 |     
+34 |     cdef void cdef_method(self):
+   |
+help: Replace with `True`
+   |
+31 |         y = False
+   -         result = x or True or y  # SIM222
+32 +         result = x or True  # SIM222
+33 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM222 [*] Use `True` instead of `True or ...`
+  --> SIM222.pyx:37:23
+   |
+35 |         cdef bint x = False
+36 |         cdef bint y = False
+37 |         result = x or True or y  # SIM222
+   |                       ^^^^^^^^^
+38 |     
+39 |     cpdef void cpdef_method(self):
+   |
+help: Replace with `True`
+   |
+36 |         cdef bint y = False
+   -         result = x or True or y  # SIM222
+37 +         result = x or True  # SIM222
+38 |     
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM222 [*] Use `True` instead of `True or ...`
+  --> SIM222.pyx:42:23
+   |
+40 |         x = False
+41 |         y = False
+42 |         result = x or True or y  # SIM222
+   |                       ^^^^^^^^^
+help: Replace with `True`
+   |
+41 |         y = False
+   -         result = x or True or y  # SIM222
+42 +         result = x or True  # SIM222
+   |
+note: This is an unsafe fix and may change runtime behavior

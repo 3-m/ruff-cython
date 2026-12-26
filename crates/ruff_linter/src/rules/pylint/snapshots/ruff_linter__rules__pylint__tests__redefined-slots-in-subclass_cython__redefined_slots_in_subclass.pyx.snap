@@ -1,0 +1,31 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLW0244 Slot `a` redefined from base class `Parent`
+  --> redefined_slots_in_subclass.pyx:10:18
+   |
+ 8 | # Child redefines slots
+ 9 | class Child(Parent):
+10 |     __slots__ = ("a",)  # PLW0244
+   |                  ^^^
+11 |
+12 | # cdef function with inner class inheritance
+   |
+
+PLW0244 Slot `a` redefined from base class `ParentInner`
+  --> redefined_slots_in_subclass.pyx:18:22
+   |
+17 |     class ChildInner(ParentInner):
+18 |         __slots__ = ("a",)  # PLW0244
+   |                      ^^^
+19 |     pass
+   |
+
+PLW0244 Slot `a` redefined from base class `InnerParent`
+  --> redefined_slots_in_subclass.pyx:30:26
+   |
+29 |         class InnerChild(InnerParent):
+30 |             __slots__ = ("a",)  # PLW0244
+   |                          ^^^
+31 |         pass
+   |

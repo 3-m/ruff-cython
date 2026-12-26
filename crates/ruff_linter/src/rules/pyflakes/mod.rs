@@ -34,12 +34,209 @@ mod tests {
         Applicability, Fix, Locator, assert_diagnostics, assert_diagnostics_diff, directives,
     };
 
+    #[test]
+    fn unused_variable_cython_declarations_have_no_fix() {
+        let source = SourceKind::Python {
+            code: "import cython\nctypedef int (*Callback)(int)\ndef f():\n    cdef int bare\n    cdef int initialized = 1\n    cdef Callback callback = NULL\n    cython.declare(keyword=cython.int)\n".to_string(),
+            source_type: PySourceType::Cython,
+        };
+        let (diagnostics, transformed) = test_contents(
+            &source,
+            Path::new("declarations.pyx"),
+            &LinterSettings::for_rule(Rule::UnusedVariable),
+        );
+        assert_eq!(diagnostics.len(), 4);
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.fix().is_none())
+        );
+        assert_eq!(source.source_code(), transformed.source_code());
+    }
+
+    /// Cython fixtures live beside the Python ones but need their own snapshot names,
+    /// because the test harness builds a snapshot name from the fixture path and a
+    /// `cython/` component would put a directory separator in it.
+    #[test_case(
+        Rule::UnusedImport,
+        Path::new("cython/F401_imports.pyx"),
+        "F401_imports_pyx"
+    )]
+    #[test_case(
+        Rule::UnusedImport,
+        Path::new("cython/F401_header.pxd"),
+        "F401_header_pxd"
+    )]
+    #[test_case(
+        Rule::UndefinedName,
+        Path::new("cython/F821_names.pyx"),
+        "F821_names_pyx"
+    )]
+    #[test_case(
+        Rule::UndefinedName,
+        Path::new("cython/F821_template.pxd"),
+        "F821_template_pxd"
+    )]
+    #[test_case(
+        Rule::UndefinedName,
+        Path::new("cython/F821_include.pxi"),
+        "F821_include_pxi"
+    )]
+    #[test_case(
+        Rule::RedefinedWhileUnused,
+        Path::new("cython/F811_redefinition.pyx"),
+        "F811_redefinition_pyx"
+    )]
+    #[test_case(
+        Rule::UnusedVariable,
+        Path::new("cython/F841_locals.pyx"),
+        "F841_locals_pyx"
+    )]
+    #[test_case(
+        Rule::UnusedVariable,
+        Path::new("cython/F841_c_usage.pyx"),
+        "F841_c_usage_pyx"
+    )]
+    #[test_case(Rule::YieldOutsideFunction, Path::new("cython/F704.pyx"), "F704_pyx")]
+    #[test_case(Rule::ReturnOutsideFunction, Path::new("cython/F706.pyx"), "F706_pyx")]
+    fn cython_rules(rule_code: Rule, path: &Path, snapshot: &str) -> Result<()> {
+        let snapshot = format!("{}_{snapshot}", rule_code.name());
+        let diagnostics = test_path(
+            Path::new("pyflakes").join(path).as_path(),
+            &LinterSettings::for_rule(rule_code),
+        )?;
+        assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+
+    #[test]
+    fn relative_cython_cimport_star_has_unknown_builtin_identity() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("pyflakes/cython/F405_relative_cimport.pyx"),
+            &LinterSettings::for_rule(Rule::PossiblyUndefinedNameWithStarImport),
+        )?;
+        assert_diagnostics!("F405_relative_cimport", diagnostics);
+        Ok(())
+    }
+
+    /// The pyflakes rules without Cython support stay silent on a Cython source even when every
+    /// pyflakes rule is selected. The supported rules must also accept the valid Cython constructs
+    /// in the fixture.
+    #[test]
+    fn excluded_rules_do_not_run_on_cython() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("pyflakes/cython/F_excluded_rules.pyx"),
+            &LinterSettings::for_rules(Linter::Pyflakes.rules()),
+        )?;
+        assert!(
+            diagnostics.is_empty(),
+            "expected no pyflakes diagnostics, got: {diagnostics:?}"
+        );
+        Ok(())
+    }
+
+    /// Loads in Python 2 statements are recovered from their source text, so unrelated unused
+    /// locals are still reported while names used by those statements are not.
+    #[test]
+    fn python2_statements_hide_references() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("pyflakes/cython/F_python2_statements.pyx"),
+            &LinterSettings::for_rules([
+                Rule::UnusedImport,
+                Rule::UnusedVariable,
+                Rule::UndefinedName,
+            ]),
+        )?;
+        let names: Vec<_> = diagnostics.iter().map(Diagnostic::name).collect();
+        assert_eq!(
+            names,
+            [
+                "unused-variable",
+                "unused-variable",
+                "unused-variable",
+                "unused-variable",
+                "undefined-name",
+                "undefined-name"
+            ]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn python2_binder_operands_are_conservative() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("pyflakes/cython/F_python2_binders.pyx"),
+            &LinterSettings::for_rules([Rule::UndefinedName, Rule::UnusedVariable]),
+        )?;
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        Ok(())
+    }
+
     #[test_case(Rule::UnusedImport, Path::new("F401_0.py"))]
     #[test_case(Rule::UnusedImport, Path::new("F401_15.py"))]
     #[test_case(Rule::PercentFormatUnusedNamedArguments, Path::new("F504.py"))]
     #[test_case(Rule::PercentFormatMissingArgument, Path::new("F504.py"))]
     #[test_case(Rule::UndefinedName, Path::new("F821_26.pyi"))]
     #[test_case(Rule::UnusedVariable, Path::new("F841_0.py"))]
+    #[test_case(Rule::UndefinedLocal, Path::new("cython/F823.pyx"))]
+    #[test_case(Rule::ImportShadowedByLoopVar, Path::new("cython/F402.pyx"))]
+    #[test_case(Rule::StarImport, Path::new("cython/F403.pyx"))]
+    #[test_case(Rule::LateFutureImport, Path::new("cython/F404.pyx"))]
+    #[test_case(
+        Rule::PossiblyUndefinedNameWithStarImport,
+        Path::new("cython/F405.pyx")
+    )]
+    #[test_case(Rule::NonModuleLevelStarImport, Path::new("cython/F406.pyx"))]
+    #[test_case(Rule::FutureFeatureNotDefined, Path::new("cython/F407.pyx"))]
+    #[test_case(Rule::PercentFormatInvalidSyntax, Path::new("cython/F501.pyx"))]
+    #[test_case(Rule::PercentFormatExpectedMapping, Path::new("cython/F502.pyx"))]
+    #[test_case(Rule::PercentFormatExpectedSequence, Path::new("cython/F503.pyx"))]
+    #[test_case(Rule::PercentFormatUnusedNamedArguments, Path::new("cython/F504.pyx"))]
+    #[test_case(Rule::PercentFormatMissingArgument, Path::new("cython/F505.pyx"))]
+    #[test_case(
+        Rule::PercentFormatMixedPositionalAndNamed,
+        Path::new("cython/F506.pyx")
+    )]
+    #[test_case(
+        Rule::PercentFormatPositionalCountMismatch,
+        Path::new("cython/F507.pyx")
+    )]
+    #[test_case(Rule::PercentFormatStarRequiresSequence, Path::new("cython/F508.pyx"))]
+    #[test_case(
+        Rule::PercentFormatUnsupportedFormatCharacter,
+        Path::new("cython/F509.pyx")
+    )]
+    #[test_case(Rule::StrFormatInvalidSyntax, Path::new("cython/F521.pyx"))]
+    #[test_case(Rule::StrFormatUnusedKeywordArguments, Path::new("cython/F522.pyx"))]
+    #[test_case(Rule::StrFormatUnusedPositionalArguments, Path::new("cython/F523.pyx"))]
+    #[test_case(Rule::StrFormatMissingArguments, Path::new("cython/F524.pyx"))]
+    #[test_case(Rule::StrFormatMixedPlaceholderNumbering, Path::new("cython/F525.pyx"))]
+    #[test_case(Rule::FStringMissingPlaceholders, Path::new("cython/F541.pyx"))]
+    #[test_case(Rule::MultiValueRepeatedKeyLiteral, Path::new("cython/F601.pyx"))]
+    #[test_case(Rule::MultiValueRepeatedKeyVariable, Path::new("cython/F602.pyx"))]
+    #[test_case(Rule::MultipleStarredExpressions, Path::new("cython/F622.pyx"))]
+    #[test_case(Rule::AssertTuple, Path::new("cython/F631.pyx"))]
+    #[test_case(Rule::IsLiteral, Path::new("cython/F632.pyx"))]
+    #[test_case(Rule::InvalidPrintSyntax, Path::new("cython/F633.pyx"))]
+    #[test_case(Rule::IfTuple, Path::new("cython/F634.pyx"))]
+    #[test_case(Rule::BreakOutsideLoop, Path::new("cython/F701.pyx"))]
+    #[test_case(Rule::ContinueOutsideLoop, Path::new("cython/F702.pyx"))]
+    #[test_case(Rule::DefaultExceptNotLast, Path::new("cython/F707.pyx"))]
+    #[test_case(Rule::UndefinedExport, Path::new("cython/F822.pyx"))]
+    #[test_case(Rule::UnusedAnnotation, Path::new("cython/F842.pyx"))]
+    #[test_case(Rule::RaiseNotImplemented, Path::new("cython/F901.pyx"))]
+    #[test_case(
+        Rule::PossiblyUndefinedNameWithStarImport,
+        Path::new("cython/F405_complex_cpython.pyx")
+    )]
+    #[test_case(
+        Rule::PossiblyUndefinedNameWithStarImport,
+        Path::new("cython/F405_complex_libcpp.pyx")
+    )]
+    #[test_case(
+        Rule::PossiblyUndefinedNameWithStarImport,
+        Path::new("cython/F405_complex_libc_math.pyx")
+    )]
     fn rules(rule_code: Rule, path: &Path) -> Result<()> {
         let snapshot = format!("{}_{}", rule_code.name(), path.to_string_lossy());
         let diagnostics = test_path(
@@ -114,7 +311,7 @@ mod tests {
         let diagnostics = test_contents(
             &SourceKind::Python {
                 code: dedent(contents).to_string(),
-                is_stub: false,
+                source_type: PySourceType::Python,
             },
             Path::new("f401_preview_first_party_submodule/__init__.py"),
             &LinterSettings {
@@ -368,7 +565,7 @@ mod tests {
         let source_type = PySourceType::default();
         let source_kind = SourceKind::Python {
             code: contents.to_string(),
-            is_stub: source_type.is_stub(),
+            source_type,
         };
         let settings = LinterSettings::for_rules(Linter::Pyflakes.rules());
         let target_version = settings.unresolved_target_version;
@@ -402,6 +599,7 @@ mod tests {
             &parsed,
             target_version,
             &suppressions,
+            &crate::cython_companion::DISK_COMPANION_SOURCE,
         );
         messages.sort_by(|a, b| {
             a.rendering_sort_key(&DummyFileResolver)

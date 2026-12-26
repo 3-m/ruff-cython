@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
 use crate::AlwaysFixableViolation;
@@ -26,7 +27,7 @@ use crate::suppression::{InvalidSuppressionKind, ParseErrorKind};
 /// ## References
 /// - [Ruff error suppression](https://docs.astral.sh/ruff/linter/#error-suppression)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "0.15.0", category = Category::Suspicious)]
+#[violation_metadata(stable_since = "0.15.0", category = Category::Suspicious, cython = CythonSupport::Supported)]
 pub(crate) struct InvalidSuppressionComment {
     pub(crate) kind: InvalidSuppressionCommentKind,
 }

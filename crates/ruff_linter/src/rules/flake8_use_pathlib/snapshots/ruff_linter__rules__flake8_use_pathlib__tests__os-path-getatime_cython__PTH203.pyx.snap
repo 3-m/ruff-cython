@@ -1,0 +1,70 @@
+---
+source: crates/ruff_linter/src/rules/flake8_use_pathlib/mod.rs
+---
+PTH203 `os.path.getatime` should be replaced by `Path.stat().st_atime`
+ --> PTH203.pyx:6:1
+  |
+5 | filename = "filename"
+6 | os.path.getatime("filename")  # PTH203
+  | ^^^^^^^^^^^^^^^^
+7 | os.path.getatime(filename)  # PTH203
+  |
+help: Replace with `Path.stat(...).st_atime`
+
+PTH203 `os.path.getatime` should be replaced by `Path.stat().st_atime`
+ --> PTH203.pyx:7:1
+  |
+5 | filename = "filename"
+6 | os.path.getatime("filename")  # PTH203
+7 | os.path.getatime(filename)  # PTH203
+  | ^^^^^^^^^^^^^^^^
+8 |
+9 | cdef void test_getatime():
+  |
+help: Replace with `Path.stat(...).st_atime`
+
+PTH203 `os.path.getatime` should be replaced by `Path.stat().st_atime`
+  --> PTH203.pyx:11:5
+   |
+ 9 | cdef void test_getatime():
+10 |     cdef str filename = "filename"
+11 |     os.path.getatime("filename")  # PTH203
+   |     ^^^^^^^^^^^^^^^^
+12 |     os.path.getatime(filename)  # PTH203
+   |
+help: Replace with `Path.stat(...).st_atime`
+
+PTH203 `os.path.getatime` should be replaced by `Path.stat().st_atime`
+  --> PTH203.pyx:12:5
+   |
+10 |     cdef str filename = "filename"
+11 |     os.path.getatime("filename")  # PTH203
+12 |     os.path.getatime(filename)  # PTH203
+   |     ^^^^^^^^^^^^^^^^
+13 |
+14 | cpdef float test_getatime_cpdef(str filename):
+   |
+help: Replace with `Path.stat(...).st_atime`
+
+PTH203 `os.path.getatime` should be replaced by `Path.stat().st_atime`
+  --> PTH203.pyx:15:12
+   |
+14 | cpdef float test_getatime_cpdef(str filename):
+15 |     return os.path.getatime(filename)  # PTH203
+   |            ^^^^^^^^^^^^^^^^
+16 |
+17 | # Cython pattern in cdef class
+   |
+help: Replace with `Path.stat(...).st_atime`
+
+PTH203 `os.path.getatime` should be replaced by `Path.stat().st_atime`
+  --> PTH203.pyx:20:16
+   |
+18 | cdef class TimeGetter:
+19 |     def get(self, str filename):
+20 |         return os.path.getatime(filename)  # PTH203
+   |                ^^^^^^^^^^^^^^^^
+21 |
+22 | # Negative case: using pathlib instead
+   |
+help: Replace with `Path.stat(...).st_atime`

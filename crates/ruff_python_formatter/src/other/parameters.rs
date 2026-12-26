@@ -90,6 +90,23 @@ impl FormatNodeRule<Parameters> for FormatParameters {
         let (parenthesis_dangling, parameters_dangling) =
             dangling.split_at(parenthesis_comments_end);
 
+        // In Cython `def f(a, *)` and `def f(a, *, **kw)` have no keyword-only
+        // parameter to indicate the bare star, so look in the gap after the positionals.
+        let bare_star = if f.options().source_type().is_cython()
+            && item.first_vararg().is_none()
+            && item.iter_keyword_only().next().is_none()
+        {
+            let start = item
+                .iter_positionals()
+                .next_back()
+                .map_or(item.start(), Ranged::end);
+            let end = item.last_kwarg().map_or(item.end(), Ranged::start);
+            let gap = TextRange::new(start, end);
+            find_parameter_separators(parsed_tokens.in_range(gap), gap).1
+        } else {
+            None
+        };
+
         let format_inner = format_with(|f: &mut PyFormatter| {
             let separator = format_with(|f: &mut PyFormatter| {
                 token(",").fmt(f)?;
@@ -149,7 +166,7 @@ impl FormatNodeRule<Parameters> for FormatParameters {
             // Keyword-only parameters need a preceding `*args` or a bare `*`.
             // If `*args` comes next, it prints its own star, even when there are
             // no keyword-only parameters after it.
-            if items.peek().is_some_and(|p| p.is_keyword_only()) {
+            if bare_star.is_some() || items.peek().is_some_and(|p| p.is_keyword_only()) {
                 // Even if a comment after the comma belongs to the slash, keep
                 // the remaining comments together so their order stays stable.
                 // ```python
@@ -173,6 +190,17 @@ impl FormatNodeRule<Parameters> for FormatParameters {
 
             joiner.entries(items.formatted()).finish()?;
 
+            let trailing_comma = if let Some(star) = &bare_star
+                && item.last_kwarg().is_none()
+            {
+                SimpleTokenizer::starts_at(star.separator.end(), source)
+                    .skip_trivia()
+                    .next()
+                    .is_some_and(|token| token.kind() == SimpleTokenKind::Comma)
+            } else {
+                has_trailing_comma(item, source)
+            };
+
             // Functions use the regular magic trailing comma logic, lambdas may or may not have
             // a trailing comma but it's just preserved without any magic.
             // ```python
@@ -188,15 +216,13 @@ impl FormatNodeRule<Parameters> for FormatParameters {
             if self.parentheses == ParametersParentheses::Never {
                 // For lambdas (no parentheses), preserve the trailing comma. It doesn't
                 // behave like a magic trailing comma, it's just preserved
-                if has_trailing_comma(item, source) {
+                if trailing_comma {
                     write!(f, [token(",")])?;
                 }
             } else {
                 write!(f, [token_if_breaks(",")])?;
 
-                if f.options().magic_trailing_comma().is_respect()
-                    && has_trailing_comma(item, source)
-                {
+                if f.options().magic_trailing_comma().is_respect() && trailing_comma {
                     // Make the magic trailing comma expand the group
                     write!(f, [hard_line_break()])?;
                 }
@@ -207,7 +233,7 @@ impl FormatNodeRule<Parameters> for FormatParameters {
 
         if self.parentheses == ParametersParentheses::Never {
             write!(f, [group(&format_inner), dangling_comments(dangling)])
-        } else if item.is_empty() {
+        } else if item.is_empty() && bare_star.is_none() {
             let mut f = WithNodeLevel::new(NodeLevel::ParenthesizedExpression, f);
             // No parameters, format any dangling comments between `()`
             write!(f, [empty_parenthesized("(", dangling, ")")])

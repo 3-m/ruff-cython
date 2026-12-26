@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_python_ast::{self as ast, Expr, Stmt};
 
 use ruff_macros::{ViolationMetadata, derive_message_formats};
@@ -35,7 +36,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `open`](https://docs.python.org/3/library/functions.html#open)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.219", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.219",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct OpenFileWithoutContextManager;
 
 impl Violation for OpenFileWithoutContextManager {

@@ -1,7 +1,7 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 
-use crate::Violation;
 use crate::codes::Category;
+use crate::{CythonSupport, Violation};
 
 /// ## What it does
 /// Checks for `return` statements outside of functions.
@@ -19,7 +19,11 @@ use crate::codes::Category;
 /// ## References
 /// - [Python documentation: `return`](https://docs.python.org/3/reference/simple_stmts.html#the-return-statement)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.18", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.18",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ReturnOutsideFunction;
 
 impl Violation for ReturnOutsideFunction {

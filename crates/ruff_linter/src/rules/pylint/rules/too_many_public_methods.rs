@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast as ast;
 use ruff_python_semantic::analyze::visibility::{self, Visibility::Public};
@@ -84,7 +85,7 @@ use crate::codes::Category;
 /// ## Options
 /// - `lint.pylint.max-public-methods`
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "v0.0.290", category = Category::Restriction)]
+#[violation_metadata(preview_since = "v0.0.290", category = Category::Restriction, cython = CythonSupport::Supported)]
 pub(crate) struct TooManyPublicMethods {
     methods: usize,
     max_methods: usize,
@@ -104,23 +105,53 @@ impl Violation for TooManyPublicMethods {
 /// PLR0904
 pub(crate) fn too_many_public_methods(
     checker: &Checker,
-    class_def: &ast::StmtClassDef,
+    class_stmt: &ast::Stmt,
     max_methods: usize,
 ) {
     // https://github.com/astral-sh/ruff/issues/14535
     if checker.source_type.is_stub() {
         return;
     }
-    let methods = class_def
-        .body
-        .iter()
-        .filter(|stmt| {
-            stmt.as_function_def_stmt().is_some_and(|node| {
-                matches!(visibility::method_visibility(node), Public)
-                    && !visibility::is_overload(&node.decorator_list, checker.semantic())
-            })
-        })
-        .count();
+    let (methods, range) = match class_stmt {
+        ast::Stmt::ClassDef(class_def) => (
+            class_def
+                .body
+                .iter()
+                .filter(|stmt| {
+                    stmt.as_function_def_stmt().is_some_and(|node| {
+                        matches!(visibility::method_visibility(node), Public)
+                            && !visibility::is_overload(&node.decorator_list, checker.semantic())
+                    })
+                })
+                .count(),
+            class_def.range(),
+        ),
+        ast::Stmt::CClassDef(class_def) => (
+            class_def
+                .body
+                .iter()
+                .filter(|stmt| match stmt {
+                    ast::Stmt::FunctionDef(node) => {
+                        matches!(visibility::method_visibility(node), Public)
+                            && !visibility::is_overload(&node.decorator_list, checker.semantic())
+                    }
+                    ast::Stmt::CFunctionDef(node) => {
+                        node.payload.kind == ast::CDefKind::Cpdef
+                            && matches!(visibility::c_method_visibility(node), Public)
+                            && !visibility::is_overload(
+                                &node.payload.decorator_list,
+                                checker.semantic(),
+                            )
+                    }
+                    _ => false,
+                })
+                .count(),
+            class_def.range(),
+        ),
+        _ => {
+            return;
+        }
+    };
 
     if methods > max_methods {
         checker.report_diagnostic(
@@ -128,7 +159,7 @@ pub(crate) fn too_many_public_methods(
                 methods,
                 max_methods,
             },
-            class_def.range(),
+            range,
         );
     }
 }

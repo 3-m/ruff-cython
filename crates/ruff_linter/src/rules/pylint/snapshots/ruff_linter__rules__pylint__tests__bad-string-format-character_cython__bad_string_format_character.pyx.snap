@@ -1,0 +1,51 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE1300 Unsupported format character 'z'
+ --> bad_string_format_character.pyx:4:7
+  |
+3 | # Should fire: invalid format type 'z'
+4 | print("%z" % "1")  # PLE1300
+  |       ^^^^^^^^^^
+5 | print("{:z}".format("1"))  # PLE1300
+  |
+
+PLE1300 Unsupported format character 'z'
+ --> bad_string_format_character.pyx:5:7
+  |
+3 | # Should fire: invalid format type 'z'
+4 | print("%z" % "1")  # PLE1300
+5 | print("{:z}".format("1"))  # PLE1300
+  |       ^^^^^^^^^^^^^^^^^^
+6 |
+7 | # Should not fire: valid format type
+  |
+
+PLE1300 Unsupported format character 'z'
+  --> bad_string_format_character.pyx:13:11
+   |
+11 | # Cython: cdef function case
+12 | cdef void cdef_func():
+13 |     print("%z" % "1")  # PLE1300
+   |           ^^^^^^^^^^
+14 |     cdef bytes fmt = b"%d"
+   |
+
+PLE1300 Unsupported format character 'z'
+  --> bad_string_format_character.pyx:18:11
+   |
+16 | # Cython: cpdef function case
+17 | cpdef void cpdef_func():
+18 |     print("%z" % "1")  # PLE1300
+   |           ^^^^^^^^^^
+19 |
+20 | # Cython: cdef class case
+   |
+
+PLE1300 Unsupported format character 'z'
+  --> bad_string_format_character.pyx:23:15
+   |
+21 | cdef class CythonClass:
+22 |     def method(self):
+23 |         print("%z" % "1")  # PLE1300
+   |               ^^^^^^^^^^

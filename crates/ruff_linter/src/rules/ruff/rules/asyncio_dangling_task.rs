@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use std::fmt;
 
 use ast::Stmt;
@@ -68,7 +69,7 @@ use crate::codes::Category;
 /// - [Python documentation: `asyncio.create_task`](https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task)
 /// - [Python documentation: `asyncio.TaskGroup`](https://docs.python.org/3/library/asyncio-task.html#asyncio.TaskGroup)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.247", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.247", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct AsyncioDanglingTask {
     expr: String,
     method: Method,

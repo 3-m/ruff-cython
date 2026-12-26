@@ -1,0 +1,50 @@
+---
+source: crates/ruff_linter/src/rules/flake8_bugbear/mod.rs
+---
+B027 `AbstractClass.empty_1` is an empty method in an abstract base class, but has no abstract decorator
+ --> B027.pyx:6:5
+  |
+4 |   # Python case: empty method without @abstractmethod
+5 |   class AbstractClass(ABC):
+6 | /     def empty_1(self):  # B027
+7 | |         ...
+  | |___________^
+8 |
+9 |       def empty_2(self):  # B027
+  |
+
+B027 `AbstractClass.empty_2` is an empty method in an abstract base class, but has no abstract decorator
+  --> B027.pyx:9:5
+   |
+ 7 |           ...
+ 8 |
+ 9 | /     def empty_2(self):  # B027
+10 | |         pass
+   | |____________^
+11 |
+12 |   # Cython case: regular class in Cython file
+   |
+
+B027 `CythonAbstract.empty_1` is an empty method in an abstract base class, but has no abstract decorator
+  --> B027.pyx:14:5
+   |
+12 |   # Cython case: regular class in Cython file
+13 |   class CythonAbstract(ABC):
+14 | /     def empty_1(self):  # B027
+15 | |         ...
+   | |___________^
+16 |
+17 |       def empty_2(self):  # B027
+   |
+
+B027 `CythonAbstract.empty_2` is an empty method in an abstract base class, but has no abstract decorator
+  --> B027.pyx:17:5
+   |
+15 |           ...
+16 |
+17 | /     def empty_2(self):  # B027
+18 | |         pass
+   | |____________^
+19 |
+20 |   # OK case: with @abstractmethod
+   |

@@ -278,6 +278,7 @@ Module(
                                                                         value: Int(
                                                                             3,
                                                                         ),
+                                                                        suffix: None,
                                                                     },
                                                                 ),
                                                             ],
@@ -337,6 +338,7 @@ Module(
                                                                         value: Int(
                                                                             3,
                                                                         ),
+                                                                        suffix: None,
                                                                     },
                                                                 ),
                                                                 NumberLiteral(
@@ -346,6 +348,7 @@ Module(
                                                                         value: Int(
                                                                             4,
                                                                         ),
+                                                                        suffix: None,
                                                                     },
                                                                 ),
                                                             ],
@@ -401,6 +404,7 @@ Module(
                                                             value: Int(
                                                                 3,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     debug_text: None,
@@ -491,6 +495,7 @@ Module(
                                                             value: Int(
                                                                 3,
                                                             ),
+                                                            suffix: None,
                                                         },
                                                     ),
                                                     debug_text: None,
@@ -753,6 +758,7 @@ Module(
                                                                         value: Int(
                                                                             1,
                                                                         ),
+                                                                        suffix: None,
                                                                     },
                                                                 ),
                                                                 NumberLiteral(
@@ -762,6 +768,7 @@ Module(
                                                                         value: Int(
                                                                             2,
                                                                         ),
+                                                                        suffix: None,
                                                                     },
                                                                 ),
                                                             ],
@@ -833,6 +840,7 @@ Module(
                                                                                             value: Float(
                                                                                                 3.1415,
                                                                                             ),
+                                                                                            suffix: None,
                                                                                         },
                                                                                     ),
                                                                                     debug_text: Some(
@@ -1032,6 +1040,7 @@ Module(
                                             value: Int(
                                                 10,
                                             ),
+                                            suffix: None,
                                         },
                                     ),
                                 },
@@ -1741,6 +1750,7 @@ Module(
                                                                                                             value: Int(
                                                                                                                 1,
                                                                                                             ),
+                                                                                                            suffix: None,
                                                                                                         },
                                                                                                     ),
                                                                                                 ],
@@ -1824,6 +1834,7 @@ Module(
                                                                             },
                                                                             annotation: None,
                                                                             default: None,
+                                                                            cython: None,
                                                                         },
                                                                     ],
                                                                 },

@@ -1,0 +1,51 @@
+---
+source: crates/ruff_linter/src/rules/flake8_future_annotations/mod.rs
+---
+FA102 [*] Missing `from __future__ import annotations`, but uses PEP 604 union
+ --> FA102.pyx:6:12
+  |
+5 | # Python baseline - should fire (PEP 604 union syntax)
+6 | def bar(x: list | str):  # FA102
+  |            ^^^^^^^^^^
+7 |     pass
+  |
+help: Add `from __future__ import annotations`
+  |
+5 | # Python baseline - should fire (PEP 604 union syntax)
+6 + from __future__ import annotations
+7 | def bar(x: list | str):  # FA102
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA102 [*] Missing `from __future__ import annotations`, but uses PEP 585 collection
+  --> FA102.pyx:10:12
+   |
+ 9 | # Python baseline - should fire (PEP 585 builtin generic syntax)
+10 | def baz(x: list[str]):  # FA102
+   |            ^^^^^^^^^
+11 |     pass
+   |
+help: Add `from __future__ import annotations`
+  |
+5 | # Python baseline - should fire (PEP 604 union syntax)
+6 + from __future__ import annotations
+7 | def bar(x: list | str):  # FA102
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+FA102 [*] Missing `from __future__ import annotations`, but uses PEP 585 collection
+  --> FA102.pyx:38:25
+   |
+36 | # Cython cdef class method
+37 | cdef class MyClass:
+38 |     def method(self, x: list[str]) -> None:  # FA102
+   |                         ^^^^^^^^^
+39 |         pass
+   |
+help: Add `from __future__ import annotations`
+  |
+5 | # Python baseline - should fire (PEP 604 union syntax)
+6 + from __future__ import annotations
+7 | def bar(x: list | str):  # FA102
+  |
+note: This is an unsafe fix and may change runtime behavior

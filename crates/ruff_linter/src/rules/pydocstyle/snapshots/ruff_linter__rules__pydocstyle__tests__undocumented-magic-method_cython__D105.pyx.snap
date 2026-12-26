@@ -1,0 +1,41 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D105 Missing docstring in magic method
+  --> D105.pyx:67:9
+   |
+66 |     @expect('D105: Missing docstring in magic method')
+67 |     def __str__(self=None):  # D105
+   |         ^^^^^^^
+68 |         pass
+   |
+
+D105 Missing docstring in magic method
+   --> D105.pyx:742:9
+    |
+740 |     cdef public int value
+741 |
+742 |     def __str__(self):  # D105
+    |         ^^^^^^^
+743 |         pass
+    |
+
+D105 Missing docstring in magic method
+   --> D105.pyx:745:9
+    |
+743 |         pass
+744 |
+745 |     def __repr__(self):  # D105
+    |         ^^^^^^^^
+746 |         pass
+    |
+
+D105 Missing docstring in magic method
+   --> D105.pyx:753:16
+    |
+751 |         pass
+752 |
+753 |     cpdef void __exit__(self, exc_type, exc_val, exc_tb):  # D105
+    |                ^^^^^^^^
+754 |         pass
+    |

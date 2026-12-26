@@ -1,0 +1,118 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLE2510 [*] Invalid unescaped character backspace, use "\b" instead
+ --> PLE2510.pyx:4:6
+  |
+3 | # Python baseline - contains backspace control character (BS)
+4 | x = "␈"  # PLE2510
+  |      ^
+5 |
+6 | # Negative case - uses escape sequence (should not fire)
+  |
+help: Replace with escape sequence
+  |
+3 | # Python baseline - contains backspace control character (BS)
+  - x = "␈"  # PLE2510
+4 + x = "\b"  # PLE2510
+5 |
+  |
+
+PLE2510 [*] Invalid unescaped character backspace, use "\b" instead
+  --> PLE2510.pyx:11:10
+   |
+ 9 | # cdef function with invalid backspace
+10 | cdef void cdef_invalid():
+11 |     z = "␈"  # PLE2510
+   |          ^
+12 |     pass
+   |
+help: Replace with escape sequence
+   |
+10 | cdef void cdef_invalid():
+   -     z = "␈"  # PLE2510
+11 +     z = "\b"  # PLE2510
+12 |     pass
+   |
+
+PLE2510 [*] Invalid unescaped character backspace, use "\b" instead
+  --> PLE2510.pyx:21:10
+   |
+19 | # cpdef function with invalid backspace
+20 | cpdef void cpdef_invalid():
+21 |     a = "␈"  # PLE2510
+   |          ^
+22 |     pass
+   |
+help: Replace with escape sequence
+   |
+20 | cpdef void cpdef_invalid():
+   -     a = "␈"  # PLE2510
+21 +     a = "\b"  # PLE2510
+22 |     pass
+   |
+
+PLE2510 [*] Invalid unescaped character backspace, use "\b" instead
+  --> PLE2510.pyx:32:21
+   |
+30 | cdef class CythonClass:
+31 |     def python_init(self):
+32 |         self.val = "␈"  # PLE2510
+   |                     ^
+33 |     
+34 |     def python_method(self):
+   |
+help: Replace with escape sequence
+   |
+31 |     def python_init(self):
+   -         self.val = "␈"  # PLE2510
+32 +         self.val = "\b"  # PLE2510
+33 |     
+   |
+
+PLE2510 [*] Invalid unescaped character backspace, use "\b" instead
+  --> PLE2510.pyx:35:14
+   |
+34 |     def python_method(self):
+35 |         e = "␈"  # PLE2510
+   |              ^
+36 |     
+37 |     cdef void cdef_method(self):
+   |
+help: Replace with escape sequence
+   |
+34 |     def python_method(self):
+   -         e = "␈"  # PLE2510
+35 +         e = "\b"  # PLE2510
+36 |     
+   |
+
+PLE2510 [*] Invalid unescaped character backspace, use "\b" instead
+  --> PLE2510.pyx:38:14
+   |
+37 |     cdef void cdef_method(self):
+38 |         c = "␈"  # PLE2510
+   |              ^
+39 |     
+40 |     cpdef void cpdef_method(self):
+   |
+help: Replace with escape sequence
+   |
+37 |     cdef void cdef_method(self):
+   -         c = "␈"  # PLE2510
+38 +         c = "\b"  # PLE2510
+39 |     
+   |
+
+PLE2510 [*] Invalid unescaped character backspace, use "\b" instead
+  --> PLE2510.pyx:41:14
+   |
+40 |     cpdef void cpdef_method(self):
+41 |         d = "␈"  # PLE2510
+   |              ^
+help: Replace with escape sequence
+   |
+40 |     cpdef void cpdef_method(self):
+   -         d = "␈"  # PLE2510
+41 +         d = "\b"  # PLE2510
+   |

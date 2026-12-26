@@ -1,0 +1,153 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+ --> boolean_chained_comparison.pyx:7:4
+  |
+5 | b = 2
+6 | c = 3
+7 | if a < b and b < c:  # PLR1716
+  |    ^^^^^^^^^^^^^^^
+8 |     pass
+  |
+help: Use a single compare expression
+  |
+6 | c = 3
+  - if a < b and b < c:  # PLR1716
+7 + if a < b < c:  # PLR1716
+8 |     pass
+  |
+
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+  --> boolean_chained_comparison.pyx:14:4
+   |
+12 | cdef int y = 2
+13 | cdef int z = 3
+14 | if x < y and y < z:  # PLR1716
+   |    ^^^^^^^^^^^^^^^
+15 |     pass
+   |
+help: Use a single compare expression
+   |
+13 | cdef int z = 3
+   - if x < y and y < z:  # PLR1716
+14 + if x < y < z:  # PLR1716
+15 |     pass
+   |
+
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+  --> boolean_chained_comparison.pyx:22:8
+   |
+20 |     cdef int q = 2
+21 |     cdef int r = 3
+22 |     if p < q and q < r:  # PLR1716
+   |        ^^^^^^^^^^^^^^^
+23 |         pass
+   |
+help: Use a single compare expression
+   |
+21 |     cdef int r = 3
+   -     if p < q and q < r:  # PLR1716
+22 +     if p < q < r:  # PLR1716
+23 |         pass
+   |
+
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+  --> boolean_chained_comparison.pyx:28:4
+   |
+26 | cdef int* ptr1 = &x
+27 | cdef int* ptr2 = &y
+28 | if ptr1 < ptr2 and ptr2 < NULL:  # PLR1716
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |     pass
+   |
+help: Use a single compare expression
+   |
+27 | cdef int* ptr2 = &y
+   - if ptr1 < ptr2 and ptr2 < NULL:  # PLR1716
+28 + if ptr1 < ptr2 < NULL:  # PLR1716
+29 |     pass
+   |
+
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+  --> boolean_chained_comparison.pyx:36:8
+   |
+34 |     cdef int b = 2
+35 |     cdef int c = 3
+36 |     if a < b and b < c:  # PLR1716
+   |        ^^^^^^^^^^^^^^^
+37 |         pass
+   |
+help: Use a single compare expression
+   |
+35 |     cdef int c = 3
+   -     if a < b and b < c:  # PLR1716
+36 +     if a < b < c:  # PLR1716
+37 |         pass
+   |
+
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+  --> boolean_chained_comparison.pyx:58:12
+   |
+56 | cdef class MyClass:
+57 |     def check(self):
+58 |         if a < b and b < c:  # PLR1716
+   |            ^^^^^^^^^^^^^^^
+59 |             pass
+   |
+help: Use a single compare expression
+   |
+57 |     def check(self):
+   -         if a < b and b < c:  # PLR1716
+58 +         if a < b < c:  # PLR1716
+59 |             pass
+   |
+
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+  --> boolean_chained_comparison.pyx:66:8
+   |
+64 |     cdef int n = 2
+65 |     cdef int o = 3
+66 |     if m < n and n < o:  # PLR1716
+   |        ^^^^^^^^^^^^^^^
+67 |         pass
+   |
+help: Use a single compare expression
+   |
+65 |     cdef int o = 3
+   -     if m < n and n < o:  # PLR1716
+66 +     if m < n < o:  # PLR1716
+67 |         pass
+   |
+
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+  --> boolean_chained_comparison.pyx:74:12
+   |
+72 |     cdef int j = 2
+73 |     cdef int k = 3
+74 |     return i < j and j < k  # PLR1716
+   |            ^^^^^^^^^^^^^^^
+75 |
+76 | # Cdef class method with chained comparison
+   |
+help: Use a single compare expression
+   |
+73 |     cdef int k = 3
+   -     return i < j and j < k  # PLR1716
+74 +     return i < j < k  # PLR1716
+75 |
+   |
+
+PLR1716 [*] Contains chained boolean comparison that can be simplified
+  --> boolean_chained_comparison.pyx:79:16
+   |
+77 | cdef class ComparerClass:
+78 |     cpdef bint compare(self, int u, int v, int w):
+79 |         return u < v and v < w  # PLR1716
+   |                ^^^^^^^^^^^^^^^
+help: Use a single compare expression
+   |
+78 |     cpdef bint compare(self, int u, int v, int w):
+   -         return u < v and v < w  # PLR1716
+79 +         return u < v < w  # PLR1716
+   |

@@ -1,0 +1,66 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF057 [*] Value being rounded is already an integer
+ --> RUF057.pyx:1:5
+  |
+1 | a = round(1, 0)  # RUF057
+  |     ^^^^^^^^^^^
+2 |
+3 | # cdef function
+  |
+help: Remove unnecessary `round` call
+  |
+  - a = round(1, 0)  # RUF057
+1 + a = 1  # RUF057
+2 |
+  |
+
+RUF057 [*] Value being rounded is already an integer
+ --> RUF057.pyx:5:9
+  |
+3 | # cdef function
+4 | cdef object cdef_round():
+5 |     x = round(5, 0)  # RUF057
+  |         ^^^^^^^^^^^
+6 |     return x
+  |
+help: Remove unnecessary `round` call
+  |
+4 | cdef object cdef_round():
+  -     x = round(5, 0)  # RUF057
+5 +     x = 5  # RUF057
+6 |     return x
+  |
+
+RUF057 [*] Value being rounded is already an integer
+  --> RUF057.pyx:10:12
+   |
+ 8 | # cpdef function
+ 9 | cpdef object cpdef_round():
+10 |     return round(10, 0)  # RUF057
+   |            ^^^^^^^^^^^^
+11 |
+12 | # cdef class
+   |
+help: Remove unnecessary `round` call
+   |
+9  | cpdef object cpdef_round():
+   -     return round(10, 0)  # RUF057
+10 +     return 10  # RUF057
+11 |
+   |
+
+RUF057 [*] Value being rounded is already an integer
+  --> RUF057.pyx:15:16
+   |
+13 | cdef class RoundClass:
+14 |     def process(self):
+15 |         return round(3, 0)  # RUF057
+   |                ^^^^^^^^^^^
+help: Remove unnecessary `round` call
+   |
+14 |     def process(self):
+   -         return round(3, 0)  # RUF057
+15 +         return 3  # RUF057
+   |

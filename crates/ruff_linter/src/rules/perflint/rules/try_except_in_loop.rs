@@ -1,3 +1,4 @@
+use crate::CythonSupport;
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::{self as ast, PythonVersion, Stmt};
@@ -78,7 +79,7 @@ use crate::codes::Category;
 /// ## Options
 /// - `target-version`
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.276", category = Category::Pedantic)]
+#[violation_metadata(stable_since = "v0.0.276", category = Category::Pedantic, cython = CythonSupport::Supported)]
 pub(crate) struct TryExceptInLoop;
 
 impl Violation for TryExceptInLoop {
@@ -127,7 +128,11 @@ impl StatementVisitor<'_> for LoopControlFlowVisitor {
     fn visit_stmt(&mut self, stmt: &Stmt) {
         match stmt {
             Stmt::Break(_) | Stmt::Continue(_) => self.has_break_or_continue = true,
-            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {
+            Stmt::FunctionDef(_)
+            | Stmt::ClassDef(_)
+            | Stmt::CFunctionDef(_)
+            | Stmt::CClassDef(_)
+            | Stmt::CProperty(_) => {
                 // Don't recurse.
             }
             _ => walk_stmt(self, stmt),

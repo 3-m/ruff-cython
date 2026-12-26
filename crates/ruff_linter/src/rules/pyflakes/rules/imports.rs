@@ -3,6 +3,7 @@ use ruff_python_semantic::{BindingKind, Scope, ScopeId};
 use ruff_source_file::SourceRow;
 use ruff_text_size::Ranged;
 
+use crate::CythonSupport;
 use crate::Violation;
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
@@ -35,7 +36,11 @@ use crate::codes::Category;
 ///     print(filename)
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.44", category = Category::Suspicious)]
+#[violation_metadata(
+    stable_since = "v0.0.44",
+    category = Category::Suspicious,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct ImportShadowedByLoopVar {
     name: String,
     row: SourceRow,
@@ -128,7 +133,11 @@ pub(crate) fn import_shadowed_by_loop_var(checker: &Checker, scope_id: ScopeId, 
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#imports
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.18", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.18",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct StarImport {
     pub(crate) name: String,
 }
@@ -167,7 +176,11 @@ impl Violation for StarImport {
 /// ## References
 /// - [Python documentation: Future statements](https://docs.python.org/3/reference/simple_stmts.html#future)
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.34", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.34",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct LateFutureImport;
 
 impl Violation for LateFutureImport {
@@ -212,7 +225,11 @@ impl Violation for LateFutureImport {
 ///     return pi * radius**2
 /// ```
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.44", category = Category::Pedantic)]
+#[violation_metadata(
+    stable_since = "v0.0.44",
+    category = Category::Pedantic,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct PossiblyUndefinedNameWithStarImport {
     pub(crate) name: String,
 }
@@ -254,7 +271,11 @@ impl Violation for PossiblyUndefinedNameWithStarImport {
 ///
 /// [PEP 8]: https://peps.python.org/pep-0008/#imports
 #[derive(ViolationMetadata)]
-#[violation_metadata(stable_since = "v0.0.37", category = Category::Correctness)]
+#[violation_metadata(
+    stable_since = "v0.0.37",
+    category = Category::Correctness,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonModuleLevelStarImport {
     pub(crate) name: String,
 }

@@ -1,0 +1,53 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+---
+RUF063 Use `annotationlib.get_annotations` instead of `__dict__` access
+ --> RUF063.pyx:6:19
+  |
+4 | # Python case - should fire
+5 | class Foo:
+6 |     annotations = Foo.__dict__.get("__annotations__", {})  # RUF063
+  |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | class Bar:
+  |
+
+RUF063 Use `annotationlib.get_annotations` instead of `__dict__` access
+  --> RUF063.pyx:9:13
+   |
+ 8 | class Bar:
+ 9 |     annot = Bar.__dict__["__annotations__"]  # RUF063
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |
+11 | # Inside Python class
+   |
+
+RUF063 Use `annotationlib.get_annotations` instead of `__dict__` access
+  --> RUF063.pyx:13:9
+   |
+11 | # Inside Python class
+12 | class CythonClass:
+13 |     x = CythonClass.__dict__.get("__annotations__")  # RUF063
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | # Negative case: not accessing __annotations__
+   |
+
+RUF063 Use `annotationlib.get_annotations` instead of `__dict__` access
+  --> RUF063.pyx:22:23
+   |
+20 | cdef void cdef_test():
+21 |     class DefFoo:
+22 |         annotations = DefFoo.__dict__.get("__annotations__", {})  # RUF063
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |
+24 | # Cython: cdef class with class-level code - should fire
+   |
+
+RUF063 Use `annotationlib.get_annotations` instead of `__dict__` access
+  --> RUF063.pyx:26:19
+   |
+24 | # Cython: cdef class with class-level code - should fire
+25 | cdef class MyCythonClass:
+26 |     annotations = MyCythonClass.__dict__.get("__annotations__", {})  # RUF063
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

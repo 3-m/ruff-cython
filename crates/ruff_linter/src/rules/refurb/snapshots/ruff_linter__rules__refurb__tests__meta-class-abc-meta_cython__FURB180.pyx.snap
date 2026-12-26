@@ -1,0 +1,36 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB180 [*] Use of `metaclass=abc.ABCMeta` to define abstract base class
+  --> FURB180.pyx:9:15
+   |
+ 8 | # Python baseline - should fire
+ 9 | class PyClass(metaclass=ABCMeta):  # FURB180
+   |               ^^^^^^^^^^^^^^^^^
+10 |     pass
+   |
+help: Replace with `abc.ABC`
+   |
+8  | # Python baseline - should fire
+   - class PyClass(metaclass=ABCMeta):  # FURB180
+9  + class PyClass(ABC):  # FURB180
+10 |     pass
+   |
+
+FURB180 [*] Use of `metaclass=abc.ABCMeta` to define abstract base class
+  --> FURB180.pyx:14:21
+   |
+12 | # cdef function with inner class - should fire
+13 | cdef int cdef_with_metaclass():
+14 |     class CdefInner(metaclass=ABCMeta):  # FURB180
+   |                     ^^^^^^^^^^^^^^^^^
+15 |         pass
+16 |     return 0
+   |
+help: Replace with `abc.ABC`
+   |
+13 | cdef int cdef_with_metaclass():
+   -     class CdefInner(metaclass=ABCMeta):  # FURB180
+14 +     class CdefInner(ABC):  # FURB180
+15 |         pass
+   |

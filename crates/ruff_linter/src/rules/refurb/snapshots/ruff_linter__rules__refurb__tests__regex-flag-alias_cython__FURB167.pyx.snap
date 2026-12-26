@@ -1,0 +1,159 @@
+---
+source: crates/ruff_linter/src/rules/refurb/mod.rs
+---
+FURB167 [*] Use of regular expression alias `re.I`
+ --> FURB167.pyx:7:31
+  |
+6 | # Python baseline - should fire
+7 | pattern = re.compile(r"test", re.I)  # FURB167
+  |                               ^^^^
+8 | match = re.search(r"pattern", re.M | re.I)  # FURB167
+  |
+help: Replace with `re.IGNORECASE`
+  |
+6 | # Python baseline - should fire
+  - pattern = re.compile(r"test", re.I)  # FURB167
+7 + pattern = re.compile(r"test", re.IGNORECASE)  # FURB167
+8 | match = re.search(r"pattern", re.M | re.I)  # FURB167
+  |
+
+FURB167 [*] Use of regular expression alias `re.M`
+  --> FURB167.pyx:8:31
+   |
+ 6 | # Python baseline - should fire
+ 7 | pattern = re.compile(r"test", re.I)  # FURB167
+ 8 | match = re.search(r"pattern", re.M | re.I)  # FURB167
+   |                               ^^^^
+ 9 |
+10 | # cdef function
+   |
+help: Replace with `re.MULTILINE`
+  |
+7 | pattern = re.compile(r"test", re.I)  # FURB167
+  - match = re.search(r"pattern", re.M | re.I)  # FURB167
+8 + match = re.search(r"pattern", re.MULTILINE | re.I)  # FURB167
+9 |
+  |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> FURB167.pyx:8:38
+   |
+ 6 | # Python baseline - should fire
+ 7 | pattern = re.compile(r"test", re.I)  # FURB167
+ 8 | match = re.search(r"pattern", re.M | re.I)  # FURB167
+   |                                      ^^^^
+ 9 |
+10 | # cdef function
+   |
+help: Replace with `re.IGNORECASE`
+  |
+7 | pattern = re.compile(r"test", re.I)  # FURB167
+  - match = re.search(r"pattern", re.M | re.I)  # FURB167
+8 + match = re.search(r"pattern", re.M | re.IGNORECASE)  # FURB167
+9 |
+  |
+
+FURB167 [*] Use of regular expression alias `re.S`
+  --> FURB167.pyx:12:30
+   |
+10 | # cdef function
+11 | cdef void cdef_regex():
+12 |     p1 = re.compile(r"test", re.S)  # FURB167
+   |                              ^^^^
+13 |     p2 = re.compile(r"regex", re.M)  # FURB167
+   |
+help: Replace with `re.DOTALL`
+   |
+11 | cdef void cdef_regex():
+   -     p1 = re.compile(r"test", re.S)  # FURB167
+12 +     p1 = re.compile(r"test", re.DOTALL)  # FURB167
+13 |     p2 = re.compile(r"regex", re.M)  # FURB167
+   |
+
+FURB167 [*] Use of regular expression alias `re.M`
+  --> FURB167.pyx:13:31
+   |
+11 | cdef void cdef_regex():
+12 |     p1 = re.compile(r"test", re.S)  # FURB167
+13 |     p2 = re.compile(r"regex", re.M)  # FURB167
+   |                               ^^^^
+14 |
+15 | # cpdef function
+   |
+help: Replace with `re.MULTILINE`
+   |
+12 |     p1 = re.compile(r"test", re.S)  # FURB167
+   -     p2 = re.compile(r"regex", re.M)  # FURB167
+13 +     p2 = re.compile(r"regex", re.MULTILINE)  # FURB167
+14 |
+   |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> FURB167.pyx:17:32
+   |
+15 | # cpdef function
+16 | cpdef object cpdef_regex(str pattern):
+17 |     return re.compile(pattern, re.I)  # FURB167
+   |                                ^^^^
+18 |
+19 | # cdef class with methods
+   |
+help: Replace with `re.IGNORECASE`
+   |
+16 | cpdef object cpdef_regex(str pattern):
+   -     return re.compile(pattern, re.I)  # FURB167
+17 +     return re.compile(pattern, re.IGNORECASE)  # FURB167
+18 |
+   |
+
+FURB167 [*] Use of regular expression alias `re.M`
+  --> FURB167.pyx:22:36
+   |
+20 | cdef class RegexMatcher:
+21 |     def def_method(self):
+22 |         return re.compile(r"test", re.M)  # FURB167
+   |                                    ^^^^
+23 |     
+24 |     cdef object cdef_method(self):
+   |
+help: Replace with `re.MULTILINE`
+   |
+21 |     def def_method(self):
+   -         return re.compile(r"test", re.M)  # FURB167
+22 +         return re.compile(r"test", re.MULTILINE)  # FURB167
+23 |     
+   |
+
+FURB167 [*] Use of regular expression alias `re.S`
+  --> FURB167.pyx:25:38
+   |
+24 |     cdef object cdef_method(self):
+25 |         return re.search(r"pattern", re.S)  # FURB167
+   |                                      ^^^^
+26 |     
+27 |     cpdef object cpdef_method(self, str pat):
+   |
+help: Replace with `re.DOTALL`
+   |
+24 |     cdef object cdef_method(self):
+   -         return re.search(r"pattern", re.S)  # FURB167
+25 +         return re.search(r"pattern", re.DOTALL)  # FURB167
+26 |     
+   |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> FURB167.pyx:28:32
+   |
+27 |     cpdef object cpdef_method(self, str pat):
+28 |         return re.compile(pat, re.I)  # FURB167
+   |                                ^^^^
+29 |
+30 | # Negative case - should not fire
+   |
+help: Replace with `re.IGNORECASE`
+   |
+27 |     cpdef object cpdef_method(self, str pat):
+   -         return re.compile(pat, re.I)  # FURB167
+28 +         return re.compile(pat, re.IGNORECASE)  # FURB167
+29 |
+   |

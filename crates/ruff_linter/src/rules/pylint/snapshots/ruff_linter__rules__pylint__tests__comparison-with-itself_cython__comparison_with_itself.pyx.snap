@@ -1,0 +1,65 @@
+---
+source: crates/ruff_linter/src/rules/pylint/mod.rs
+---
+PLR0124 Name compared with itself, consider replacing `foo == foo`
+ --> comparison_with_itself.pyx:5:10
+  |
+3 | # Python case - name compared with itself (should fire)
+4 | foo = 5
+5 | result = foo == foo  # PLR0124
+  |          ^^^
+6 |
+7 | # Cython case - C-typed variable compared with itself (should fire)
+  |
+
+PLR0124 Name compared with itself, consider replacing `c_value == c_value`
+  --> comparison_with_itself.pyx:9:22
+   |
+ 7 | # Cython case - C-typed variable compared with itself (should fire)
+ 8 | cdef int c_value = 10
+ 9 | cdef bint c_result = c_value == c_value  # PLR0124
+   |                      ^^^^^^^
+10 |
+11 | # Cython inside cdef function
+   |
+
+PLR0124 Name compared with itself, consider replacing `x == x`
+  --> comparison_with_itself.pyx:14:22
+   |
+12 | cdef void test_comparison():
+13 |     cdef int x = 5
+14 |     cdef bint flag = x == x  # PLR0124
+   |                      ^
+15 |
+16 | # Cython inside cpdef function  
+   |
+
+PLR0124 Name compared with itself, consider replacing `val == val`
+  --> comparison_with_itself.pyx:18:12
+   |
+16 | # Cython inside cpdef function  
+17 | cpdef bint cpdef_comparison(int val):
+18 |     return val == val  # PLR0124
+   |            ^^^
+19 |
+20 | # Function call case - should fire
+   |
+
+PLR0124 Name compared with itself, consider replacing `id(x) == id(x)`
+  --> comparison_with_itself.pyx:22:11
+   |
+20 | # Function call case - should fire
+21 | x = 100
+22 | result2 = id(x) == id(x)  # PLR0124
+   |           ^^^^^
+23 |
+24 | # Cython with call on C types
+   |
+
+PLR0124 Name compared with itself, consider replacing `x == x`
+  --> comparison_with_itself.pyx:39:16
+   |
+37 |     def compare_names(self):
+38 |         cdef int x = 5
+39 |         return x == x  # PLR0124
+   |                ^

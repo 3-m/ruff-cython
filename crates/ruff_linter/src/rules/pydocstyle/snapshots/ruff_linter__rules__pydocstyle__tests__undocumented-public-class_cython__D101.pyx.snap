@@ -1,0 +1,28 @@
+---
+source: crates/ruff_linter/src/rules/pydocstyle/mod.rs
+---
+D101 Missing docstring in public class
+  --> D101.pyx:16:7
+   |
+16 | class class_:  # D101
+   |       ^^^^^^
+17 |
+18 |     expect('meta', 'D419: Docstring is empty')
+   |
+
+D101 Missing docstring in public class
+   --> D101.pyx:739:12
+    |
+739 | cdef class cdef_class_:  # D101
+    |            ^^^^^^^^^^^
+740 |     cdef public int value
+    |
+
+D101 Missing docstring in public class
+   --> D101.pyx:754:12
+    |
+753 | # Test D101 with undocumented cdef class
+754 | cdef class UndocumentedCdefClass:  # D101
+    |            ^^^^^^^^^^^^^^^^^^^^^
+755 |     pass
+    |

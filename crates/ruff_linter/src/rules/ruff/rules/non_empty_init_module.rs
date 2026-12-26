@@ -5,6 +5,7 @@ use ruff_python_semantic::analyze::typing::is_type_checking_block;
 use ruff_text_size::Ranged;
 
 use crate::codes::Category;
+use crate::cython::CythonSupport;
 use crate::{Violation, checkers::ast::Checker};
 
 /// ## What it does
@@ -78,7 +79,11 @@ use crate::{Violation, checkers::ast::Checker};
 ///
 /// [PEP-562]: https://peps.python.org/pep-0562/
 #[derive(ViolationMetadata)]
-#[violation_metadata(preview_since = "0.14.11", category = Category::Restriction)]
+#[violation_metadata(
+    preview_since = "0.14.11",
+    category = Category::Restriction,
+    cython = CythonSupport::Supported
+)]
 pub(crate) struct NonEmptyInitModule {
     strictly_empty_init_modules: bool,
 }
@@ -96,7 +101,7 @@ impl Violation for NonEmptyInitModule {
 
 /// RUF067
 pub(crate) fn non_empty_init_module(checker: &Checker, stmt: &Stmt) {
-    if !checker.in_init_module() {
+    if !checker.in_init_module() && !checker.in_cython_init_module() {
         return;
     }
 
@@ -123,8 +128,10 @@ pub(crate) fn non_empty_init_module(checker: &Checker, stmt: &Stmt) {
 
     if !strictly_empty_init_modules {
         match stmt {
-            // Allow imports
-            Stmt::Import(_) | Stmt::ImportFrom(_) => return,
+            // Allow imports, including Cython's `cimport`
+            Stmt::Import(_) | Stmt::ImportFrom(_) | Stmt::CImport(_) | Stmt::CImportFrom(_) => {
+                return;
+            }
 
             // Allow PEP-562 module `__getattr__` and `__dir__`
             Stmt::FunctionDef(func) if matches!(&*func.name, "__getattr__" | "__dir__") => return,

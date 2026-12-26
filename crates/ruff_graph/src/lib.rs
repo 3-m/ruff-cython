@@ -1,9 +1,12 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 
 use ruff_db::system::{SystemPath, SystemPathBuf};
+use ruff_linter::cython_companion;
 use ruff_linter::source_kind::SourceKind;
+use ruff_python_ast::PySourceType;
 use ruff_python_ast::helpers::to_module_path;
 use ruff_python_parser::{ParseOptions, parse};
 pub use ty_module_resolver::ResolverEnvironment;
@@ -17,6 +20,57 @@ mod collector;
 mod db;
 mod resolver;
 mod settings;
+
+/// Returns the effective package context for a Cython source file.
+///
+/// Python package discovery deliberately ignores Cython-only initializers. When both Python and
+/// Cython discovery find package roots, use the wider ancestor so relative imports retain all
+/// package components. If the paths are unexpectedly incomparable, preserve the resolver's
+/// context.
+pub fn cython_package_context(
+    path: &Path,
+    source_type: PySourceType,
+    resolver_package: Option<&Path>,
+) -> Option<PathBuf> {
+    if !matches!(
+        source_type,
+        PySourceType::Cython | PySourceType::CythonDefinition
+    ) {
+        return None;
+    }
+
+    let cython_package = cython_package_root(path)?;
+
+    let package = match resolver_package {
+        Some(resolver_package) if cython_package.starts_with(resolver_package) => resolver_package,
+        Some(resolver_package) if resolver_package.starts_with(&cython_package) => &cython_package,
+        Some(resolver_package) => resolver_package,
+        None => &cython_package,
+    };
+
+    Some(package.to_path_buf())
+}
+
+fn cython_package_root(path: &Path) -> Option<PathBuf> {
+    let mut parent = path.parent()?;
+    let mut package_root = None;
+    loop {
+        let has_package_marker = ["__init__.py", "__init__.pxd", "__init__.pyx"]
+            .iter()
+            .any(|initializer| parent.join(initializer).is_file());
+        if !has_package_marker {
+            break;
+        }
+
+        package_root = Some(parent.to_path_buf());
+        let Some(ancestor) = parent.parent() else {
+            break;
+        };
+        parent = ancestor;
+    }
+
+    package_root
+}
 
 #[derive(Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -38,6 +92,13 @@ impl ModuleImports {
             .with_target_version(environment.python_version(db));
         let parsed = parse(source.source_code(), parse_options)?;
 
+        let cython_package = cython_package_context(
+            path.as_std_path(),
+            source.py_source_type(),
+            package.map(SystemPath::as_std_path),
+        )
+        .and_then(|path| SystemPathBuf::from_path_buf(path).ok());
+        let package = cython_package.as_deref().or(package);
         let module_path =
             package.and_then(|package| to_module_path(package.as_std_path(), path.as_std_path()));
 
@@ -57,6 +118,20 @@ impl ModuleImports {
                 if let Some(path) = resolved.as_system_path() {
                     resolved_imports.insert(path.to_path_buf());
                 }
+            }
+        }
+
+        // Cython also reads a `.pyx` file's companion `.pxd` and every file it `include`s.
+        for dependency in cython_companion::dependencies(
+            path.as_std_path(),
+            source.py_source_type(),
+            source.source_code(),
+            environment.python_version(db),
+        ) {
+            if dependency.is_file()
+                && let Ok(dependency) = SystemPathBuf::from_path_buf(dependency)
+            {
+                resolved_imports.insert(dependency);
             }
         }
 
