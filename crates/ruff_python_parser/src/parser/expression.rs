@@ -62,6 +62,7 @@ pub(super) const EXPR_SET: TokenSet = TokenSet::new([
     TokenKind::FStringStart,
     TokenKind::TStringStart,
     TokenKind::IpyEscapeCommand,
+    TokenKind::Backquote,
 ])
 .union(LITERAL_SET);
 
@@ -724,6 +725,33 @@ impl<'src> Parser<'src> {
         }
     }
 
+    pub(super) fn parse_integer_literal(&mut self) -> ast::ExprNumberLiteral {
+        let start = self.node_start();
+        let suffix = if self.options.mode == Mode::Cython {
+            self.current_c_int_suffix()
+        } else {
+            CIntSuffix::None
+        };
+        // test_err cython_pure_python_mode_int_suffix
+        // # parse_options: {"mode": "cython-pure"}
+        // a = 1L
+        // b = 10UL
+        if suffix != CIntSuffix::None && !self.allows_c_syntax() {
+            self.add_error(
+                ParseErrorType::OtherError(
+                    "C integer suffixes are not allowed in pure Python mode".to_string(),
+                ),
+                self.current_token_range(),
+            );
+        }
+        ast::ExprNumberLiteral {
+            value: Number::Int(self.bump_int()),
+            suffix,
+            range: self.node_range(start),
+            node_index: AtomicNodeIndex::NONE,
+        }
+    }
+
     /// Parses an atom and any following calls, subscripts, or attributes.
     ///
     /// See: <https://docs.python.org/3/reference/expressions.html#primaries>
@@ -758,30 +786,7 @@ impl<'src> Parser<'src> {
                 // b = 010
                 // c = 000
                 // d = 0123UL
-                let suffix = if self.options.mode == Mode::Cython {
-                    self.current_c_int_suffix()
-                } else {
-                    CIntSuffix::None
-                };
-                // test_err cython_pure_python_mode_int_suffix
-                // # parse_options: {"mode": "cython-pure"}
-                // a = 1L
-                // b = 10UL
-                if suffix != CIntSuffix::None && !self.allows_c_syntax() {
-                    self.add_error(
-                        ParseErrorType::OtherError(
-                            "C integer suffixes are not allowed in pure Python mode".to_string(),
-                        ),
-                        self.current_token_range(),
-                    );
-                }
-                let value = self.bump_int();
-                Expr::NumberLiteral(ast::ExprNumberLiteral {
-                    value: Number::Int(value),
-                    suffix,
-                    range: self.node_range(start),
-                    node_index: AtomicNodeIndex::NONE,
-                })
+                Expr::NumberLiteral(self.parse_integer_literal())
             }
             TokenKind::True => {
                 self.bump(TokenKind::True);
@@ -841,11 +846,18 @@ impl<'src> Parser<'src> {
             TokenKind::Lsqb => self.parse_list_like_expression(),
             TokenKind::Lbrace => self.parse_set_or_dict_like_expression(),
 
+            // test_ok cython_backquote_repr
+            // # parse_options: {"mode": "cython"}
+            // `x`
+            // y = `x, f(z)`.upper()
+            // z = ``x + 1``
+
+            // test_err cython_backquote_repr
+            // # parse_options: {"mode": "cython"}
+            // y = `x
+            // after = 1
+            TokenKind::Backquote => Expr::CBackquote(self.parse_backquote_expression()),
             kind => {
-                // test_err cython_backquote_repr
-                // # parse_options: {"mode": "cython"}
-                // x = 1
-                // y = `x`
                 if kind.is_keyword() {
                     Expr::Name(self.parse_name(context))
                 } else {
@@ -878,6 +890,38 @@ impl<'src> Parser<'src> {
         ParsedExpr {
             expr: lhs,
             is_parenthesized,
+        }
+    }
+
+    /// Parse a Cython backquote expression. Unlike a tuple display, a comma
+    /// always requires another operand, which may itself start with a backquote.
+    fn parse_backquote_expression(&mut self) -> ast::ExprCBackquote {
+        let start = self.node_start();
+        self.bump(TokenKind::Backquote);
+        let operand_start = self.node_start();
+        let first = self.parse_conditional_expression_or_higher().expr;
+        let operand = if self.at(TokenKind::Comma) {
+            let snapshot = self.expr_scratch.snapshot();
+            self.expr_scratch.push(first);
+            while self.eat(TokenKind::Comma) {
+                let next = self.parse_conditional_expression_or_higher().expr;
+                self.expr_scratch.push(next);
+            }
+            Expr::Tuple(ast::ExprTuple {
+                elts: self.expr_scratch.take(snapshot),
+                ctx: ExprContext::Load,
+                range: self.node_range(operand_start),
+                node_index: AtomicNodeIndex::NONE,
+                parenthesized: false,
+            })
+        } else {
+            first
+        };
+        self.expect(TokenKind::Backquote);
+        ast::ExprCBackquote {
+            operand: Box::new(operand),
+            range: self.node_range(start),
+            node_index: AtomicNodeIndex::NONE,
         }
     }
 

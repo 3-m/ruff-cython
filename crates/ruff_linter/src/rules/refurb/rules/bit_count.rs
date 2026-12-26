@@ -178,6 +178,7 @@ pub(crate) fn bit_count(checker: &Checker, call: &ExprCall) {
         | Expr::EllipsisLiteral(_)
         | Expr::Attribute(_)
         | Expr::Subscript(_)
+        | Expr::CBackquote(_)
         | Expr::CForFromBounds(_) => false,
     };
 

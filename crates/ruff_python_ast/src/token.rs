@@ -178,6 +178,8 @@ pub enum TokenKind {
     EndOfFile,
     /// Token kind for a question mark `?`.
     Question,
+    /// A Cython backquote delimiter.
+    Backquote,
     /// Token kind for an exclamation mark `!`.
     Exclamation,
     /// Token kind for a left parenthesis `(`.
@@ -659,6 +661,7 @@ impl fmt::Display for TokenKind {
             TokenKind::IpyEscapeCommand => "IPython escape command",
             TokenKind::Comment => "comment",
             TokenKind::Question => "`?`",
+            TokenKind::Backquote => "backquote",
             TokenKind::Exclamation => "`!`",
             TokenKind::Lpar => "`(`",
             TokenKind::Rpar => "`)`",

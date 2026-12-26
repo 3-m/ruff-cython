@@ -152,30 +152,32 @@ pub(crate) static EXCLUDE: &[FilePattern] = &[
     FilePattern::Builtin("venv"),
 ];
 
-pub(crate) static INCLUDE: &[FilePattern] = &[
-    FilePattern::Builtin("*.py"),
-    FilePattern::Builtin("*.pyi"),
-    FilePattern::Builtin("*.ipynb"),
-    FilePattern::Builtin("**/pyproject.toml"),
-    FilePattern::Builtin("**/ruff.toml"),
-    FilePattern::Builtin("**/.ruff.toml"),
-    FilePattern::Builtin("*.md"),
-];
-pub(crate) static INCLUDE_PREVIEW: &[FilePattern] = &[
-    FilePattern::Builtin("*.py"),
-    FilePattern::Builtin("*.pyi"),
-    FilePattern::Builtin("*.pyw"),
-    FilePattern::Builtin("*.pyx"),
-    FilePattern::Builtin("*.pxd"),
-    FilePattern::Builtin("*.pxi"),
-    FilePattern::Builtin("*.ipynb"),
-    FilePattern::Builtin("**/pyproject.toml"),
-    FilePattern::Builtin("**/ruff.toml"),
-    FilePattern::Builtin("**/.ruff.toml"),
-    FilePattern::Builtin("*.md"),
-];
-
 impl FileResolverSettings {
+    pub(crate) fn default_includes(
+        global_preview: PreviewMode,
+        tool_preview: PreviewMode,
+    ) -> Vec<FilePattern> {
+        let mut patterns = vec![FilePattern::Builtin("*.py"), FilePattern::Builtin("*.pyi")];
+        if global_preview.is_enabled() {
+            patterns.push(FilePattern::Builtin("*.pyw"));
+        }
+        if tool_preview.is_enabled() {
+            patterns.extend([
+                FilePattern::Builtin("*.pyx"),
+                FilePattern::Builtin("*.pxd"),
+                FilePattern::Builtin("*.pxi"),
+            ]);
+        }
+        patterns.extend([
+            FilePattern::Builtin("*.ipynb"),
+            FilePattern::Builtin("**/pyproject.toml"),
+            FilePattern::Builtin("**/ruff.toml"),
+            FilePattern::Builtin("**/.ruff.toml"),
+            FilePattern::Builtin("*.md"),
+        ]);
+        patterns
+    }
+
     fn new(project_root: &Path) -> Self {
         Self {
             project_root: project_root.to_path_buf(),
@@ -184,7 +186,11 @@ impl FileResolverSettings {
             extend_include: FilePatternSet::default(),
             force_exclude: false,
             respect_gitignore: true,
-            include: FilePatternSet::try_from_iter(INCLUDE.iter().cloned()).unwrap(),
+            include: FilePatternSet::try_from_iter(Self::default_includes(
+                PreviewMode::Disabled,
+                PreviewMode::Disabled,
+            ))
+            .unwrap(),
         }
     }
 }

@@ -455,17 +455,10 @@ impl Parser<'_> {
                 })
             }
             TokenKind::Int => {
-                let value = self.bump_int();
-                let range = self.node_range(start);
-
+                let literal = self.parse_integer_literal();
                 Pattern::MatchValue(ast::PatternMatchValue {
-                    value: Box::new(Expr::NumberLiteral(ast::ExprNumberLiteral {
-                        value: Number::Int(value),
-                        suffix: CIntSuffix::None,
-                        range,
-                        node_index: AtomicNodeIndex::NONE,
-                    })),
-                    range,
+                    range: literal.range,
+                    value: Box::new(Expr::NumberLiteral(literal)),
                     node_index: AtomicNodeIndex::NONE,
                 })
             }

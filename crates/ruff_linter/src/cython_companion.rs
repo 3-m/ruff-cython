@@ -654,21 +654,46 @@ impl ReferenceCollector<'_> {
         self.local_scopes.pop();
     }
 
-    fn visit_comprehension_scope(&mut self, generators: &[ast::Comprehension], expr: &Expr) {
-        // This also treats the outermost iterable as inside the comprehension, which only
-        // matters if it reads a name that one of the targets rebinds.
+    fn visit_comprehension_scope(
+        &mut self,
+        generators: &[ast::Comprehension],
+        elt: &Expr,
+        key: Option<&Expr>,
+    ) {
+        let Some((first, rest)) = generators.split_first() else {
+            return;
+        };
+        // In `[x for x in x]`, the iterable reads the enclosing scope's `x`.
+        self.visit_expr(&first.iter);
         let mut locals = Vec::new();
         for generator in generators {
             push_target_names(&generator.target, &mut locals);
         }
         self.local_scopes.push(locals);
-        visitor::walk_expr(self, expr);
+        self.visit_expr(&first.target);
+        for condition in &first.ifs {
+            self.visit_expr(condition);
+        }
+        for generator in rest {
+            self.visit_comprehension(generator);
+        }
+        if let Some(key) = key {
+            self.visit_expr(key);
+        }
+        self.visit_expr(elt);
         self.local_scopes.pop();
     }
 }
 
 impl Visitor<'_> for ReferenceCollector<'_> {
     fn visit_stmt(&mut self, stmt: &Stmt) {
+        // An augmented assignment reads its target even though its context is Store.
+        if let Stmt::AugAssign(assign) = stmt
+            && let Expr::Name(name) = assign.target.as_ref()
+            && !self.is_local(&name.id)
+        {
+            self.references.push(name.id.clone());
+        }
         if !self.declarations {
             visitor::walk_stmt(self, stmt);
             return;
@@ -717,7 +742,9 @@ impl Visitor<'_> for ReferenceCollector<'_> {
 
     fn visit_expr(&mut self, expr: &Expr) {
         match expr {
-            Expr::Name(name) if matches!(name.ctx, ast::ExprContext::Load) => {
+            Expr::Name(name)
+                if matches!(name.ctx, ast::ExprContext::Load | ast::ExprContext::Del) =>
+            {
                 if !self.is_local(name.id.as_str()) {
                     self.references.push(name.id.clone());
                 }
@@ -737,16 +764,25 @@ impl Visitor<'_> for ReferenceCollector<'_> {
                 self.local_scopes.pop();
                 return;
             }
-            Expr::ListComp(ast::ExprListComp { generators, .. })
-            | Expr::SetComp(ast::ExprSetComp { generators, .. })
-            | Expr::Generator(ast::ExprGenerator { generators, .. })
-                if self.declarations =>
-            {
-                self.visit_comprehension_scope(generators, expr);
+            Expr::ListComp(ast::ExprListComp {
+                generators, elt, ..
+            })
+            | Expr::SetComp(ast::ExprSetComp {
+                generators, elt, ..
+            })
+            | Expr::Generator(ast::ExprGenerator {
+                generators, elt, ..
+            }) if self.declarations => {
+                self.visit_comprehension_scope(generators, elt, None);
                 return;
             }
-            Expr::DictComp(ast::ExprDictComp { generators, .. }) if self.declarations => {
-                self.visit_comprehension_scope(generators, expr);
+            Expr::DictComp(ast::ExprDictComp {
+                generators,
+                key,
+                value,
+                ..
+            }) if self.declarations => {
+                self.visit_comprehension_scope(generators, value, key.as_deref());
                 return;
             }
             _ => {}
@@ -1993,6 +2029,13 @@ mod tests {
                  return [dependency for dependency in (dependency,)]\n",
                 "",
                 1,
+            ),
+            (
+                "cdef object dependency\n\
+                 cdef inline object calculate():\n    \
+                 return [dependency for dependency in dependency]\n",
+                "",
+                0,
             ),
             (
                 "cdef inline object calculate(double value):\n    \

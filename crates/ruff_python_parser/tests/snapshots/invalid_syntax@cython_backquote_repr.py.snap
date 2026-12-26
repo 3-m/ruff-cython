@@ -8,18 +8,48 @@ input_file: crates/ruff_python_parser/resources/inline/err/cython_backquote_repr
 Module(
     ModModule {
         node_index: NodeIndex(None),
-        range: 0..50,
+        range: 0..53,
         body: [
             Assign(
                 StmtAssign {
                     node_index: NodeIndex(None),
-                    range: 36..41,
+                    range: 36..42,
                     targets: [
                         Name(
                             ExprName {
                                 node_index: NodeIndex(None),
                                 range: 36..37,
-                                id: Name("x"),
+                                id: Name("y"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CBackquote(
+                        ExprCBackquote {
+                            node_index: NodeIndex(None),
+                            range: 40..42,
+                            operand: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 41..42,
+                                    id: Name("x"),
+                                    ctx: Load,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 43..52,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 43..48,
+                                id: Name("after"),
                                 ctx: Store,
                             },
                         ),
@@ -27,49 +57,11 @@ Module(
                     value: NumberLiteral(
                         ExprNumberLiteral {
                             node_index: NodeIndex(None),
-                            range: 40..41,
+                            range: 51..52,
                             value: Int(
                                 1,
                             ),
                             suffix: None,
-                        },
-                    ),
-                },
-            ),
-            Assign(
-                StmtAssign {
-                    node_index: NodeIndex(None),
-                    range: 42..45,
-                    targets: [
-                        Name(
-                            ExprName {
-                                node_index: NodeIndex(None),
-                                range: 42..43,
-                                id: Name("y"),
-                                ctx: Store,
-                            },
-                        ),
-                    ],
-                    value: Name(
-                        ExprName {
-                            node_index: NodeIndex(None),
-                            range: 45..45,
-                            id: Name(""),
-                            ctx: Invalid,
-                        },
-                    ),
-                },
-            ),
-            Expr(
-                StmtExpr {
-                    node_index: NodeIndex(None),
-                    range: 47..48,
-                    value: Name(
-                        ExprName {
-                            node_index: NodeIndex(None),
-                            range: 47..48,
-                            id: Name("x"),
-                            ctx: Load,
                         },
                     ),
                 },
@@ -81,15 +73,5 @@ Module(
 ## Errors
 
   |
-3 | y = `x`
-  |     ^ Syntax Error: Got unexpected token `
-
-
-  |
-3 | y = `x`
-  |       ^ Syntax Error: Got unexpected token `
-
-
-  |
-3 | y = `x`
-  |        ^ Syntax Error: Expected a statement
+2 | y = `x
+  |       ^ Syntax Error: Expected backquote, found newline

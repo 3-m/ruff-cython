@@ -270,6 +270,7 @@ impl RedundantConditionContext {
             | ast::Expr::CCast(_)
             | ast::Expr::CSizeof(_)
             | ast::Expr::CAddressOf(_)
+            | ast::Expr::CBackquote(_)
             | ast::Expr::CNew(_)
             | ast::Expr::CNull(_)
             | ast::Expr::CGil(_)

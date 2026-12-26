@@ -357,8 +357,9 @@ def f():
         pass
     except ValueError, e:
         pass
-#@ case stmts/p45_backquote.pyx ruff=reject cython=accept mode=c mismatch=unsupported-backquote
-x = `1`
+#@ case stmts/p45_backquote.pyx ruff=accept cython=accept mode=c
+def describe(value):
+    return `value,`value+1``.strip()
 #@ case stmts/p46_cdef_in_if.pyx ruff=accept cython=reject mode=c mismatch=ruff-permissive
 def f(x):
     if x:

@@ -225,7 +225,7 @@ mod tests {
     use anyhow::Result;
     use insta::assert_snapshot;
 
-    use ruff_python_ast::PySourceType;
+    use ruff_python_ast::{PySourceType, PythonVersion};
     use ruff_python_parser::{ParseOptions, parse};
     use ruff_python_trivia::TriviaRanges;
     use ruff_text_size::{TextRange, TextSize};
@@ -233,6 +233,43 @@ mod tests {
     use crate::{
         FormatModuleError, PyFormatOptions, format_module_ast, format_module_source, format_range,
     };
+
+    #[test]
+    fn cython_backquotes() -> Result<()> {
+        let options = PyFormatOptions::from_source_type(PySourceType::Cython);
+        let source = "repr = None\nx=`a+b,`c``.strip()\ny=`(a,)`\n";
+        let formatted = format_module_source(source, options.clone())?;
+        assert_eq!(
+            formatted.as_code(),
+            "repr = None\nx = `a + b, `c``.strip()\ny = `(a,)`\n"
+        );
+        assert_eq!(
+            format_module_source(formatted.as_code(), options)?.as_code(),
+            formatted.as_code()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn cython_backquote_operand_comment() -> Result<()> {
+        let options = PyFormatOptions::from_source_type(PySourceType::Cython);
+        let formatted = format_module_source("x = (`  # keep\n    value`)\n", options.clone())?;
+        assert!(formatted.as_code().contains("# keep"));
+        assert_eq!(
+            format_module_source(formatted.as_code(), options)?.as_code(),
+            formatted.as_code()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn cython_except_tuple_keeps_parentheses() -> Result<()> {
+        let source = "try:\n    pass\nexcept (ValueError, TypeError):\n    pass\n";
+        let options = PyFormatOptions::from_source_type(PySourceType::Cython)
+            .with_target_version(PythonVersion::PY314);
+        assert_eq!(format_module_source(source, options)?.as_code(), source);
+        Ok(())
+    }
 
     #[test]
     fn cython_for_from_invalid_headers_are_not_formatted() {

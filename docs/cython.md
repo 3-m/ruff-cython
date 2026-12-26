@@ -55,13 +55,14 @@ Ruff supports Cython language levels `3` and `3str`. A leading compiler directiv
 `# cython: language_level=3str` is honored. Language level 2 and most Python-2-only syntax are not
 supported because Ruff does not support Python 2. Python 2 `print` and `exec` statements are
 reported as syntax errors, as in Cython 3, while `raise E, value` is kept as written, so the rest
-of the file can still be linted and formatted. A
-function with a tuple parameter, such as `def f((a, b))`, can be linted but stops the file from
-being formatted. Other unsupported syntax, such as the backquote repr `` `x` ``, is reported as a
-syntax error.
+of the file can still be linted and formatted. A function with a tuple parameter, such as
+`def f((a, b))`, can be linted but stops the file from being formatted.
 
 Like Cython, Ruff also accepts some legacy spellings:
 
+- Backquotes such as `` `x` `` produce the representation of `x`. Ruff checks the expression
+  inside the backquotes and preserves the delimiters when formatting. Unlike `repr(x)`, this
+  syntax works even if `repr` has been redefined.
 - A leading-zero integer such as `0123` is an octal literal.
 - `except A, target:` and `except (A, B), t[0]:` are read as an exception type and a binding
   target. The target can be a name or any other assignment target, such as `self.error`, `t[0]`

@@ -344,6 +344,7 @@ fn is_allowed_value(expr: &Expr) -> bool {
         | Expr::CCast(_)
         | Expr::CSizeof(_)
         | Expr::CAddressOf(_)
+        | Expr::CBackquote(_)
         | Expr::CNew(_)
         | Expr::CNull(_)
         | Expr::CGil(_)

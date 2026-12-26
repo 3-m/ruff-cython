@@ -3112,6 +3112,28 @@ fn format_cython_explicit_path() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn cython_directory_uses_format_preview() -> Result<()> {
+    let test = CliTest::with_file("module.pyx", "cdef int x=1\n")?;
+    let (code, _, _) = run(test.format_command().args([
+        "--isolated",
+        "--config",
+        "preview=true",
+        "--config",
+        "format.preview=false",
+        ".",
+    ]))?;
+    assert_eq!(code, Some(0));
+    assert_eq!(test.read_file("module.pyx")?, "cdef int x=1\n");
+    let (code, _, _) =
+        run(test
+            .format_command()
+            .args(["--isolated", "--config", "format.preview=true", "."]))?;
+    assert_eq!(code, Some(0));
+    assert_eq!(test.read_file("module.pyx")?, "cdef int x = 1\n");
+    Ok(())
+}
+
 /// Cython and Python files in the same project are both formatted.
 #[test]
 fn format_mixed_python_and_cython_project() -> Result<()> {

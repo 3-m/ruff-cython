@@ -81,7 +81,9 @@ impl From<&Expr> for ResolvedPythonType {
             Expr::Generator(_) => ResolvedPythonType::Atom(PythonType::Generator),
             Expr::FString(_) => ResolvedPythonType::Atom(PythonType::String),
             Expr::TString(_) => ResolvedPythonType::Unknown,
-            Expr::StringLiteral(_) => ResolvedPythonType::Atom(PythonType::String),
+            Expr::StringLiteral(_) | Expr::CBackquote(_) => {
+                ResolvedPythonType::Atom(PythonType::String)
+            }
             Expr::BytesLiteral(_) => ResolvedPythonType::Atom(PythonType::Bytes),
             Expr::NumberLiteral(ast::ExprNumberLiteral { value, .. }) => match value {
                 ast::Number::Int(_) => {

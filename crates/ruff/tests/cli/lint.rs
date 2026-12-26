@@ -559,6 +559,90 @@ fn cython_cache_tracks_companion_creation_and_nested_includes() -> Result<()> {
 }
 
 #[test]
+fn cython_directory_uses_lint_preview() -> Result<()> {
+    let case = CliTest::with_files([
+        ("module.pyx", "cdef int x\nprint(missing)\n"),
+        ("fragment.pxi", "import math\n"),
+    ])?;
+    let (code, stdout) = run(case.check_command().args([
+        "--isolated",
+        "--config",
+        "lint.preview=true",
+        "--select",
+        "F821",
+        ".",
+    ]))?;
+    assert_eq!(code, Some(1));
+    assert!(stdout.contains("missing"), "{stdout}");
+
+    let (code, _) = run(case.check_command().args([
+        "--isolated",
+        "--config",
+        "preview=true",
+        "--config",
+        "lint.preview=false",
+        "--select",
+        "F401",
+        "--fix",
+        ".",
+    ]))?;
+    assert_eq!(case.read_file("fragment.pxi")?, "import math\n");
+    assert_eq!(code, Some(0));
+    Ok(())
+}
+
+#[test]
+fn cython_backquote_references() -> Result<()> {
+    let case = CliTest::with_file(
+        "example.pyx",
+        "import math\ncdef str text = `math.pi, missing`\n",
+    )?;
+    let (code, stdout) = run(case.check_command().args([
+        "--isolated",
+        "--preview",
+        "--select",
+        "F401,F821",
+        "--fix",
+        "example.pyx",
+    ]))?;
+    assert_eq!(code, Some(1));
+    assert!(stdout.contains("Undefined name `missing`"), "{stdout}");
+    assert!(case.read_file("example.pyx")?.starts_with("import math"));
+    Ok(())
+}
+
+#[test]
+fn cython_raw_unicode_encode_fix() -> Result<()> {
+    let case = CliTest::with_file("encode.pyx", "x = ru'abc'.encode()\ny = uR'abc'.encode()\n")?;
+    let (code, _) = run(case.check_command().args([
+        "--isolated",
+        "--preview",
+        "--select",
+        "UP012",
+        "--fix",
+        "encode.pyx",
+    ]))?;
+    assert_eq!(code, Some(0));
+    assert_eq!(case.read_file("encode.pyx")?, "x = br'abc'\ny = bR'abc'\n");
+    Ok(())
+}
+
+#[test]
+fn cython_shadowed_bool_before_bint() -> Result<()> {
+    let case = CliTest::with_file("flags.pyx", "bool = str\ndef f(x: bool, bint flag): pass\n")?;
+    let (code, stdout) = run(case.check_command().args([
+        "--isolated",
+        "--preview",
+        "--select",
+        "FBT001",
+        "flags.pyx",
+    ]))?;
+    assert_eq!(code, Some(1));
+    assert!(stdout.contains("flags.pyx:2:21:"), "{stdout}");
+    Ok(())
+}
+
+#[test]
 fn cython_included_imports_survive_safe_fixes() -> Result<()> {
     let case = CliTest::with_files([
         ("main.pyx", "include \"fragment.pyx\"\nprint(math.pi)\n"),
@@ -568,6 +652,11 @@ fn cython_included_imports_survive_safe_fixes() -> Result<()> {
         ("inner.pyx", "import sys\n"),
         ("forward.pyx", "import os\ninclude \"use.pxi\"\n"),
         ("use.pxi", "print(os.name)\n"),
+        (
+            "update.pyx",
+            "from math import pi\nimport sys\ninclude \"update.pxi\"\n",
+        ),
+        ("update.pxi", "pi += 1\ndel sys\n"),
         ("standalone.pyx", "import math\n"),
         ("ordinary.py", "import math\n"),
     ])?;
@@ -579,6 +668,10 @@ fn cython_included_imports_survive_safe_fixes() -> Result<()> {
     assert!(output.status.success(), "{output:?}");
     assert_eq!(case.read_file("fragment.pyx")?, "import math\n");
     assert_eq!(case.read_file("inner.pyx")?, "import sys\n");
+    assert_eq!(
+        case.read_file("update.pyx")?,
+        "from math import pi\nimport sys\ninclude \"update.pxi\"\n"
+    );
     assert_eq!(
         case.read_file("forward.pyx")?,
         "import os\ninclude \"use.pxi\"\n"
@@ -616,7 +709,7 @@ fn cython_cache_tracks_included_import_usage() -> Result<()> {
     fs::File::options()
         .write(true)
         .open(case.root().join("middle.pxi"))?
-        .set_modified(UNIX_EPOCH + Duration::from_secs(1_000_000_020))?;
+        .set_modified(UNIX_EPOCH + Duration::from_secs(1_000_000_019))?;
     let output = check().output()?;
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stdout).contains("`math` imported but unused"));

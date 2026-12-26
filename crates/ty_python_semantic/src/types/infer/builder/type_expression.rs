@@ -1252,20 +1252,12 @@ impl<'db> TypeInferenceBuilder<'db, '_> {
             ast::Expr::CCast(_)
             | ast::Expr::CSizeof(_)
             | ast::Expr::CAddressOf(_)
+            | ast::Expr::CBackquote(_)
             | ast::Expr::CNew(_)
             | ast::Expr::CNull(_)
             | ast::Expr::CGil(_)
             | ast::Expr::CCharLiteral(_)
-            | ast::Expr::CForFromBounds(_) => {
-                self.report_invalid_type_expression(
-                    expression,
-                    format_args!(
-                        "Cython expressions are not allowed in a {}",
-                        self.type_expression_context(),
-                    ),
-                );
-                Type::unknown()
-            }
+            | ast::Expr::CForFromBounds(_) => Type::unknown(),
         }
     }
 

@@ -59,10 +59,7 @@ use crate::options::{
 };
 use crate::pyproject;
 use crate::resolver::ConfigurationOrigin;
-use crate::settings::{
-    EXCLUDE, FileResolverSettings, FormatterSettings, INCLUDE, INCLUDE_PREVIEW, LineEnding,
-    Settings,
-};
+use crate::settings::{EXCLUDE, FileResolverSettings, FormatterSettings, LineEnding, Settings};
 
 #[derive(Clone, Debug, Default)]
 pub struct RuleSelection {
@@ -211,6 +208,20 @@ pub struct Configuration {
 }
 
 impl Configuration {
+    /// Return the default include patterns for the invoking tool, including mapped extensions.
+    pub fn default_includes(&self, tool_preview: PreviewMode) -> Vec<FilePattern> {
+        let global_preview = self.preview.unwrap_or_default();
+        let mut patterns = FileResolverSettings::default_includes(global_preview, tool_preview);
+        if let Some(mapping) = &self.extension {
+            patterns.extend(
+                mapping
+                    .extensions()
+                    .map(|ext| FilePattern::Config(format!("*.{ext}"))),
+            );
+        }
+        patterns
+    }
+
     pub fn into_settings(self, project_root: &Path) -> Result<Settings> {
         self.into_settings_impl(project_root, false)
     }
@@ -222,7 +233,7 @@ impl Configuration {
     }
 
     fn into_settings_impl(
-        self,
+        mut self,
         project_root: &Path,
         allow_preview_rules: bool,
     ) -> Result<Settings> {
@@ -233,6 +244,10 @@ impl Configuration {
         let linter_target_version = TargetVersion(self.target_version);
         let target_version = self.target_version.unwrap_or_default();
         let global_preview = self.preview.unwrap_or_default();
+        let include = self
+            .include
+            .take()
+            .unwrap_or_else(|| self.default_includes(global_preview));
 
         let format = self.format;
         let format_defaults = FormatterSettings::default();
@@ -352,20 +367,7 @@ impl Configuration {
                 extend_exclude: FilePatternSet::try_from_iter(self.extend_exclude)?,
                 extend_include: FilePatternSet::try_from_iter(self.extend_include)?,
                 force_exclude: self.force_exclude.unwrap_or(false),
-                include: FilePatternSet::try_from_iter(self.include.unwrap_or_else(|| {
-                    let mut patterns = match global_preview {
-                        PreviewMode::Disabled => INCLUDE.to_vec(),
-                        PreviewMode::Enabled => INCLUDE_PREVIEW.to_vec(),
-                    };
-                    if let Some(extension_map) = &self.extension {
-                        patterns.extend(
-                            extension_map
-                                .extensions()
-                                .map(|ext| FilePattern::Config(format!("*.{ext}"))),
-                        );
-                    }
-                    patterns
-                }))?,
+                include: FilePatternSet::try_from_iter(include)?,
                 respect_gitignore: self.respect_gitignore.unwrap_or(true),
                 project_root: project_root.to_path_buf(),
             },

@@ -768,7 +768,8 @@ pub fn walk_expr<'a, V: Visitor<'a> + ?Sized>(visitor: &mut V, expr: &'a Expr) {
             }
             CSizeofOperand::Value(value) => visitor.visit_expr(value),
         },
-        Expr::CAddressOf(ast::ExprCAddressOf { operand, .. }) => visitor.visit_expr(operand),
+        Expr::CAddressOf(ast::ExprCAddressOf { operand, .. })
+        | Expr::CBackquote(ast::ExprCBackquote { operand, .. }) => visitor.visit_expr(operand),
         Expr::CNew(ast::ExprCNew {
             base_type,
             arguments,

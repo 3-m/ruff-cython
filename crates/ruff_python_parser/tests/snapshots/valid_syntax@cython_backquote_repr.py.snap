@@ -1,0 +1,182 @@
+---
+source: crates/ruff_python_parser/tests/fixtures.rs
+input_file: crates/ruff_python_parser/resources/inline/ok/cython_backquote_repr.py
+---
+## AST
+
+```
+Module(
+    ModModule {
+        node_index: NodeIndex(None),
+        range: 0..76,
+        body: [
+            Expr(
+                StmtExpr {
+                    node_index: NodeIndex(None),
+                    range: 36..39,
+                    value: CBackquote(
+                        ExprCBackquote {
+                            node_index: NodeIndex(None),
+                            range: 36..39,
+                            operand: Name(
+                                ExprName {
+                                    node_index: NodeIndex(None),
+                                    range: 37..38,
+                                    id: Name("x"),
+                                    ctx: Load,
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 40..61,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 40..41,
+                                id: Name("y"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: Call(
+                        ExprCall {
+                            node_index: NodeIndex(None),
+                            range: 44..61,
+                            func: Attribute(
+                                ExprAttribute {
+                                    node_index: NodeIndex(None),
+                                    range: 44..59,
+                                    value: CBackquote(
+                                        ExprCBackquote {
+                                            node_index: NodeIndex(None),
+                                            range: 44..53,
+                                            operand: Tuple(
+                                                ExprTuple {
+                                                    node_index: NodeIndex(None),
+                                                    range: 45..52,
+                                                    elts: [
+                                                        Name(
+                                                            ExprName {
+                                                                node_index: NodeIndex(None),
+                                                                range: 45..46,
+                                                                id: Name("x"),
+                                                                ctx: Load,
+                                                            },
+                                                        ),
+                                                        Call(
+                                                            ExprCall {
+                                                                node_index: NodeIndex(None),
+                                                                range: 48..52,
+                                                                func: Name(
+                                                                    ExprName {
+                                                                        node_index: NodeIndex(None),
+                                                                        range: 48..49,
+                                                                        id: Name("f"),
+                                                                        ctx: Load,
+                                                                    },
+                                                                ),
+                                                                arguments: Arguments {
+                                                                    range: 49..52,
+                                                                    node_index: NodeIndex(None),
+                                                                    args: [
+                                                                        Name(
+                                                                            ExprName {
+                                                                                node_index: NodeIndex(None),
+                                                                                range: 50..51,
+                                                                                id: Name("z"),
+                                                                                ctx: Load,
+                                                                            },
+                                                                        ),
+                                                                    ],
+                                                                    keywords: [],
+                                                                },
+                                                            },
+                                                        ),
+                                                    ],
+                                                    ctx: Load,
+                                                    parenthesized: false,
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                    attr: Identifier {
+                                        id: Name("upper"),
+                                        range: 54..59,
+                                        node_index: NodeIndex(None),
+                                    },
+                                    ctx: Load,
+                                },
+                            ),
+                            arguments: Arguments {
+                                range: 59..61,
+                                node_index: NodeIndex(None),
+                                args: [],
+                                keywords: [],
+                            },
+                        },
+                    ),
+                },
+            ),
+            Assign(
+                StmtAssign {
+                    node_index: NodeIndex(None),
+                    range: 62..75,
+                    targets: [
+                        Name(
+                            ExprName {
+                                node_index: NodeIndex(None),
+                                range: 62..63,
+                                id: Name("z"),
+                                ctx: Store,
+                            },
+                        ),
+                    ],
+                    value: CBackquote(
+                        ExprCBackquote {
+                            node_index: NodeIndex(None),
+                            range: 66..75,
+                            operand: CBackquote(
+                                ExprCBackquote {
+                                    node_index: NodeIndex(None),
+                                    range: 67..74,
+                                    operand: BinOp(
+                                        ExprBinOp {
+                                            node_index: NodeIndex(None),
+                                            range: 68..73,
+                                            left: Name(
+                                                ExprName {
+                                                    node_index: NodeIndex(None),
+                                                    range: 68..69,
+                                                    id: Name("x"),
+                                                    ctx: Load,
+                                                },
+                                            ),
+                                            op: Add,
+                                            right: NumberLiteral(
+                                                ExprNumberLiteral {
+                                                    node_index: NodeIndex(None),
+                                                    range: 72..73,
+                                                    value: Int(
+                                                        1,
+                                                    ),
+                                                    suffix: None,
+                                                },
+                                            ),
+                                        },
+                                    ),
+                                },
+                            ),
+                        },
+                    ),
+                },
+            ),
+        ],
+    },
+)
+```

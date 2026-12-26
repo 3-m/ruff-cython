@@ -29,7 +29,7 @@ impl fmt::Display for CythonLanguageLevelError {
 /// lexing. It accepts blank lines, a shebang, encoding comments, and other comments before the
 /// first statement. Once a statement is encountered, later directives are ignored.
 pub fn check_language_level(source: &str) -> Result<(), CythonLanguageLevelError> {
-    for line in source.lines() {
+    for line in source.strip_prefix('\u{feff}').unwrap_or(source).lines() {
         let trimmed = line.trim();
         if trimmed.is_empty() || trimmed.starts_with("#!") {
             continue;
@@ -79,6 +79,10 @@ mod tests {
         let source = "#!/usr/bin/env cython\n# cython: language_level=2\ncdef int value\n";
         assert_eq!(
             check_language_level(source),
+            Err(CythonLanguageLevelError::Python2)
+        );
+        assert_eq!(
+            check_language_level("\u{feff}# cython: language_level=2\n"),
             Err(CythonLanguageLevelError::Python2)
         );
     }

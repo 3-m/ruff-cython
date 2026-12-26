@@ -185,7 +185,7 @@ fn is_explicit_concatenation(expr: &Expr) -> Option<bool> {
         Expr::FString(_) => Some(true),
         // TODO(dylan): decide whether to trigger here
         Expr::TString(_) => Some(false),
-        Expr::StringLiteral(_) => Some(true),
+        Expr::StringLiteral(_) | Expr::CBackquote(_) => Some(true),
         Expr::BytesLiteral(_) => Some(false),
         Expr::NoneLiteral(_) => Some(false),
         Expr::IpyEscapeCommand(_) => Some(false),

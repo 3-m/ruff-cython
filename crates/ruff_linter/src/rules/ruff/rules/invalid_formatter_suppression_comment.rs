@@ -370,6 +370,7 @@ const fn is_valid_enclosing_node(node: AnyNodeRef) -> bool {
         | AnyNodeRef::ExprCCast(_)
         | AnyNodeRef::ExprCSizeof(_)
         | AnyNodeRef::ExprCAddressOf(_)
+        | AnyNodeRef::ExprCBackquote(_)
         | AnyNodeRef::ExprCNew(_)
         | AnyNodeRef::ExprCNull(_)
         | AnyNodeRef::ExprCGil(_)

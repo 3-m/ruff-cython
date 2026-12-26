@@ -1597,6 +1597,15 @@ fn c_sizeof_fields(node: &ast::ExprCSizeof) -> ComparableCSizeofOperand<'_> {
     operand.as_ref().into()
 }
 
+fn c_backquote_fields(node: &ast::ExprCBackquote) -> ComparableExpr<'_> {
+    let ast::ExprCBackquote {
+        operand,
+        range: _,
+        node_index: _,
+    } = node;
+    operand.into()
+}
+
 fn c_address_of_fields(node: &ast::ExprCAddressOf) -> ComparableExpr<'_> {
     let ast::ExprCAddressOf {
         operand,
@@ -1713,6 +1722,7 @@ compare_enum!(ComparableExpr(ExprRef) {
     CCast => c_cast_fields,
     CSizeof => c_sizeof_fields,
     CAddressOf => c_address_of_fields,
+    CBackquote => c_backquote_fields,
     CNew => c_new_fields,
     CNull(ast::ExprCNull { range: _, node_index: _ }),
     CGil => c_gil_fields,

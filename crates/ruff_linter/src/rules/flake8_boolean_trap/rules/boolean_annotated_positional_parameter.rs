@@ -215,10 +215,9 @@ fn check_boolean_candidates(
             return;
         }
 
-        // If `bool` isn't actually a reference to the `bool` built-in, return. A `bint` parameter
-        // doesn't depend on the `bool` name.
+        // A later `bint` parameter doesn't depend on the `bool` name.
         if !is_c_bool && !checker.semantic().has_builtin_binding("bool") {
-            return;
+            continue;
         }
 
         let mut diagnostic = checker.report_diagnostic(BooleanAnnotatedPositionalParameter, range);

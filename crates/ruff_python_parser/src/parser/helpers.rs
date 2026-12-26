@@ -108,6 +108,7 @@ pub(super) fn detect_invalid_pre_py39_decorator_node(
         Expr::CCast(_) => "a C cast",
         Expr::CSizeof(_) => "`sizeof` expression",
         Expr::CAddressOf(_) => "address-of expression",
+        Expr::CBackquote(_) => "backquote expression",
         Expr::CNew(_) => "`new` expression",
         Expr::CNull(_) => "`NULL`",
         Expr::CGil(_) => "`gil` expression",

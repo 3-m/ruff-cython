@@ -510,7 +510,7 @@ impl ExtensionMapping {
     }
 
     /// Return the [`Language`] for the given file.
-    fn get(&self, path: &Path) -> Option<Language> {
+    pub fn get(&self, path: &Path) -> Option<Language> {
         let ext = path.extension()?.to_str()?;
         self.0.get(ext).copied()
     }
@@ -555,11 +555,10 @@ impl ExtensionMapping {
 
 /// Returns the [`SourceType`] of a file with extension `ext` that is mapped to `language`.
 fn mapped_source_type(language: Language, ext: &str) -> SourceType {
-    // Cython compiles every `.py` file in pure Python mode.
-    if language == Language::Cython && ext == "py" {
-        SourceType::Python(PySourceType::CythonPure)
-    } else {
-        SourceType::from(language)
+    match (language, ext) {
+        (Language::Cython, "py") => SourceType::Python(PySourceType::CythonPure),
+        (Language::Cython, "pxd" | "pxi") => SourceType::from_extension(ext),
+        _ => SourceType::from(language),
     }
 }
 
@@ -1080,6 +1079,16 @@ mod tests {
             mapping.get_source_type(Path::new("module.foo")),
             SourceType::Python(PySourceType::Cython)
         );
+        for ext in ["pxd", "pxi"] {
+            let mapping =
+                ExtensionMapping::from_iter([
+                    ExtensionPair::from_str(&format!("{ext}:cython")).unwrap()
+                ]);
+            assert_eq!(
+                mapping.get_source_type_by_extension(ext),
+                SourceType::from_extension(ext)
+            );
+        }
     }
 
     #[test]

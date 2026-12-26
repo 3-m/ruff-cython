@@ -2068,6 +2068,11 @@ impl<'a> Generator<'a> {
                     self.p(")");
                 }
             }
+            Expr::CBackquote(ast::ExprCBackquote { operand, .. }) => {
+                self.p("`");
+                self.unparse_expr(operand, precedence::COMMA);
+                self.p("`");
+            }
             Expr::CCharLiteral(ast::ExprCCharLiteral {
                 value,
                 range: _,
@@ -3086,6 +3091,11 @@ cdef cppclass After:
 
     #[test]
     fn unparse_c_expressions() {
+        assert_eq!(
+            cython_generate("x = ``value``.strip()"),
+            "x = ``value``.strip()"
+        );
+        assert_eq!(cython_generate("x = `(value,)`"), "x = `(value,)`");
         assert_eq!(cython_generate("x = <int>y"), "x = <int>y");
         assert_eq!(cython_generate("x = <object?>y"), "x = <object?>y");
         assert_eq!(cython_generate("x = (<int>y).z"), "x = (<int>y).z");

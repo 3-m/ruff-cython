@@ -165,6 +165,7 @@ impl SideEffect {
             Expr::CCast(_)
             | Expr::CSizeof(_)
             | Expr::CAddressOf(_)
+            | Expr::CBackquote(_)
             | Expr::CNew(_)
             | Expr::CNull(_)
             | Expr::CGil(_)
@@ -213,6 +214,7 @@ const fn is_known_safe_binop_operand(expr: &Expr) -> bool {
         | Expr::CCast(_)
         | Expr::CSizeof(_)
         | Expr::CAddressOf(_)
+        | Expr::CBackquote(_)
         | Expr::CNew(_)
         | Expr::CNull(_)
         | Expr::CGil(_)
@@ -486,7 +488,8 @@ where
                 CSizeofOperand::Type(type_id) => any_over_c_type_id(type_id, &mut *func),
                 CSizeofOperand::Value(value) => any_over_expr(value, &mut *func),
             },
-            Expr::CAddressOf(ast::ExprCAddressOf { operand, .. }) => {
+            Expr::CAddressOf(ast::ExprCAddressOf { operand, .. })
+            | Expr::CBackquote(ast::ExprCBackquote { operand, .. }) => {
                 any_over_expr(operand, &mut *func)
             }
             Expr::CNew(ast::ExprCNew {
@@ -1871,6 +1874,7 @@ fn is_non_empty_f_string(expr: &ast::ExprFString) -> bool {
             Expr::CCast(_) => false,
             Expr::CSizeof(_) => false,
             Expr::CAddressOf(_) => false,
+            Expr::CBackquote(_) => false,
             Expr::CNew(_) => false,
             Expr::CNull(_) => false,
             Expr::CGil(_) => false,

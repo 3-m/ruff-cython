@@ -441,6 +441,7 @@ impl<'src> Lexer<'src> {
             // as ambiguous, and in the `=?` that stands for an omitted default argument in a
             // `.pxd` declaration.
             '?' if matches!(self.mode, Mode::Ipython | Mode::Cython) => TokenKind::Question,
+            '`' if self.mode == Mode::Cython => TokenKind::Backquote,
 
             '/' => {
                 if self.cursor.eat_char('=') {

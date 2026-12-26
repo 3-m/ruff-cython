@@ -29,6 +29,7 @@ pub(crate) mod expr_bool_op;
 pub(crate) mod expr_boolean_literal;
 pub(crate) mod expr_bytes_literal;
 pub(crate) mod expr_c_address_of;
+pub(crate) mod expr_c_backquote;
 pub(crate) mod expr_c_cast;
 pub(crate) mod expr_c_char_literal;
 pub(crate) mod expr_c_for_from_bounds;
@@ -121,6 +122,7 @@ impl FormatRule<Expr, PyFormatContext<'_>> for FormatExpr {
             Expr::CCast(expr) => expr.format().fmt(f),
             Expr::CSizeof(expr) => expr.format().fmt(f),
             Expr::CAddressOf(expr) => expr.format().fmt(f),
+            Expr::CBackquote(expr) => expr.format().fmt(f),
             Expr::CNew(expr) => expr.format().fmt(f),
             Expr::CNull(expr) => expr.format().fmt(f),
             Expr::CGil(expr) => expr.format().fmt(f),
@@ -309,6 +311,7 @@ fn format_with_parentheses_comments(
         Expr::CCast(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
         Expr::CSizeof(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
         Expr::CAddressOf(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
+        Expr::CBackquote(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
         Expr::CNew(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
         Expr::CNull(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
         Expr::CGil(expr) => FormatNodeRule::fmt_fields(expr.format().rule(), expr, f),
@@ -513,6 +516,7 @@ impl NeedsParentheses for Expr {
             Expr::CCast(expr) => expr.needs_parentheses(parent, context),
             Expr::CSizeof(expr) => expr.needs_parentheses(parent, context),
             Expr::CAddressOf(expr) => expr.needs_parentheses(parent, context),
+            Expr::CBackquote(expr) => expr.needs_parentheses(parent, context),
             Expr::CNew(expr) => expr.needs_parentheses(parent, context),
             Expr::CNull(expr) => expr.needs_parentheses(parent, context),
             Expr::CGil(expr) => expr.needs_parentheses(parent, context),
@@ -817,6 +821,7 @@ impl<'input> CanOmitOptionalParenthesesVisitor<'input> {
             | Expr::CCast(_)
             | Expr::CSizeof(_)
             | Expr::CAddressOf(_)
+            | Expr::CBackquote(_)
             | Expr::CNew(_)
             | Expr::CNull(_)
             | Expr::CGil(_)
@@ -1336,6 +1341,7 @@ pub(crate) fn is_expression_huggable(expr: &Expr, context: &PyFormatContext) -> 
         | Expr::CCast(_)
         | Expr::CSizeof(_)
         | Expr::CAddressOf(_)
+        | Expr::CBackquote(_)
         | Expr::CNew(_)
         | Expr::CNull(_)
         | Expr::CGil(_)
@@ -1410,6 +1416,7 @@ pub(crate) fn is_splittable_expression(expr: &Expr, context: &PyFormatContext) -
         | Expr::CCast(_)
         | Expr::CSizeof(_)
         | Expr::CAddressOf(_)
+        | Expr::CBackquote(_)
         | Expr::CNew(_)
         | Expr::CNull(_)
         | Expr::CGil(_)
@@ -1526,6 +1533,7 @@ pub(crate) fn left_most<'expr>(expression: &'expr Expr, trivia: &TriviaRanges) -
             | Expr::CCast(_)
             | Expr::CSizeof(_)
             | Expr::CAddressOf(_)
+            | Expr::CBackquote(_)
             | Expr::CNew(_)
             | Expr::CNull(_)
             | Expr::CGil(_)

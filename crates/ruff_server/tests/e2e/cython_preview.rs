@@ -50,17 +50,19 @@ fn lint_without_preview(language_id: &str, expected: bool) -> Result<()> {
     Ok(())
 }
 
-#[test]
-fn lint_language_id_with_lint_preview() -> Result<()> {
+#[test_case("test.pyx")]
+#[test_case("untitled")]
+#[test_case("test.custom")]
+fn lint_language_id_with_lint_preview(path: &str) -> Result<()> {
     let mut server = TestServerBuilder::new()?
         .with_workspace(".")?
         .with_initialization_options(lint_preview(true))
         .build();
 
-    server.open_text_document_with_language_id("test.pyx", "cython", CYTHON_SYNTAX, 1);
+    server.open_text_document_with_language_id(path, "cython", CYTHON_SYNTAX, 1);
 
     assert!(!has_syntax_error(
-        server.document_diagnostic_request("test.pyx", None)
+        server.document_diagnostic_request(path, None)
     ));
     Ok(())
 }
@@ -111,17 +113,19 @@ fn format_cython_syntax_fails_without_preview() -> Result<()> {
     Ok(())
 }
 
-#[test]
-fn format_cython_syntax_with_format_preview() -> Result<()> {
+#[test_case("test.pyx")]
+#[test_case("untitled")]
+#[test_case("test.custom")]
+fn format_cython_syntax_with_format_preview(path: &str) -> Result<()> {
     let mut server = TestServerBuilder::new()?
         .with_workspace(".")?
         .with_initialization_options(format_preview(true))
         .build();
 
-    server.open_text_document_with_language_id("test.pyx", "cython", CYTHON_SYNTAX, 1);
+    server.open_text_document_with_language_id(path, "cython", CYTHON_SYNTAX, 1);
 
     assert_eq!(
-        new_text(server.format_request("test.pyx")).as_deref(),
+        new_text(server.format_request(path)).as_deref(),
         Some("cdef int x = 1\n")
     );
     Ok(())

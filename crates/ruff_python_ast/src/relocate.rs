@@ -128,7 +128,8 @@ impl Transformer for Relocator {
             Expr::CSizeof(ast::ExprCSizeof { range, .. }) => {
                 *range = self.range;
             }
-            Expr::CAddressOf(ast::ExprCAddressOf { range, .. }) => {
+            Expr::CAddressOf(ast::ExprCAddressOf { range, .. })
+            | Expr::CBackquote(ast::ExprCBackquote { range, .. }) => {
                 *range = self.range;
             }
             Expr::CNew(ast::ExprCNew { range, .. }) => {

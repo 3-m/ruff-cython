@@ -1,8 +1,8 @@
-use std::fmt::Write as _;
-
 use ruff_macros::{ViolationMetadata, derive_message_formats};
 use ruff_python_ast::token::{TokenKind, Tokens};
-use ruff_python_ast::{self as ast, Arguments, Expr, Keyword, StringLiteral, StringLiteralValue};
+use ruff_python_ast::{
+    self as ast, Arguments, Expr, Keyword, StringFlags, StringLiteral, StringLiteralValue,
+};
 use ruff_python_trivia::Cursor;
 use ruff_text_size::{Ranged, TextLen, TextRange};
 
@@ -139,12 +139,11 @@ fn replace_with_bytes_literal(locator: &Locator, call: &ast::ExprCall, tokens: &
             TokenKind::Dot => break,
             TokenKind::String => {
                 replacement.push_str(locator.slice(TextRange::new(prev, token.start())));
-                let string = locator.slice(token);
-                let _ = write!(
-                    &mut replacement,
-                    "b{}",
-                    string.trim_start_matches('u').trim_start_matches('U')
-                );
+                let prefix = token.unwrap_string_flags().prefix();
+                replacement.push('b');
+                // Cython accepts both `ru` and `ur`. Keep the raw prefix in either order.
+                replacement.extend(prefix.as_str().chars().filter(|c| matches!(c, 'r' | 'R')));
+                replacement.push_str(&locator.slice(token)[prefix.text_len().to_usize()..]);
             }
             _ => {
                 replacement.push_str(locator.slice(TextRange::new(prev, token.end())));

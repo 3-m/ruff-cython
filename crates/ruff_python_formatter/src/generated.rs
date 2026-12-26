@@ -3074,6 +3074,42 @@ impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCCharLiteral {
     }
 }
 
+impl FormatRule<ast::ExprCBackquote, PyFormatContext<'_>>
+    for crate::expression::expr_c_backquote::FormatExprCBackquote
+{
+    #[inline]
+    fn fmt(&self, node: &ast::ExprCBackquote, f: &mut PyFormatter) -> FormatResult<()> {
+        FormatNodeRule::<ast::ExprCBackquote>::fmt(self, node, f)
+    }
+}
+impl<'ast> AsFormat<PyFormatContext<'ast>> for ast::ExprCBackquote {
+    type Format<'a> = FormatRefWithRule<
+        'a,
+        ast::ExprCBackquote,
+        crate::expression::expr_c_backquote::FormatExprCBackquote,
+        PyFormatContext<'ast>,
+    >;
+    fn format(&self) -> Self::Format<'_> {
+        FormatRefWithRule::new(
+            self,
+            crate::expression::expr_c_backquote::FormatExprCBackquote::default(),
+        )
+    }
+}
+impl<'ast> IntoFormat<PyFormatContext<'ast>> for ast::ExprCBackquote {
+    type Format = FormatOwnedWithRule<
+        ast::ExprCBackquote,
+        crate::expression::expr_c_backquote::FormatExprCBackquote,
+        PyFormatContext<'ast>,
+    >;
+    fn into_format(self) -> Self::Format {
+        FormatOwnedWithRule::new(
+            self,
+            crate::expression::expr_c_backquote::FormatExprCBackquote::default(),
+        )
+    }
+}
+
 impl FormatRule<ast::PatternMatchValue, PyFormatContext<'_>>
     for crate::pattern::pattern_match_value::FormatPatternMatchValue
 {

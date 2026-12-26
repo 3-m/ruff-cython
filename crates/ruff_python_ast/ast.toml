@@ -994,6 +994,11 @@ cdef char newline = c'\\n'
 See [literals](https://docs.cython.org/en/stable/userguide/language_basics.html)"""
 fields = [{ name = "value", type = "Box<str>" }]
 
+[Expr.nodes.ExprCBackquote]
+doc = """A Cython backquote expression, which calls the operand's `__repr__` without
+looking up the name `repr`. Comma-separated operands form a tuple."""
+fields = [{ name = "operand", type = "Expr" }]
+
 [InterpolatedStringElement.nodes]
 InterpolatedElement = { variant = "Interpolation" }
 InterpolatedStringLiteralElement = { variant = "Literal" }

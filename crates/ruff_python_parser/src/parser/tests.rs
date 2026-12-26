@@ -2459,12 +2459,19 @@ fn cython_comparable_distinguishes_exception_specs() {
     assert_different_shape("cdef int f() except -1\ncdef int f() noexcept\n");
 }
 
-/// Cython keeps the order in which `nogil` and the exception specification were written, so the
 /// `1` and `1UL` have the same value but different C types.
 #[test]
 fn cython_comparable_distinguishes_integer_suffixes() {
     assert_different_shape("x = 1\nx = 1UL\n");
     assert_same_shape("x = 1UL\nx = 1UL\n");
+    assert_different_shape("match x:\n    case 1: pass\nmatch x:\n    case 1UL: pass\n");
+    assert!(
+        parse(
+            "match x:\n    case 1UL: pass\n",
+            ParseOptions::from(ast::PySourceType::CythonPure)
+        )
+        .is_err()
+    );
 }
 
 /// The C type of a `def` parameter lives on the Python [`ast::Parameter`], so it has to reach the
@@ -2476,9 +2483,24 @@ fn cython_comparable_includes_def_parameter_types() {
     assert_different_shape("def f(dict d not None): pass\ndef f(dict d): pass\n");
 }
 
+#[test]
+fn cython_backquotes() {
+    let source = "def f(x):\n    return `x, x + 1`\n";
+    assert!(parse(source, ParseOptions::from(ast::PySourceType::CythonPure)).is_ok());
+    assert!(parse_module(source).is_err());
+    for invalid in ["``", "`x,`", "`x", "`x y`"] {
+        assert!(
+            parse(invalid, ParseOptions::from(Mode::Cython)).is_err(),
+            "{invalid}"
+        );
+    }
+}
+
 /// Cython-only expressions compare structurally as well, not just the statements around them.
 #[test]
 fn cython_comparable_expressions() {
+    assert_same_shape("`x, y`\n`(x, y)`\n");
+    assert_different_shape("`x`\n`y`\n");
     assert_same_shape("x = <int*>p\nx = <int *> p\n");
     assert_different_shape("x = <object>p\nx = <object?>p\n");
     assert_different_shape("x = sizeof(int)\nx = sizeof(long)\n");

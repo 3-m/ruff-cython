@@ -78,6 +78,8 @@ impl FormatNodeRule<ExceptHandler> for FormatExceptHandler {
                         // ```
                         Some(Expr::Tuple(tuple))
                             if f.options().target_version() >= PythonVersion::PY314
+                                // Cython reads `except A, B:` as binding the exception to B.
+                                && !f.options().source_type().is_cython()
                                 && name.is_none()
                                 && cython_target.is_none()
                                 && !tuple.iter().any(Expr::is_starred_expr) =>

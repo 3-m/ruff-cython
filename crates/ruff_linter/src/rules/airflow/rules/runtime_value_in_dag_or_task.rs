@@ -157,7 +157,8 @@ fn find_runtime_varying_call<'a>(
             find_runtime_varying_call(left, semantic)
                 .or_else(|| find_runtime_varying_call(right, semantic))
         }
-        Expr::UnaryOp(ast::ExprUnaryOp { operand, .. }) => {
+        Expr::UnaryOp(ast::ExprUnaryOp { operand, .. })
+        | Expr::CBackquote(ast::ExprCBackquote { operand, .. }) => {
             find_runtime_varying_call(operand, semantic)
         }
         // Lambda defers execution — `lambda: datetime.now()` does not call

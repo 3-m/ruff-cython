@@ -2211,6 +2211,7 @@ pub enum Expr {
     CGil(crate::ExprCGil),
     CForFromBounds(crate::ExprCForFromBounds),
     CCharLiteral(crate::ExprCCharLiteral),
+    CBackquote(crate::ExprCBackquote),
 }
 
 impl From<crate::ExprBoolOp> for Expr {
@@ -2459,6 +2460,12 @@ impl From<crate::ExprCCharLiteral> for Expr {
     }
 }
 
+impl From<crate::ExprCBackquote> for Expr {
+    fn from(node: crate::ExprCBackquote) -> Self {
+        Self::CBackquote(node)
+    }
+}
+
 impl ruff_text_size::Ranged for Expr {
     fn range(&self) -> ruff_text_size::TextRange {
         match self {
@@ -2503,6 +2510,7 @@ impl ruff_text_size::Ranged for Expr {
             Self::CGil(node) => node.range(),
             Self::CForFromBounds(node) => node.range(),
             Self::CCharLiteral(node) => node.range(),
+            Self::CBackquote(node) => node.range(),
         }
     }
 }
@@ -2551,6 +2559,7 @@ impl crate::HasNodeIndex for Expr {
             Self::CGil(node) => node.node_index(),
             Self::CForFromBounds(node) => node.node_index(),
             Self::CCharLiteral(node) => node.node_index(),
+            Self::CBackquote(node) => node.node_index(),
         }
     }
 }
@@ -4070,6 +4079,43 @@ impl Expr {
     pub fn as_c_char_literal_expr(&self) -> Option<&crate::ExprCCharLiteral> {
         match self {
             Self::CCharLiteral(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub const fn is_c_backquote_expr(&self) -> bool {
+        matches!(self, Self::CBackquote(_))
+    }
+
+    #[inline]
+    pub fn c_backquote_expr(self) -> Option<crate::ExprCBackquote> {
+        match self {
+            Self::CBackquote(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn expect_c_backquote_expr(self) -> crate::ExprCBackquote {
+        match self {
+            Self::CBackquote(val) => val,
+            _ => panic!("called expect on {self:?}"),
+        }
+    }
+
+    #[inline]
+    pub fn as_c_backquote_expr_mut(&mut self) -> Option<&mut crate::ExprCBackquote> {
+        match self {
+            Self::CBackquote(val) => Some(val),
+            _ => None,
+        }
+    }
+
+    #[inline]
+    pub fn as_c_backquote_expr(&self) -> Option<&crate::ExprCBackquote> {
+        match self {
+            Self::CBackquote(val) => Some(val),
             _ => None,
         }
     }
@@ -5844,6 +5890,12 @@ impl ruff_text_size::Ranged for crate::ExprCCharLiteral {
     }
 }
 
+impl ruff_text_size::Ranged for crate::ExprCBackquote {
+    fn range(&self) -> ruff_text_size::TextRange {
+        self.range
+    }
+}
+
 impl ruff_text_size::Ranged for crate::InterpolatedElement {
     fn range(&self) -> ruff_text_size::TextRange {
         self.range
@@ -6690,6 +6742,12 @@ impl crate::HasNodeIndex for crate::ExprCCharLiteral {
     }
 }
 
+impl crate::HasNodeIndex for crate::ExprCBackquote {
+    fn node_index(&self) -> &crate::AtomicNodeIndex {
+        &self.node_index
+    }
+}
+
 impl crate::HasNodeIndex for crate::InterpolatedElement {
     fn node_index(&self) -> &crate::AtomicNodeIndex {
         &self.node_index
@@ -7130,6 +7188,7 @@ impl Expr {
             Expr::CGil(node) => node.visit_source_order(visitor),
             Expr::CForFromBounds(node) => node.visit_source_order(visitor),
             Expr::CCharLiteral(node) => node.visit_source_order(visitor),
+            Expr::CBackquote(node) => node.visit_source_order(visitor),
         }
     }
 }
@@ -7847,6 +7906,8 @@ pub enum ExprRef<'a> {
     CForFromBounds(&'a crate::ExprCForFromBounds),
     #[is(name = "c_char_literal_expr")]
     CCharLiteral(&'a crate::ExprCCharLiteral),
+    #[is(name = "c_backquote_expr")]
+    CBackquote(&'a crate::ExprCBackquote),
 }
 
 impl<'a> From<&'a Expr> for ExprRef<'a> {
@@ -7893,6 +7954,7 @@ impl<'a> From<&'a Expr> for ExprRef<'a> {
             Expr::CGil(node) => ExprRef::CGil(node),
             Expr::CForFromBounds(node) => ExprRef::CForFromBounds(node),
             Expr::CCharLiteral(node) => ExprRef::CCharLiteral(node),
+            Expr::CBackquote(node) => ExprRef::CBackquote(node),
         }
     }
 }
@@ -8143,6 +8205,12 @@ impl<'a> From<&'a crate::ExprCCharLiteral> for ExprRef<'a> {
     }
 }
 
+impl<'a> From<&'a crate::ExprCBackquote> for ExprRef<'a> {
+    fn from(node: &'a crate::ExprCBackquote) -> Self {
+        Self::CBackquote(node)
+    }
+}
+
 impl ruff_text_size::Ranged for ExprRef<'_> {
     fn range(&self) -> ruff_text_size::TextRange {
         match self {
@@ -8187,6 +8255,7 @@ impl ruff_text_size::Ranged for ExprRef<'_> {
             Self::CGil(node) => node.range(),
             Self::CForFromBounds(node) => node.range(),
             Self::CCharLiteral(node) => node.range(),
+            Self::CBackquote(node) => node.range(),
         }
     }
 }
@@ -8235,6 +8304,7 @@ impl crate::HasNodeIndex for ExprRef<'_> {
             Self::CGil(node) => node.node_index(),
             Self::CForFromBounds(node) => node.node_index(),
             Self::CCharLiteral(node) => node.node_index(),
+            Self::CBackquote(node) => node.node_index(),
         }
     }
 }
@@ -8716,6 +8786,7 @@ pub enum AnyNodeRef<'a> {
     ExprCGil(&'a crate::ExprCGil),
     ExprCForFromBounds(&'a crate::ExprCForFromBounds),
     ExprCCharLiteral(&'a crate::ExprCCharLiteral),
+    ExprCBackquote(&'a crate::ExprCBackquote),
     InterpolatedElement(&'a crate::InterpolatedElement),
     InterpolatedStringLiteralElement(&'a crate::InterpolatedStringLiteralElement),
     PatternMatchValue(&'a crate::PatternMatchValue),
@@ -9000,6 +9071,7 @@ impl<'a> From<&'a Expr> for AnyNodeRef<'a> {
             Expr::CGil(node) => AnyNodeRef::ExprCGil(node),
             Expr::CForFromBounds(node) => AnyNodeRef::ExprCForFromBounds(node),
             Expr::CCharLiteral(node) => AnyNodeRef::ExprCCharLiteral(node),
+            Expr::CBackquote(node) => AnyNodeRef::ExprCBackquote(node),
         }
     }
 }
@@ -9048,6 +9120,7 @@ impl<'a> From<ExprRef<'a>> for AnyNodeRef<'a> {
             ExprRef::CGil(node) => AnyNodeRef::ExprCGil(node),
             ExprRef::CForFromBounds(node) => AnyNodeRef::ExprCForFromBounds(node),
             ExprRef::CCharLiteral(node) => AnyNodeRef::ExprCCharLiteral(node),
+            ExprRef::CBackquote(node) => AnyNodeRef::ExprCBackquote(node),
         }
     }
 }
@@ -9096,6 +9169,7 @@ impl<'a> AnyNodeRef<'a> {
             Self::ExprCGil(node) => Some(ExprRef::CGil(node)),
             Self::ExprCForFromBounds(node) => Some(ExprRef::CForFromBounds(node)),
             Self::ExprCCharLiteral(node) => Some(ExprRef::CCharLiteral(node)),
+            Self::ExprCBackquote(node) => Some(ExprRef::CBackquote(node)),
 
             _ => None,
         }
@@ -9801,6 +9875,12 @@ impl<'a> From<&'a crate::ExprCCharLiteral> for AnyNodeRef<'a> {
     }
 }
 
+impl<'a> From<&'a crate::ExprCBackquote> for AnyNodeRef<'a> {
+    fn from(node: &'a crate::ExprCBackquote) -> AnyNodeRef<'a> {
+        AnyNodeRef::ExprCBackquote(node)
+    }
+}
+
 impl<'a> From<&'a crate::InterpolatedElement> for AnyNodeRef<'a> {
     fn from(node: &'a crate::InterpolatedElement) -> AnyNodeRef<'a> {
         AnyNodeRef::InterpolatedElement(node)
@@ -10215,6 +10295,7 @@ impl ruff_text_size::Ranged for AnyNodeRef<'_> {
             AnyNodeRef::ExprCGil(node) => node.range(),
             AnyNodeRef::ExprCForFromBounds(node) => node.range(),
             AnyNodeRef::ExprCCharLiteral(node) => node.range(),
+            AnyNodeRef::ExprCBackquote(node) => node.range(),
             AnyNodeRef::InterpolatedElement(node) => node.range(),
             AnyNodeRef::InterpolatedStringLiteralElement(node) => node.range(),
             AnyNodeRef::PatternMatchValue(node) => node.range(),
@@ -10363,6 +10444,7 @@ impl crate::HasNodeIndex for AnyNodeRef<'_> {
             AnyNodeRef::ExprCGil(node) => node.node_index(),
             AnyNodeRef::ExprCForFromBounds(node) => node.node_index(),
             AnyNodeRef::ExprCCharLiteral(node) => node.node_index(),
+            AnyNodeRef::ExprCBackquote(node) => node.node_index(),
             AnyNodeRef::InterpolatedElement(node) => node.node_index(),
             AnyNodeRef::InterpolatedStringLiteralElement(node) => node.node_index(),
             AnyNodeRef::PatternMatchValue(node) => node.node_index(),
@@ -10511,6 +10593,7 @@ impl AnyNodeRef<'_> {
             AnyNodeRef::ExprCGil(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::ExprCForFromBounds(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::ExprCCharLiteral(node) => std::ptr::NonNull::from(*node).cast(),
+            AnyNodeRef::ExprCBackquote(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::InterpolatedElement(node) => std::ptr::NonNull::from(*node).cast(),
             AnyNodeRef::InterpolatedStringLiteralElement(node) => {
                 std::ptr::NonNull::from(*node).cast()
@@ -10665,6 +10748,7 @@ impl<'a> AnyNodeRef<'a> {
             AnyNodeRef::ExprCGil(node) => node.visit_source_order(visitor),
             AnyNodeRef::ExprCForFromBounds(node) => node.visit_source_order(visitor),
             AnyNodeRef::ExprCCharLiteral(node) => node.visit_source_order(visitor),
+            AnyNodeRef::ExprCBackquote(node) => node.visit_source_order(visitor),
             AnyNodeRef::InterpolatedElement(node) => node.visit_source_order(visitor),
             AnyNodeRef::InterpolatedStringLiteralElement(node) => node.visit_source_order(visitor),
             AnyNodeRef::PatternMatchValue(node) => node.visit_source_order(visitor),
@@ -10829,6 +10913,7 @@ impl AnyNodeRef<'_> {
                 | AnyNodeRef::ExprCGil(_)
                 | AnyNodeRef::ExprCForFromBounds(_)
                 | AnyNodeRef::ExprCCharLiteral(_)
+                | AnyNodeRef::ExprCBackquote(_)
         )
     }
 }
@@ -11988,6 +12073,16 @@ impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCCharLiteral {
     fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCCharLiteral, ()> {
         match node {
             AnyRootNodeRef::Expr(Expr::CCharLiteral(node)) => Ok(node),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> TryFrom<AnyRootNodeRef<'a>> for &'a crate::ExprCBackquote {
+    type Error = ();
+    fn try_from(node: AnyRootNodeRef<'a>) -> Result<&'a crate::ExprCBackquote, ()> {
+        match node {
+            AnyRootNodeRef::Expr(Expr::CBackquote(node)) => Ok(node),
             _ => Err(()),
         }
     }
@@ -13297,6 +13392,7 @@ pub enum NodeKind {
     ExprCGil,
     ExprCForFromBounds,
     ExprCCharLiteral,
+    ExprCBackquote,
     InterpolatedElement,
     InterpolatedStringLiteralElement,
     PatternMatchValue,
@@ -13443,6 +13539,7 @@ impl AnyNodeRef<'_> {
             AnyNodeRef::ExprCGil(_) => NodeKind::ExprCGil,
             AnyNodeRef::ExprCForFromBounds(_) => NodeKind::ExprCForFromBounds,
             AnyNodeRef::ExprCCharLiteral(_) => NodeKind::ExprCCharLiteral,
+            AnyNodeRef::ExprCBackquote(_) => NodeKind::ExprCBackquote,
             AnyNodeRef::InterpolatedElement(_) => NodeKind::InterpolatedElement,
             AnyNodeRef::InterpolatedStringLiteralElement(_) => {
                 NodeKind::InterpolatedStringLiteralElement
@@ -14700,6 +14797,16 @@ pub struct ExprCCharLiteral {
     pub node_index: crate::AtomicNodeIndex,
     pub range: ruff_text_size::TextRange,
     pub value: Box<str>,
+}
+
+/// A Cython backquote expression, which calls the operand's `__repr__` without
+/// looking up the name `repr`. Comma-separated operands form a tuple.
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "get-size", derive(get_size2::GetSize))]
+pub struct ExprCBackquote {
+    pub node_index: crate::AtomicNodeIndex,
+    pub range: ruff_text_size::TextRange,
+    pub operand: Box<Expr>,
 }
 
 /// See also [MatchValue](https://docs.python.org/3/library/ast.html#ast.MatchValue)
@@ -16323,6 +16430,20 @@ impl ExprCCharLiteral {
             range: _,
             node_index: _,
         } = self;
+    }
+}
+
+impl ExprCBackquote {
+    pub(crate) fn visit_source_order<'a, V>(&'a self, visitor: &mut V)
+    where
+        V: SourceOrderVisitor<'a> + ?Sized,
+    {
+        let ExprCBackquote {
+            operand,
+            range: _,
+            node_index: _,
+        } = self;
+        visitor.visit_expr(operand);
     }
 }
 

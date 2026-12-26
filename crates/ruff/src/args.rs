@@ -801,7 +801,19 @@ You cannot specify more than one configuration file on the command line.
 impl ConfigurationTransformer for ConfigArguments {
     fn transform(&self, config: Configuration) -> Configuration {
         let with_config_overrides = self.overrides.clone().combine(config);
-        self.per_flag_overrides.transform(with_config_overrides)
+        let mut config = self.per_flag_overrides.transform(with_config_overrides);
+        let preview = match self.per_flag_overrides.tool {
+            Tool::Lint => config.lint.preview,
+            Tool::Format => config.format.preview,
+            Tool::Analyze => config.analyze.preview,
+        };
+        if let Some(preview) = preview
+            && config.include.is_none()
+            && preview != config.preview.unwrap_or_default()
+        {
+            config.include = Some(config.default_includes(preview));
+        }
+        config
     }
 }
 
@@ -883,6 +895,7 @@ impl FormatCommand {
         };
 
         let cli_overrides = ExplicitConfigOverrides {
+            tool: Tool::Format,
             line_length: self.line_length,
             respect_gitignore: resolve_bool_arg(self.respect_gitignore, self.no_respect_gitignore),
             exclude: self.exclude,
@@ -915,6 +928,7 @@ impl AnalyzeGraphCommand {
         };
 
         let cli_overrides = ExplicitConfigOverrides {
+            tool: Tool::Analyze,
             detect_string_imports: if self.detect_string_imports {
                 Some(true)
             } else {
@@ -1394,10 +1408,19 @@ pub struct AnalyzeGraphArgs {
     pub(crate) python: Option<PathBuf>,
 }
 
+#[derive(Clone, Copy, Default)]
+enum Tool {
+    #[default]
+    Lint,
+    Format,
+    Analyze,
+}
+
 /// Configuration overrides provided via dedicated CLI flags:
 /// `--line-length`, `--respect-gitignore`, etc.
 #[derive(Clone, Default)]
 struct ExplicitConfigOverrides {
+    tool: Tool,
     dummy_variable_rgx: Option<Regex>,
     exclude: Option<Vec<FilePattern>>,
     extend_exclude: Option<Vec<FilePattern>>,
@@ -1495,6 +1518,7 @@ impl ConfigurationTransformer for ExplicitConfigOverrides {
             config.preview = Some(*preview);
             config.lint.preview = Some(*preview);
             config.format.preview = Some(*preview);
+            config.analyze.preview = Some(*preview);
         }
         if let Some(per_file_ignores) = &self.per_file_ignores {
             config.lint.per_file_ignores = Some(collect_per_file_ignores(per_file_ignores.clone()));

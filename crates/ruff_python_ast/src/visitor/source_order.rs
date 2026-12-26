@@ -367,6 +367,7 @@ where
             Expr::CCast(expr) => expr.visit_source_order(visitor),
             Expr::CSizeof(expr) => expr.visit_source_order(visitor),
             Expr::CAddressOf(expr) => expr.visit_source_order(visitor),
+            Expr::CBackquote(expr) => expr.visit_source_order(visitor),
             Expr::CNew(expr) => expr.visit_source_order(visitor),
             Expr::CNull(expr) => expr.visit_source_order(visitor),
             Expr::CGil(expr) => expr.visit_source_order(visitor),

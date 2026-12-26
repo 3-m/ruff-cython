@@ -4462,6 +4462,7 @@ mod tests {
         assert_eq!(std::mem::size_of::<ExprCCast>(), 40);
         assert_eq!(std::mem::size_of::<ExprCSizeof>(), 24);
         assert_eq!(std::mem::size_of::<ExprCAddressOf>(), 24);
+        assert_eq!(std::mem::size_of::<ExprCBackquote>(), 24);
         assert_eq!(std::mem::size_of::<ExprCNew>(), 32);
         assert_eq!(std::mem::size_of::<ExprCNull>(), 12);
         assert_eq!(std::mem::size_of::<ExprCGil>(), 24);

@@ -7,6 +7,8 @@ use std::{collections::BTreeMap, path::Path, sync::Arc};
 use anyhow::anyhow;
 use lsp_types::{FileEvent, Uri};
 use ruff_db::diagnostic::Diagnostic;
+use ruff_linter::settings::types::ExtensionMapping;
+use ruff_python_ast::{PySourceType, SourceType};
 use ruff_workspace::Settings;
 use ruff_workspace::script::Script;
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -641,31 +643,33 @@ impl DocumentQuery {
     }
 
     /// Get the source type for linter-oriented operations.
-    pub(crate) fn source_type_for_lint(&self) -> ruff_python_ast::SourceType {
-        match self {
-            Self::Text { settings, .. } => settings.linter.extension.get_source_type_for_preview(
-                &self.virtual_file_path(),
-                settings.linter.preview.is_enabled(),
-            ),
-            Self::Notebook { .. } => {
-                ruff_python_ast::SourceType::Python(ruff_python_ast::PySourceType::Ipynb)
-            }
-        }
+    pub(crate) fn source_type_for_lint(&self) -> SourceType {
+        let settings = &self.project_settings().linter;
+        self.source_type(&settings.extension, settings.preview.is_enabled())
     }
 
     /// Get the source type for formatter-oriented operations.
-    pub(crate) fn source_type_for_format(&self) -> ruff_python_ast::SourceType {
-        match self {
-            Self::Text { settings, .. } => {
-                settings.formatter.extension.get_source_type_for_preview(
-                    &self.virtual_file_path(),
-                    settings.formatter.preview.is_enabled(),
-                )
-            }
-            Self::Notebook { .. } => {
-                ruff_python_ast::SourceType::Python(ruff_python_ast::PySourceType::Ipynb)
-            }
+    pub(crate) fn source_type_for_format(&self) -> SourceType {
+        let settings = &self.project_settings().formatter;
+        self.source_type(&settings.extension, settings.preview.is_enabled())
+    }
+
+    fn source_type(&self, extensions: &ExtensionMapping, preview: bool) -> SourceType {
+        let Self::Text { document, .. } = self else {
+            return SourceType::Python(PySourceType::Ipynb);
+        };
+        let path = self.virtual_file_path();
+        let source_type = extensions.get_source_type_for_preview(&path, preview);
+        // Use the editor's language only when Python was the fallback for an unknown path.
+        if preview
+            && document.language_id() == Some(LanguageId::Cython)
+            && source_type == SourceType::Python(PySourceType::Python)
+            && PySourceType::try_from_path(&path).is_none()
+            && extensions.get(&path).is_none()
+        {
+            return SourceType::Python(PySourceType::Cython);
         }
+        source_type
     }
 
     /// Get the version of document selected by this query.

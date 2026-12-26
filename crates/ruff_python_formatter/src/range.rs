@@ -754,6 +754,7 @@ impl Format<PyFormatContext<'_>> for FormatEnclosingNode<'_> {
             | AnyNodeRef::ExprCCast(_)
             | AnyNodeRef::ExprCSizeof(_)
             | AnyNodeRef::ExprCAddressOf(_)
+            | AnyNodeRef::ExprCBackquote(_)
             | AnyNodeRef::ExprCNew(_)
             | AnyNodeRef::ExprCNull(_)
             | AnyNodeRef::ExprCGil(_)

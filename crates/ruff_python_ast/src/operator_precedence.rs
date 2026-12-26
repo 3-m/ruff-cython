@@ -130,6 +130,7 @@ impl OperatorPrecedence {
             // Cython's `NULL` and `c'x'` are atoms; `sizeof(...)` and `new T(...)` are written
             // like calls.
             ExprRef::CNull(_)
+            | ExprRef::CBackquote(_)
             | ExprRef::CCharLiteral(_)
             | ExprRef::CGil(_)
             | ExprRef::CForFromBounds(_) => Self::Atomic,
