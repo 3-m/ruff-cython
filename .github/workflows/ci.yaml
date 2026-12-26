@@ -679,7 +679,7 @@ jobs:
       - uses: $/.github/actions/setup-ruff-workspace
         with:
           enable-cache: auto
-      - run: uv run --only-dev cargo fuzz build -s none
+      - run: uv run --only-dev cargo fuzz build --dev -s none
         env:
           CARGO_PROFILE_DEV_DEBUG: line-tables-only
       - name: Smoke-test Cython fuzz modes
@@ -705,7 +705,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: cython/cython
-          ref: 418acffa8c56b1b8767ab9993a5cdfb81d9e766f
+          ref: dec3eb67f2f95820c5f6dfa72ca32a9957abb4eb # Cython 3.3.x
           path: .corpus/cython
           persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0

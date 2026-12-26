@@ -522,9 +522,7 @@ pathlib.Path(str(output) + ".dep").write_text(
         Ok(())
     }
 
-    #[test]
-    #[ignore = "requires CYTHON_SOURCE_ROOT pointing to the pinned Cython checkout"]
-    fn pinned_compiler_context_fidelity() -> Result<()> {
+    fn pinned_compiler_root() -> Result<std::path::PathBuf> {
         let compiler_root = fs::canonicalize(std::env::var("CYTHON_SOURCE_ROOT")?)?;
         let baseline = Baseline::read(
             &Path::new(env!("CARGO_MANIFEST_DIR")).join("src/cython_corpus/baseline.json"),
@@ -533,6 +531,13 @@ pathlib.Path(str(output) + ".dep").write_text(
             git(&compiler_root, &["rev-parse", "HEAD"])?.trim() == baseline.revision,
             "CYTHON_SOURCE_ROOT must use the baseline's pinned revision"
         );
+        Ok(compiler_root)
+    }
+
+    #[test]
+    #[ignore = "requires CYTHON_SOURCE_ROOT pointing to the pinned Cython checkout"]
+    fn pinned_compiler_context_fidelity() -> Result<()> {
+        let compiler_root = pinned_compiler_root()?;
         let compiler = format!(
             r#"# /// script
 # requires-python = ">=3.9"
@@ -757,7 +762,7 @@ raise SystemExit(0 if fragment == "value=1\n" else 1)
     #[test]
     #[ignore = "requires CYTHON_SOURCE_ROOT pointing to the pinned Cython checkout"]
     fn pinned_compiler_formatter_fixtures() -> Result<()> {
-        let compiler_root = fs::canonicalize(std::env::var("CYTHON_SOURCE_ROOT")?)?;
+        let compiler_root = pinned_compiler_root()?;
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../ruff_python_formatter/resources/test/fixtures/ruff/cython/compiled");
         let target = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target");
@@ -885,8 +890,6 @@ raise SystemExit(0 if fragment == "value=1\n" else 1)
         ensure!(failures.is_empty(), "{}", failures.join("\n"));
         Ok(())
     }
-
-    const PINNED_CYTHON_REVISION: &str = "418acffa8c56b1b8767ab9993a5cdfb81d9e766f";
 
     struct Probe {
         id: String,
@@ -1036,16 +1039,7 @@ raise SystemExit(0 if fragment == "value=1\n" else 1)
     #[test]
     #[ignore = "requires CYTHON_SOURCE_ROOT pointing to the pinned Cython checkout"]
     fn pinned_compiler_alignment() -> Result<()> {
-        let compiler_root = fs::canonicalize(std::env::var("CYTHON_SOURCE_ROOT")?)?;
-        let revision = Command::new("git")
-            .arg("-C")
-            .arg(&compiler_root)
-            .args(["rev-parse", "HEAD"])
-            .output()?;
-        ensure!(
-            String::from_utf8_lossy(&revision.stdout).trim() == PINNED_CYTHON_REVISION,
-            "CYTHON_SOURCE_ROOT is not at {PINNED_CYTHON_REVISION}"
-        );
+        let compiler_root = pinned_compiler_root()?;
 
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../ruff_python_formatter/resources/test/fixtures/ruff/cython/alignment");

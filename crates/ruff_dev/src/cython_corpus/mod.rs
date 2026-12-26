@@ -35,8 +35,8 @@
 //! category do not fail the gate, while becoming supported or changing category requests review.
 //! This asymmetry keeps unsupported syntax outside the mandatory selection.
 //!
-//! The committed baseline covers 189 of 1322 discovered inputs: `.pyx` 40/1025, `.py` 17/107,
-//! `.pxd` 132/182, and `.pxi` 0/8. It preserves the previous eligibility policy: 1124 inputs without
+//! The committed baseline covers 190 of 1328 discovered inputs: `.pyx` 40/1028, `.py` 17/109,
+//! `.pxd` 133/183, and `.pxi` 0/8. It preserves the previous eligibility policy: 1129 inputs without
 //! a leading language-level directive are excluded separately from seven explicit Python-2 inputs
 //! and two non-UTF-8 inputs. This policy is not proof that every include/header runs in Python 2.
 //! Separate probing found parse or opaque-fallback gaps in 152 excluded `.pyx` inputs. Passing this

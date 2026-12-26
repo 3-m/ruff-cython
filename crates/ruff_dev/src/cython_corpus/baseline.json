@@ -183,6 +183,9 @@
     "Cython/Includes/libc/signal.pxd": {
       "status": "supported"
     },
+    "Cython/Includes/libc/stdbool.pxd": {
+      "status": "supported"
+    },
     "Cython/Includes/libc/stddef.pxd": {
       "status": "supported"
     },
@@ -1468,6 +1471,10 @@
       "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
       "status": "default_language_level"
     },
+    "tests/run/asyncgen_aclose_throw.py": {
+      "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
+      "status": "default_language_level"
+    },
     "tests/run/attr.pyx": {
       "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
       "status": "default_language_level"
@@ -1736,6 +1743,10 @@
       "status": "default_language_level"
     },
     "tests/run/bytesmethods.pyx": {
+      "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
+      "status": "default_language_level"
+    },
+    "tests/run/c99_bool.pyx": {
       "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
       "status": "default_language_level"
     },
@@ -3439,6 +3450,10 @@
       "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
       "status": "default_language_level"
     },
+    "tests/run/infer_invalid_c_binop.pyx": {
+      "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
+      "status": "default_language_level"
+    },
     "tests/run/inhcmethcall.pyx": {
       "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
       "status": "default_language_level"
@@ -3651,6 +3666,10 @@
       "status": "default_language_level"
     },
     "tests/run/list.pyx": {
+      "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
+      "status": "default_language_level"
+    },
+    "tests/run/list_append_memoryerror.pyx": {
       "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
       "status": "default_language_level"
     },
@@ -4713,6 +4732,10 @@
       "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
       "status": "default_language_level"
     },
+    "tests/run/test_except_star_misc.py": {
+      "reason": "No leading language-level directive; preserved suite-default eligibility policy.",
+      "status": "default_language_level"
+    },
     "tests/run/test_exceptions.pyx": {
       "status": "supported"
     },
@@ -5206,5 +5229,5 @@
       }
     }
   },
-  "revision": "418acffa8c56b1b8767ab9993a5cdfb81d9e766f"
+  "revision": "dec3eb67f2f95820c5f6dfa72ca32a9957abb4eb"
 }
