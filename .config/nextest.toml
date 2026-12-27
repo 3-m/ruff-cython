@@ -23,17 +23,6 @@ slow-timeout =  { period = "1s", terminate-after = 60 }
 # Show slow jobs in the final summary
 final-status-level = "slow"
 
-# These mdtests can exceed a minute on shared GitHub-hosted runners.
-[[profile.ci.overrides]]
-filter = '''binary(mdtest) and (
-    test(=mdtest::external/django.md)
-    or test(=mdtest::external/django_reverse_relations.md)
-    or test(=mdtest::generics/legacy/functions.md)
-    or test(=mdtest::generics/pep695/functions.md)
-    or test(=mdtest::type_properties/constraints.md)
-)'''
-slow-timeout = { period = "1s", terminate-after = 120 }
-
 [profile.ci-annotations]
 inherits = "ci"
 
@@ -41,3 +30,26 @@ inherits = "ci"
 filter = 'binary(mdtest)'
 # Emit each GitHub annotation once.
 failure-output = "immediate"
+
+# The fork uses shared GitHub-hosted runners instead of Ruff's dedicated runners.
+[profile.cython-linux]
+inherits = "ci-annotations"
+
+[[profile.cython-linux.overrides]]
+filter = '''binary(mdtest) and (
+    test(=mdtest::generics/legacy/functions.md)
+    or test(=mdtest::generics/pep695/functions.md)
+    or test(=mdtest::type_properties/constraints.md)
+)'''
+slow-timeout = { period = "1s", terminate-after = 120 }
+
+[profile.cython-windows]
+inherits = "ci"
+
+# Each section installs Django and its stubs into a fresh environment.
+[[profile.cython-windows.overrides]]
+filter = '''binary(mdtest) and (
+    test(=mdtest::external/django.md)
+    or test(=mdtest::external/django_reverse_relations.md)
+)'''
+slow-timeout = { period = "1s", terminate-after = 300 }

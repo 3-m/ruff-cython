@@ -55,25 +55,15 @@ pub fn run(
     };
     let suite =
         parse(short_title, source).map_err(|err| anyhow!("Failed to parse fixture: {err}"))?;
-    // `parse` allows only one dependency configuration per fixture. Load it lazily
-    // so filtered-out sections and runs without MDTEST_EXTERNAL don't invoke uv.
-    let mut site_packages = None;
+
     suite.run(&fixture, |test, cx| {
-        run_test(
-            &mut db,
-            absolute_fixture_path,
-            &mut site_packages,
-            test,
-            cx,
-            options,
-        )
+        run_test(&mut db, absolute_fixture_path, test, cx, options)
     })
 }
 
 fn run_test(
     db: &mut db::Db,
     absolute_fixture_path: &Utf8Path,
-    site_packages: &mut Option<external_dependencies::SitePackages>,
     test: &parser::MarkdownTest<'_, '_, MarkdownTestConfig>,
     cx: &mut TestContext<'_>,
     options: RunOptions,
@@ -120,22 +110,21 @@ fn run_test(
             return cx.skip("External dependencies require MDTEST_EXTERNAL=1");
         }
 
-        let packages = match site_packages {
-            Some(packages) => packages,
-            None => {
-                let python_platform = test.configuration().python_platform().ok_or_else(|| {
-                    anyhow!("Tests with external dependencies must specify `python-platform` in the configuration")
-                })?;
-                site_packages.insert(external_dependencies::setup_venv(
-                    dependencies,
-                    python_version,
-                    &python_platform,
-                    &venv_for_external_dependencies,
-                    &absolute_fixture_path.with_extension("lock"),
-                )?)
-            }
-        };
-        packages.install(db)?;
+        let python_platform = test.configuration().python_platform().expect(
+            "Tests with external dependencies must specify `python-platform` in the configuration",
+        );
+
+        let lockfile_path = absolute_fixture_path.with_extension("lock");
+
+        external_dependencies::setup_venv(
+            db,
+            dependencies,
+            python_version,
+            &python_platform,
+            &venv_for_external_dependencies,
+            &lockfile_path,
+        )
+        .expect("Failed to setup in-memory virtual environment with dependencies");
     }
 
     let mut typeshed_files = vec![];

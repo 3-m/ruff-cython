@@ -470,7 +470,7 @@ jobs:
     runs-on: ${{ github.repository == 'astral-sh/ruff' && 'depot-ubuntu-22.04-16' || 'ubuntu-latest' }}
     needs: determine_changes
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-test') && (needs.determine_changes.outputs.code == 'true' || github.ref == 'refs/heads/main') }}
-    timeout-minutes: ${{ github.repository == 'astral-sh/ruff' && 20 || 40 }}
+    timeout-minutes: ${{ github.repository == '3-m/ruff-cython' && 40 || 20 }}
     env:
       # Line-tables-only debug info: faster builds, backtraces still work.
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
@@ -492,7 +492,7 @@ jobs:
         run: uv run --locked --only-dev cargo insta test --all-features --unreferenced reject --test-runner nextest --disable-nextest-doctest
         env:
           MDTEST_GITHUB_ANNOTATIONS_FORMAT: 1
-          NEXTEST_PROFILE: ci-annotations
+          NEXTEST_PROFILE: ${{ github.repository == '3-m/ruff-cython' && 'cython-linux' || 'ci-annotations' }}
       - name: "Run doctests"
         run: cargo test --doc --all-features
       # A workspace build enables stacker through the CLI crates' dependencies.
@@ -567,12 +567,13 @@ jobs:
       matrix:
         platform:
           - ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-windows-2022-x86-64-16x32' || 'windows-latest' }}
-          - ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-macos-15' || 'macos-latest' }}
+          # The fork's Arm64 jobs repeatedly expired before acquiring a runner.
+          - ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-macos-15' || github.repository == '3-m/ruff-cython' && 'macos-26-intel' || 'macos-latest' }}
     name: "cargo test (${{ matrix.platform }})"
     runs-on: ${{ matrix.platform }}
     needs: determine_changes
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-test') && (needs.determine_changes.outputs.code == 'true' || github.ref == 'refs/heads/main') }}
-    timeout-minutes: ${{ github.repository == 'astral-sh/ruff' && 20 || 40 }}
+    timeout-minutes: ${{ github.repository == '3-m/ruff-cython' && 40 || 20 }}
     env:
       # Line-tables-only debug info: faster builds, backtraces still work.
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
@@ -594,8 +595,10 @@ jobs:
           enable-cache: "true"
           cache-python: true
       - name: "Run tests"
+        env:
+          NEXTEST_PROFILE: ${{ github.repository == '3-m/ruff-cython' && runner.os == 'Windows' && 'cython-windows' || 'ci' }}
         run: |
-          uv run --locked --only-dev cargo nextest run --all-features --profile ci
+          uv run --locked --only-dev cargo nextest run --all-features
           cargo test --all-features --doc
 
   cargo-test-wasm:

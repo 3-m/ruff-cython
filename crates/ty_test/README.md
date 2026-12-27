@@ -390,9 +390,9 @@ When a test has dependencies:
     in-memory filesystem.
 1. Configures the type checker to use these packages.
 
-This feature requires `uv` on your `PATH`. The first selected section that needs dependencies
-installs them once per Markdown file. Each section gets a fresh copy of the installed Python sources,
-so changes in one section don't affect the others.
+**Note**: This feature requires `uv` to be installed and available in your `PATH`. The dependencies
+are installed fresh for each test that specifies them, so tests with many dependencies may be slower
+to run.
 
 To test dependency checks with these packages, also
 [supply dependency metadata](#supplying-dependency-metadata).

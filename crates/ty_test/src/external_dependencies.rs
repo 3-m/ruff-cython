@@ -1,24 +1,23 @@
-use std::fs;
+use crate::db::Db;
 
 use anyhow::{Context, Result, anyhow, bail};
 use camino::Utf8Path;
 use ruff_db::files::File;
-use ruff_db::system::{DbWithWritableSystem as _, OsSystem, SystemPath, SystemPathBuf};
+use ruff_db::system::{DbWithWritableSystem as _, OsSystem, SystemPath};
 use ruff_python_ast::PythonVersion;
 use ty_python_core::platform::PythonPlatform;
 use ty_python_semantic::{PythonEnvironment, SysPrefixPathOrigin};
 
-use crate::db::Db;
-
-/// Installs a fixture's locked dependencies and reads their sources before the
-/// temporary environment is removed.
+/// Setup a virtual environment in the in-memory filesystem of `db` with
+/// the specified dependencies installed.
 pub(crate) fn setup_venv(
+    db: &mut Db,
     dependencies: &[String],
     python_version: PythonVersion,
     python_platform: &PythonPlatform,
     dest_venv_path: &SystemPath,
     lockfile_path: &Utf8Path,
-) -> Result<SitePackages> {
+) -> Result<()> {
     // Create a temporary directory for the project
     let temp_dir = tempfile::Builder::new()
         .prefix("mdtest-venv-")
@@ -56,7 +55,7 @@ dependencies = [
             .join("\n")
     );
 
-    fs::write(
+    std::fs::write(
         temp_path.join("pyproject.toml").as_std_path(),
         pyproject_toml,
     )
@@ -82,7 +81,7 @@ dependencies = [
     } else if lockfile_path.exists() {
         // Copy existing lockfile to temp directory
         let temp_lockfile = temp_path.join("uv.lock");
-        fs::copy(lockfile_path, temp_lockfile.as_std_path())
+        std::fs::copy(lockfile_path, temp_lockfile.as_std_path())
             .with_context(|| format!("Failed to copy lockfile from '{lockfile_path}'"))?;
         true
     } else {
@@ -134,7 +133,7 @@ dependencies = [
         let temp_lockfile = temp_path.join("uv.lock");
         let temp_lockfile = temp_lockfile.as_std_path();
         if temp_lockfile.exists() {
-            fs::copy(temp_lockfile, lockfile_path)
+            std::fs::copy(temp_lockfile, lockfile_path)
                 .with_context(|| format!("Failed to write lockfile to '{lockfile_path}'"))?;
         } else {
             bail!(
@@ -146,7 +145,19 @@ dependencies = [
 
     let venv_path = temp_path.join(".venv");
 
-    let venv_path = venv_path.as_path();
+    copy_site_packages_to_db(db, &venv_path, dest_venv_path, python_version)
+}
+
+/// Copy the site-packages directory from a real virtual environment to the in-memory filesystem of `db`.
+///
+/// This recursively copies all files from the venv's site-packages directory into the
+/// in-memory filesystem at the specified destination path.
+fn copy_site_packages_to_db(
+    db: &mut Db,
+    venv_path: &SystemPath,
+    dest_venv_path: &SystemPath,
+    _python_version: PythonVersion,
+) -> Result<()> {
     // Discover the site-packages directory in the virtual environment
     let system = OsSystem::new(venv_path);
     let env = PythonEnvironment::new(venv_path, SysPrefixPathOrigin::LocalVenv, &system)
@@ -166,124 +177,69 @@ dependencies = [
         anyhow!("site-packages path '{site_packages_path}' is not under venv path '{venv_path}'")
     })?;
     let dest_site_packages = dest_venv_path.join(relative_site_packages);
-    SitePackages::read(&site_packages_path, &dest_site_packages)
+    db.create_directory_all(&dest_site_packages)
+        .context("Failed to create site-packages directory in database")?;
+
+    // Recursively copy all files from site-packages
+    copy_directory_recursive(db, &site_packages_path, &dest_site_packages)?;
+
+    File::sync_path(db, &dest_site_packages);
+
+    Ok(())
 }
 
-/// The Python sources and directory layout shared by sections of one Markdown fixture.
-pub(crate) struct SitePackages {
-    root: SystemPathBuf,
-    directories: Vec<SystemPathBuf>,
-    files: Vec<(SystemPathBuf, String)>,
-}
-
-impl SitePackages {
-    fn read(src: &SystemPath, dest: &SystemPath) -> Result<Self> {
-        let mut packages = Self {
-            root: dest.to_path_buf(),
-            directories: Vec::new(),
-            files: Vec::new(),
-        };
-        packages.read_directory(src, dest)?;
-        Ok(packages)
-    }
-
-    /// Restores a pristine copy in the current section's filesystem.
-    pub(crate) fn install(&self, db: &mut Db) -> Result<()> {
-        db.create_directory_all(&self.root)?;
-        for directory in &self.directories {
-            db.create_directory_all(directory)?;
-        }
-        for (path, contents) in &self.files {
-            db.write_file(path, contents)
-                .with_context(|| format!("Failed to write file {path}"))?;
-        }
-        File::sync_path(db, &self.root);
-        Ok(())
-    }
-
-    fn read_directory(&mut self, src: &SystemPath, dest: &SystemPath) -> Result<()> {
-        for entry in fs::read_dir(src.as_std_path())
-            .with_context(|| format!("Failed to read directory {src}"))?
-        {
-            let entry =
-                entry.with_context(|| format!("Failed to read directory entry in {src}"))?;
-            let entry_path = entry.path();
-            let file_type = entry
-                .file_type()
-                .with_context(|| format!("Failed to get file type for {}", entry_path.display()))?;
-
-            let src_path = SystemPath::from_std_path(&entry_path)
-                .ok_or_else(|| anyhow!("Path {} is not valid UTF-8", entry_path.display()))?;
-
-            let file_name = entry.file_name();
-            let file_name_str = file_name.to_str().ok_or_else(|| {
-                anyhow!(
-                    "File name {} is not valid UTF-8",
-                    file_name.to_string_lossy()
-                )
-            })?;
-
-            let dest_path = dest.join(file_name_str);
-
-            if file_type.is_dir() {
-                // Skip __pycache__ directories and other unnecessary directories
-                if file_name_str == "__pycache__" || file_name_str.ends_with(".dist-info") {
-                    continue;
-                }
-
-                self.read_directory(src_path, &dest_path)?;
-                self.directories.push(dest_path);
-            } else if file_type.is_file() {
-                let is_python_source = entry_path.extension().is_some_and(|ext| {
-                    ext.eq_ignore_ascii_case("py") || ext.eq_ignore_ascii_case("pyi")
-                });
-
-                if !is_python_source {
-                    // Skip all non-Python files (binaries, data files, etc.)
-                    continue;
-                }
-
-                let contents = fs::read_to_string(src_path.as_std_path())
-                    .with_context(|| format!("Failed to read file {src_path}"))?;
-
-                self.files.push((dest_path, contents));
-            }
-        }
-
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
+fn copy_directory_recursive(db: &mut Db, src: &SystemPath, dest: &SystemPath) -> Result<()> {
     use std::fs;
 
-    use anyhow::{Context, Result};
-    use ruff_db::Db as _;
-    use ruff_db::system::{DbWithWritableSystem as _, SystemPath};
+    for entry in fs::read_dir(src.as_std_path())
+        .with_context(|| format!("Failed to read directory {src}"))?
+    {
+        let entry = entry.with_context(|| format!("Failed to read directory entry in {src}"))?;
+        let entry_path = entry.path();
+        let file_type = entry
+            .file_type()
+            .with_context(|| format!("Failed to get file type for {}", entry_path.display()))?;
 
-    use super::SitePackages;
-    use crate::db::Db;
+        let src_path = SystemPath::from_std_path(&entry_path)
+            .ok_or_else(|| anyhow!("Path {} is not valid UTF-8", entry_path.display()))?;
 
-    #[test]
-    fn external_sources_are_isolated_between_sections() -> Result<()> {
-        let source = tempfile::tempdir()?;
-        fs::create_dir(source.path().join("pkg"))?;
-        fs::write(source.path().join("pkg/__init__.pyi"), "value: int")?;
-        let root = SystemPath::new("/.venv/site-packages");
-        let stub = root.join("pkg/__init__.pyi");
-        let packages = SitePackages::read(
-            SystemPath::from_std_path(source.path()).context("non-UTF-8 temp path")?,
-            root,
-        )?;
-        source.close()?;
+        let file_name = entry.file_name();
+        let file_name_str = file_name.to_str().ok_or_else(|| {
+            anyhow!(
+                "File name {} is not valid UTF-8",
+                file_name.to_string_lossy()
+            )
+        })?;
 
-        let mut db = Db::setup();
-        packages.install(&mut db)?;
-        db.write_file(&stub, "value: str")?;
-        db.use_in_memory_system();
-        packages.install(&mut db)?;
-        assert_eq!(db.system().read_to_string(&stub)?, "value: int");
-        Ok(())
+        let dest_path = dest.join(file_name_str);
+
+        if file_type.is_dir() {
+            // Skip __pycache__ directories and other unnecessary directories
+            if file_name_str == "__pycache__" || file_name_str.ends_with(".dist-info") {
+                continue;
+            }
+
+            db.create_directory_all(&dest_path)
+                .with_context(|| format!("Failed to create directory {dest_path}"))?;
+
+            copy_directory_recursive(db, src_path, &dest_path)?;
+        } else if file_type.is_file() {
+            let is_python_source = entry_path.extension().is_some_and(|ext| {
+                ext.eq_ignore_ascii_case("py") || ext.eq_ignore_ascii_case("pyi")
+            });
+
+            if !is_python_source {
+                // Skip all non-Python files (binaries, data files, etc.)
+                continue;
+            }
+
+            let contents = fs::read_to_string(src_path.as_std_path())
+                .with_context(|| format!("Failed to read file {src_path}"))?;
+
+            db.write_file(&dest_path, contents)
+                .with_context(|| format!("Failed to write file {dest_path}"))?;
+        }
     }
+
+    Ok(())
 }
